@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caixa · Fazendinha</title><meta name="description" content="Uso interno das lojas."><link rel="canonical" href="https://minasfrutt.com.br/caixa/">
+<meta name="theme-color" content="#2d332a"><link rel="icon" href="/assets/img/folha.png">
+<meta property="og:title" content="Caixa · Fazendinha"><meta property="og:description" content="Uso interno das lojas."><meta property="og:image" content="https://minasfrutt.com.br/assets/img/carinho-cor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/estilo.css"></head><body><div id="prog" aria-hidden="true"></div>
+<header class="nav" id="nav"><div class="wrap">
+<a class="brand" href="/" aria-label="Início"><img src="/assets/img/carinho-cor.svg" alt="Hortifruti Carinho da Terra"><img src="/assets/img/minasfrutt-cor.svg" alt="Hortifruti Minas Frutt"></a>
+<ul id="menu"><li><a href="/#sobre">Quem somos</a></li><li><a href="/#historia">História</a></li><li><a href="/#lojas">Lojas</a></li><li><a href="/receitas/">Receitas</a></li><li><a href="/fazendinha/">Fazendinha</a></li><li><a href="/#vip">Grupo VIP</a></li></ul>
+<div class="cta"><a class="btn lar" href="/#lojas">Encontre sua loja</a><button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+</div></header><main class="page cxpage"><div class="wrap cxwrap">
+<span class="eyebrow">Uso interno das lojas</span><h1 class="h2">Caixa · Fazendinha</h1>
+<div class="cx-card" id="cxLogin"><p>Digite o PIN do caixa para validar cupons e gerar prêmios.</p><label>Loja<select id="cxLoja"><option>Hortifruti Carinho da Terra</option><option>Hortifruti Carinho da Terra - Barreiro</option><option>Hortifruti Carinho da Terra - Betânia</option><option>Hortifruti Carinho da Terra - Grajaú</option><option>Hortifruti Minas Frutt - Centro</option><option>Hortifruti Minas Frutt - Sagrado Coração</option><option>ABC San Marino - Ribeirão das Neves</option></select></label><label>PIN<input id="cxPin" type="password" inputmode="numeric" autocomplete="off"></label><button class="btn lar" id="cxEntrar">Entrar</button><p class="cx-msg" id="cxLmsg"></p></div>
+<div id="cxApp" hidden>
+<div class="cx-tabs"><button class="cx-tab" data-t="val" aria-selected="true">Validar cupom</button><button class="cx-tab" data-t="pre" aria-selected="false">Dar prêmio no jogo</button></div>
+<section class="cx-card" id="cxVal"><p>Digite o código do cupom que aparece no celular do cliente, ou leia o QR com a câmera.</p><div class="cx-row"><input id="cxCod" placeholder="CT-XXXXXX" autocapitalize="characters"><button class="btn" id="cxBuscar">Conferir</button><button class="btn ghost" id="cxScan">Ler QR</button></div><video id="cxVid" playsinline hidden></video><div id="cxRes"></div></section>
+<section class="cx-card" id="cxPre" hidden><p>Depois de uma compra, escolha o prêmio e mostre o QR para o cliente apontar a câmera do celular. Cada QR vale uma vez e vence em 2 dias.</p><label>Prêmio<select id="cxPremio"><option value="moedas100">100 moedas</option><option value="sementes">5 sementes de morango e 5 de tomate</option><option value="moedas300">300 moedas</option><option value="raras">Sementes raras (melancia e abacaxi)</option><option value="trufa">2 trufas</option><option value="visual">Visual novo do fazendeiro</option></select></label><button class="btn lar" id="cxGerar">Gerar QR do prêmio</button><div id="cxQR"></div></section>
+<button class="cx-sair" id="cxSair">Sair</button></div>
+<p class="cx-msg" id="cxCfg" hidden>O servidor ainda não foi configurado. Cole a URL da planilha em /assets/fz-config.js.</p>
+</div></main>
+<script src="/assets/fz-config.js"></script><script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+(function(){var API=(window.FZ_CONFIG||{}).api,$=function(i){return document.getElementById(i)};if(!API)$('cxCfg').hidden=false;
+var pin=sessionStorage.getItem('cx-pin')||'';try{var lj=localStorage.getItem('cx-loja');if(lj)$('cxLoja').value=lj}catch(e){}
+function call(b){b.pin=pin;b.loja=$('cxLoja').value;return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+function entrar(){pin=$('cxPin').value||pin;if(!API){$('cxLmsg').textContent='Servidor não configurado.';return}$('cxLmsg').textContent='Conferindo...';
+ call({act:'validar',codigo:'TESTE'}).then(function(j){if(j.erro==='PIN incorreto.'){$('cxLmsg').textContent='PIN incorreto.';return}sessionStorage.setItem('cx-pin',pin);try{localStorage.setItem('cx-loja',$('cxLoja').value)}catch(e){}$('cxLogin').hidden=true;$('cxApp').hidden=false}).catch(function(){$('cxLmsg').textContent='Sem conexão com o servidor.'})}
+$('cxEntrar').onclick=entrar;if(pin&&API){$('cxPin').value=pin;entrar()}
+$('cxSair').onclick=function(){sessionStorage.removeItem('cx-pin');location.reload()};
+document.querySelectorAll('.cx-tab').forEach(function(b){b.onclick=function(){document.querySelectorAll('.cx-tab').forEach(function(x){x.setAttribute('aria-selected',x===b)});$('cxVal').hidden=b.dataset.t!=='val';$('cxPre').hidden=b.dataset.t!=='pre'}});
+function show(j){var st={ativo:'Válido',usado:'Já usado',vencido:'Vencido'}[j.status]||j.status;var cls=j.status==='ativo'?'ok':'no';
+ $('cxRes').innerHTML=j.codigo?'<div class="cx-res '+cls+'"><b>'+st+'</b><span>'+j.codigo+' · '+j.desconto+'</span><small>Válido até '+j.validade+(j.usado_em?' · usado em '+j.usado_em+(j.loja?' ('+j.loja+')':''):'')+'</small>'+(j.status==='ativo'?'<button class="btn lar" id="cxUsar">Aplicar desconto e marcar como usado</button>':'')+'</div>':'<div class="cx-res no"><b>'+(j.erro||'Não encontrado')+'</b></div>';
+ var u=$('cxUsar');if(u)u.onclick=function(){u.disabled=true;call({act:'usar',codigo:j.codigo}).then(show)}}
+$('cxBuscar').onclick=function(){var c=$('cxCod').value.trim().toUpperCase();if(!c)return;$('cxRes').textContent='Conferindo...';call({act:'validar',codigo:c}).then(show).catch(function(){$('cxRes').textContent='Sem conexão.'})};
+$('cxScan').onclick=function(){if(!('BarcodeDetector' in window)){alert('Este navegador não lê QR. Digite o código.');return}var v=$('cxVid'),det=new BarcodeDetector({formats:['qr_code']});navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(s){v.srcObject=s;v.hidden=false;v.play();(function loop(){det.detect(v).then(function(r){if(r.length){s.getTracks().forEach(function(t){t.stop()});v.hidden=true;$('cxCod').value=r[0].rawValue;$('cxBuscar').click()}else requestAnimationFrame(loop)}).catch(function(){requestAnimationFrame(loop)})})()}).catch(function(){alert('Não foi possível abrir a câmera.')})};
+$('cxGerar').onclick=function(){$('cxQR').textContent='Gerando...';call({act:'gerarPremio',premio:$('cxPremio').value}).then(function(j){if(!j.ok){$('cxQR').textContent=j.erro;return}var url=location.origin+'/fazendinha/?premio='+j.token,q=qrcode(0,'M');q.addData(url);q.make();$('cxQR').innerHTML='<div class="cx-qr">'+q.createSvgTag({cellSize:7,margin:2})+'<small>Peça para o cliente apontar a câmera do celular.</small></div>'}).catch(function(){$('cxQR').textContent='Sem conexão.'})};
+})();
+</script>
+<footer><div class="wrap">
+<div class="fl"><img src="/assets/img/carinho-branco.svg" alt="Hortifruti Carinho da Terra"><img src="/assets/img/minasfrutt-branco.svg" alt="Hortifruti Minas Frutt"><img class="abc" src="/assets/img/abc-sanmarino.svg" alt="ABC San Marino"></div>
+<div class="cols"><div><h4>A gente cuida da sua família</h4><p>Há 28 anos levando qualidade, frescor e preço justo à mesa das famílias de Formiga, Arcos, Belo Horizonte e Ribeirão das Neves.</p></div>
+<div><h4>Lojas</h4><ul><li><a href="/rosario/">Carinho da Terra</a></li><li><a href="/barreiro/">Carinho da Terra - Barreiro</a></li><li><a href="/betania/">Carinho da Terra - Betânia</a></li><li><a href="/grajau/">Carinho da Terra - Grajaú</a></li><li><a href="/centro/">Minas Frutt - Centro</a></li><li><a href="/sagrado-coracao/">Minas Frutt - Sagrado Coração</a></li><li><a href="/ribeirao-das-neves/">ABC San Marino - Ribeirão das Neves</a></li></ul></div>
+<div><h4>Contato</h4><ul><li><a href="mailto:contato@minasfrutt.com.br">contato@minasfrutt.com.br</a></li><li><a href="https://linktr.ee/carinhodaterra" target="_blank" rel="noopener">Grupos VIP no WhatsApp</a></li><li><a href="/privacidade/">Política de Privacidade</a></li></ul></div></div>
+<div class="bot"><span>© 2026 Hortifruti Carinho da Terra · Minas Frutt · ABC San Marino</span><span>minasfrutt.com.br</span></div>
+</div></footer><script src="/assets/site.js"></script></body></html>
