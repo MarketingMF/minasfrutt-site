@@ -1,4 +1,12 @@
 
+/* ficha dos produtos */
+(function(){var d=document.getElementById('pdlg');if(!d||!window.PROD)return;var G={frutas:'Fruta',legumes:'Legume',verduras:'Verdura'};
+ function open(k){var p=PROD[k];if(!p)return;var src=document.querySelector('[data-p="'+k+'"] img');d.querySelector('.pdimg').innerHTML=src?'<img src="'+(src.currentSrc||src.src)+'" alt="">':'';d.querySelector('.pdg').textContent=G[p.g]||'';d.querySelector('.pdn').textContent=p.n;d.querySelector('.pds').textContent='Época: '+p.safra;d.querySelector('.pde').textContent=p.esc;d.querySelector('.pdgu').textContent=p.guarda;d.querySelector('.pddi').textContent=p.dica;var r=d.querySelector('.pdrec');if(p.rec){r.href='/receitas/'+p.rec+'/';r.style.display=''}else r.style.display='none';
+  if(d.showModal)d.showModal();else d.setAttribute('open','')}
+ document.addEventListener('click',function(e){var t=e.target.closest('[data-p]');if(t&&PROD[t.dataset.p]){e.preventDefault();open(t.dataset.p)}});
+ d.querySelector('.pdx').onclick=function(){d.close()};d.addEventListener('click',function(e){if(e.target===d)d.close()});d.querySelector('a[href="#vip"]').addEventListener('click',function(){d.close()});
+ var fl=document.querySelector('.pfil');if(fl)fl.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fl.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.pcard').forEach(function(c){c.hidden=b.dataset.g!=='todos'&&c.dataset.g!==b.dataset.g})})})();
+
 (function(){
  var b=document.body,sp=document.getElementById('splash');
  function ready(){b.classList.add('ready')}
