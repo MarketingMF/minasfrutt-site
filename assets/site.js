@@ -8,7 +8,7 @@
   var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(rm||seen()){sp.remove();ready()}
   else{b.style.overflow='hidden';var done=false;function close(){if(done)return;done=true;mark();sp.classList.add('out');b.style.overflow='';setTimeout(ready,250);setTimeout(function(){sp.remove()},900)}
-   setTimeout(close,3000);sp.querySelector('.skip').onclick=close;sp.addEventListener('click',close)}
+   setTimeout(close,2000);sp.querySelector('.skip').onclick=close;sp.addEventListener('click',close)}
  }else ready();
  var nav=document.getElementById('nav');addEventListener('scroll',function(){nav.classList.toggle('sc',scrollY>10)},{passive:true});
  var bu=document.getElementById('burger'),mn=document.getElementById('menu');
