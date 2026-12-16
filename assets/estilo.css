@@ -6,6 +6,11 @@ h1,h2,h3,.disp{font-family:"Bebas Neue",Oswald,Impact,sans-serif;font-weight:400
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,18px)}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid transparent;transition:transform .2s,box-shadow .2s,background .2s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px -10px rgba(45,51,42,.5)}
+.btn.pedir{background:var(--lar);color:#fff;font-size:clamp(20px,2.6vw,26px);font-weight:800;text-transform:uppercase;letter-spacing:.5px;min-height:68px;padding:14px 38px;margin-bottom:14px;box-shadow:0 14px 30px -12px rgba(222,92,1,.7);animation:pulsar 2.4s ease-in-out 3s infinite}.btn.pedir:hover{background:var(--lar2)}
+@keyframes pulsar{0%,100%{box-shadow:0 14px 30px -12px rgba(222,92,1,.7)}50%{box-shadow:0 14px 30px -12px rgba(222,92,1,.7),0 0 0 10px rgba(242,113,43,.18)}}
+.btn.pedir.cel{display:none}
+@media(max-width:900px){.btn.pedir{width:100%;justify-content:center}.btn.pedir.cel{display:flex;order:-2;margin:0}.btn.pedir.pc{display:none}}
+@media(prefers-reduced-motion:reduce){.btn.pedir{animation:none}}
 .btn.lar{background:var(--lar);color:#fff}.btn.ver{background:var(--verde);color:#fff}.btn.out{border-color:var(--esc);color:var(--esc)}.btn.bra{background:#fff;color:var(--vesc)}
 :focus-visible{outline:3px solid var(--lar2);outline-offset:3px}
 /* produtos e ficha */
