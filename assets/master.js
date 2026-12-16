@@ -1,5 +1,5 @@
 /* Painel master do site: métricas e produtos do catálogo.
-   Fala com o Apps Script da planilha (MF_API). A sessão dura 6 horas e fica só nesta aba. */
+   Fala com o Apps Script da planilha (MF_API). A sessão dura 4 horas e fica só nesta aba. */
 (function(){
 'use strict';
 var API=window.MF_API,LJ=window.MF_LOJAS||{},$=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
@@ -16,7 +16,7 @@ function aviso(t,ok){var a=$('#msAviso');a.textContent=t;a.className='ms-aviso '
 /* ---------- login ---------- */
 function tela(){$('#msLogin').hidden=!!SES;$('#msApp').hidden=!SES;if(SES)aba(location.hash==='#produtos'?'produtos':'metricas')}
 $('#msForm').addEventListener('submit',function(e){e.preventDefault();var b=$('#msEntrar');b.disabled=true;$('#msErro').textContent='';
- api({acao:'login',usuario:$('#msU').value,senha:$('#msS').value}).then(function(j){SES=j.sessao;sessionStorage.setItem('mf-master',SES);$('#msS').value='';tela()})
+ api({acao:'login',usuario:$('#msU').value,senha:$('#msS').value,codigo:$('#msC').value,nav:navigator.userAgent}).then(function(j){SES=j.sessao;sessionStorage.setItem('mf-master',SES);$('#msS').value='';$('#msC').value='';tela()})
  .catch(function(x){$('#msErro').textContent=x.message}).then(function(){b.disabled=false})});
 $('#msSair').onclick=function(){api({acao:'sair',sessao:SES}).catch(function(){});SES='';sessionStorage.removeItem('mf-master');tela()};
 function aba(n){$$('.ms-tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.t===n)});$('#msMet').hidden=n!=='metricas';$('#msProd').hidden=n!=='produtos';
