@@ -1,4 +1,34 @@
 
+/* métricas anônimas (painel master). Sem dados pessoais: só um código aleatório do navegador. */
+(function(){var API='https://script.google.com/macros/s/AKfycbzSZsWPFuo4hlWmSHAdlY61sbSFkjT_eGMxfelh20xjgQ_xafBt82FSHpp33ozx3luJOQ/exec';
+ window.MF_EV=function(){};
+ if(!API||navigator.webdriver||/^\/master\//.test(location.pathname))return;
+ try{if(localStorage.getItem('mf-notrack'))return}catch(e){}
+ function rid(){return (Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,16)}
+ var v,s;try{v=localStorage.getItem('mf-vid');if(!v){v=rid();localStorage.setItem('mf-vid',v)}s=sessionStorage.getItem('mf-sid');if(!s){s=rid();sessionStorage.setItem('mf-sid',s)}}catch(e){v=v||rid();s=s||rid()}
+ var d=matchMedia('(max-width:820px)').matches||/Mobi|Android/i.test(navigator.userAgent)?'cel':'pc',Q=[],pg=location.pathname;
+ function flush(){if(!Q.length)return;var b=JSON.stringify({acao:'ev',v:v,s:s,d:d,e:Q.splice(0,50)});
+  if(!(navigator.sendBeacon&&navigator.sendBeacon(API,b)))fetch(API,{method:'POST',body:b,keepalive:true,mode:'no-cors'}).catch(function(){})}
+ window.MF_EV=function(t,alvo,valor,extra){Q.push([t,pg,alvo||'',valor==null?'':String(valor),extra||''])};
+ addEventListener('visibilitychange',function(){if(document.hidden)flush()});addEventListener('pagehide',flush);setInterval(flush,20000);
+ /* origem: só na primeira página da visita */
+ var o='';try{if(!sessionStorage.getItem('mf-o')){sessionStorage.setItem('mf-o','1');var u=new URLSearchParams(location.search),us=u.get('utm_source'),r=document.referrer;
+  if(us)o=us.toLowerCase();else if(u.get('fbclid'))o='facebook';else if(u.get('gclid'))o='google ads';else if(r){var h=new URL(r).hostname.replace(/^www\.|^m\.|^l\./,'');if(h!==location.hostname)o=/google\./.test(h)?'google':/instagram/.test(h)?'instagram':/facebook|fb\./.test(h)?'facebook':/whatsapp|wa\.me/.test(h)?'whatsapp':h}
+  if(!o)o='direto'}}catch(e){}
+ MF_EV('pv','','',o);
+ document.addEventListener('click',function(e){var a=e.target.closest('a,[data-p]');if(!a)return;
+  var lj=a.closest('[data-loja]'),l=lj?lj.getAttribute('data-loja'):'',h=a.getAttribute('href')||'',t='';
+  if(a.dataset&&a.dataset.p){MF_EV('ficha',a.dataset.p);return}
+  if(/maplink/.test(a.className))t='mapa';else if(/^tel:/.test(h))t='ligar';else if(/linktr|chat\.whatsapp/.test(h)||h==='#vip'||h==='/#vip')t='vip';
+  else if(/wa\.me|whatsapp/.test(h))t='whatsapp';else if(/^\/catalogo\/$/.test(h))t='peça agora';else if(/^\/fazendinha\/$/.test(h))t='fazendinha (botão)';
+  else if(/^\/receitas\/[^\/]+\/$/.test(h))t='receita: '+h.split('/')[2];else if(l&&/^\/[a-z-]+\/$/.test(h))t='ver loja';
+  else if(/^https?:/.test(h)&&a.hostname!==location.hostname)t='saída: '+a.hostname.replace(/^www\./,'');
+  if(t)MF_EV('clique',t,l)});
+ /* tempo na fazendinha: conta só com a aba visível */
+ if(/^\/fazendinha\//.test(pg)){var acc=0,last=Date.now();setInterval(function(){var n=Date.now();if(!document.hidden)acc+=(n-last)/1000;last=n;if(acc>=60){MF_EV('fz','','',Math.round(acc));acc=0}},5000);
+  addEventListener('visibilitychange',function(){if(document.hidden){acc+=(Date.now()-last)/1000;last=Date.now();if(acc>=3){Q.push(['fz',pg,'',String(Math.round(acc)),'']);acc=0}flush()}else last=Date.now()})}
+})();
+
 /* ficha dos produtos */
 (function(){var d=document.getElementById('pdlg');if(!d||!window.PROD)return;var G={frutas:'Fruta',legumes:'Legume',verduras:'Verdura'};
  function open(k){var p=PROD[k];if(!p)return;var src=document.querySelector('[data-p="'+k+'"] img');d.querySelector('.pdimg').innerHTML=src?'<img src="'+(src.currentSrc||src.src)+'" alt="">':'';d.querySelector('.pdg').textContent=G[p.g]||'';d.querySelector('.pdn').textContent=p.n;d.querySelector('.pds').textContent='Época: '+p.safra;d.querySelector('.pde').textContent=p.esc;d.querySelector('.pdgu').textContent=p.guarda;d.querySelector('.pddi').textContent=p.dica;var r=d.querySelector('.pdrec');if(p.rec){r.href='/receitas/'+p.rec+'/';r.style.display=''}else r.style.display='none';

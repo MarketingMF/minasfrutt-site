@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel master</title><meta name="description" content="Uso interno."><link rel="canonical" href="https://minasfrutt.com.br/master/">
+<meta name="theme-color" content="#2d332a"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#8cc63f">
+<meta property="og:title" content="Painel master"><meta property="og:description" content="Uso interno."><meta property="og:image" content="https://minasfrutt.com.br/assets/img/carinho-cor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/estilo.css"><style>
+.ms{background:var(--creme2);min-height:100vh;padding:96px 0 80px}.ms h1{font-size:clamp(40px,6vw,64px);margin:0!important}.ms .wrap>section,.ms section{padding:0;margin-top:0}.ms .ms-login{padding:28px;margin:30px auto}.ms .ms-card{padding:18px 20px}
+.ms-login{max-width:380px;margin:40px auto;background:#fff;border-radius:22px;padding:28px;box-shadow:0 14px 40px -22px rgba(45,51,42,.5)}
+.ms-login label,.ms-dlg label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.ms input[type=text],.ms input[type=password],.ms input[type=search],.ms textarea,.ms select{width:100%;font:inherit;font-size:16px;border:2px solid var(--ln);border-radius:12px;padding:10px 12px;background:#fff;box-sizing:border-box}
+.ms input:focus,.ms textarea:focus,.ms select:focus{outline:none;border-color:var(--vcla)}
+.ms-err{color:#b3261e;font-weight:700;min-height:1.2em;margin:10px 0 0}
+.ms-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.ms-tabs{display:flex;gap:6px;background:#fff;border-radius:999px;padding:5px;border:1px solid var(--ln)}
+.ms-tab,.ms-seg button{border:0;background:none;font:inherit;font-weight:700;padding:9px 18px;border-radius:999px;cursor:pointer;color:var(--esc)}
+.ms-tab[aria-selected=true],.ms-seg button[aria-pressed=true]{background:var(--vesc);color:#fff}
+.ms-seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:#fff;border:1px solid var(--ln);border-radius:999px;padding:4px}.ms-seg button{padding:7px 14px;font-size:14px}
+.ms-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.ms-tile{background:#fff;border-radius:18px;padding:16px 18px;border:1px solid var(--ln)}.ms-tile span{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+.ms-tile b{display:block;font-family:"Bebas Neue";font-weight:400;font-size:clamp(28px,2.6vw,36px);line-height:1.15;color:var(--esc);white-space:nowrap}.ms-tile small{color:var(--mute);font-size:13px}
+.ms-card{background:#fff;border-radius:18px;padding:18px 20px;border:1px solid var(--ln);margin-bottom:12px;min-width:0}.ms-card h3{margin:0 0 4px;font-size:17px}
+.ms-sub{color:var(--mute);font-size:13px;margin:0 0 10px}.ms-vazio,.ms-load{color:var(--mute);padding:10px 0}
+.ms-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin-bottom:12px}.ms-grid2 .ms-card{margin:0}
+.ms-bars{list-style:none;margin:8px 0 0;padding:0}.ms-bars li{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:10px;align-items:center;padding:4px 0;font-size:14px}
+.ms-bn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ms-bt{height:12px;background:#f1efe6;border-radius:999px;overflow:hidden}.ms-bt i{display:block;height:100%;background:var(--vesc);border-radius:0 4px 4px 0}
+.ms-bars b{font-variant-numeric:tabular-nums;min-width:2.5em;text-align:right}.ms-bars small{color:var(--mute);font-weight:600}
+.ms-bars li:hover .ms-bt i{background:var(--verde)}.ms-funil li{grid-template-columns:minmax(150px,30%) 1fr auto}
+.ms-chart{display:flex;gap:6px}.ms-y{display:flex;flex-direction:column;justify-content:space-between;font-size:11px;color:var(--mute);padding:4px 0 26px;text-align:right;min-width:26px}
+.ms-plot{flex:1;position:relative;min-width:0}.ms-svg{width:100%;height:150px;display:block}.ms-grid{stroke:#ece8dc;stroke-width:1;vector-effect:non-scaling-stroke}.ms-bar{fill:var(--vesc)}
+.ms-svg rect:hover+.ms-bar{fill:var(--verde)}.ms-x{position:relative;height:18px;font-size:11px;color:var(--mute)}.ms-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ms-tip{position:fixed;z-index:99;background:var(--esc);color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;pointer-events:none;max-width:320px}
+.ms-aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:90;padding:12px 18px;border-radius:12px;font-weight:700;color:#fff;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}.ms-aviso.ok{background:var(--vesc)}.ms-aviso.er{background:#b3261e}
+.ms-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.ms-tools input{flex:1;min-width:200px}.ms-tools select{width:auto}
+.ms-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.ms-p{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--ln);border-radius:16px;padding:10px}
+.ms-p img,.ms-p .ms-sem{width:72px;height:96px;object-fit:cover;border-radius:10px;background:#f1efe6}.ms-p.off{opacity:.8}.ms-p.off img{filter:grayscale(.6)}
+.ms-sem{display:grid;place-items:center;font-size:12px;color:var(--mute);text-align:center}
+.ms-pb{min-width:0}.ms-pb b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ms-pb small{display:block;color:var(--mute);font-size:12.5px}
+.ms-tags i{font-style:normal;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin:4px 4px 0 0;display:inline-block;background:#eee;color:var(--mute)}.ms-tags i.ok{background:#e3eed0;color:var(--vesc)}.ms-tags i.of{background:#fde6d6;color:var(--lar)}
+.ms-btn{border:2px solid var(--esc);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.ms-dlg{border:0;border-radius:22px;padding:0;width:min(560px,94vw);max-height:92vh}.ms-dlg::backdrop{background:rgba(45,51,42,.55)}
+.ms-dlg form{padding:22px}.ms-dlg h2{font-size:20px;margin:0 40px 6px 0}.ms-x2{position:absolute;right:14px;top:12px;border:0;background:none;font-size:28px;cursor:pointer}
+.ms-fotos{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.ms-fotos #edFoto img,.ms-fotos #edFoto .ms-sem{width:120px;height:160px;object-fit:cover;border-radius:12px}
+#edCanvas{width:240px;height:320px;border-radius:12px;touch-action:none;cursor:grab;background:#eee;display:block}
+.ms-chk{display:flex!important;gap:10px;align-items:center;font-weight:700}.ms-chk input{width:20px;height:20px}
+.ms-acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+@media(max-width:600px){.ms{padding-top:90px}.ms-bars li{grid-template-columns:minmax(80px,42%) 1fr auto}}
+</style></head><body><div id="prog" aria-hidden="true"></div>
+<header class="nav" id="nav"><div class="wrap">
+<a class="brand" href="/" aria-label="Início"><img src="/assets/img/carinho-cor.svg" alt="Hortifruti Carinho da Terra"><img src="/assets/img/minasfrutt-cor.svg" alt="Hortifruti Minas Frutt"></a>
+<ul id="menu"><li><a href="/#sobre">Quem somos</a></li><li><a href="/#historia">História</a></li><li><a href="/#lojas">Lojas</a></li><li><a href="/receitas/">Receitas</a></li><li class="nofz"><a href="/fazendinha/">Fazendinha</a></li><li><a href="/#vip">Grupo VIP</a></li></ul>
+<div class="cta"><a class="fzbtn" href="/fazendinha/" title="Jogar a Fazendinha"><img src="/assets/img/fz/m_salad.png" alt="" width="26" height="26">Fazendinha</a><a class="btn lar" href="/catalogo/">🛒 Peça agora</a><button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+</div></header><main class="ms"><div class="wrap">
+<section id="msLogin" class="ms-login" hidden><h1 class="h2">Painel master</h1><p class="ms-sub">Área restrita da equipe.</p>
+<form id="msForm"><label for="msU">Usuário</label><input type="text" id="msU" autocomplete="username" required value="master"><label for="msS">Senha</label><input type="password" id="msS" autocomplete="current-password" required>
+<p class="ms-err" id="msErro" role="alert"></p><button class="btn lar" id="msEntrar" style="width:100%;justify-content:center">Entrar</button></form></section>
+<section id="msApp" hidden><div class="ms-top"><h1 class="h2">Painel master</h1><div class="ms-tabs" role="tablist"><button class="ms-tab" role="tab" data-t="metricas">Métricas</button><button class="ms-tab" role="tab" data-t="produtos">Produtos</button></div><button class="ms-btn" id="msSair">Sair</button></div>
+<div id="msMet"><div class="ms-seg" id="msDias"><button data-d="1" aria-pressed="false">Hoje</button><button data-d="7" aria-pressed="false">7 dias</button><button data-d="30" aria-pressed="true">30 dias</button><button data-d="90" aria-pressed="false">90 dias</button><button data-d="365" aria-pressed="false">1 ano</button></div><div id="msMetBody"></div></div>
+<div id="msProd" hidden><div class="ms-tools"><div class="ms-seg" id="msFiltro"><button data-f="site" aria-pressed="true">No site</button><button data-f="fora" aria-pressed="false">Fora do site</button><button data-f="oferta" aria-pressed="false">Ofertas</button><button data-f="todos" aria-pressed="false">Todos</button></div>
+<input type="search" id="msBusca" placeholder="Buscar por nome ou código"><select id="msCat" aria-label="Categoria"></select></div><p class="ms-sub" id="msConta"></p><div class="ms-lista" id="msLista"></div></div>
+</section></div></main>
+<dialog class="ms-dlg ms" id="msDlg" style="padding:0;min-height:0"><form method="dialog" onsubmit="return false"><button type="button" class="ms-x2" id="edFechar" aria-label="Fechar">×</button><h2 id="edT"></h2>
+<label for="edNome">Nome no site</label><input type="text" id="edNome" maxlength="80"><p class="ms-sub">Deixe vazio para usar o nome do cadastro.</p>
+<label for="edDesc">Descrição curta</label><textarea id="edDesc" rows="2" maxlength="160" placeholder="Ex.: Docinha e madura, ótima para suco."></textarea>
+<label>Foto</label><div class="ms-fotos"><div id="edFoto"></div><div><input type="file" id="edArq" accept="image/*"><p class="ms-sub">Escolha uma foto do celular ou do computador.</p></div></div>
+<div id="edCrop" hidden><p class="ms-sub">Arraste a foto para enquadrar. Use a barra para aproximar.</p><canvas id="edCanvas" width="640" height="853"></canvas><input type="range" id="edZoom" min="1" max="3" step="0.01" value="1" aria-label="Aproximar" style="width:240px"></div>
+<label class="ms-chk"><input type="checkbox" id="edVis">Mostrar no site</label><label class="ms-chk"><input type="checkbox" id="edOf">Em oferta (aparece primeiro, com selo "Oferta")</label>
+<p class="ms-err" id="edErro" role="alert"></p><div class="ms-acts"><button type="button" class="btn out" onclick="this.closest('dialog').close()">Cancelar</button><button type="button" class="btn lar" id="edSalvar">Salvar</button></div></form></dialog>
+<div class="ms-tip" id="msTip" hidden></div><div class="ms-aviso" id="msAviso" hidden role="status"></div>
+<script>window.MF_API="https://script.google.com/macros/s/AKfycbzSZsWPFuo4hlWmSHAdlY61sbSFkjT_eGMxfelh20xjgQ_xafBt82FSHpp33ozx3luJOQ/exec";window.MF_LOJAS={"rosario": "Carinho da Terra", "barreiro": "Carinho da Terra - Barreiro", "betania": "Carinho da Terra - Betânia", "grajau": "Carinho da Terra - Grajaú", "centro": "Minas Frutt - Centro", "sagrado-coracao": "Minas Frutt - Sagrado Coração", "ribeirao-das-neves": "ABC San Marino - Ribeirão das Neves"};</script><script src="/assets/master.js"></script></body></html>
