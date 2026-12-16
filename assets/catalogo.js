@@ -21,7 +21,7 @@ function csv(t){var R=[],r=[],f='',q=false;for(var i=0;i<t.length;i++){var c=t[i
  if(f||r.length){r.push(f);R.push(r)}var h=R.shift().map(function(x){return x.trim().toLowerCase()});
  return R.filter(function(x){return x.join('').trim()}).map(function(x){var o={};h.forEach(function(k,j){o[k]=(x[j]||'').trim()});return o})}
 function num(v){v=String(v||'').replace(/[R$\s]/g,'');if(v.indexOf(',')>=0)v=v.replace(/\./g,'').replace(',','.');return parseFloat(v)||0}
-function foto(f){if(!f)return'';if(/^https:\/\//.test(f))return f;return '/assets/img/nossas/'+f.replace(/[^a-z0-9-]/gi,'')+'-640'}
+function foto(f){if(!f)return'';if(/^https:\/\//.test(f))return f;if(/\.(jpe?g|png|webp)$/i.test(f))return '/assets/img/catalogo/'+f.replace(/[^a-z0-9.-]/gi,'');return '/assets/img/nossas/'+f.replace(/[^a-z0-9-]/gi,'')+'-640'}
 /* preço por loja: coluna preco_<slug da loja>; a coluna "preco" (se houver) vale para todas */
 var ALL=[],ult=0,REFRESH=10*60*1000;
 function load(){fetch(CFG.fonte+(CFG.fonte.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
@@ -47,7 +47,7 @@ function grid(){var q=st.q.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLow
  var L=P.filter(function(p){return (st.cat==='Todas'||p.c===st.cat)&&(!q||p.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().indexOf(q)>=0)});
  if(st.cat==='Todas'&&!q)L.sort(function(a,b){return (b.d-a.d)});
  $('#ctGrid').innerHTML=L.length?L.map(function(p){var c=st.cart[p.id]||0;return '<article class="ct-card" data-id="'+esc(p.id)+'">'+
-  (p.f?'<picture><source type="image/webp" srcset="'+esc(p.f)+'.webp"><img src="'+esc(p.f)+'.jpg" alt="" loading="lazy" width="320" height="427"></picture>':'<div class="ct-noimg"></div>')+
+  (p.f?(/\.(jpe?g|png|webp)$/i.test(p.f)||/^https:/.test(p.f)?'<img src="'+esc(p.f)+'" alt="" loading="lazy" width="320" height="427">':'<picture><source type="image/webp" srcset="'+esc(p.f)+'.webp"><img src="'+esc(p.f)+'.jpg" alt="" loading="lazy" width="320" height="427"></picture>'):'<div class="ct-noimg"></div>')+
   (p.d?'<span class="ct-tag">Destaque</span>':'')+'<div class="ct-b"><h3>'+esc(p.n)+'</h3>'+(p.ds?'<p>'+esc(p.ds)+'</p>':'')+
   (!st.loja?'<button class="ct-add" data-a="loja">Ver preço</button></div></article>':'<div class="ct-pr"><b>'+brl(p.p)+'</b><small>/'+(p.u==='kg'?'kg':'un')+'</small></div>'+
   (c?'<div class="ct-q"><button data-a="-" aria-label="Diminuir">−</button><span>'+qtxt(p,c)+'</span><button data-a="+" aria-label="Aumentar">+</button></div>':'<button class="ct-add" data-a="+">Adicionar</button>')+'</div></article>')}).join(''):'<p class="ct-empty">Nenhum produto encontrado.</p>'}
