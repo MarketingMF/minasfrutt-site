@@ -1127,7 +1127,7 @@ var LOCAL={
  entrar:function(u,p){var M=window.FZ_CONFIG&&FZ_CONFIG.masterLocal;
   if(u==='master'){if(!M)return Promise.resolve({ok:false,erro:'A conta master só funciona com o servidor ligado.'});return pbkdf2(p,M.s).then(function(h){return h===M.h?{ok:true,usuario:u,token:'local',master:true,save:''}:{ok:false,erro:'Usuário ou senha incorretos.'}})}
   var c=LOCAL.contas()[u];if(!c)return Promise.resolve({ok:false,erro:'Usuário ou senha incorretos.'});return pbkdf2(p,c.sal).then(function(h){return h===c.hash?{ok:true,usuario:u,token:'local',save:''}:{ok:false,erro:'Usuário ou senha incorretos.'}})}};
-function authCall(act,u,p){if(!API)return LOCAL[act](u,p);return api({act:act,usuario:u,senha:p})}
+function authCall(act,u,p,em){if(!API)return LOCAL[act](u,p);var b={act:act,usuario:u,senha:p};if(em)b.email=em;return api(b)}
 function cacheKey(){return'fz-save-'+AUTH.u}
 function save(){if(!AUTH||VISIT)return;S.last=now();if(MST.inf)S.coins=Math.max(S.coins,999999);lsSet(cacheKey(),sj());DIRTY=true}
 function sj(){return JSON.stringify(S,function(k,v){return k.charAt(0)==='_'||k==='heart'||k==='tx'||k==='ty'||k==='mv'?undefined:v})}
@@ -1136,27 +1136,41 @@ function sync(force,beacon){if(!AUTH||AUTH.local||!API||SYNCING||VISIT)return;if
  SYNCING=true;fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body}).then(function(r){return r.json()}).then(function(j){SYNCING=false;if(j.ok){LASTSYNC=Date.now();SYNCERR=''}else{DIRTY=true;SYNCERR=j.erro||'erro';if(j.sessao){toast('Sua sessão terminou. Entre de novo para salvar.',4000);logout(true)}}}).catch(function(){SYNCING=false;DIRTY=true;SYNCERR='sem conexão'})}
 function pickSave(remote){var loc=null;try{loc=JSON.parse(lsGet(cacheKey())||'null')}catch(e){}var rem=null;try{rem=remote?JSON.parse(remote):null}catch(e){}
  if(loc&&rem)return(loc.last||0)>(rem.last||0)?loc:rem;return loc||rem}
-function authDone(j,isNew){AUTH={u:j.usuario,tok:j.token,master:!!j.master,local:!API};lsSet('fz-sess',JSON.stringify(AUTH));
+function authDone(j,isNew){AUTH={u:j.usuario,tok:j.token,master:!!j.master,local:!API,email:j.email||''};lsSet('fz-sess',JSON.stringify(AUTH));
  var st=pickSave(j.save),fromOld=false;
  if(!st&&isNew){var old=lsGet('fazendinha-v7');if(old){try{st=JSON.parse(old);fromOld=true;lsSet('fazendinha-v7',null)}catch(e){}}}
- $('fzAuth').classList.remove('on');boot(st);if(fromOld)toast('Trouxemos o progresso que já estava neste aparelho para a sua conta.',4500);
+ $('fzAuth').classList.remove('on');boot(st);setTimeout(function(){if(AUTH&&!AUTH.local&&!AUTH.email&&!AUTH.master)tip('email','Cadastre seu e-mail em Sua conta (o botão do bonequinho). Assim, se esquecer a senha, você recupera sozinho.',{el:'#fzAcct'})},25000);if(fromOld)toast('Trouxemos o progresso que já estava neste aparelho para a sua conta.',4500);
  if(st&&st.last)DIRTY=true;sync(true)}
 function logout(silent){if(AUTH&&!silent){save();sync(true)}lsSet('fz-sess',null);AUTH=null;MST.inf=false;TOFF=0;closePanel();$('fzIntro').classList.remove('on');authUI('entrar');$('fzAuth').classList.add('on');acctUI()}
 var AMODE='entrar';
-function authUI(m){AMODE=m;var f=$('fzAuthF');f.querySelectorAll('[data-m]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.m===m)});$('fzA2').style.display=m==='criar'?'':'none';$('fzAGo').textContent=m==='criar'?'Criar conta e jogar':'Entrar';$('fzAErr').textContent='';$('fzAP').setAttribute('autocomplete',m==='criar'?'new-password':'current-password');$('fzALocal').style.display=API?'none':''}
+function authUI(m,keepMsg){AMODE=m;var f=$('fzAuthF'),rec=m==='rec1'||m==='rec2',sh=function(id,on){var e=$(id);if(e)e.style.display=on?'':'none'};f.querySelectorAll('[data-m]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.m===m)});
+ sh('fzA2',m==='criar'||m==='rec2');sh('fzAEm',m==='criar');sh('fzARc',m==='rec2');sh('fzAPL',m!=='rec1');if(!keepMsg)sh('fzAInfo',false);
+ if($('fzAPT'))$('fzAPT').textContent=m==='rec2'?'Nova senha':'Senha';$('fzAU').readOnly=m==='rec2';
+ $('fzAGo').textContent={entrar:'Entrar',criar:'Criar conta e jogar',rec1:'Enviar código para o meu e-mail',rec2:'Trocar a senha e entrar'}[m];
+ if($('fzAForgot'))$('fzAForgot').textContent=rec?'Voltar para entrar':'Esqueci minha senha';sh('fzAForgot',m!=='criar');
+ $('fzAErr').textContent='';$('fzAP').setAttribute('autocomplete',m==='entrar'?'current-password':'new-password');$('fzALocal').style.display=API?'none':''}
+function authInfo(t){var e=$('fzAInfo');if(e){e.textContent=t;e.style.display=t?'':'none'}}
+function emailOk(e){return/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)}
 function authInit(){var f=$('fzAuthF');f.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(e){e.preventDefault();authUI(b.dataset.m)}});
+ if($('fzAForgot'))$('fzAForgot').onclick=function(){authUI(AMODE==='rec1'||AMODE==='rec2'?'entrar':'rec1')};
  f.onsubmit=function(e){e.preventDefault();var u=normU($('fzAU').value),p=$('fzAP').value,er=$('fzAErr');
   if(!/^[a-z0-9._]{3,20}$/.test(u)){er.textContent='Usuário: de 3 a 20 letras ou números, sem espaço nem acento.';return}
+  if(AMODE==='rec1'||AMODE==='rec2'){if(!API){er.textContent='A recuperação de senha só funciona com o servidor ligado.';return}var bt0=$('fzAGo');
+   if(AMODE==='rec1'){bt0.disabled=true;bt0.textContent='Enviando...';api({act:'recuperar_pedir',usuario:u}).then(function(j){bt0.disabled=false;if(j.ok){authUI('rec2',true);authInfo('Enviamos um código de 6 números para '+(j.email||'o seu e-mail')+'. Ele vale por 15 minutos. Olhe também a caixa de spam.');$('fzAC').focus()}else{authUI('rec1');er.textContent=j.erro||'Não deu certo. Tente de novo.'}}).catch(function(){bt0.disabled=false;authUI('rec1');er.textContent='Sem conexão com o servidor. Verifique a internet.'});return}
+   var cd=String($('fzAC').value||'').replace(/\D/g,'');if(cd.length!==6){er.textContent='Digite os 6 números do código que chegou no e-mail.';return}
+   if(p.length<6){er.textContent='A nova senha precisa ter pelo menos 6 caracteres.';return}if(p!==$('fzAP2').value){er.textContent='As duas senhas não são iguais.';return}
+   bt0.disabled=true;bt0.textContent='Aguarde...';api({act:'recuperar_trocar',usuario:u,codigo:cd,senha:p}).then(function(j){bt0.disabled=false;if(j.ok){$('fzAP').value='';$('fzAP2').value='';$('fzAC').value='';authUI('entrar');authDone(j,false);toast('Senha trocada! Bem-vindo de volta.',3500)}else{authUI('rec2',true);er.textContent=j.erro||'Código errado ou vencido.'}}).catch(function(){bt0.disabled=false;authUI('rec2',true);er.textContent='Sem conexão com o servidor. Verifique a internet.'});return}
+  var em=String(($('fzAE')&&$('fzAE').value)||'').trim().toLowerCase();if(AMODE==='criar'&&em&&!emailOk(em)){er.textContent='Esse e-mail não parece certo. Confira ou deixe em branco.';return}
   if(p.length<6){er.textContent='A senha precisa ter pelo menos 6 caracteres.';return}
   if(AMODE==='criar'&&p!==$('fzAP2').value){er.textContent='As duas senhas não são iguais.';return}
   var bt=$('fzAGo');bt.disabled=true;er.textContent='';bt.textContent='Aguarde...';
-  authCall(AMODE==='criar'?'registrar':'entrar',u,p).then(function(j){bt.disabled=false;authUI(AMODE);if(j.ok){$('fzAP').value='';$('fzAP2').value='';authDone(j,AMODE==='criar')}else er.textContent=j.erro||'Não deu certo. Tente de novo.'}).catch(function(){bt.disabled=false;authUI(AMODE);er.textContent='Sem conexão com o servidor. Verifique a internet.'})};
+  authCall(AMODE==='criar'?'registrar':'entrar',u,p,AMODE==='criar'?em:'').then(function(j){bt.disabled=false;authUI(AMODE);if(j.ok){$('fzAP').value='';$('fzAP2').value='';authDone(j,AMODE==='criar')}else er.textContent=j.erro||'Não deu certo. Tente de novo.'}).catch(function(){bt.disabled=false;authUI(AMODE);er.textContent='Sem conexão com o servidor. Verifique a internet.'})};
  authUI('entrar');
  var ss=null;try{ss=JSON.parse(lsGet('fz-sess')||'null')}catch(e){}
  if(ss&&ss.u&&(!!API)===!ss.local){
   if(!API){AUTH=ss;boot(pickSave(null));return}
   AUTH=ss;var loc=pickSave(null);
-  api({act:'carregar',usuario:ss.u,token:ss.tok}).then(function(j){if(j.ok){AUTH.master=!!j.master;boot(pickSave(j.save));sync()}else{AUTH=null;lsSet('fz-sess',null);$('fzAuth').classList.add('on')}}).catch(function(){boot(loc);toast('Sem internet: jogando com o progresso salvo neste aparelho.',4000)});return}
+  api({act:'carregar',usuario:ss.u,token:ss.tok}).then(function(j){if(j.ok){AUTH.master=!!j.master;AUTH.email=j.email||'';boot(pickSave(j.save));sync();setTimeout(function(){if(AUTH&&!AUTH.email&&!AUTH.master)tip('email','Cadastre seu e-mail em Sua conta (o botão do bonequinho). Assim, se esquecer a senha, você recupera sozinho.',{el:'#fzAcct'})},25000)}else{AUTH=null;lsSet('fz-sess',null);$('fzAuth').classList.add('on')}}).catch(function(){boot(loc);toast('Sem internet: jogando com o progresso salvo neste aparelho.',4000)});return}
  $('fzAuth').classList.add('on')}
 function acctUI(){var b=$('fzMaster');if(b)b.style.display=AUTH&&AUTH.master?'':'none'}
 setInterval(function(){sync()},30000);
@@ -1167,7 +1181,7 @@ function agoTxt(ms){var s=Math.round(ms/1000);return s<60?'agora há pouco':s<36
 function renderExtra(){var h='',T=$('fzPTitle');
  if(panel==='conta'){T.textContent='Sua conta';
   var st=!AUTH?'':AUTH.local?'Modo de teste: o progresso fica salvo só neste aparelho.':SYNCERR?'Não foi possível salvar na nuvem ('+SYNCERR+'). Vamos tentar de novo sozinhos.':LASTSYNC?'Progresso salvo na nuvem '+agoTxt(Date.now()-LASTSYNC)+'.':'Seu progresso é salvo na nuvem automaticamente.';
-  h='<p class="fz-p" style="text-align:center">Você entrou como <b>'+(AUTH?AUTH.u:'')+'</b>'+(AUTH&&AUTH.master?' (master)':'')+'</p><p class="fz-p small" style="text-align:center">'+st+'</p>'+(AUTH&&!AUTH.local?'<button class="fz-btn wide" data-a="syncnow">Salvar agora</button>':'')+'<button class="fz-btn ghost wide" data-a="logout" style="margin-top:8px">Sair da conta</button>'}
+  h='<p class="fz-p" style="text-align:center">Você entrou como <b>'+(AUTH?AUTH.u:'')+'</b>'+(AUTH&&AUTH.master?' (master)':'')+'</p><p class="fz-p small" style="text-align:center">'+st+'</p>'+(AUTH&&!AUTH.local?'<div class="fz-email"><b>E-mail para recuperar a senha</b><small>'+(AUTH.email?'Cadastrado: '+esc(AUTH.email)+'. Para trocar, digite o novo:':'Você ainda não cadastrou. Sem e-mail, não dá para recuperar a senha se esquecer.')+'</small><input id="fzEmIn" type="email" autocomplete="email" maxlength="80" placeholder="seuemail@exemplo.com"><button class="fz-btn" data-a="saveemail">Salvar e-mail</button></div><button class="fz-btn wide" data-a="syncnow">Salvar agora</button>':'')+'<button class="fz-btn ghost wide" data-a="logout" style="margin-top:8px">Sair da conta</button>'}
  if(panel==='master'){T.textContent='Painel master';var hr=gHr();
   h='<p class="fz-p small">Ferramentas de teste. Só aparecem para a conta master.</p>'+
   '<p class="fz-p"><b>Horário do jogo</b> · agora '+String(Math.floor(hr)).padStart(2,'0')+':'+String(Math.floor(hr%1*60)).padStart(2,'0')+(TOFF?' (adiantado)':' (real)')+'</p><div class="fz-mgrid"><button class="fz-btn" data-a="m_dia">Ir para o dia</button><button class="fz-btn" data-a="m_tarde">Ir para o fim da tarde</button><button class="fz-btn" data-a="m_noite">Ir para a noite</button><button class="fz-btn ghost" data-a="m_real">Voltar ao horário real</button></div>'+
@@ -1181,6 +1195,7 @@ function lvUp(n){for(var i=0;i<n;i++){S.xp=0;S.lv++;if(i===n-1)levelUp()}renderS
 function masterAct(a){
  if(a==='syncnow'){save();sync(true);toast('Salvando...');setTimeout(function(){if(panel==='conta')renderExtra()},2500);return}
  if(a==='logout'){logout();return}
+ if(a==='saveemail'){var em=String($('fzEmIn').value||'').trim().toLowerCase();if(!emailOk(em)){toast('Esse e-mail não parece certo. Confira.');return}api({act:'email',usuario:AUTH.u,token:AUTH.tok,email:em}).then(function(j){if(j.ok){AUTH.email=j.email||em;lsSet('fz-sess',JSON.stringify(AUTH));toast('E-mail salvo! Se esquecer a senha, é só tocar em "Esqueci minha senha".',4000);renderPanel()}else toast(j.erro||'Não deu certo. Tente de novo.')}).catch(function(){toast('Sem conexão com o servidor.')});return}
  if(!AUTH||!AUTH.master)return;
  if(a==='m_dia')setHour(10);if(a==='m_tarde')setHour(18);if(a==='m_noite')setHour(22);if(a==='m_real'){TOFF=0;musTick&&musTick();hud();toast('Horário real')}
  if(a==='m_inf'){MST.inf=!MST.inf;if(MST.inf)S.coins=Math.max(S.coins,999999);toast(MST.inf?'Dinheiro infinito ligado':'Dinheiro infinito desligado')}
