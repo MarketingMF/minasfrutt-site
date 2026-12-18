@@ -220,7 +220,7 @@ var F={x:FZ_MAP.home[0]*TS+8,y:FZ_MAP.home[1]*TS+12,dir:'down',flip:false,moving
 function enqueue(tx,ty,fn,ox,oy){if(F.q.length>40)return;F.q.push({x:tx*TS+(ox||0),y:ty*TS+(oy===undefined?10:oy),fn:fn})}
 function stepFarmer(dt){
  if(!F.t&&F.q.length)F.t=F.q.shift();
- if(F.t){var dx=F.t.x-F.x,dy=F.t.y-F.y,d=Math.hypot(dx,dy),sp=(F.q.length>10?330:230)*dt;F.moving=d>2;
+ if(F.t){var dx=F.t.x-F.x,dy=F.t.y-F.y,d=Math.hypot(dx,dy),sp=(F.q.length>8?150:F.q.length>3?115:88)*dt;F.moving=d>2;
   if(Math.abs(dx)>Math.abs(dy)){F.dir='side';F.flip=dx<0}else F.dir=dy<0?'up':'down';
   if(d<=sp){F.x=F.t.x;F.y=F.t.y;var fn=F.t.fn;F.t=null;F.moving=false;if(fn){F.act=.18;fn()}}else{F.x+=dx/d*sp;F.y+=dy/d*sp}}
  if(F.act>0)F.act-=dt;if(F.anim)F.anim.t+=dt*1000;
@@ -228,6 +228,35 @@ function stepFarmer(dt){
 
 /* ================= REGRAS ================= */
 var tool='enxada',seed='cenoura',FISHING=null;
+/* ================= HORTA VIVA: estrelas, mato, adubo, combo, colheita dourada e maestria ================= */
+var MLV=[10,40,120,300],MNOME=['Aprendiz','Bronze','Prata','Ouro','Diamante'],MCOR=['#d9c7a0','#d08a45','#c9d2da','#f6c445','#8fe6ff'],CMB={n:0,t:0};
+function mLv(k){var n=(S.mast&&S.mast[k])||0,l=0;while(l<MLV.length&&n>=MLV[l])l++;return l}
+function wStops(cr){return cr.t<=120?[0]:cr.t<=900?[0,.5]:[0,.35,.7]}
+function nextW(c){var s=wStops(CROPS[c.c]),f=c.g/(CROPS[c.c].t*1000);for(var i=0;i<s.length;i++)if(s[i]>f+1e-4)return s[i];return 1}
+function lateWin(cr){return Math.max(180000,cr.t*100)}
+function stars(c){return 1+(c.l?0:1)+(c.f?1:0)}
+function goldP(c){return .03+(stars(c)-1)*.02+mLv(c.c)*.015}
+function weedSp(){return SP.weed||(SP.weed=mk(16,16,function(x){var d='#2f5a1a',g='#6a9a2a',l='#b6d24e';rc(x,3,10,1,5,d);rc(x,2,8,1,3,g);rc(x,4,7,1,3,g);rc(x,1,7,1,1,l);rc(x,5,6,1,1,l);rc(x,12,11,1,4,d);rc(x,11,9,1,3,g);rc(x,13,8,1,3,g);rc(x,10,8,1,1,l);rc(x,14,7,1,1,l);rc(x,7,12,1,3,d);rc(x,6,11,1,2,g);rc(x,8,10,1,2,g);rc(x,8,9,1,1,'#e9d44a')}))}
+function adSp(){return SP.adubo||(SP.adubo=mk(16,16,function(x){rc(x,4,4,8,11,'#8a5a2b');rc(x,4,4,8,1,C.o);rc(x,4,14,8,1,C.o);rc(x,3,5,1,9,C.o);rc(x,12,5,1,9,C.o);rc(x,5,2,6,2,'#b07a44');rc(x,6,1,4,1,C.o);rc(x,6,3,4,1,'#6b4220');rc(x,6,8,4,4,'#5fa83a');rc(x,7,7,2,1,'#9ad860');rc(x,7,9,2,2,'#9ad860')}))}
+function adHud(){var e=$('fzAdN');if(e){var n=S.adubo||0;e.textContent=n;e.style.display=n?'':'none'}var m=$('fzCadN');if(m){var r=cadReady();m.textContent=r?'!':'';m.style.display=r?'':'none'}}
+function cadReady(){return false}
+function comboHit(wx,wy){var t=Date.now();CMB.n=t-CMB.t<3200?CMB.n+1:1;CMB.t=t;var el=$('fzCombo');
+ if(CMB.n>=2){beep(520+Math.min(CMB.n,18)*60,.07,'square',.045);if(el){el.innerHTML='Combo <b>x'+CMB.n+'</b>';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('on')},1600)}}
+ if(CMB.n%5===0){var b=CMB.n*2;S.coins+=b;setTimeout(function(){SFX.coin()},120);float(wx,wy-26,null,'+'+b+' moedas de combo!');if(CMB.n>(S.cmbBest||0))S.cmbBest=CMB.n}}
+function harvest(k,c,wx,wy){var cr=CROPS[c.c],s=stars(c),lv0=mLv(c.c),gold=!!c.au,q=s+(Math.random()<lv0*.1?1:0)+(gold?3:0),xp=cr.xp*(gold?2:1)+(s-1);
+ add(c.c,q);delete S.crops[k];S.till[k]=1;S.mast=S.mast||{};S.mast[c.c]=(S.mast[c.c]||0)+1;
+ SFX.harvest();gain(xp,gold?cr.p*2:0,wx,wy,ITEMS[c.c].ic);float(wx,wy-8,null,'+'+q+' '+cr.n+' '+'★★★'.slice(0,s));
+ if(gold){S.gold=S.gold||{};S.gold[c.c]=(S.gold[c.c]||0)+1;for(var i=0;i<14;i++)parts.push({x:wx,y:wy-6,vx:(Math.random()-.5)*90,vy:-Math.random()*90-20,c:i%2?'#ffd23a':'#fff6b0',a:1.1});[1046,1318,1568,2093].forEach(function(f,i){setTimeout(function(){beep(f,.1,'square',.045)},i*70)});toast('COLHEITA DOURADA! '+cr.n+' de ouro: +'+q+' e '+cr.p*2+' moedas.',3800)}
+ if(Math.random()<.12+lv0*.04){S.seeds[c.c]=(S.seeds[c.c]||0)+1;float(wx,wy-18,null,'+1 semente');renderSeeds()}
+ comboHit(wx,wy);
+ var lv1=mLv(c.c);if(lv1>lv0){var rw=Math.round(cr.p*4*lv1),ad=lv1*2;S.coins+=rw;S.adubo=(S.adubo||0)+ad;SFX.up();confetti();toast('Maestria '+MNOME[lv1]+' em '+cr.n+'! +'+rw+' moedas e +'+ad+' adubos. Agora cresce '+lv1*5+'% mais rápido e rende mais.',5200)}
+ if(s<3)tip('estrela','Cada colheita ganha estrelas: 1 de base, +1 se você regar logo que aparecer a gotinha e +1 se usar Adubo. Cada estrela é uma unidade a mais. E de vez em quando sai uma colheita DOURADA, que vale muito mais!',{el:'#fzCad'});
+ adHud();tutDone('colher');mprog('colher');save()}
+function renderCad(){var T=$('fzPTitle');T.textContent='Caderno da Horta';var gd=S.gold||{},tg=0,th=0;for(var g in gd)tg+=gd[g];for(var m in (S.mast||{}))th+=S.mast[m];
+ var h='<p class="fz-p">Cada colheita conta. Quanto mais você planta uma cultura, mais ela rende: sobe de medalha, cresce mais rápido, dá colheita extra e tem mais chance de sair <b>dourada</b>.</p><div class="fz-qrow"><span><b>★</b> base</span><span><b>★</b> regou na hora</span><span><b>★</b> adubou</span><span class="au"><b>✦</b> dourada: +3 e moedas</span></div><p class="fz-p small">Colheitas: <b>'+th+'</b> · Douradas: <b>'+tg+'</b> · Maior combo: <b>'+(S.cmbBest||0)+'</b> · Adubo: <b>'+(S.adubo||0)+'</b></p><ul class="fz-list">';
+ Object.keys(CROPS).forEach(function(k){var cr=CROPS[k];if(cr.lv>S.lv)return;var n=(S.mast&&S.mast[k])||0,l=mLv(k),nx=MLV[l],a=MLV[l-1]||0,pr=nx?Math.min(100,(n-a)/(nx-a)*100):100;
+  h+=line(ic('r_'+k),cr.n+' <i class="fz-med" style="background:'+MCOR[l]+'">'+MNOME[l]+'</i>',n+' colhidas'+(gd[k]?' · '+gd[k]+' douradas':'')+(nx?' · faltam '+(nx-n)+' para '+MNOME[l+1]:' · maestria máxima')+'<span class="fz-mbar"><i style="width:'+pr+'%"></i></span>','<em>'+(l?'+'+l*5+'% vel.<br>'+l*10+'% extra':'')+'</em>')});
+ h+='</ul>';$('fzBody').innerHTML=h;$('fzPCoins').textContent=S.coins}
 function cropAt(tx,ty){return S.crops[key(tx,ty)]}
 function cropState(c){var cr=CROPS[c.c],dur=cr.t*1000,f=c.g/dur;return{f:f,ready:f>=1,thirsty:!c.p&&f<1&&f>=c.w-0.0001}}
 function gain(xp,coins,wx,wy,icon){if(xp){S.xp+=xp;while(S.xp>=xpNeed(S.lv)){S.xp-=xpNeed(S.lv);S.lv++;levelUp()}}if(coins){S.coins+=coins}if(wx!==undefined)float(wx,wy,icon,(coins?'+'+coins:'')+(xp?'  +'+xp+'xp':''));hud()}
@@ -235,20 +264,26 @@ function act(tx,ty){
  var k=key(tx,ty),c=S.crops[k],wx=tx*TS+8,wy=ty*TS;
  if(c){var st=cropState(c);
   if(c.p){c.p=0;c.pt=0;SHOO.push({x:wx,y:wy,vx:(Math.random()<.5?-1:1)*70,vy:-60,t:2});SFX.harvest();gain(2,1,wx,wy);float(wx,wy-10,null,'Xô!');tutDone('praga');save();return}
-  if(st.ready){var q=Math.random()<.25?2:1;add(c.c,q);var cr=CROPS[c.c];delete S.crops[k];S.till[k]=1;SFX.harvest();gain(cr.xp,0,wx,wy,ITEMS[c.c].ic);float(wx,wy-8,null,'+'+q+' '+cr.n);tutDone('colher');mprog('colher');save();return}
-  if(tool==='regador'||st.thirsty){if(st.thirsty){if(!useEn(ECOST.regar,'regar'))return;c.w=1;c.wet=1;gain(1,0);F.anim={k:'fa',t:0,d:560};SFX.water();particles(wx,wy+6,C.waterL,6);tutDone('regar');mprog('regar');save()}else if(tool==='regador'){toast(CROPS[c.c].n+' já foi regada. Pronta em '+fmt((1-st.f)*CROPS[c.c].t)+'.')}return}
-  var left=Math.ceil((1-st.f)*CROPS[c.c].t);toast(CROPS[c.c].n+': pronto em '+fmt(left));return}
+  if(c.e){c.e=0;SFX.hoe();particles(wx,wy+6,'#4f8f2b',7);gain(1,0);if(Math.random()<.35){S.adubo=(S.adubo||0)+1;float(wx,wy-12,null,'Mato virou +1 adubo!');adHud()}else float(wx,wy-10,null,'Arrancou o mato!');save();return}
+  if(st.ready){harvest(k,c,wx,wy);return}
+  if(tool==='adubo'){if(c.f){toast(CROPS[c.c].n+' já foi adubada. Cada planta aceita um adubo.');return}if(!(S.adubo>0)){toast('Sem adubo. Arranque o mato da horta (às vezes vira adubo) ou compre na Loja, aba Sementes.',3600);openPanel('loja','sementes');return}S.adubo--;c.f=1;SFX.plant();particles(wx,wy+6,'#6b4220',8);float(wx,wy-10,null,'Adubada! +1 ★');adHud();save();return}
+  if(tool==='regador'||st.thirsty){if(st.thirsty){if(!useEn(ECOST.regar,'regar'))return;var late=c.l;c.w=nextW(c);c.d=0;c.wet=1;if(!late)float(wx,wy-12,null,'Na hora! ★');gain(1,0);F.anim={k:'fa',t:0,d:560};SFX.water();particles(wx,wy+6,C.waterL,6);tutDone('regar');mprog('regar');save()}else if(tool==='regador'){toast(CROPS[c.c].n+' já foi regada. Pronta em '+fmt((1-st.f)*CROPS[c.c].t)+'.')}return}
+  var left=Math.ceil((1-st.f)*CROPS[c.c].t),sc=stars(c);toast(CROPS[c.c].n+': pronto em '+fmt(left)+' · '+'★★★'.slice(0,sc)+'☆☆☆'.slice(0,3-sc)+(c.f?'':' (falta adubo)')+(c.l?' (regou tarde)':''),3000);return}
  if(!S.till[k]){if(tool==='enxada'){if(!useEn(ECOST.arar,'arar'))return;S.till[k]=1;F.anim={k:'fh',t:0,d:420};SFX.hoe();particles(wx,wy+10,C.soilD,5);tutDone('arar');save()}else toast('Use a enxada primeiro.');return}
  if(tool==='semente'||tool==='enxada'&&false){
   if(!(S.seeds[seed]>0)){toast('Sem sementes de '+CROPS[seed].n+'. Compre na Loja.');openPanel('loja','sementes');return}
-  S.seeds[seed]--;S.crops[k]={c:seed,g:0,w:S.rain>now()?1:0,p:0};gain(1,0);SFX.plant();tutDone('plantar');mprog('plantar');renderSeeds();save();return}
+  S.seeds[seed]--;S.crops[k]={c:seed,g:0,w:S.rain>now()?nextW({c:seed,g:0}):0,p:0};gain(1,0);SFX.plant();tutDone('plantar');mprog('plantar');renderSeeds();save();return}
  if(tool==='enxada')toast('Terra pronta. Escolha Sementes para plantar.');else if(tool==='regador')toast('Plante algo antes de regar.');
 }
 function fmt(s){s=Math.max(0,Math.round(s));if(s>=3600){var hh=Math.floor(s/3600),mm=Math.floor(s%3600/60);return hh+'h'+(mm?' '+mm+'min':'')}return s>=60?Math.floor(s/60)+'min '+(s%60?s%60+'s':''):s+'s'}
 function tickWorld(dt){
  var ms=dt*1000,t=now();
- for(var k in S.crops){var c=S.crops[k],dur=CROPS[c.c].t*1000;if(c.p)continue;if(S.rain>t&&c.w<1){c.w=1}
-  if(c.g<dur&&c.g/dur<c.w)c.g=Math.min(dur,c.g+ms,c.w*dur)}
+ for(var k in S.crops){var c=S.crops[k],cr0=CROPS[c.c],dur=cr0.t*1000;if(c.p)continue;if(S.rain>t&&c.w<1&&c.g/dur>=c.w-1e-4){c.w=nextW(c);c.d=0}
+  if(c.g<dur&&c.g/dur<c.w)c.g=Math.min(dur,c.g+ms*(c.e?.5:1)*(c.f?1.15:1)*(1+mLv(c.c)*.05),c.w*dur);
+  if(c.g<dur&&c.g/dur>=c.w-1e-4){c.d=(c.d||0)+ms;if(c.d>lateWin(cr0))c.l=1}
+  if(c.g>=dur&&c.au===undefined)c.au=Math.random()<goldP(c)?1:0}
+ if(!VISIT){if(!S.weedT)S.weedT=t+rnd(40,80)*1000;if(t>S.weedT){S.weedT=t+rnd(45,95)*1000;var kw=Object.keys(S.crops).filter(function(k){var c=S.crops[k];return!c.p&&!c.e&&c.g<CROPS[c.c].t*1000}),nw=Object.keys(S.crops).filter(function(k){return S.crops[k].e}).length;
+  if(kw.length&&nw<Math.max(1,Math.ceil(Object.keys(S.crops).length/5))){var kk2=kw[rnd(0,kw.length-1)];S.crops[kk2].e=1;tip('mato','Nasceu mato na sua horta! Planta com mato cresce na metade da velocidade. Toque nela para arrancar: às vezes o mato vira Adubo.',{crop:kk2,until:function(){return!S.crops[kk2]||!S.crops[kk2].e}})}}}
  for(var kb in S.crops){var cb=S.crops[kb];if(cb.p&&cb.pt&&t-cb.pt>35000){var nm=CROPS[cb.c].n;delete S.crops[kb];S.till[kb]=1;if(VISIT)continue;toast('O passarinho comeu sua plantação de '+nm.toLowerCase()+'!',3000);SFX.bad();tip('espantalho','Poxa, o passarinho comeu sua planta! Compre um Espantalho na Loja, aba Decoração (a partir de 50 moedas, já no nível 1). Coloque em qualquer lugar da fazenda e nenhum passarinho chega perto.',{el:'#fzShop'},['Ver espantalhos',function(){CATF='espantalho';openPanel('loja','deco')}])}}
  if(t>S.pestT){S.pestT=t+rnd(45,90)*1000;var scare=hasScare(),cat=Math.random()<petScares();
   var ks=Object.keys(S.crops).filter(function(k){return!S.crops[k].p});
@@ -329,7 +364,12 @@ function draw(dt){if(SCENE==='casa'){drawInside(dt);return}
   if(o.st&&o.st.n==='house'){var hr_=houseRect();if(hr_){X.drawImage(hr_.im,hr_.x,hr_.y);CLICK.push({r:{x:hr_.x,y:hr_.y,w:hr_.w,h:hr_.h},o:{st:'house'}});if(S.house&&S.house.up&&A.obra){var ob=A.obra;X.drawImage(ob,Math.round(hr_.x+hr_.w/2-ob.width/2),hr_.y+hr_.h-ob.height+4);var pr=1-houseUpLeft()/HL[S.house.up.lv-1].t;X.fillStyle='#3b2412';X.fillRect(hr_.x+hr_.w/2-20,hr_.y+hr_.h+6,40,4);X.fillStyle='#f6c445';X.fillRect(hr_.x+hr_.w/2-19,hr_.y+hr_.h+7,38*Math.max(0,Math.min(1,pr)),2)}}return}
   if(o.st){var s=o.st,im=aget(s.n);if(im&&s.sw){var bx_=s.x+im.width/2,by_=s.y+im.height,sh=Math.sin(t/900+s.x*.13+s.y*.07)*.12+Math.sin(t/430+s.x)*.04;X.save();X.setTransform(z,0,sh*z,z,Math.round((bx_-cam.x)*z),Math.round((by_-cam.y)*z));X.drawImage(im,-im.width/2,-im.height);X.restore();return}if(im){X.drawImage(im,s.x,s.y);if(s.c)CLICK.push({r:{x:s.x,y:s.y,w:s.w,h:s.h},o:{st:s.c}})}return}
   if(o.cr){var c=o.cr,st=cropState(c),wx=o.tx*TS+8,wy=o.ty*TS+16,stg=st.ready?5:st.f<.08?0:st.f<.25?1:st.f<.5?2:st.f<.75?3:4,im2=A['c_'+c.c+stg];
+   if(st.ready&&c.au){X.save();X.globalAlpha=.28+.18*Math.sin(t/180);X.fillStyle='#ffe066';X.fillRect(o.tx*TS+1,o.ty*TS-4,14,18);X.fillRect(o.tx*TS-1,o.ty*TS-1,18,12);X.restore()}
    if(im2)X.drawImage(im2,o.tx*TS,o.ty*TS-3);
+   if(st.ready&&c.au){X.save();X.globalCompositeOperation='lighter';X.globalAlpha=.22+.14*Math.sin(t/180);X.drawImage(im2||SP.spark,o.tx*TS,o.ty*TS-3);X.restore();var sp_=(t/260|0)%4;X.fillStyle='#fff6b0';[[2,-2],[13,1],[4,9],[12,-5]].forEach(function(q,i){if(i!==sp_){X.fillRect(o.tx*TS+q[0],o.ty*TS+q[1],1,3);X.fillRect(o.tx*TS+q[0]-1,o.ty*TS+q[1]+1,3,1)}})}
+   if(c.f&&!st.ready){X.fillStyle='#4a2c12';X.fillRect(o.tx*TS+3,o.ty*TS+13,1,1);X.fillRect(o.tx*TS+11,o.ty*TS+12,1,1);X.fillRect(o.tx*TS+7,o.ty*TS+14,1,1);X.fillStyle='#9ad860';X.fillRect(o.tx*TS+12,o.ty*TS+13,1,1)}
+   if(c.e){var ws=Math.sin(t/300+o.tx)*.08;X.save();X.setTransform(z,0,ws*z,z,Math.round((o.tx*TS+8-cam.x)*z),Math.round((o.ty*TS+16-cam.y)*z));X.drawImage(weedSp(),-8,-16);X.restore()}
+   if(st.ready&&!c.p){var ns=stars(c);for(var si=0;si<ns;si++){var sx=wx-ns*2.5+si*5+.5,sy=wy-3;X.fillStyle='#3b2412';X.fillRect(sx-1,sy-1,5,4);X.fillStyle=c.au?'#fff6b0':'#ffd23a';X.fillRect(sx,sy,3,2);X.fillRect(sx+1,sy-1,1,4)}}
    if(c.p){var pk=Math.floor(t/180)%3===0?2:0,ci=A.crow;if(ci){X.drawImage(ci,Math.round(wx-16),Math.round(wy-30+pk))}var left=Math.max(0,35000-(t-(c.pt||t)))/35000;X.fillStyle='#3b2412';X.fillRect(wx-7,wy-25,14,3);X.fillStyle='#e04a2a';X.fillRect(wx-6,wy-24,12*left,1);return}
    if(st.thirsty)bubble(wx,wy-14+Math.round(bob),'drop');else if(st.ready&&(t/400|0)%2)X.drawImage(SP.spark,wx+3,wy-18);
    else if(!st.ready){X.fillStyle='rgba(59,36,18,.75)';X.fillRect(wx-6,wy+1,12,2);X.fillStyle='#8fd14f';X.fillRect(wx-6,wy+1,Math.max(1,12*st.f),2);
@@ -562,11 +602,14 @@ addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;var 
 /* ================= HUD ================= */
 function hud(){if(MST.inf)S.coins=Math.max(S.coins,999999);var hrs=gHr();if($('fzClock'))$('fzClock').style.transform='rotate('+((hrs-12)/24*360)+'deg)';
  if($('fzSea')){var chuva=S.rain>now(),noite=hrs>=19||hrs<5.5,SN={primavera:'Primavera',verao:'Verão',outono:'Outono'}[ASEA];$('fzSea').innerHTML='<img src="'+(chuva?'/assets/img/fz/w_chuva.png':noite?'/assets/img/fz/w_lua.png':{primavera:'/assets/img/fz/s_primavera.png',verao:'/assets/img/fz/s_verao.png',outono:'/assets/img/fz/s_outono.png'}[ASEA])+'" alt="">'+(chuva?'Chuva':noite?'Noite':SN)}
- if($('fzLvBar'))$('fzLvBar').style.width=Math.min(100,S.xp/xpNeed(S.lv)*100)+'%';if($('fzMisN')){var mb=msBadge();$('fzMisN').textContent=mb;$('fzMisN').style.display=mb?'':'none'}$('fzLv').textContent=S.lv;enHud();$('fzXp').style.height=Math.min(96,S.xp/xpNeed(S.lv)*96)+'px';$('fzXpT').textContent=S.xp+'/'+xpNeed(S.lv);$('fzCoins').textContent=MST.inf?'∞':S.coins.toLocaleString('pt-BR');acctUI();tipCheck();
+ if($('fzLvBar'))$('fzLvBar').style.width=Math.min(100,S.xp/xpNeed(S.lv)*100)+'%';if($('fzMisN')){var mb=msBadge();$('fzMisN').textContent=mb;$('fzMisN').style.display=mb?'':'none'}$('fzLv').textContent=S.lv;enHud();adHud();$('fzXp').style.height=Math.min(96,S.xp/xpNeed(S.lv)*96)+'px';$('fzXpT').textContent=S.xp+'/'+xpNeed(S.lv);$('fzCoins').textContent=MST.inf?'∞':S.coins.toLocaleString('pt-BR');acctUI();tipCheck();
  var n=Object.keys(S.inv).reduce(function(a,k){return a+S.inv[k]},0);$('fzInvN').textContent=n;$('fzInvN').style.display=n?'':'none';$('fzSnd').setAttribute('aria-pressed',S.sound);
  var ready=S.orders.filter(function(o){return canFill(o)}).length;$('fzOrdN').textContent=ready;$('fzOrdN').style.display=ready?'':'none';
  $('fzGame').disabled=S.lv<2;tutUI()}
 function setTool(t){tool=t;if(t==='vara'&&AUTH)tip('pesca2','Agora toque na água, perto da margem do lago ou do rio. O fazendeiro joga a linha e espera. Quando aparecer "Fisgou!", toque rápido na tela para puxar o peixe.',{w:[(POND.x+2)*TS,(POND.y+1)*TS]});document.querySelectorAll('.fz-tool').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t)});renderSeeds()}
+(function(){var tb=document.querySelector('.fz-tools');if(tb&&!tb.querySelector('[data-t=adubo]')){var b=document.createElement('button');b.className='fz-tool';b.dataset.t='adubo';b.setAttribute('aria-pressed','false');b.title='Adubo: +1 estrela e cresce 15% mais rápido';b.innerHTML='<img src="'+adSp().toDataURL()+'" alt=""><span>Adubo</span><b class="fz-adn" id="fzAdN" style="display:none">0</b>';tb.insertBefore(b,tb.querySelector('[data-t=vara]'))}
+ var mn=document.querySelector('.fz-menu');if(mn&&!$('fzCad')){var m=document.createElement('button');m.className='fz-mb';m.id='fzCad';m.title='Caderno da Horta: medalhas, estrelas e colheitas douradas';m.innerHTML='<img src="/assets/img/fz/m_seed.png" alt=""><span>Horta</span><em id="fzCadN" style="display:none"></em>';mn.insertBefore(m,$('fzGame'));m.onclick=function(){openPanel('caderno')}}
+ if(!$('fzCombo')){var cb=document.createElement('div');cb.id='fzCombo';cb.className='fz-combo';cb.setAttribute('aria-live','polite');root.appendChild(cb)}})();
 document.querySelectorAll('.fz-tool').forEach(function(b){b.onclick=function(){setTool(b.dataset.t)}});
 function renderSeeds(){var h='',shown=0;Object.keys(CROPS).forEach(function(k){var cr=CROPS[k],lock=cr.lv>S.lv;if(lock&&cr.lv>S.lv+1)return;h+='<button class="fz-sd" data-k="'+k+'" aria-pressed="'+(tool==='semente'&&seed===k)+'" '+(lock?'disabled':'')+'><img src="'+ic('r_'+k)+'" alt=""><span>'+cr.n+'</span><b>'+(lock?'Nív. '+cr.lv:(S.seeds[k]||0))+'</b></button>'});
  var el=$('fzSeedBar');el.innerHTML=h;el.querySelectorAll('.fz-sd').forEach(function(b){b.onclick=function(){seed=b.dataset.k;setTool('semente');if(!(S.seeds[seed]>0)){openPanel('loja','sementes')}}})}
@@ -587,7 +630,7 @@ function closePanel(){panel=null;$('fzPanel').classList.remove('on');hud()}
 $('fzClose').onclick=closePanel;$('fzPanel').addEventListener('click',function(e){if(e.target.id==='fzPanel')closePanel()});
 function canFill(o){for(var k in o.it)if((S.inv[k]||0)<o.it[k])return false;return true}
 function line(icon,title,small,right){return '<li><img src="'+icon+'" alt=""><span><b>'+title+'</b>'+(small?'<small>'+small+'</small>':'')+'</span>'+right+'</li>'}
-function renderPanel(){if(panel==='conta'||panel==='master'){renderExtra();return}if(panel==='visitar'){renderVisitPanel();return}if(panel==='decos'||panel==='petnew'||panel==='pet'||panel==='pen'||panel==='anim'||panel==='casa'||panel==='petfur'){renderMore();return}var h='',T=$('fzPTitle');
+function renderPanel(){if(panel==='caderno'){renderCad();return}if(panel==='conta'||panel==='master'){renderExtra();return}if(panel==='visitar'){renderVisitPanel();return}if(panel==='decos'||panel==='petnew'||panel==='pet'||panel==='pen'||panel==='anim'||panel==='casa'||panel==='petfur'){renderMore();return}var h='',T=$('fzPTitle');
  if(panel==='pedidos'){T.textContent='Pedidos das lojas';fillOrders();
   h='<p class="fz-p">As lojas da rede estão pedindo produtos fresquinhos. Pedidos pagam bem mais que a venda comum.</p><ul class="fz-ord">';
   S.orders.forEach(function(o,i){var ok=canFill(o),its='';for(var k in o.it){var have=S.inv[k]||0;its+='<span class="fz-need'+(have>=o.it[k]?' ok':'')+'"><img src="'+ic(k)+'" alt="">'+Math.min(have,o.it[k])+'/'+o.it[k]+'</span>'}
@@ -597,6 +640,7 @@ function renderPanel(){if(panel==='conta'||panel==='master'){renderExtra();retur
   if(!ks.length)h='<p class="fz-empty">Seu armazém está vazio. Colha, colete ovos e frutas!</p>';else{h='<ul class="fz-list">';ks.forEach(function(k){tot+=S.inv[k]*ITEMS[k].p;h+=line(ic(k),ITEMS[k].n+' ×'+S.inv[k],ITEMS[k].p+' moedas cada'+(EAT[k]?' · comer dá +'+EAT[k]+' de energia':''),'<span class="fz-bb">'+(EAT[k]?'<button class="fz-btn sm ghost" data-a="eat" data-k="'+k+'">Comer</button>':'')+'<button class="fz-btn sm" data-a="sell1" data-k="'+k+'">Vender 1</button></span>')});h+='</ul><button class="fz-btn wide" data-a="sellall">Vender tudo por '+tot+' moedas</button><p class="fz-p small">Dica: guarde produtos para os pedidos das lojas, que pagam 50% a mais.</p>'}}
  else if(panel==='loja'){T.textContent='Loja da fazenda';var tabs=[['sementes','Sementes'],['deco','Decoração'],['animais','Animais'],['pets','Pets'],['arvores','Árvores'],['maquinas','Máquinas'],['visual','Visual'],['horta','Horta']];sub=sub||'sementes';
   h='<div class="fz-tabs">'+tabs.map(function(t){return'<button class="fz-tab" data-a="tab" data-t="'+t[0]+'" aria-selected="'+(sub===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><ul class="fz-list">';
+  if(sub==='sementes')h+=line(adSp().toDataURL(),'Adubo · tem '+(S.adubo||0),'+1 estrela na colheita e a planta cresce 15% mais rápido. Use com a ferramenta Adubo.','<span class="fz-bb"><button class="fz-btn sm" data-a="adubo" data-q="1" '+(S.coins<ADC?'disabled':'')+'>+1 · '+ADC+'</button><button class="fz-btn sm" data-a="adubo" data-q="10" '+(S.coins<ADC*9?'disabled':'')+'>+10 · '+ADC*9+'</button></span>');
   if(sub==='sementes')Object.keys(CROPS).forEach(function(k){var c=CROPS[k],l=c.lv>S.lv;h+=line(ic('r_'+k),c.n+(S.seeds[k]?' · tem '+S.seeds[k]:''),l?'Libera no nível '+c.lv:'Cresce em '+fmt(c.t)+' · vende a '+c.p,l?'<em>Nível '+c.lv+'</em>':'<span class="fz-bb"><button class="fz-btn sm" data-a="seed" data-k="'+k+'" data-q="1" '+(S.coins<c.seed?'disabled':'')+'>+1 · '+c.seed+'</button><button class="fz-btn sm" data-a="seed" data-k="'+k+'" data-q="5" '+(S.coins<c.seed*5?'disabled':'')+'>+5 · '+c.seed*5+'</button></span>')});
   if(sub==='visual'){h+='<li><img src="'+avIcon(S.av||avDefault(),S.skin||'')+'" alt=""><span><b>Seu fazendeiro</b><small>Mude pele, cabelo, olhos e roupa quando quiser</small></span><button class="fz-btn sm" data-a="avedit">Editar visual</button></li>';HATS.forEach(function(k){if(!k.p)return;var has=S.skins.indexOf(k.p)>=0,on=(S.skin||'')===k.p,l=k.lv>S.lv;h+=line(avIcon(S.av||avDefault(),k.p),k.n,has?(on?'Usando agora':'Seu'):l?'Libera no nível '+k.lv:'Chapéu para o seu fazendeiro',on?'<em>Usando</em>':has?'<button class="fz-btn sm" data-a="useskin" data-k="'+k.p+'">Usar</button>':l?'<em>Nível '+k.lv+'</em>':'<button class="fz-btn sm" data-a="buyskin" data-k="'+k.p+'" '+(S.coins<k.c?'disabled':'')+'>'+k.c+' moedas</button>')})}
   if(sub==='animais')Object.keys(ANIMALS).forEach(function(k){var a=ANIMALS[k],n=S.animals.filter(function(x){return x.k===k}).length,l=a.lv>S.lv,ps=penState(k);h+=line(animIcon(k,0),a.n+(ps==='ok'?' ('+n+'/'+penMax(k)+')':''),l?'Libera no nível '+a.lv:ps==='ok'?'Dá '+ITEMS[a.out].n.toLowerCase()+' a cada '+fmt(a.t)+' · ração '+a.feed:ps==='obra'?PENS[k].n+' em obra':'Precisa do '+PENS[k].n.toLowerCase()+' ('+PENC[k].c+' moedas)',l?'<em>Nível '+a.lv+'</em>':ps!=='ok'?'<button class="fz-btn sm ghost" data-a="animal" data-k="'+k+'">Ver cercado</button>':n>=penMax(k)?'<em>Cheio</em>':'<button class="fz-btn sm" data-a="animal" data-k="'+k+'" '+(S.coins<a.c?'disabled':'')+'>'+a.c+' moedas</button>')});
@@ -627,7 +671,9 @@ function renderPanel(){if(panel==='conta'||panel==='master'){renderExtra();retur
  if(panel==='cupons'&&$('fzBody').querySelector('[data-qr]'))qrLib(function(){$('fzBody').querySelectorAll('[data-qr]').forEach(function(q){q.innerHTML=qrSVG(q.dataset.qr)})});
  $('fzBody').querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){doAction(b.dataset)}})}
 function freeSpot(k){if(k&&ANIMALS[k]&&ANIMALS[k].agua){var P=POND;return{x:(P.x+.8+Math.random()*(P.w-1.6))*TS,y:(P.y+.8+Math.random()*(P.h-2))*TS}}return{x:(PASTURE.x+1+Math.random()*(PASTURE.w-2))*TS,y:(PASTURE.y+1+Math.random()*(PASTURE.h-1.5))*TS}}
+var ADC=8;
 function doAction(d){var a=d.a;
+ if(a==='adubo'){var aq=+d.q,ac=aq>=10?ADC*9:ADC*aq;if(S.coins>=ac){S.coins-=ac;S.adubo=(S.adubo||0)+aq;SFX.coin();toast('+'+aq+' adubo. Pegue a ferramenta Adubo e toque nas plantas.');save();renderPanel();hud()}return}
  if(a==='daily'){dailyClaim();return}
  if(a==='opendaily'){openPanel('diario');return}
  if(a==='opencup'){couponRetry();openPanel('cupons');return}
@@ -1192,7 +1238,17 @@ function boot(st){var had=!!st;if(SCENE==='casa')exitHouse();S=st||fresh();S.til
  if(!had){avEditor(true)}else musStart()}
 $('fzGoField').onclick=function(){var z=fieldSize();centerOn((FIELD.x+z[0]/2)*TS,(FIELD.y+z[1]/2)*TS)};$('fzMis').onclick=function(){msCheck();openPanel('missoes')};
 $('fzStart').onclick=function(){$('fzIntro').classList.remove('on');beep(660,.05);musStart();S.coach=S.coach||0;coachPan=-1};
-$('fzAcct').onclick=function(){openPanel('conta')};$('fzEn').onclick=function(){var v=Math.floor(enNow()),M=enMax();toast(v>=M?'Energia cheia! Arar, regar, pescar e cortar usam energia.':'Energia '+v+'/'+M+'. Fica cheia em '+fmt(enLeft())+'. Comer algo do Armazém também recarrega.',4000)};var FSE=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;if(!FSE)$('fzFull').style.display='none';$('fzFull').onclick=function(){var d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{(root.requestFullscreen||root.webkitRequestFullscreen).call(root)}};['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){document.addEventListener(ev,function(){setTimeout(function(){resize();clampCam()},80)})});$('fzDecor').onclick=function(){toggleDecor()};$('fzVis').onclick=function(){if(VISIT)endVisit();openPanel('visitar')};$('fzMaster').onclick=function(){openPanel('master')};
+$('fzAcct').onclick=function(){openPanel('conta')};$('fzEn').onclick=function(){var v=Math.floor(enNow()),M=enMax();toast(v>=M?'Energia cheia! Arar, regar, pescar e cortar usam energia.':'Energia '+v+'/'+M+'. Fica cheia em '+fmt(enLeft())+'. Comer algo do Armazém também recarrega.',4000)};var FSE=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;var IMM=false,FSTRY=false,COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function fsOn(){var d=document;return!!(d.fullscreenElement||d.webkitFullscreenElement)}
+function fsReq(){if(!FSE||fsOn())return;FSTRY=true;try{var de=document.documentElement,p=(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}catch(e){}}
+function immSet(on,real){IMM=on;document.documentElement.classList.toggle('fz-imm',on);try{localStorage.setItem('fz-imm',on?'1':'0')}catch(e){}
+ if(on&&real)fsReq();if(!on&&fsOn()){var d=document;(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
+ var b=$('fzFull');b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Sair da tela cheia':'Tela cheia');b.title=on?'Sair da tela cheia':'Tela cheia';
+ [60,350,900].forEach(function(ms){setTimeout(function(){resize();clampCam()},ms)});
+ if(on&&IOS&&!navigator.standalone){var tk='fz-iostip';if(!lsGet(tk)){lsSet(tk,'1');setTimeout(function(){toast('Dica: no iPhone, toque em Compartilhar e depois em "Adicionar à Tela de Início". O jogo abre sem a barra do Safari, em tela cheia de verdade.',7000)},2500)}}}
+$('fzFull').onclick=function(){immSet(!IMM,true)};
+root.addEventListener('pointerup',function(){if(IMM&&COARSE&&!FSTRY)fsReq()});
+if(COARSE&&lsGet('fz-imm')!=='0')immSet(true,false);['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){document.addEventListener(ev,function(){setTimeout(function(){resize();clampCam()},80)})});$('fzDecor').onclick=function(){toggleDecor()};$('fzVis').onclick=function(){if(VISIT)endVisit();openPanel('visitar')};$('fzMaster').onclick=function(){openPanel('master')};
 authInit();
 requestAnimationFrame(loop);
 })();
