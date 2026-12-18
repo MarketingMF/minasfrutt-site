@@ -1249,6 +1249,12 @@ function immSet(on,real){IMM=on;document.documentElement.classList.toggle('fz-im
 $('fzFull').onclick=function(){immSet(!IMM,true)};
 root.addEventListener('pointerup',function(){if(IMM&&COARSE&&!FSTRY)fsReq()});
 if(COARSE&&lsGet('fz-imm')!=='0')immSet(true,false);['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){document.addEventListener(ev,function(){setTimeout(function(){resize();clampCam()},80)})});$('fzDecor').onclick=function(){toggleDecor()};$('fzVis').onclick=function(){if(VISIT)endVisit();openPanel('visitar')};$('fzMaster').onclick=function(){openPanel('master')};
+/* tela de abertura com o ícone do jogo: carrega e depois mostra "Jogar" (o toque também libera a tela cheia no Android) */
+(function(){var sp=$('fzSplash');if(!sp)return;var t0=Date.now();
+ function ready(){var g=$('fzSpGo'),b=$('fzSpBar');if(b)b.style.display='none';if(g){g.hidden=false;g.focus&&g.focus()}}
+ function off(){if(IMM&&COARSE)fsReq();sp.classList.add('off');setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},700);[80,500].forEach(function(ms){setTimeout(function(){resize();clampCam()},ms)})}
+ $('fzSpGo').onclick=off;
+ var iv=setInterval(function(){var el=Date.now()-t0;if((AOK&&el>900)||el>8000){clearInterval(iv);ready()}},150)})();
 authInit();
 requestAnimationFrame(loop);
 })();
