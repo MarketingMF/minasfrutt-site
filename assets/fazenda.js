@@ -906,8 +906,8 @@ function miniStep(dt){MX.fillStyle='#bfe6f7';MX.fillRect(0,0,160,200);MX.fillSty
 /* ================= LOOP ================= */
 function wander(dt){var t=now();S.animals.forEach(function(a){if(!a.tx||Math.random()<dt*.15){var sp=freeSpot(a.k);a.tx=sp.x;a.ty=sp.y}var dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),sp2=(a.k==='galinha'||a.k==='pato'?12:7)*dt;a.mv=d>1;if(d>1){a.x+=dx/d*Math.min(sp2,d);a.y+=dy/d*Math.min(sp2,d);a.fl=dx>0}})}
 var last=performance.now(),saveT=0;
-var LERR=0,GVIS=true,IDLE_T=0,PEMA=6,PSLOW=0,PFAST=0,QDPR=2,FCAM={x:0,y:0};
-try{new IntersectionObserver(function(e){GVIS=e[0].isIntersecting}).observe(cv)}catch(e){}
+var LERR=0,GVIS=true,IDLE_T=0,PEMA=6,PSLOW=0,PFAST=0,QDPR=(function(){try{return matchMedia('(pointer:coarse)').matches?1:2}catch(e){return 2}})(),FCAM={x:0,y:0};
+try{new IntersectionObserver(function(e){GVIS=e[0].isIntersecting}).observe(cv)}catch(e){}resize();
 function fpsAlvo(){if(FISHING||$('fzMini').classList.contains('on')||viagemOn())return 60;if(!GVIS)return 2;var ov_=!!root.querySelector('.fz-ov.on');if(ov_!==root.classList.contains('fz-ovon'))root.classList.toggle('fz-ovon',ov_);if(ov_)return 8;var ativo=F.q.length||F.t||F.moving||drag||pinch||Math.abs(cam.x-FCAM.x)+Math.abs(cam.y-FCAM.y)>.3;FCAM.x=cam.x;FCAM.y=cam.y;if(ativo){IDLE_T=0;return 60}return IDLE_T>3?30:60}
 var FTGT=60;function loop(t){requestAnimationFrame(loop);if(FTGT<60&&t-last<1000/FTGT-4)return;try{var dt=Math.min(.1,(t-last)/1000);last=t;IDLE_T+=dt;var p0_=performance.now();
  if(!document.hidden){tickWorld(dt);stepFarmer(dt);camFollow(dt);wander(dt);petStep(dt,now());pestStep(dt);npcStep(dt);ambStep(dt,now());vidaStep(dt,now());mataStep(dt);nadoStep(dt);dormeStep(dt);if(FISHING)fishStep(dt);drawShk(dt);viagemDraw(dt);if(S.coach!==99)coachUI();tipUI();hudT+=dt;if(hudT>2){hudT=0;obrasTick();hud();montBtn();semBUpd()}if($('fzMini').classList.contains('on'))miniStep(dt);saveT+=dt;if(saveT>8){saveT=0;save()}}
