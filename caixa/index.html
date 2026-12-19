@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="pt-BR"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com https://*.googleusercontent.com; frame-src https://maps.google.com https://www.google.com https://www.google.com.br; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.style.display="none"}}</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Caixa · Fazendinha</title><meta name="description" content="Uso interno das lojas."><link rel="canonical" href="https://minasfrutt.com.br/caixa/">
 <meta name="theme-color" content="#2d332a"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#8cc63f">
 <meta property="og:title" content="Caixa · Fazendinha"><meta property="og:description" content="Uso interno das lojas."><meta property="og:image" content="https://minasfrutt.com.br/assets/img/carinho-cor.png">
@@ -19,7 +19,7 @@
 <button class="cx-sair" id="cxSair">Sair</button></div>
 <p class="cx-msg" id="cxCfg" hidden>O servidor ainda não foi configurado. Cole a URL da planilha em /assets/fz-config.js.</p>
 </div></main>
-<script src="/assets/fz-config.js"></script><script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="/assets/fz-config.js"></script><script src="/assets/qrcode.js"></script>
 <script>
 (function(){var API=(window.FZ_CONFIG||{}).api,$=function(i){return document.getElementById(i)};if(!API)$('cxCfg').hidden=false;
 var pin=sessionStorage.getItem('cx-pin')||'';try{var lj=localStorage.getItem('cx-loja');if(lj)$('cxLoja').value=lj}catch(e){}

@@ -10,7 +10,7 @@ var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){retu
 var brl=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var st={loja:null,cart:{},cat:'Todas',q:''},P=[],PI={},nBusca=0,tBusca=0;var EV=function(){if(window.MF_EV)MF_EV.apply(null,arguments)};
-try{var sv=JSON.parse(localStorage.getItem(K)||'{}');st.loja=sv.loja||null;st.cart=sv.cart||{};st.form=sv.form||{}}catch(e){st.form={}}
+try{var sv=JSON.parse(localStorage.getItem(K)||'{}');st.loja=sv.loja||null;st.cart=sv.cart||{};st.form=sv.form||{};Object.keys(st.cart).forEach(function(k){var q=+st.cart[k];if(!(q>0)||q>999)delete st.cart[k];else st.cart[k]=q})}catch(e){st.form={};st.cart={}}
 function save(){try{localStorage.setItem(K,JSON.stringify({loja:st.loja,cart:st.cart,form:st.form}))}catch(e){}}
 function loja(){for(var i=0;i<LOJAS.length;i++)if(LOJAS[i].slug===st.loja)return LOJAS[i];return null}
 
@@ -78,6 +78,7 @@ function pedido(e){e.preventDefault();var l=loja();if(!l||!l.whatsapp){abreLoja(
  L.push('*Novo pedido pelo site*','Loja: '+l.nome,'');
  L.push('*Itens*');ids.forEach(function(id){var p=PI[id],q=st.cart[id];L.push('• '+qtxt(p,q)+' — '+p.n+' ('+brl(p.p)+'/'+p.u+') = '+brl(p.p*q))});
  L.push('','*Subtotal:* '+brl(t.s));if(ids.some(function(id){return PI[id].u==='kg'}))L.push('_Itens por peso: valor final conforme a pesagem._');
+L.push('_Preços e itens conferidos pela loja antes de confirmar o pedido._');
  L.push('','*Cliente:* '+val('nome'),'*WhatsApp:* '+val('fone'));
  if(val('receber')==='Entrega'){L.push('*Receber:* Entrega','*Endereço:* '+val('rua')+', '+val('num')+(val('comp')?' — '+val('comp'):'')+' — '+val('bairro'));if(val('ref'))L.push('*Referência:* '+val('ref'))}else L.push('*Receber:* Retirada na loja');
  var pg=val('pagamento');L.push('*Pagamento:* '+pg+(pg==='Dinheiro'&&val('troco')?' (troco para R$ '+val('troco')+')':''));
