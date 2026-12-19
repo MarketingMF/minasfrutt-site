@@ -764,7 +764,9 @@ function setTool(t){tool=t;if(t==='vara'&&AUTH)tip('pesca2','Toque na água pert
 document.querySelectorAll('.fz-tool').forEach(function(b){b.onclick=function(){setTool(b.dataset.t)}});
 function renderSeeds(){var h='',shown=0;Object.keys(CROPS).forEach(function(k){var cr=CROPS[k],lock=cr.lv>S.lv;if(lock&&cr.lv>S.lv+1)return;h+='<button class="fz-sd" data-k="'+k+'" aria-pressed="'+(tool==='semente'&&seed===k)+'" '+(lock?'disabled':'')+'><img src="'+ic('r_'+k)+'" alt=""><span>'+cr.n+'</span><b>'+(lock?'Nív. '+cr.lv:(S.seeds[k]||0))+'</b></button>'});
  var el=$('fzSeedBar');el.innerHTML=h;el.querySelectorAll('.fz-sd').forEach(function(b){b.onclick=function(){seed=b.dataset.k;setTool('semente');if(!(S.seeds[seed]>0)){semSemente(seed)}}})}
-var tm;function toast(t,ms){var el=$('fzToast');el.textContent=t;el.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){el.classList.remove('on')},ms||2600)}
+var tm;var TQ=[],TCUR=null;function toast(t,ms){if(!t)return;if(TCUR&&TCUR.t===t)return;for(var i=0;i<TQ.length;i++)if(TQ[i].t===t)return;TQ.push({t:t,ms:ms||2600});if(TQ.length>4)TQ.splice(0,TQ.length-4);if(!TCUR)toastNext();else{var vis=Date.now()-TCUR.at;clearTimeout(tm);tm=setTimeout(toastFim,Math.max(0,1200-vis))}}
+function toastFim(){var el=$('fzToast');el.classList.remove('on');TCUR=null;clearTimeout(tm);tm=setTimeout(toastNext,220)}
+function toastNext(){var n=TQ.shift();if(!n){TCUR=null;return}var el=$('fzToast');TCUR={t:n.t,at:Date.now()};el.textContent=n.t;el.classList.add('on');clearTimeout(tm);tm=setTimeout(toastFim,TQ.length?Math.min(n.ms,Math.max(1800,n.t.length*35)):n.ms)}
 $('fzSnd').onclick=function(){S.sound=!S.sound;if(S.sound)musStart();else musStop();hud();save()};
 var SEAN={primavera:'Primavera',verao:'Verão',outono:'Outono'};$('fzSeason').onclick=function(){var o=['primavera','verao','outono'];setSeason(o[(o.indexOf(ASEA)+1)%3]);hud()};
 $('fzOrders').onclick=function(){openPanel('pedidos')};$('fzShop').onclick=function(){openPanel('loja')};$('fzInv').onclick=function(){openPanel('armazem')};$('fzGame').onclick=function(){openMini()};$('fzHelp').onclick=function(){openPanel('guia')};
@@ -1394,7 +1396,7 @@ function tipTarget(g){var R=root.getBoundingClientRect();
  return{x:(wx-cam.x)*cam.z,y:(wy-cam.y)*cam.z,wx:wx,wy:wy}}
 function tipUI(){var c=$('fzTip');
  if(!AUTH||VISIT||MODE||coachOn()||ovOn()||$('fzIntro').classList.contains('on')||$('fzAuth').classList.contains('on')||$('fzPanel').classList.contains('on')||$('fzLevel').classList.contains('on')){if(c){c.style.display='none';c._k=null}return}
- if(!TIPC){if(Date.now()<(window.__tipNext||0)){if(c)c.style.display='none';return}TIPC=TIPQ.shift()||null;if(!TIPC){if(c)c.style.display='none';return}}
+ if(!TIPC){if(TCUR||Date.now()<(window.__tipNext||0)){if(c)c.style.display='none';return}TIPC=TIPQ.shift()||null;if(!TIPC){if(c)c.style.display='none';return}}
  if(TIPC.tg.until&&TIPC.tg.until()){tipEnd();return}if(SCENE==='casa'&&!TIPC.tg.el&&(TIPC.tg.w||TIPC.tg.crop||TIPC.tg.an)){c=$('fzTip');if(c)c.style.display='none';return}
  c=tipEl();var tg=tipTarget(TIPC.tg);if(!tg){c.style.display='none';return}
  c.style.display='block';c.querySelector('p').textContent=TIPC.t;var go=c.querySelector('[data-c=go]');go.style.display=TIPC.btn?'':'none';if(TIPC.btn)go.textContent=TIPC.btn[0];readLock(c,'t'+TIPC.id,TIPC.t,!TIPC.tg.until);
@@ -1588,7 +1590,7 @@ DADOS.festas=[
 ];
 function festaHoje(){var d=new Date(),md=('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),L=DADOS.festas;
  for(var i=0;i<L.length;i++){var f=L[i];if(f.de<=f.ate?(md>=f.de&&md<=f.ate):(md>=f.de||md<=f.ate))return f}return null}
-function festaAviso(){var f=festaHoje();if(!f||S.festaAv===today()||!(S.lv>=2||S.tut>=3))return;S.festaAv=today();setTimeout(function(){toast('🎉 '+f.n+'! Os pedidos das lojas pagam '+Math.round(f.ped*100)+'% a mais. Passe na barraca da festa, perto da Dona Cida, para pegar sua prenda.',6000)},2500)}
+function festaAviso(){var f=festaHoje();if(!f||S.festaAv===today()||S.lv<2||(S.tut||0)<6)return;S.festaAv=today();setTimeout(function(){toast('🎉 '+f.n+'! Os pedidos das lojas pagam '+Math.round(f.ped*100)+'% a mais. Passe na barraca da festa, perto da Dona Cida, para pegar sua prenda.',6000)},2500)}
 var BARRACA={x:888,y:118,w:50,h:40};
 function festaHit(w){if(!festaHoje()||VISIT)return false;var b=BARRACA;return w.x>=b.x-b.w/2&&w.x<b.x+b.w/2&&w.y>=b.y-b.h&&w.y<b.y+4}
 function festaAbrir(){var f=festaHoje();if(!f)return;var o=$('fzFesta');
@@ -2175,9 +2177,9 @@ function lojaVila(){
  +'<li><img src="'+ic('t_pick')+'" alt=""><span><b>Ferramentas: Ferraria do Gabriel</b><small>Melhorias de enxada e regador, aspersor, automações, espada e lanterna. Das 8h às 17h.</small></span></li>'
  +'<li><span><b>Como chegar</b><small>Pegue o ônibus da Viação Minas Frutt na estação, no fim da estrada de cima. A ida custa 10 moedas e a volta é grátis.</small></span><button class="fz-btn sm" data-a="guiaest">Mostrar a estação</button></li>'}
 function guiaEstacao(){closePanel();closeDlg&&closeDlg();if(SCENE!=='fora'){toast('A estação fica na fazenda, no fim da estrada de cima.');return}centerOn(EST_W[0],EST_W[1]);float(EST_W[0],EST_W[1]-30,null,'Estação: ônibus para a vila');enqueue(66,12,estacao,8,8)}
-function semSemente(k){var tem=Object.keys(S.seeds).some(function(q){return S.seeds[q]>0});
+var SEMDLG=0;function semSemente(k){if(SEMDLG&&Date.now()-SEMDLG<600000){var tem2=Object.keys(S.seeds).some(function(q){return S.seeds[q]>0});toast(tem2?'Sem sementes de '+CROPS[k].n.toLowerCase()+'. Escolha outra no botão Sementes.':'Sem sementes. Compre na vila: o ônibus sai da estação.',2800);return}var tem=Object.keys(S.seeds).some(function(q){return S.seeds[q]>0});
  if(tem){toast('Sem sementes de '+CROPS[k].n.toLowerCase()+'. Escolha outra ou compre mais na vila.',3200);return}
- dlg('izador','Acabaram as sementes','Sementes, só na vila! O Hortifruti abre das 6h ao meio-dia e o Mercadinho 24h fica aberto dia e noite. O ônibus sai da estação, no fim da estrada de cima.',[['Mostrar a estação',guiaEstacao],['Depois',null]])}
+ SEMDLG=Date.now();dlg('izador','Acabaram as sementes','Sementes, só na vila! O Hortifruti abre das 6h ao meio-dia e o Mercadinho 24h fica aberto dia e noite. O ônibus sai da estação, no fim da estrada de cima.',[['Mostrar a estação',guiaEstacao],['Depois',null]])}
 var _vaG=vidaAct;vidaAct=function(d){
  if(d.a==='fseed'){var c=CROPS[d.k],q=+d.q,pr=Math.ceil(c.seed*1.5)*q;if(S.coins<pr){toast('Faltam moedas.');return true}S.coins-=pr;S.seeds[d.k]=(S.seeds[d.k]||0)+q;seed=d.k;SFX.coin();tutDone('compra');renderSeeds();save();hud();renderPanel();return true}
  if(d.a==='guiaest'){guiaEstacao();return true}
@@ -2202,7 +2204,7 @@ var _tcG=tipCheck;tipCheck=function(){_tcG();if(!AUTH||VISIT||coachOn())return;v
  if(!T.fogao0&&S.mach&&S.mach.some(function(m){return m.k==='fogao'}))tip('fogao0','Fogão pronto! Toque nele para cozinhar. Ingredientes vêm da horta e da Mercearia do Hortifruti. Pratos dão energia e efeitos, e a Cozinha ABC paga 30% a mais por eles.',{});
  if(!T.monta0&&S.mont&&(S.mont.cavalo||S.mont.bici))tip('monta0','Use este botão para montar e desmontar.',{el:'#fzMontB'});
  if(!T.cama0&&SCENE==='casa')tip('cama0','Toque na cama para deitar. A energia volta devagar. Toque na tela para levantar.',{});
- if(!T.guia0&&S.tut>=3&&!coachOn())tip('guia0','Esqueceu como algo funciona? O Guia do jogo explica tudo.',{el:'#fzHelp'})};
+ if(!T.guia0&&S.lv>=3&&!coachOn())tip('guia0','Esqueceu como algo funciona? O Guia do jogo explica tudo.',{el:'#fzHelp'})};
 /* Guia do jogo */
 var GUIA=[
  ['🌱','Horta','Pegue a <b>Enxada</b> e toque na terra para arar. Escolha a semente e toque na terra arada. Quando aparecer a gotinha, use o <b>Regador</b>. Madura? Toque para colher. O <b>adubo</b> dá +1 estrela e acelera 15%. Culturas da estação crescem 20% mais rápido. Arranque o mato e espante os passarinhos. Cada <b>espantalho</b> protege só 5×5 canteiros em volta dele: horta grande precisa de vários. No Decorar, a área protegida aparece no chão.'],
