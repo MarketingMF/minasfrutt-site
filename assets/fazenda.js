@@ -739,7 +739,7 @@ cv.addEventListener('pointermove',function(e){
   else{FOLLOW=false;cam.x-=(e.clientX-drag.lx)/cam.z;cam.y-=(e.clientY-drag.ly)/cam.z;clampCam()}}
  drag.lx=e.clientX;drag.ly=e.clientY});
 function up(e){var wasDrag=drag;delete ptrs[e.pointerId];if(Object.keys(ptrs).length<2)pinch=null;
- if(wasDrag&&!wasDrag.moved&&!Object.keys(ptrs).length){if(wasDrag.paint){var w=toWorld(e.clientX,e.clientY);painted={}}if(!MODE)FOLLOW=true;tap(e.clientX,e.clientY)}
+ if(wasDrag&&!wasDrag.moved&&!Object.keys(ptrs).length){if(wasDrag.paint){var w=toWorld(e.clientX,e.clientY);painted={}}if(!MODE)FOLLOW=true;irFecha();tap(e.clientX,e.clientY)}
  if(!Object.keys(ptrs).length)drag=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',function(e){delete ptrs[e.pointerId];drag=null;pinch=null});
 cv.addEventListener('pointerleave',function(){hover=null});
@@ -2366,6 +2366,28 @@ function qualidade(ms,dt){if(!GVIS||document.hidden)return;PEMA=PEMA*.92+ms*.08;
  else if(PFAST>20&&QDPR<2&&dev>QDPR){QDPR=QDPR<1.5?1.5:2;PFAST=0;resize()}}
 var KXY={};function kxy(k){return KXY[k]||(KXY[k]=k.split(',').map(Number))}
 var _vtH=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&tool!=='mao'&&inFieldAll(Math.floor(w.x/TS),Math.floor(w.y/TS)))return false;return _vtH(w)};
+/* ================= IR PARA: o fazendeiro vai sozinho até o lugar escolhido ================= */
+function irLugares(){var L=[],sz=fieldSize(),hp=housePos(),st=function(c){return STATIC.filter(function(o){return o.c===c})[0]};
+ L.push(['🌱','Horta',FIELD.x+Math.floor(sz[0]/2),FIELD.y+sz[1]]);
+ var c0=cxSl(0);L.push(['🧺','Caixotes',c0[0],c0[1]+1]);
+ L.push(['⛺','Feira da fazenda',FEIRA.x+1,FEIRA.y+1]);
+ L.push(['🏠','Casa',hp[0]+1,hp[1]+2]);
+ var sl=st('silo');if(sl)L.push(['📦','Armazém',Math.floor((sl.x+sl.w/2)/TS),Math.floor((sl.y+sl.h)/TS)]);
+ var bd=st('board');if(bd)L.push(['📋','Pedidos',Math.floor((bd.x+bd.w/2)/TS),Math.floor((bd.y+bd.h)/TS)]);
+ Object.keys(PENS).forEach(function(k){if(penState(k)!=='ok')return;var P=PENS[k];L.push(['🐾',P.n||'Cercado',P.x+Math.floor(P.w/2),P.y+P.h+1])});
+ L.push(['🎣','Lago',POND.x+Math.floor((POND.w||4)/2),POND.y+(POND.h||3)+1]);
+ L.push(['⛏️','Mina',42,10]);
+ L.push(['🚌','Estação (vila e praia)',66,13,function(){estacao()}]);
+ return L}
+function irPara(i){var l=irLugares()[i];if(!l)return;irFecha();if(DORME||F.swim){toast('Levante primeiro para poder andar.');return}F.q=[];F.t=null;QEND=null;FOLLOW=true;enqueue(l[2],l[3],l[4]||null);float(F.x,F.y-30,null,'Indo para: '+l[1]);beep(620,.04)}
+function irFecha(){var p=$('fzGoP');if(p)p.style.display='none'}
+function irBtn(){var b=$('fzGoB');if(!b){b=document.createElement('button');b.id='fzGoB';b.className='fz-gob';b.innerHTML='🧭 Ir para';root.appendChild(b);
+  var p=document.createElement('div');p.id='fzGoP';p.className='fz-gop';root.appendChild(p);
+  b.onclick=function(){var vis=p.style.display==='grid';if(vis){irFecha();return}p.innerHTML=irLugares().map(function(l,i){return'<button data-i="'+i+'"><span>'+l[0]+'</span>'+esc(l[1])+'</button>'}).join('');p.style.display='grid'};
+  p.addEventListener('click',function(e){var x=e.target.closest('[data-i]');if(x)irPara(+x.dataset.i)})}
+ var mostra=SCENE==='fora'&&!VISIT&&!MODE;b.style.display=mostra?'':'none';if(!mostra)irFecha()}
+var _hdG=hudNow;hudNow=function(){_hdG();irBtn()};
+
 /* ---------- montarias ---------- */
 var MONT=null;function montMul(){return MONT==='cavalo'?1.9:MONT==='bici'?1.5:1}
 function montar(k){if(SCENE==='casa'||SCENE==='mina'){toast('Aqui não dá para montar.');return}if(F.swim){toast('Saia da água primeiro.');return}MONT=MONT===k?null:k;closePanel();toast(MONT?(k==='cavalo'?'Montou no cavalo!':'Subiu na bicicleta!'):'Desmontou.');montBtn()}
