@@ -357,7 +357,7 @@ function availItems(){var a=[];Object.keys(CROPS).forEach(function(k){if(CROPS[k
  S.mach.forEach(function(m){MACH[m.k].r.forEach(function(r){if(a.indexOf(r.out)<0)a.push(r.out)})});return a}
 function newOrder(){var a=availItems(),n=Math.min(a.length,rnd(1,S.lv>=4?3:2)),items={},val=0;
  for(var i=0;i<n;i++){var k=a[rnd(0,a.length-1)];if(items[k])continue;var q=ITEMS[k].p>=40?1:rnd(2,3+Math.floor(S.lv/2));items[k]=q;val+=q*ITEMS[k].p}
- return{st:STORES[rnd(0,STORES.length-1)],it:items,c:Math.round(val*1.5+5),xp:Math.round(val/4)+3}}
+ return{st:STORES[rnd(0,STORES.length-1)],it:items,c:Math.round(val*1.5+5),xp:Math.round(val/2.2)+6}}
 function ordMax(){return Math.min(8,4+Math.floor((S.lv||1)/3))}
 function fillOrders(){while(S.orders.length<ordMax())S.orders.push(newOrder())}
 
@@ -448,9 +448,9 @@ function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(
   if(o.pet){var r7=petDraw(o.pet,t,at);if(r7)o.pet._r=r7;return}if(o.pest){pestDraw(o.pest,t,at);return}if(o.npc){npcDraw(o.npc,t,at);return}if(o.spr){sprDraw(o.spr,t);return}
   if(o.owner){var ow=A['vv_fi_s'+(Math.floor(t/250)%4)];if(ow){at(ow,FZ_MAP.home[0]*TS+24,FZ_MAP.home[1]*TS+14);X.font='bold 5px Montserrat,sans-serif';X.textAlign='center';X.fillStyle='rgba(59,36,18,.8)';var on=VISIT.u,ow2=X.measureText(on).width+4;X.fillRect(FZ_MAP.home[0]*TS+24-ow2/2,FZ_MAP.home[1]*TS-16,ow2,7);X.fillStyle='#fff';X.fillText(on,FZ_MAP.home[0]*TS+24,FZ_MAP.home[1]*TS-11)}return}
   if(o.ghost){var gc=CATK[GHOST.k],gi=decoSprite({k:GHOST.k},t,false),gw=(gc.fw||1),gh=(gc.fh||1),ok=canPlace(GHOST.k,GHOST.x,GHOST.y,GHOST.mv?GHOST.mv.i:-1);X.fillStyle=ok?'rgba(120,230,120,.35)':'rgba(240,80,60,.4)';X.fillRect(GHOST.x*TS,(GHOST.y-gh+1)*TS,gw*TS,gh*TS);if(gi){X.globalAlpha=.75;at(gi,(GHOST.x+gw/2)*TS,(GHOST.y+1)*TS,GHOST.fl);X.globalAlpha=1}return}
-  if(o.an){var a=o.an,D=ANIMALS[a.k],ready=a.r&&t>=a.r,hungry=!a.r,fr=Math.floor(t/(a.mv?150:420)+a.ph*3)%4,im6=animIm(a,a.k==='pato'?Math.floor(t/220+a.ph*3)%4:fr,a.mv);
+  if(o.an){var a=o.an,D=ANIMALS[a.k],ready=!a.bb&&a.r&&t>=a.r,hungry=!a.bb&&!a.r,fr=Math.floor(t/(a.mv?150:420)+a.ph*3)%4,im6=animIm(a,a.k==='pato'?Math.floor(t/220+a.ph*3)%4:fr,a.mv);
    if(!im6)return;var small=a.k==='galinha'||a.k==='pato',r6=at(im6,a.x,a.y+(small?1:4),a.fl);CLICK.push({r:r6,o:{an:a}});
-   if(ready)bubble(a.x,r6.y+(small?2:8),ITEMS[D.out].ic);else if(hungry)bubble(a.x,r6.y+(small?2:8),'feed');return}
+   if(ready)bubble(a.x,r6.y+(small?2:8),ITEMS[D.out].ic);else if(hungry)bubble(a.x,r6.y+(small?2:8),anComidaIc(a.k));return}
   if(o.farmer&&FISHING){var FG=FISHING,fd=FG.dir,fk=FG.st==='cast'?'fc_'+fd+Math.min(14,Math.floor(FG.t/80)):FG.st==='wait'?'fwt_'+fd+(Math.floor(t/200)%4):(FG.st==='bite'||FG.st==='reel')?'fk_'+fd+(Math.floor(t/90)%8):'fg_'+fd+Math.min(3,Math.floor(FG.t/220)),ff=A[SKP+fk],fo=FZ_FOFF[SKP+fk.replace(/\d+$/,'')]||[0,0];X.fillStyle='rgba(30,50,20,.18)';X.beginPath();X.ellipse(F.x,F.y,5,2,0,0,7);X.fill();
    if(ff){if(FG.flip){X.save();X.translate(Math.round(F.x),0);X.scale(-1,1);X.drawImage(ff,-32+fo[0],Math.round(F.y-41+fo[1]));X.restore()}else X.drawImage(ff,Math.round(F.x-32+fo[0]),Math.round(F.y-41+fo[1]))}
    if(FG.st==='bite'){var ex=F.x,ey=F.y-30+Math.round(bob);X.fillStyle='#3b2412';X.fillRect(ex-4,ey-12,9,13);X.fillStyle='#ffd23a';X.fillRect(ex-3,ey-11,7,11);X.fillStyle='#c0261c';X.fillRect(ex-1,ey-9,3,5);X.fillRect(ex-1,ey-3,3,2)}return}
@@ -797,7 +797,7 @@ function renderPanel(){if(panel==='guia'){renderGuia();return}if(panel==='cidloj
   if(sub==='maquinas')Object.keys(MACH).forEach(function(k){var a=MACH[k],l=a.lv>S.lv,has=S.mach.some(function(m){return m.k===k});h+=line(ic(a.r[0].out),a.n,l?'Libera no nível '+a.lv:'Faz '+a.r.map(function(r){return ITEMS[r.out].n.toLowerCase()}).join(' e '),l?'<em>Nível '+a.lv+'</em>':has?'<em>Já tem</em>':'<button class="fz-btn sm" data-a="mach" data-k="'+k+'" '+(S.coins<a.c?'disabled':'')+'>'+a.c+' moedas</button>')});
   if(sub==='deco'){h=h.replace('<ul class="fz-list">','<div class="fz-tabs fz-catf">'+CATG.map(function(g){return'<button class="fz-tab sm" data-a="catf" data-g="'+g[0]+'" aria-selected="'+(CATF===g[0])+'">'+g[1]+'</button>'}).join('')+'</div><p class="fz-p small">Compre e coloque onde quiser. Para mover ou guardar depois, use o botão Decorar.</p><ul class="fz-list">');CATL.filter(function(c){return c.g===CATF}).forEach(function(c){var l=c.lv>S.lv,inv=(S.dinv||{})[c.k]||0;h+=line(catIcon(c),c.n+(inv?' · '+inv+' guardado'+(inv>1?'s':''):''),l?'Libera no nível '+c.lv:(c.scare?'Protege a horta dos passarinhos':c.light?'Ilumina a fazenda à noite':c.arcade?'Minijogo: '+ARC[c.arcade].n:'Tem '+decoCount(c.k)+' na fazenda'),l?'<em>Nível '+c.lv+'</em>':'<span class="fz-bb">'+(inv?'<button class="fz-btn sm" data-a="dplace" data-k="'+c.k+'">Colocar</button>':'')+'<button class="fz-btn sm'+(inv?' ghost':'')+'" data-a="dbuy" data-k="'+c.k+'" '+(S.coins<c.c?'disabled':'')+'>'+c.c+' moedas</button></span>')})}
   if(sub==='pets'){['dog','cat'].forEach(function(k){var pc=PETP[k],l=pc.lv>S.lv,n=(S.pets||[]).filter(function(p){return p.t===k}).length;h+=line(ic(PETV[k][0]+'s0'),PETS_N[k]+(n?' · tem '+n:''),l?'Libera no nível '+pc.lv:(k==='dog'?'Vigia a horta contra ladrões e espanta passarinhos.':'Caça os ratos do Armazém e entra em casa com você.'),l?'<em>Nível '+pc.lv+'</em>':(S.pets||[]).length>=HL[hLv()-1].pets?'<em>Melhore a casa para mais pets</em>':'<button class="fz-btn sm" data-a="adopt" data-k="'+k+'" '+(S.coins<pc.c?'disabled':'')+'>'+pc.c+' moedas</button>')})}
-  if(sub==='horta'){h+=line(xa('cx_v')?xa('cx_v').toDataURL():'','Caixotes da colheita · '+cxN()+' de '+CXMAX,'A colheita enche os caixotes ao lado da horta (12 itens cada). Leve até a Feira da fazenda para vender com 30% a mais.',cxN()>=CXMAX?'<em>Máximo</em>':'<button class="fz-btn sm" data-a="cxbuy" '+(S.coins<cxPreco()?'disabled':'')+'>'+cxPreco()+' moedas</button>');var nx=EXP[S.size+1];if(S.expUp)h+='<li><span><b>Ampliação em obra</b><small>Fica pronta em '+fmt((S.expUp.e-now())/1000)+'</small></span></li>';else if(!nx)h+='<li><span><b>Horta no tamanho máximo!</b></span></li>';else{var sz=SIZES[S.size+1];h+=line(ic('r_batata'),'Ampliar para '+sz[0]+'×'+sz[1]+' canteiros',S.lv<nx.lv?'Libera no nível '+nx.lv:'Mais espaço para plantar · obra de '+fmt([0,1800,3600,7200,14400,28800,43200][S.size+1]),S.lv<nx.lv?'<em>Nível '+nx.lv+'</em>':'<button class="fz-btn sm" data-a="expand" '+(S.coins<nx.c?'disabled':'')+'>'+nx.c+' moedas</button>')}}
+  if(sub==='horta'){h+=line(xa('cx_v')?xa('cx_v').toDataURL():'','Caixotes da colheita · '+cxN()+' de '+CXMAX,'A colheita enche os caixotes ao lado da horta (12 itens cada). Leve até a Feira da fazenda para vender com 15% a mais.',cxN()>=CXMAX?'<em>Máximo</em>':'<button class="fz-btn sm" data-a="cxbuy" '+(S.coins<cxPreco()?'disabled':'')+'>'+cxPreco()+' moedas</button>');var nx=EXP[S.size+1];if(S.expUp)h+='<li><span><b>Ampliação em obra</b><small>Fica pronta em '+fmt((S.expUp.e-now())/1000)+'</small></span></li>';else if(!nx)h+='<li><span><b>Horta no tamanho máximo!</b></span></li>';else{var sz=SIZES[S.size+1];h+=line(ic('r_batata'),'Ampliar para '+sz[0]+'×'+sz[1]+' canteiros',S.lv<nx.lv?'Libera no nível '+nx.lv:'Mais espaço para plantar · obra de '+fmt([0,1800,3600,7200,14400,28800,43200][S.size+1]),S.lv<nx.lv?'<em>Nível '+nx.lv+'</em>':'<button class="fz-btn sm" data-a="expand" '+(S.coins<nx.c?'disabled':'')+'>'+nx.c+' moedas</button>')}}
   h+='</ul>'}
  else if(panel==='diario'){T.textContent='Prêmio de todo dia';var L=S.login||{streak:1,claimed:true};h='<p class="fz-p">Entre todo dia para ganhar prêmios cada vez melhores. No 7º dia tem chapéu novo e cupom de desconto!</p><div class="fz-cal">';
   DAILY.forEach(function(R,i){var d=i+1,st=d<L.streak||(d===L.streak&&L.claimed)?'ok':d===L.streak?'hoje':'';h+='<div class="fz-day '+st+'"><b>Dia '+d+'</b><img src="'+ic(R.ic)+'" alt=""><span>'+R.t+'</span>'+(st==='ok'?'<i>✓</i>':'')+'</div>'});
@@ -1931,7 +1931,7 @@ function xDraw(dt){var t=now();if(XSC[SCENE]&&XS){if(SCENE==='mina')minaStep(dt)
  objs.sort(function(a,b){return a.b-b.b});objs.forEach(function(o){o.f()});
  parts=parts.filter(function(p){p.a-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=120*dt;X.globalAlpha=Math.max(0,p.a/.6);X.fillStyle=p.c;X.fillRect(p.x,p.y,1.5,1.5);return p.a>0});X.globalAlpha=1;
  floats=floats.filter(function(f){f.a-=dt;f.y-=14*dt;X.globalAlpha=Math.min(1,f.a*1.5);if(f.ic){var fi=A[f.ic]||SP[f.ic];if(fi)X.drawImage(fi,f.x-8,f.y-16,16,16)}if(f.t){X.font='bold 7px Montserrat,sans-serif';X.textAlign='center';X.lineWidth=2.4;X.strokeStyle='#3b2412';X.strokeText(f.t,f.x,f.y+2);X.fillStyle='#fff';X.fillText(f.t,f.x,f.y+2)}return f.a>0});X.globalAlpha=1;
- if(SCENE==='mina')minaLuz(t);else if(isNight()){X.setTransform(1,0,0,1,0,0);X.fillStyle='rgba(16,22,70,.45)';X.fillRect(0,0,cv.width,cv.height)}
+ if(SCENE==='mina')minaLuz(t);else if(SCENE==='cidade')cidLuz(t);else if(isNight()){X.setTransform(1,0,0,1,0,0);X.fillStyle='rgba(16,22,70,.45)';X.fillRect(0,0,cv.width,cv.height)}
  X.setTransform(DPR,0,0,DPR,0,0);if(typeof FOTO!=='undefined'&&FOTO){var e2=(Date.now()-FOTO)/350;if(e2>=1)FOTO=0;else{X.fillStyle='rgba(255,255,255,'+(1-e2)*.75+')';X.fillRect(0,0,VW,VH)}}}
 var MLC=null;
 function minaLuz(t){if(!MLC||MLC.width!==cv.width||MLC.height!==cv.height){MLC=document.createElement('canvas');MLC.width=cv.width;MLC.height=cv.height}var N=MLC.getContext('2d'),z=cam.z*DPR;N.globalCompositeOperation='source-over';N.clearRect(0,0,MLC.width,MLC.height);N.fillStyle='rgba(8,4,16,'+Math.min(.88,.55+XS.andar*.015)+')';N.fillRect(0,0,MLC.width,MLC.height);N.globalCompositeOperation='destination-out';
@@ -2195,11 +2195,12 @@ var GUIA=[
  ['🛒','Onde comprar','<b>Sementes e adubo</b>: Hortifruti da vila, das 6h ao meio-dia. <b>Mercadinho 24h</b>: sementes básicas, adubo e lanches a qualquer hora. <b>Feira da Rita</b> na praça: sementes básicas das 8h às 17h. <b>Leila</b> dá 2 sementes por dia no jardim da praça. <b>Ferraria do Gabriel</b> (8h às 17h): melhorias de enxada e regador, aspersor, automações, espada e lanterna. Na <b>Loja da fazenda</b> ficam animais, árvores, máquinas, decoração, pets, visual e ampliar a horta.'],
  ['🚌','Estação, ônibus e trem','A estação fica no fim da estrada de cima da fazenda. <b>Ônibus</b> para a vila: 10 moedas. <b>Trem</b> para a praia: 15 moedas. A volta é grátis. Sem dinheiro, o Elder leva você até a vila de graça.'],
  ['💰','Vender','No <b>Armazém</b> você vende pelo preço normal. Os <b>Pedidos das lojas</b> pagam 50% a mais. Na vila, a <b>Minas Frutt Atacado</b> compra a colheita com 25% a mais e a <b>Cozinha ABC</b> compra pratos com 30% a mais. Peixes e conchas vendem na praia, pedras preciosas com o goblin da mina.'],
- ['🐔','Animais','Compre o cercado e o animal na Loja. Toque no animal para dar ração e toque de novo para pegar o produto, um por um.'],
+ ['🐔','Animais','Compre o cercado e o animal na Loja. Os bichos comem o que você planta: <b>galinha</b> e <b>pato</b> comem milho ou trigo, <b>vaca</b> trigo ou milho, <b>ovelha</b> repolho ou cenoura, <b>cabra</b> repolho ou beterraba e <b>porco</b> cenoura, batata ou abóbora. O balão em cima do bicho mostra o que ele quer. Cada colheita vira várias porções no comedouro. Sem comida da horta, dá para comprar ração (mais cara). Toque de novo para pegar o produto, um por um.'],
+ ['💞','Filhotes','Com 2 adultos alimentados e espaço no cercado, abra o cercado e toque em <b>Ter um filhote</b>. Pintinhos e patinhos começam como ovo chocando. O filhote cresce sozinho e depois passa a produzir.'],
  ['⚡','Energia','A pé, o fazendeiro anda devagar: a bicicleta e o cavalo do Estábulo ajudam muito. Toda ação gasta energia. Para recuperar: <b>comer</b> pelo Armazém, <b>deitar na cama</b> de casa (devagar), <b>nadar</b> nos lagos da fazenda (bem devagar, no mar não dá), <b>Clínica</b> da vila (energia cheia) ou a fogueira da mina (+15, uma vez por hora).'],
  ['🍳','Fogão e receitas','O Fogão Carinho da Terra está na Loja, aba Máquinas, a partir do nível 3. Use ingredientes da horta e da Mercearia do Hortifruti. Cada prato enche energia e alguns dão efeitos: andar mais rápido, sorte na pesca, vender melhor e outros.'],
  ['🏘️','Vila e pessoas','Cada pessoa da equipe tem rotina: trabalha, almoça e vai para casa. Toque para conversar. As lojas têm horário: Hortifruti 6h–12h, Minas Frutt 7h–18h, ABC 9h–21h, Ferraria 8h–17h, Clínica 8h–18h, Estábulo 8h–18h, Museu 8h–20h, Mercadinho 24h.'],
- ['🧺','Caixotes e Feira da fazenda','Tudo que você colhe vai para os <b>caixotes</b> ao lado da horta (12 itens cada). Toque num caixote para carregar na cabeça e leve até a <b>Feira da fazenda</b>, na estrada de cima: lá a colheita vende com 30% a mais. Também dá para levar até o Armazém para guardar. Caixotes cheios mandam o resto direto para o Armazém. Compre mais caixotes na Loja, aba Horta.'],
+ ['🧺','Caixotes e Feira da fazenda','Tudo que você colhe vai para os <b>caixotes</b> ao lado da horta (12 itens cada). Toque num caixote para carregar na cabeça e leve até a <b>Feira da fazenda</b>, na estrada de cima: lá a colheita vende com 15% a mais. Também dá para levar até o Armazém para guardar. Caixotes cheios mandam o resto direto para o Armazém. Compre mais caixotes na Loja, aba Horta.'],
  ['🎥','Câmera','A câmera segue o seu fazendeiro. Arraste a tela para olhar em volta; ao tocar para andar, ela volta a seguir você.'],
  ['🏖️','Praia','Vá de trem. Pesque no mar, junte conchas e garrafas com mensagens na areia e fique de olho no mar. À noite pode aparecer uma surpresa.'],
  ['⛏️','Mina','A entrada fica nas pedras perto da horta. Quebre pedras, desça pelas escadas e cuidado com os bichos (toque para atacar). A fogueira deixa descansar e pegar atalho a cada 5 andares.'],
@@ -2221,18 +2222,18 @@ function cxSl(i){var sz=fieldSize();return[FIELD.x+sz[0]+(i%2),FIELD.y+Math.floo
 function cxN(){return Math.min(CXMAX,S.cxN||3)}
 function cxList(){S.cx=S.cx||[];while(S.cx.length<cxN())S.cx.push({});return S.cx}
 function cxTot(c){var n=0;for(var k in c)n+=c[k];return n}
-function cxVal(c){var v=0;for(var k in c)v+=Math.round(ITEMS[k].p*1.3*(buffOn('venda')?1.2:1))*c[k];return v}
+function cxVal(c){var v=0;for(var k in c)v+=Math.round(ITEMS[k].p*1.15*(buffOn('venda')?1.2:1))*c[k];return v}
 function cxTop(c){var b=null,bn=0;for(var k in c)if(c[k]>bn){bn=c[k];b=k}return b}
 /* colheita vai para os caixotes; o que não couber vai para o Armazém */
 function cxAdd(k,q){if(VISIT||!S){add(k,q);return}var L=cxList(),left=q;
  for(var pass=0;pass<2&&left>0;pass++)L.forEach(function(c,i){if(left<=0||i===S.carry)return;var tot=cxTot(c);if(pass===0&&!c[k])return;var sp=CXCAP-tot;if(sp<=0)return;var m=Math.min(sp,left);c[k]=(c[k]||0)+m;left-=m});
  if(left>0){add(k,left);if(!S.cxAv||now()-S.cxAv>60000){S.cxAv=now();toast('Caixotes cheios! O resto foi para o Armazém. Leve os caixotes até a Feira da fazenda.',3600)}}
- else if(!S.tips||!S.tips.cx0)tip('cx0','A colheita vai para os caixotes do lado da horta. Toque num caixote para carregar e leve até a Feira da fazenda: lá paga 30% a mais!',{w:[cxSl(0)[0]*TS+16,cxSl(0)[1]*TS]})}
+ else if(!S.tips||!S.tips.cx0)tip('cx0','A colheita vai para os caixotes do lado da horta. Toque num caixote para carregar e leve até a Feira da fazenda: lá paga 15% a mais!',{w:[cxSl(0)[0]*TS+16,cxSl(0)[1]*TS]})}
 function cxDrop(msg){if(S.carry==null)return;S.carry=null;if(msg)toast(msg,3000)}
 function cxPick(i){var c=cxList()[i];if(!c)return;if(S.carry===i){cxDrop();toast('Você deixou o caixote no lugar.');return}if(S.carry!=null){toast('Você já está carregando um caixote. Leve até a Feira ou o Armazém.');return}
- if(!cxTot(c)){toast('Este caixote está vazio. Colha na horta para encher.');return}S.carry=i;beep(420,.06);toast('Carregando '+cxTot(c)+' itens. Leve até a Feira da fazenda (vende 30% a mais) ou ao Armazém.',3400);save()}
-function cxVender(){var c=cxList()[S.carry];if(S.carry==null||!c){dlg('sonia','Feira da fazenda','Traga um caixote cheio da horta: aqui a colheita vende com 30% a mais do que no Armazém.',[['Ok',null]]);return}
- var v=cxVal(c),n=cxTot(c);S.coins+=v;gain(Math.max(1,Math.round(n/3)),0,FEIRA.x*TS+24,FEIRA.y*TS-30);S.cx[S.carry]={};S.carry=null;SFX.coin();float(FEIRA.x*TS+24,FEIRA.y*TS-36,null,'+'+v+' moedas');particles(FEIRA.x*TS+24,FEIRA.y*TS-20,'#ffd23a',10);
+ if(!cxTot(c)){toast('Este caixote está vazio. Colha na horta para encher.');return}S.carry=i;beep(420,.06);toast('Carregando '+cxTot(c)+' itens. Leve até a Feira da fazenda (vende 15% a mais) ou ao Armazém.',3400);save()}
+function cxVender(){var c=cxList()[S.carry];if(S.carry==null||!c){dlg('sonia','Feira da fazenda','Traga um caixote cheio da horta: aqui a colheita vende com 15% a mais do que no Armazém.',[['Ok',null]]);return}
+ var v=cxVal(c),n=cxTot(c);S.coins+=v;gain(Math.max(1,Math.round(n/6)),0,FEIRA.x*TS+24,FEIRA.y*TS-30);S.cx[S.carry]={};S.carry=null;SFX.coin();float(FEIRA.x*TS+24,FEIRA.y*TS-36,null,'+'+v+' moedas');particles(FEIRA.x*TS+24,FEIRA.y*TS-20,'#ffd23a',10);
  S.cxVend=(S.cxVend||0)+1;hud();save();toast('Feira: '+n+' itens vendidos por '+v+' moedas!',3000)}
 function cxGuardar(){var c=cxList()[S.carry];if(!c)return;var n=cxTot(c);for(var k in c)add(k,c[k]);S.cx[S.carry]={};S.carry=null;beep(520,.06);hud();save();toast(n+' itens guardados no Armazém.')}
 function cxStTap(stt){if(typeof stt!=='string')return false;
@@ -2241,7 +2242,7 @@ function cxStTap(stt){if(typeof stt!=='string')return false;
  if(S.carry!=null&&(stt==='ship'||stt==='silo'||stt==='chest')){var o=STATIC.filter(function(s){return s.c===stt})[0];enqueue(Math.floor((o.x+o.w/2)/TS),Math.floor((o.y+o.h)/TS),cxGuardar,8,6);return true}
  return false}
 function cxIco(c,x,y,n){var k=cxTop(c);if(!k)return;var im=aget(ITEMS[k].ic);if(!im)return;var pos=[[0,0],[-4,1],[4,1]];for(var i=0;i<n;i++)X.drawImage(im,x-5+pos[i][0],y-9+pos[i][1],10,10)}
-function cxDrawOne(c,x,y){var e=xa('cx_v');if(e)X.drawImage(e,x,y);var tot=cxTot(c);if(tot)cxIco(c,x+8,y+6,tot>=CXCAP?3:tot>=CXCAP/2?2:1)}
+function cxDrawOne(c,x,y){var tot=cxTot(c),k=tot?cxTop(c):null,f=k?xa('cxf_'+k):null;if(f){X.drawImage(f,x,y+16-f.height);return}var e=xa('cx_v');if(e)X.drawImage(e,x,y);if(tot)cxIco(c,x+8,y+6,tot>=CXCAP?3:tot>=CXCAP/2?2:1)}
 function cxObjs(objs){if(SCENE!=='fora'||VISIT)return;var L=cxList();
  L.forEach(function(c,i){var sl=cxSl(i);if(!sl)return;var x=sl[0]*TS,y=sl[1]*TS;objs.push({b:y+15,vida:function(){if(S.carry===i){X.fillStyle='rgba(60,40,20,.25)';X.fillRect(x+2,y+11,12,4);return}cxDrawOne(c,x,y);var tot=cxTot(c);if(tot){X.fillStyle='rgba(0,0,0,.45)';X.fillRect(x+2,y+15,12,2);X.fillStyle=tot>=CXCAP?'#ffd23a':'#8fd14f';X.fillRect(x+2,y+15,12*tot/CXCAP,2)}CLICK.push({r:{x:x,y:y-6,w:16,h:22},o:{st:'cx_'+i}})}})});
  var fx=FEIRA.x*TS,fy=FEIRA.y*TS;objs.push({b:fy+15,vida:function(t,at){var im=xa('b_tenda2');if(im){X.drawImage(im,fx,fy+16-im.height);CLICK.push({r:{x:fx,y:fy+16-im.height,w:48,h:im.height},o:{st:'feira'}})}cxDrawOne({morango:12},fx+8,fy-2);cxDrawOne({cenoura:12},fx+24,fy-2);var cf=xa('cx_t');if(cf){X.drawImage(cf,fx-14,fy+1);X.drawImage(cf,fx+48,fy+1)}
@@ -2279,6 +2280,64 @@ var _vaM=vidaAct;vidaAct=function(d){
  if(d.a==='cxbuy'){var pc=cxPreco();if(cxN()>=CXMAX||S.coins<pc)return true;S.coins-=pc;S.cxN=cxN()+1;cxList();SFX.up();save();hud();renderPanel();toast('Caixote novo ao lado da horta!');return true}
  return _vaM(d)};
 function cxPreco(){return 200*(cxN()-2)}
+
+/* ================= ANIMAIS COMEM DA HORTA + CRIA DE FILHOTES ================= */
+var ANCOME={galinha:['milho','trigo'],pato:['trigo','milho'],ovelha:['repolho','cenoura'],vaca:['trigo','milho'],cabra:['repolho','beterraba'],porco:['cenoura','batata','abobora']};
+function anPorcoes(crop,k){return Math.max(1,Math.floor(ITEMS[crop].p/ANIMALS[k].feed))}
+function anComida(k){var L=ANCOME[k]||[];for(var i=0;i<L.length;i++)if((S.inv[L[i]]||0)>0)return L[i];return L[0]}
+function anComidaIc(k){var c=anComida(k);return c&&ITEMS[c]?ITEMS[c].ic:'feed'}
+function anNomes(k){return(ANCOME[k]||[]).map(function(c){return ITEMS[c].n.toLowerCase()}).join(' ou ')}
+/* comedouro de cada cercado guarda porções; uma colheita vira várias refeições */
+function anCocho(k){S.cocho=S.cocho||{};return S.cocho[k]||0}
+function anEncher(k){var L=ANCOME[k]||[];for(var i=0;i<L.length;i++){var c=L[i];if((S.inv[c]||0)>0){S.inv[c]--;S.cocho=S.cocho||{};var p=anPorcoes(c,k);S.cocho[k]=(S.cocho[k]||0)+p;return{c:c,p:p}}}return null}
+function anDarComida(a,quiet){var D=ANIMALS[a.k];if(anCocho(a.k)<1){var e=anEncher(a.k);if(!e)return false;if(!quiet)float(a.x,a.y-26,ITEMS[e.c].ic,'+'+e.p+' porções')}S.cocho[a.k]--;a.r=now()+D.t*1000;mprog('alimentar');return true}
+function anRacao(a){var D=ANIMALS[a.k],pr=D.feed*2;if(S.coins<pr)return false;S.coins-=pr;a.r=now()+D.t*1000;mprog('alimentar');return true}
+/* filhotes */
+function anCresce(k){return ANIMALS[k].t*20*1000}
+function anBabyLeft(a){return Math.max(0,a.bb+anCresce(a.k)-now())}
+var _aiB=animIm;animIm=function(a,fr,mv){if(a.bb){var sm=a.k==='galinha'||a.k==='pato';if(sm&&now()-a.bb<anCresce(a.k)*.08)return xa('bb_ovo'+Math.min(3,Math.floor((now()-a.bb)/(anCresce(a.k)*.02))));return xa('bb_'+a.k+'_'+(mv?'w':'i')+(fr%4))}return _aiB(a,fr,mv)};
+var _asB=animStatus;animStatus=function(a){if(a.bb)return['filhote','Filhote · vira adulto em '+fmt(anBabyLeft(a)/1000)];var s=_asB(a);if(s[0]==='fome')s[1]='Com fome · come '+anNomes(a.k);return s};
+var _atB=animalTap;animalTap=function(a){var D=ANIMALS[a.k];
+ if(a.bb){toast((a.n||'Filhote de '+D.n.toLowerCase())+': vira adulto em '+fmt(anBabyLeft(a)/1000)+'.');for(var i=0;i<3;i++)parts.push({x:a.x,y:a.y-12,vx:(Math.random()-.5)*30,vy:-30-Math.random()*20,c:'#f7a8c8',a:.8});return}
+ if(!a.r){if(anDarComida(a)){SFX.plant();hud();save();return}
+  if(anRacao(a)){SFX.plant();float(a.x,a.y-8,null,'-'+D.feed*2+' ração');toast('Sem '+anNomes(a.k)+' no Armazém: comprou ração por '+D.feed*2+' moedas. Plantar sai mais barato!',3600);hud();save();return}
+  toast(D.n+' quer '+anNomes(a.k)+'. Plante na horta ou junte moedas para ração.',3200);return}
+ _atB(a)};
+function anGrowTick(){var t=now(),mud=false;S.animals.forEach(function(a){if(a.bb&&t>=a.bb+anCresce(a.k)){delete a.bb;mud=true;toast('Seu filhote de '+ANIMALS[a.k].n.toLowerCase()+' cresceu! Agora já dá '+ITEMS[ANIMALS[a.k].out].n.toLowerCase()+'.',3500)}});if(mud)save()}
+var _wdB=wander,_wdT=0;wander=function(dt){_wdB(dt);_wdT+=dt;if(_wdT>2){_wdT=0;anGrowTick()}};
+function anPodeCruzar(k){var L=S.animals.filter(function(a){return a.k===k}),ad=L.filter(function(a){return!a.bb});var cd=(S.criaT||{})[k]||0;
+ if(ad.length<2)return'Precisa de 2 adultos para ter filhote.';if(L.length>=penMax(k))return'Cercado cheio. Melhore a casa para ter mais espaço.';if(now()<cd)return'O casal está descansando. Nova cria em '+fmt((cd-now())/1000)+'.';
+ if(ad.filter(function(a){return a.r}).length<2)return'Alimente 2 adultos primeiro: bicho feliz é bicho que cria.';return''}
+function anCruzar(k){var msg=anPodeCruzar(k);if(msg){toast(msg,3200);return}var D=ANIMALS[k],ad=S.animals.filter(function(a){return a.k===k&&!a.bb}),pai=ad[rnd(0,ad.length-1)],sp=freeSpot(k);
+ S.animals.push({k:k,x:sp.x,y:sp.y,v:pai.v||0,bb:now(),ph:Math.random(),n:''});S.criaT=S.criaT||{};S.criaT[k]=now()+D.t*10*1000;SFX.up();
+ toast((k==='galinha'||k==='pato'?'Um ovo está chocando no '+PENS[k].n.toLowerCase()+'!':'Nasceu um filhote de '+D.n.toLowerCase()+'!')+' Vira adulto em '+fmt(anCresce(k)/1000)+'.',4000);gain(D.xp*3,0,sp.x,sp.y-10);save();renderPanel();hud()}
+/* painel do cercado: comedouro e cria */
+var _rpB=renderPen;renderPen=function(){var h=_rpB(),k=curPen;if(penState(k)!=='ok')return h;var D=ANIMALS[k],c=anComida(k),tem=(ANCOME[k]||[]).reduce(function(a,q){return a+(S.inv[q]||0)},0),msg=anPodeCruzar(k);
+ var top='<div class="fz-hc ok" style="margin-bottom:10px"><b><img src="'+ic(c)+'" alt="" style="width:16px;vertical-align:-3px;image-rendering:pixelated"> Comedouro: '+anCocho(k)+' porções</b><p>'+D.n+' come <span style="font-weight:700">'+anNomes(k)+'</span> da horta. Cada '+ITEMS[c].n.toLowerCase()+' rende '+anPorcoes(c,k)+' refeições. No Armazém: '+tem+'. Sem comida da horta, a ração comprada custa '+D.feed*2+' moedas.</p></div>';
+ var cria='<div class="fz-hc'+(msg?'':' ok')+'" style="margin-top:10px"><b>💞 Cria de filhotes</b><p>'+(msg||'O casal está pronto! O filhote nasce agora e vira adulto em '+fmt(anCresce(k)/1000)+'.')+'</p><button class="fz-btn sm" data-a="ancria" style="margin-top:6px" '+(msg?'disabled':'')+'>Ter um filhote</button></div>';
+ return top+h+cria};
+var _vaB=vidaAct;vidaAct=function(d){
+ if(d.a==='ancria'){anCruzar(curPen);return true}
+ if(d.a==='anfeed'){var af=S.animals[+d.i];if(af&&!af.r&&!af.bb){if(!anDarComida(af,true)&&!anRacao(af)){toast('Sem comida da horta e sem moedas para ração.');return true}SFX.plant()}save();renderPanel();hud();return true}
+ if(d.a==='penfeed'){var n=0,f=0;S.animals.forEach(function(x){if(x.k===curPen&&!x.r&&!x.bb){if(anDarComida(x,true)||anRacao(x))n++;else f++}});if(n)SFX.plant();if(f)toast(f+' ficaram com fome: falta comida da horta ou moedas.');save();renderPanel();hud();return true}
+ return _vaB(d)};
+/* comedouro automático usa a comida da horta primeiro */
+var _atkB=autoTick;autoTick=function(t){var A_=S.auto||{};if(A_.com)S.animals.forEach(function(a){if(!a.r&&!a.bb)anDarComida(a,true)});_atkB(t)};
+/* ================= LUZES DA VILA À NOITE ================= */
+var XBGN=new Image();if(FZ_M&&FZ_M.bgCidadeN)XBGN.src=FZ_M.bgCidadeN;
+var LUZSP=mk(64,64,function(x){var g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.45,'rgba(0,0,0,.75)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});
+var GLOWSP=mk(64,64,function(x){var g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,200,110,.9)');g.addColorStop(.4,'rgba(255,160,70,.35)');g.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});
+var LB=null;
+function cidEscuro(){var h=gHr();if(h>=6.5&&h<17.5)return 0;if(h>=17.5&&h<19.5)return(h-17.5)/2*.74;if(h>=5&&h<6.5)return(6.5-h)/1.5*.74;return .74}
+function cidLuz(t){var a=cidEscuro();if(a<=0.01)return;var W=Math.ceil(cv.width/2),H=Math.ceil(cv.height/2);if(!LB||LB.width!==W||LB.height!==H)LB=mk(W,H,function(){});var L=LB.getContext('2d'),k=cam.z*DPR/2;
+ L.globalCompositeOperation='source-over';L.clearRect(0,0,W,H);L.fillStyle='rgba(10,14,48,'+a+')';L.fillRect(0,0,W,H);L.globalCompositeOperation='destination-out';
+ var lz=(CID.luzes||[]).concat([[34.5*TS,13.5*TS,44],[F.x,F.y-8,34]]),fl=1+Math.sin(t/160)*.03;
+ lz.forEach(function(l){var r=l[2]*k*fl,sx=(l[0]-cam.x)*k,sy=(l[1]-cam.y)*k;if(sx<-r||sy<-r||sx>W+r||sy>H+r)return;L.drawImage(LUZSP,sx-r,sy-r,r*2,r*2)});
+ X.setTransform(1,0,0,1,0,0);X.drawImage(LB,0,0,cv.width,cv.height);
+ var z=cam.z*DPR;X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));
+ if(XBGN.complete&&XBGN.width){X.globalAlpha=Math.min(1,a/.4);var vx=Math.max(0,Math.floor(cam.x)),vy=Math.max(0,Math.floor(cam.y)),vw=Math.min(XBGN.width-vx,Math.ceil(VW/cam.z)+2),vh=Math.min(XBGN.height-vy,Math.ceil(VH/cam.z)+2);if(vw>0&&vh>0)X.drawImage(XBGN,vx,vy,vw,vh,vx,vy,vw,vh)}
+ X.globalCompositeOperation='lighter';X.globalAlpha=Math.min(1,a/.74)*.6;(CID.postes||[]).forEach(function(p){var gx=p[0]*TS+8,gy=p[1]*TS-18;if(gx<cam.x-40||gx>cam.x+VW/cam.z+40||gy<cam.y-40||gy>cam.y+VH/cam.z+40)return;X.drawImage(GLOWSP,gx-22,gy-22,44,44)});
+ X.globalCompositeOperation='source-over';X.globalAlpha=1}
 
 /* ---------- montarias ---------- */
 var MONT=null;function montMul(){return MONT==='cavalo'?2.6:MONT==='bici'?1.9:1}
