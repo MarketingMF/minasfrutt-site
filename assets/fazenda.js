@@ -264,7 +264,7 @@ var F={x:FZ_MAP.home[0]*TS+8,y:FZ_MAP.home[1]*TS+12,dir:'down',flip:false,moving
 function enqueue(tx,ty,fn,ox,oy){if(F.q.length>40)return;F.q.push({x:tx*TS+(ox||0),y:ty*TS+(oy===undefined?10:oy),fn:fn})}
 function stepFarmer(dt){
  if(!F.t&&F.q.length)F.t=F.q.shift();
- if(F.t){var dx=F.t.x-F.x,dy=F.t.y-F.y,d=Math.hypot(dx,dy),sp=(F.q.length>8?150:F.q.length>3?115:88)*dt*(buffOn('sp')?1.35:1)*montMul()*(F.swim?.55:1);F.moving=d>2;
+ if(F.t){var dx=F.t.x-F.x,dy=F.t.y-F.y,d=Math.hypot(dx,dy),sp=(F.q.length>8?150:F.q.length>3?115:88)*dt*(buffOn('sp')?1.35:1)*montMul()*SPD()*(F.swim?.55:1);F.moving=d>2;
   var adx=Math.abs(dx),ady=Math.abs(dy);if(adx>ady*1.25||(F.dir==='side'&&adx>ady*.8)){F.dir='side';if(adx>1)F.flip=dx<0}else if(ady>1)F.dir=dy<0?'up':'down';
   if(d<=sp){F.x=F.t.x;F.y=F.t.y;var fn=F.t.fn;F.t=null;F.moving=false;if(fn){F.act=.18;fn()}}else{F.x+=dx/d*sp;F.y+=dy/d*sp}}
  if(F.act>0)F.act-=dt;if(F.anim)F.anim.t+=dt*1000;
@@ -288,7 +288,7 @@ function comboHit(wx,wy){var t=Date.now();CMB.n=t-CMB.t<3200?CMB.n+1:1;CMB.t=t;v
  if(CMB.n>=2){beep(520+Math.min(CMB.n,18)*60,.07,'square',.045);if(el){el.innerHTML='Combo <b>x'+CMB.n+'</b>';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('on')},1600)}}
  if(CMB.n%5===0){var b=CMB.n*2;S.coins+=b;setTimeout(function(){SFX.coin()},120);float(wx,wy-26,null,'+'+b+' moedas de combo!');if(CMB.n>(S.cmbBest||0))S.cmbBest=CMB.n}}
 function harvest(k,c,wx,wy){var cr=CROPS[c.c],s=stars(c),lv0=mLv(c.c),gold=!!c.au,q=s+(Math.random()<lv0*.1?1:0)+(gold?3:0),xp=cr.xp*(gold?2:1)+(s-1);
- add(c.c,q);delete S.crops[k];S.till[k]=1;S.mast=S.mast||{};S.mast[c.c]=(S.mast[c.c]||0)+1;
+ cxAdd(c.c,q);delete S.crops[k];S.till[k]=1;S.mast=S.mast||{};S.mast[c.c]=(S.mast[c.c]||0)+1;
  SFX.harvest();shake(gold?.55:.1);popItem(ITEMS[c.c].ic,wx,wy);particles(wx,wy+6,'#7fc04a',6);if(gold)evLog('dourada');gain(xp,gold?cr.p*2:0,wx,wy,ITEMS[c.c].ic);float(wx,wy-8,null,'+'+q+' '+cr.n+' '+'★★★'.slice(0,s));
  if(gold){S.gold=S.gold||{};S.gold[c.c]=(S.gold[c.c]||0)+1;for(var i=0;i<14;i++)parts.push({x:wx,y:wy-6,vx:(Math.random()-.5)*90,vy:-Math.random()*90-20,c:i%2?'#ffd23a':'#fff6b0',a:1.1});[1046,1318,1568,2093].forEach(function(f,i){setTimeout(function(){beep(f,.1,'square',.045)},i*70)});toast('COLHEITA DOURADA! '+cr.n+' de ouro: +'+q+' e '+cr.p*2+' moedas.',3800)}
  if(Math.random()<.12+lv0*.04){S.seeds[c.c]=(S.seeds[c.c]||0)+1;float(wx,wy-18,null,'+1 semente');renderSeeds()}
@@ -391,7 +391,7 @@ function zoomDetail(t){var a=Math.max(0,Math.min(1,(cam.z-2.7)/.9));if(a<=0||!AO
 function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(dt);return}
  X.setTransform(1,0,0,1,0,0);X.imageSmoothingEnabled=false;X.fillStyle='#79bf56';X.fillRect(0,0,cv.width,cv.height);
  var z=cam.z*DPR;X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));
- X.drawImage(bg,0,0);CLICK=[];
+ var vx0_=Math.max(0,Math.floor(cam.x)),vy0_=Math.max(0,Math.floor(cam.y)),vw_=Math.min(bg.width-vx0_,Math.ceil(VW/cam.z)+2),vh_=Math.min(bg.height-vy0_,Math.ceil(VH/cam.z)+2);if(vw_>0&&vh_>0)X.drawImage(bg,vx0_,vy0_,vw_,vh_,vx0_,vy0_,vw_,vh_);CLICK=[];
  var t=now(),bob=Math.sin(t/250)*1.5,i,j;
  if(AOK){BGOBJ.forEach(function(o){var f=Math.floor(t/110)%(o.anim||1),im=aget(o.n+(o.anim?f:''));if(im)X.drawImage(im,o.x,o.y)});
   /* brilhos na água */
@@ -410,11 +410,12 @@ function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(
  zoomDetail(t);
  /* objetos ordenados pela base */
  var objs=[];
- if(AOK){STATIC.forEach(function(o){objs.push({b:o.y+o.h-(o.f?6:0),st:o})});PENOBJ.forEach(function(o){objs.push({b:o.y+o.h-(o.f?6:0),st:o})});NAT.forEach(function(n){if(!natCut(n))objs.push({b:(n[3]+1)*TS-(n[0]==='t'?1:3),nat:n})})}
- for(k in S.crops){var p=k.split(','),cx=+p[0],cy=+p[1];if(inField(cx,cy))objs.push({b:cy*TS+14,cr:S.crops[k],tx:cx,ty:cy})}
+ var cl0=cam.x-40,cl1=cam.x+VW/cam.z+40,ct0=cam.y-24,ct1=cam.y+VH/cam.z+72;function inV(x0,y0,x1,y1){return x1>=cl0&&x0<=cl1&&y1>=ct0&&y0<=ct1}
+ if(AOK){STATIC.forEach(function(o){if(o.n==='house'||inV(o.x,o.y,o.x+o.w,o.y+o.h))objs.push({b:o.y+o.h-(o.f?6:0),st:o})});PENOBJ.forEach(function(o){if(inV(o.x,o.y,o.x+(o.w||32),o.y+(o.h||32)))objs.push({b:o.y+o.h-(o.f?6:0),st:o})});NAT.forEach(function(n){var nx_=n[2]*TS,ny_=n[3]*TS;if(inV(nx_-24,ny_-48,nx_+40,ny_+16)&&!natCut(n))objs.push({b:(n[3]+1)*TS-(n[0]==='t'?1:3),nat:n})})}
+ for(k in S.crops){var p=k.split(','),cx=+p[0],cy=+p[1];if(inField(cx,cy)&&inV(cx*TS,cy*TS-16,cx*TS+16,cy*TS+16))objs.push({b:cy*TS+14,cr:S.crops[k],tx:cx,ty:cy})}
  S.trees.forEach(function(tr){var sl=TREE_SLOTS[tr.s];objs.push({b:sl[1]*TS+16,tr:tr,wx:sl[0]*TS+8,wy:sl[1]*TS+16})});
  S.mach.forEach(function(m){var sl=MACH_SLOTS[m.s];objs.push({b:sl[1]*TS+16,m:m,wx:sl[0]*TS+8,wy:sl[1]*TS+16})});
- var night_=isNight();(S.place||[]).forEach(function(p,i){var fo=foot(p);objs.push({b:fo.flat?-1e5+p.y:(p.y+1)*TS-1,pl:p,pi:i,wx:(p.x+fo.w/2)*TS,wy:(p.y+1)*TS})});(S.pets||[]).forEach(function(p){objs.push({b:p.y+6,pet:p})});if(!VISIT){PEST.forEach(function(p){objs.push({b:p.y+6,pest:p})});for(var nk_ in NPCV)if(NPCV[nk_].on)objs.push({b:NPCV[nk_].y+6,npc:NPCV[nk_]});for(var sk_ in (S.spr||{})){var sp_k=sk_.split(',');objs.push({b:(+sp_k[1])*TS+13,spr:sk_})}}if(VISIT)objs.push({b:FZ_MAP.home[1]*TS+14,owner:1});if(MODE==='place'&&GHOST)objs.push({b:1e9,ghost:1});
+ var night_=isNight();(S.place||[]).forEach(function(p,i){var fo=foot(p);if(!(MODE&&SEL===i)&&!inV(p.x*TS-40,p.y*TS-72,(p.x+fo.w)*TS+40,(p.y+1)*TS+16))return;objs.push({b:fo.flat?-1e5+p.y:(p.y+1)*TS-1,pl:p,pi:i,wx:(p.x+fo.w/2)*TS,wy:(p.y+1)*TS})});(S.pets||[]).forEach(function(p){objs.push({b:p.y+6,pet:p})});if(!VISIT){PEST.forEach(function(p){objs.push({b:p.y+6,pest:p})});for(var nk_ in NPCV)if(NPCV[nk_].on)objs.push({b:NPCV[nk_].y+6,npc:NPCV[nk_]});for(var sk_ in (S.spr||{})){var sp_k=sk_.split(',');objs.push({b:(+sp_k[1])*TS+13,spr:sk_})}}if(VISIT)objs.push({b:FZ_MAP.home[1]*TS+14,owner:1});if(MODE==='place'&&GHOST)objs.push({b:1e9,ghost:1});
  S.animals.forEach(function(a){objs.push({b:a.y,an:a})});
  AMB.rabs.forEach(function(r){objs.push({b:r.y,rb:r})});
  objs.push({b:F.y,farmer:1});vidaObjs(objs);
@@ -713,7 +714,7 @@ function tap(cx,cy){popClose();var w0_=toWorld(cx,cy);TAPFX={x:w0_.x,y:w0_.y,t:D
  if(h.an){var a=h.an;enqueue(Math.floor(a.x/TS),Math.floor(a.y/TS),function(){animalTap(a)},0,12);return}
  if(h.tr){var sl=TREE_SLOTS[h.tr.s],tr=h.tr;enqueue(sl[0],sl[1]+1,function(){treeTap(tr)},8,4);return}
  if(h.m){var m=h.m,ms=MACH_SLOTS[m.s];enqueue(ms[0],ms[1]+1,function(){machTap(m)},8,4);return}
- if(h.st){var stt=h.st;
+ if(h.st){var stt=h.st;if(cxStTap(stt))return;
   if(stt==='board'){enqueue(FZ_MAP.stand[0],FZ_MAP.stand[1],function(){openPanel('pedidos')},8,8);return}if(stt==='coop'){openPen('galinha');return}if(stt==='house'){var hm=FZ_MAP.home;enqueue(hm[0],hm[1],function(){openPanel('casa')},8,10);return}if(stt==='mina'){enqueue(42,9,function(){xEnter('mina',1)},8,8);return}if(stt==='praia'||stt==='estacao'){enqueue(66,12,estacao,8,8);return}
   if(stt==='ship'||stt==='silo'||stt==='chest'){openPanel('armazem');return}
   if(stt==='horta'){toast('Sua horta! Use a Enxada nos canteiros de terra e depois plante.');return}toast({logo_ct:'Hortifruti Carinho da Terra: a gente cuida da sua família.',logo_mf:'Hortifruti Minas Frutt: frutas fresquinhas todo dia.',logo_abc:'ABC San Marino: o seu sacolão de confiança.',house:'Lar doce lar. Aqui a família descansa depois da colheita.',coop:'O galinheiro. Compre galinhas na Loja.',well:'Água fresquinha do poço.',mail:'Nenhuma carta hoje. Que tal um pedido das lojas?'}[stt]||'');return}
@@ -733,10 +734,10 @@ cv.addEventListener('pointermove',function(e){
  if(pinch){var ids=Object.keys(ptrs);if(ids.length<2)return;var a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;zoomAt(d/pinch.d,cx,cy);cam.x-=(cx-pinch.cx)/cam.z;cam.y-=(cy-pinch.cy)/cam.z;clampCam();pinch.d=d;pinch.cx=cx;pinch.cy=cy;return}
  if(!drag)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>7)drag.moved=true;
  if(drag.moved){if(drag.paint){if(inField(tx,ty)&&!painted[key(tx,ty)]){painted[key(tx,ty)]=1;actQ(tx,ty)}}
-  else{cam.x-=(e.clientX-drag.lx)/cam.z;cam.y-=(e.clientY-drag.ly)/cam.z;clampCam()}}
+  else{FOLLOW=false;cam.x-=(e.clientX-drag.lx)/cam.z;cam.y-=(e.clientY-drag.ly)/cam.z;clampCam()}}
  drag.lx=e.clientX;drag.ly=e.clientY});
 function up(e){var wasDrag=drag;delete ptrs[e.pointerId];if(Object.keys(ptrs).length<2)pinch=null;
- if(wasDrag&&!wasDrag.moved&&!Object.keys(ptrs).length){if(wasDrag.paint){var w=toWorld(e.clientX,e.clientY);painted={}}tap(e.clientX,e.clientY)}
+ if(wasDrag&&!wasDrag.moved&&!Object.keys(ptrs).length){if(wasDrag.paint){var w=toWorld(e.clientX,e.clientY);painted={}}if(!MODE)FOLLOW=true;tap(e.clientX,e.clientY)}
  if(!Object.keys(ptrs).length)drag=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',function(e){delete ptrs[e.pointerId];drag=null;pinch=null});
 cv.addEventListener('pointerleave',function(){hover=null});
@@ -766,7 +767,7 @@ var SEAN={primavera:'Primavera',verao:'Verão',outono:'Outono'};$('fzSeason').on
 $('fzOrders').onclick=function(){openPanel('pedidos')};$('fzShop').onclick=function(){openPanel('loja')};$('fzInv').onclick=function(){openPanel('armazem')};$('fzGame').onclick=function(){openMini()};$('fzHelp').onclick=function(){openPanel('guia')};
 
 /* tutorial / objetivos */
-var TUT=[{k:'arar',t:'Use a Enxada em 3 canteiros',n:3,r:10},{k:'plantar',t:'Plante 3 sementes',n:3,r:10},{k:'regar',t:'Regue quando aparecer a gotinha',n:3,r:10},{k:'colher',t:'Colha 3 plantas',n:3,r:15},{k:'onibus',t:'Vá até a estação, no fim da estrada de cima, e pegue o ônibus para a vila',n:1,r:10},{k:'compra',t:'Compre sementes na vila: Hortifruti (6h ao meio-dia) ou feira da Rita (8h às 17h)',n:1,r:15},{k:'pedido',t:'Entregue um pedido do quadro de pedidos',n:1,r:25},{k:'animal',t:'Compre uma galinha e colete um ovo',n:1,r:30},{k:'praga',t:'Espante um passarinho da horta',n:1,r:15}];
+var TUT=[{k:'arar',t:'Use a Enxada em 3 canteiros',n:3,r:10},{k:'plantar',t:'Plante 3 sementes',n:3,r:10},{k:'regar',t:'Regue quando aparecer a gotinha',n:3,r:10},{k:'colher',t:'Colha 3 plantas',n:3,r:15},{k:'onibus',t:'Vá até a estação, no fim da estrada de cima, e pegue o ônibus para a vila',n:1,r:10},{k:'compra',t:'Compre sementes na vila: Hortifruti (6h ao meio-dia) ou Mercadinho 24h',n:1,r:15},{k:'pedido',t:'Entregue um pedido do quadro de pedidos',n:1,r:25},{k:'animal',t:'Compre uma galinha e colete um ovo',n:1,r:30},{k:'praga',t:'Espante um passarinho da horta',n:1,r:15}];
 function tutDone(k){var T=TUT[S.tut];if(!T||T.k!==k)return;S.tc=(S.tc||0)+1;if(S.tc>=T.n){S.tut++;S.tc=0;S.coins+=T.r;SFX.coin();toast('Objetivo concluído! +'+T.r+' moedas',3000)}tutUI()}
 function tutUI(){if(S&&S.tutv!==2){if((S.tut||0)>=4)S.tut+=2;S.tutv=2}var T=TUT[S.tut],el=$('fzGoal');if(!T){el.style.display='none';return}el.style.display='';el.innerHTML='<b>Objetivo</b>'+T.t+' <span>'+(S.tc||0)+'/'+T.n+'</span>'}
 
@@ -785,8 +786,8 @@ function renderPanel(){if(panel==='guia'){renderGuia();return}if(panel==='cidloj
   S.orders.forEach(function(o,i){var ok=canFill(o),its='';for(var k in o.it){var have=S.inv[k]||0;its+='<span class="fz-need'+(have>=o.it[k]?' ok':'')+'"><img src="'+ic(k)+'" alt="">'+Math.min(have,o.it[k])+'/'+o.it[k]+'</span>'}
    h+='<li><div class="fz-oh"><b>'+o.st+'</b><small>'+o.c+' moedas · '+o.xp+' xp</small></div><div class="fz-items">'+its+'</div><div class="fz-ob"><button class="fz-btn" data-a="deliver" data-i="'+i+'" '+(ok?'':'disabled')+'>Entregar</button><button class="fz-btn ghost" data-a="skip" data-i="'+i+'">Trocar</button></div></li>'});
   h+='</ul>'}
- else if(panel==='armazem'){T.textContent='Armazém';var ks=Object.keys(S.inv).filter(function(k){return S.inv[k]>0}),tot=0;
-  if(!ks.length)h='<p class="fz-empty">Seu armazém está vazio. Colha, colete ovos e frutas!</p>';else{h='<ul class="fz-list">';ks.forEach(function(k){tot+=S.inv[k]*ITEMS[k].p;h+=line(ic(k),ITEMS[k].n+' ×'+S.inv[k],ITEMS[k].p+' moedas cada'+(EAT[k]?' · comer dá +'+EAT[k]+' de energia':''),'<span class="fz-bb">'+(EAT[k]?'<button class="fz-btn sm ghost" data-a="eat" data-k="'+k+'">Comer</button>':'')+'<button class="fz-btn sm" data-a="sell1" data-k="'+k+'">Vender 1</button></span>')});h+='</ul><button class="fz-btn wide" data-a="sellall">Vender tudo por '+tot+' moedas</button><p class="fz-p small">Dica: guarde produtos para os pedidos das lojas, que pagam 50% a mais.</p>'}}
+ else if(panel==='armazem'){T.textContent='Armazém';var ks=Object.keys(S.inv).filter(function(k){return S.inv[k]>0}),tot=0;var cxT_=cxList().reduce(function(a,c){return a+cxTot(c)},0);if(cxT_)h+='<p class="fz-p small">🧺 Nos caixotes ao lado da horta: <b>'+cxT_+' itens</b>, que valem '+cxList().reduce(function(a,c){return a+cxVal(c)},0)+' moedas na Feira da fazenda.</p>';
+  if(!ks.length)h+='<p class="fz-empty">Seu armazém está vazio. Colha, colete ovos e frutas!</p>';else{h+='<ul class="fz-list">';ks.forEach(function(k){tot+=S.inv[k]*ITEMS[k].p;h+=line(ic(k),ITEMS[k].n+' ×'+S.inv[k],ITEMS[k].p+' moedas cada'+(EAT[k]?' · comer dá +'+EAT[k]+' de energia':''),'<span class="fz-bb">'+(EAT[k]?'<button class="fz-btn sm ghost" data-a="eat" data-k="'+k+'">Comer</button>':'')+'<button class="fz-btn sm" data-a="sell1" data-k="'+k+'">Vender 1</button></span>')});h+='</ul><button class="fz-btn wide" data-a="sellall">Vender tudo por '+tot+' moedas</button><p class="fz-p small">Dica: guarde produtos para os pedidos das lojas, que pagam 50% a mais.</p>'}}
  else if(panel==='loja'){T.textContent='Loja da fazenda';var tabs=[['vila','Sementes e ferramentas'],['deco','Decoração'],['animais','Animais'],['pets','Pets'],['arvores','Árvores'],['maquinas','Máquinas'],['visual','Visual'],['horta','Horta']];if(!sub||sub==='sementes'||sub==='ferramentas')sub='vila';
   h='<div class="fz-tabs">'+tabs.map(function(t){return'<button class="fz-tab" data-a="tab" data-t="'+t[0]+'" aria-selected="'+(sub===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><ul class="fz-list">';
   if(sub==='vila')h+=lojaVila();
@@ -796,7 +797,7 @@ function renderPanel(){if(panel==='guia'){renderGuia();return}if(panel==='cidloj
   if(sub==='maquinas')Object.keys(MACH).forEach(function(k){var a=MACH[k],l=a.lv>S.lv,has=S.mach.some(function(m){return m.k===k});h+=line(ic(a.r[0].out),a.n,l?'Libera no nível '+a.lv:'Faz '+a.r.map(function(r){return ITEMS[r.out].n.toLowerCase()}).join(' e '),l?'<em>Nível '+a.lv+'</em>':has?'<em>Já tem</em>':'<button class="fz-btn sm" data-a="mach" data-k="'+k+'" '+(S.coins<a.c?'disabled':'')+'>'+a.c+' moedas</button>')});
   if(sub==='deco'){h=h.replace('<ul class="fz-list">','<div class="fz-tabs fz-catf">'+CATG.map(function(g){return'<button class="fz-tab sm" data-a="catf" data-g="'+g[0]+'" aria-selected="'+(CATF===g[0])+'">'+g[1]+'</button>'}).join('')+'</div><p class="fz-p small">Compre e coloque onde quiser. Para mover ou guardar depois, use o botão Decorar.</p><ul class="fz-list">');CATL.filter(function(c){return c.g===CATF}).forEach(function(c){var l=c.lv>S.lv,inv=(S.dinv||{})[c.k]||0;h+=line(catIcon(c),c.n+(inv?' · '+inv+' guardado'+(inv>1?'s':''):''),l?'Libera no nível '+c.lv:(c.scare?'Protege a horta dos passarinhos':c.light?'Ilumina a fazenda à noite':c.arcade?'Minijogo: '+ARC[c.arcade].n:'Tem '+decoCount(c.k)+' na fazenda'),l?'<em>Nível '+c.lv+'</em>':'<span class="fz-bb">'+(inv?'<button class="fz-btn sm" data-a="dplace" data-k="'+c.k+'">Colocar</button>':'')+'<button class="fz-btn sm'+(inv?' ghost':'')+'" data-a="dbuy" data-k="'+c.k+'" '+(S.coins<c.c?'disabled':'')+'>'+c.c+' moedas</button></span>')})}
   if(sub==='pets'){['dog','cat'].forEach(function(k){var pc=PETP[k],l=pc.lv>S.lv,n=(S.pets||[]).filter(function(p){return p.t===k}).length;h+=line(ic(PETV[k][0]+'s0'),PETS_N[k]+(n?' · tem '+n:''),l?'Libera no nível '+pc.lv:(k==='dog'?'Vigia a horta contra ladrões e espanta passarinhos.':'Caça os ratos do Armazém e entra em casa com você.'),l?'<em>Nível '+pc.lv+'</em>':(S.pets||[]).length>=HL[hLv()-1].pets?'<em>Melhore a casa para mais pets</em>':'<button class="fz-btn sm" data-a="adopt" data-k="'+k+'" '+(S.coins<pc.c?'disabled':'')+'>'+pc.c+' moedas</button>')})}
-  if(sub==='horta'){var nx=EXP[S.size+1];if(S.expUp)h+='<li><span><b>Ampliação em obra</b><small>Fica pronta em '+fmt((S.expUp.e-now())/1000)+'</small></span></li>';else if(!nx)h+='<li><span><b>Horta no tamanho máximo!</b></span></li>';else{var sz=SIZES[S.size+1];h+=line(ic('r_batata'),'Ampliar para '+sz[0]+'×'+sz[1]+' canteiros',S.lv<nx.lv?'Libera no nível '+nx.lv:'Mais espaço para plantar · obra de '+fmt([0,1800,3600,7200,14400,28800,43200][S.size+1]),S.lv<nx.lv?'<em>Nível '+nx.lv+'</em>':'<button class="fz-btn sm" data-a="expand" '+(S.coins<nx.c?'disabled':'')+'>'+nx.c+' moedas</button>')}}
+  if(sub==='horta'){h+=line(xa('cx_v')?xa('cx_v').toDataURL():'','Caixotes da colheita · '+cxN()+' de '+CXMAX,'A colheita enche os caixotes ao lado da horta (12 itens cada). Leve até a Feira da fazenda para vender com 30% a mais.',cxN()>=CXMAX?'<em>Máximo</em>':'<button class="fz-btn sm" data-a="cxbuy" '+(S.coins<cxPreco()?'disabled':'')+'>'+cxPreco()+' moedas</button>');var nx=EXP[S.size+1];if(S.expUp)h+='<li><span><b>Ampliação em obra</b><small>Fica pronta em '+fmt((S.expUp.e-now())/1000)+'</small></span></li>';else if(!nx)h+='<li><span><b>Horta no tamanho máximo!</b></span></li>';else{var sz=SIZES[S.size+1];h+=line(ic('r_batata'),'Ampliar para '+sz[0]+'×'+sz[1]+' canteiros',S.lv<nx.lv?'Libera no nível '+nx.lv:'Mais espaço para plantar · obra de '+fmt([0,1800,3600,7200,14400,28800,43200][S.size+1]),S.lv<nx.lv?'<em>Nível '+nx.lv+'</em>':'<button class="fz-btn sm" data-a="expand" '+(S.coins<nx.c?'disabled':'')+'>'+nx.c+' moedas</button>')}}
   h+='</ul>'}
  else if(panel==='diario'){T.textContent='Prêmio de todo dia';var L=S.login||{streak:1,claimed:true};h='<p class="fz-p">Entre todo dia para ganhar prêmios cada vez melhores. No 7º dia tem chapéu novo e cupom de desconto!</p><div class="fz-cal">';
   DAILY.forEach(function(R,i){var d=i+1,st=d<L.streak||(d===L.streak&&L.claimed)?'ok':d===L.streak?'hoje':'';h+='<div class="fz-day '+st+'"><b>Dia '+d+'</b><img src="'+ic(R.ic)+'" alt=""><span>'+R.t+'</span>'+(st==='ok'?'<i>✓</i>':'')+'</div>'});
@@ -900,7 +901,7 @@ function miniStep(dt){MX.fillStyle='#bfe6f7';MX.fillRect(0,0,160,200);MX.fillSty
 function wander(dt){var t=now();S.animals.forEach(function(a){if(!a.tx||Math.random()<dt*.15){var sp=freeSpot(a.k);a.tx=sp.x;a.ty=sp.y}var dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),sp2=(a.k==='galinha'||a.k==='pato'?12:7)*dt;a.mv=d>1;if(d>1){a.x+=dx/d*Math.min(sp2,d);a.y+=dy/d*Math.min(sp2,d);a.fl=dx>0}})}
 var last=performance.now(),saveT=0;
 var LERR=0;function loop(t){requestAnimationFrame(loop);try{var dt=Math.min(.1,(t-last)/1000);last=t;
- if(!document.hidden){tickWorld(dt);stepFarmer(dt);wander(dt);petStep(dt,now());pestStep(dt);npcStep(dt);ambStep(dt,now());vidaStep(dt,now());mataStep(dt);nadoStep(dt);dormeStep(dt);if(FISHING)fishStep(dt);drawShk(dt);viagemDraw(dt);if(S.coach!==99)coachUI();tipUI();hudT+=dt;if(hudT>2){hudT=0;obrasTick();hud();montBtn();semBUpd()}if($('fzMini').classList.contains('on'))miniStep(dt);saveT+=dt;if(saveT>5){saveT=0;save()}}
+ if(!document.hidden){tickWorld(dt);stepFarmer(dt);camFollow(dt);wander(dt);petStep(dt,now());pestStep(dt);npcStep(dt);ambStep(dt,now());vidaStep(dt,now());mataStep(dt);nadoStep(dt);dormeStep(dt);if(FISHING)fishStep(dt);drawShk(dt);viagemDraw(dt);if(S.coach!==99)coachUI();tipUI();hudT+=dt;if(hudT>2){hudT=0;obrasTick();hud();montBtn();semBUpd()}if($('fzMini').classList.contains('on'))miniStep(dt);saveT+=dt;if(saveT>5){saveT=0;save()}}
 }catch(err){var nw=Date.now();if(nw-LERR>3000){LERR=nw;console.warn('Fazendinha: erro recuperado',err&&err.stack||err)}}}
 
 /* ================= MUNDO GRANDE: caminhos, cercados, decoração livre ================= */
@@ -2130,7 +2131,7 @@ function cidConversa(n){var k=n.k,N=CNPC[k],L=CFALA[k],fala=L[(hshS(today()+k)+(
  var B=[];if(k==='leila'&&S.leilaD!==today()){var cs_=Object.keys(CROPS).filter(function(c){return CROPS[c].lv<=S.lv}),sc_=cs_[hshS(today()+'l')%cs_.length];B.push(['Aceitar a semente',function(){S.leilaD=today();S.seeds[sc_]=(S.seeds[sc_]||0)+2;renderSeeds();save();toast('A Leila te deu 2 sementes de '+CROPS[sc_].n.toLowerCase()+'!')}])}if(k==='rita'&&n.alvo==='praca')B.push(['Ver a feira',function(){LOJA='feira';openPanel('cidloja')}]);if(k==='elder')B.push(['Voltar para a fazenda',function(){xExit()}]);if(k==='sonia'||k==='herculano'||k==='luciano')B.push(['Ver a nossa história',historia]);if(N.loja&&N.loja!=='ponto'&&N.loja!=='museu'&&n.alvo===N.loja)B.push(['Ver a loja',function(){cidLoja(N.loja)}]);B.push(['Até mais!',null]);dlg(k,N.n+' · '+N.papel,fala,B)}
 function cidLoja(id){var b=CID.bld.filter(function(b){return b.id===id})[0];if(!b)return;
  if(id.indexOf('casa')===0||id==='templo'||id==='mago'){var mora=Object.keys(CNPC).filter(function(q){return CNPC[q].r[0][1]===id}).map(function(q){return CNPC[q].n});toast(id==='templo'?'A capela da vila está em silêncio.':mora.length?'Aqui moram: '+mora.join(', ')+'.':'É a casa de alguém da vila. Melhor não incomodar.');return}
- if(!cidAberta(id)){dlg(id==='horti'?'izador':'sonia',b.n,'Fechado agora. Funciona '+LOJAH[id]+'.'+(id==='horti'?' Sementes básicas também saem na feira da Rita, na praça, das 8h às 17h.':''),[['Ok',null]]);return}
+ if(!cidAberta(id)){dlg(id==='horti'?'izador':'sonia',b.n,'Fechado agora. Funciona '+LOJAH[id]+'.'+(id==='horti'?' O Mercadinho 24h, ao lado do Estábulo, vende sementes básicas a qualquer hora.':''),[['Ok',null]]);return}
  if(id==='horti'){LOJA='horti';openPanel('cidloja');return}
  if(id==='museu'){historia();return}
  if(id==='minas'){var cs=Object.keys(S.inv).filter(function(k){return(CROPS[k]||['laranja','maca','banana'].indexOf(k)>=0)&&S.inv[k]>0}),v=cs.reduce(function(a,k){return a+Math.round(ITEMS[k].p*1.25*(buffOn('venda')?1.2:1))*S.inv[k]},0);
@@ -2151,18 +2152,18 @@ function renderCidLoja(){var T=$('fzPTitle'),h='';
   var ec=((S.espada||0)+1)*400;h+=line(ic('t_sword'),'Espada nível '+((S.espada||0)+1),'Golpes mais fortes na mina',(S.espada||0)>=4?'<em>Máximo</em>':'<button class="fz-btn sm" data-a="cesp" '+(S.coins<ec?'disabled':'')+'>'+ec+' moedas</button>');
   h+=line(ic('t_pick'),'Lanterna de minerador','Enxerga mais longe na mina',S.lanterna?'<em>Tem</em>':'<button class="fz-btn sm" data-a="clant" '+(S.coins<600?'disabled':'')+'>600 moedas</button>');var AS=DADOS.aspersor,la=AS.lv>S.lv;h+=line(SP.aspIc.toDataURL(),'Aspersor'+(S.asp?' · tem '+S.asp:''),la?'Libera no nível '+AS.lv:'Rega sozinho as 8 casas em volta, até com o jogo fechado.',la?'<em>Nível '+AS.lv+'</em>':'<button class=\"fz-btn sm\" data-a=\"buyasp\" data-q=\"1\" '+(S.coins<AS.c?'disabled':'')+'>'+AS.c+' moedas</button>');Object.keys(DADOS.auto).forEach(function(ak){var D_=DADOS.auto[ak],tem=S.auto&&S.auto[ak],lk=D_.lv>S.lv;h+=line(ic(ak==='col'?'ovo':'milho'),D_.n+(tem?' · instalado':''),lk?'Libera no nível '+D_.lv:D_.d,tem?'<em>Ligado</em>':lk?'<em>Nível '+D_.lv+'</em>':'<button class=\"fz-btn sm\" data-a=\"buyauto\" data-k=\"'+ak+'\" '+(S.coins<D_.c?'disabled':'')+'>'+D_.c+' moedas</button>')});h+='</ul>'}
  else if(LOJA==='feira'){T.textContent='Feira da praça · Rita';h='<p class="fz-p">Sementes básicas para quem perdeu o horário do Hortifruti. Um pouco mais caras, mas salvam o dia! <b>Rita fica na praça das 8h às 17h.</b></p><ul class="fz-list">';Object.keys(CROPS).filter(function(k){return CROPS[k].lv<=2}).forEach(function(k){var c=CROPS[k],pr=Math.ceil(c.seed*1.5),l=c.lv>S.lv;h+=line(ic('r_'+k),c.n+(S.seeds[k]?' · tem '+S.seeds[k]:''),l?'Libera no nível '+c.lv:'Semente: '+pr+' · cresce em '+fmt(c.t),l?'<em>Nível '+c.lv+'</em>':'<span class="fz-bb">'+buyBtn('data-a="fseed" data-k="'+k+'" data-q="1"',1,pr)+buyBtn('data-a="fseed" data-k="'+k+'" data-q="5"',5,pr*5)+'</span>')});h+='</ul>'}
- else{T.textContent='Estábulo e Bicicletaria';var M=S.mont||{};h='<p class="fz-p">Atendimento da Ingrid. Montarias ficam na sua mochila (Armazém). Monte e desmonte quando quiser, fora de casa. <b>Aberto '+LOJAH.estabulo+'.</b></p><ul class="fz-list">'+line(xa('cav_e0')?xa('cav_e0').toDataURL():'','Cavalo','Anda 80% mais rápido',M.cavalo?'<em>Tem</em>':'<button class="fz-btn sm" data-a="cmont" data-k="cavalo" '+(S.coins<3000||S.lv<6?'disabled':'')+'>'+(S.lv<6?'Nível 6':'3000 moedas')+'</button>')+line(xa('bic8')?xa('bic8').toDataURL():'','Bicicleta','Anda 50% mais rápido',M.bici?'<em>Tem</em>':'<button class="fz-btn sm" data-a="cmont" data-k="bici" '+(S.coins<900?'disabled':'')+'>900 moedas</button>')+'</ul>'}
+ else{T.textContent='Estábulo e Bicicletaria';var M=S.mont||{};h='<p class="fz-p">Atendimento da Ingrid. Montarias ficam na sua mochila (Armazém). Monte e desmonte quando quiser, fora de casa. <b>Aberto '+LOJAH.estabulo+'.</b></p><ul class="fz-list">'+line(xa('cav_e0')?xa('cav_e0').toDataURL():'','Cavalo','Anda 2,6× mais rápido que a pé',M.cavalo?'<em>Tem</em>':'<button class="fz-btn sm" data-a="cmont" data-k="cavalo" '+(S.coins<3000||S.lv<6?'disabled':'')+'>'+(S.lv<6?'Nível 6':'3000 moedas')+'</button>')+line(xa('bic8')?xa('bic8').toDataURL():'','Bicicleta','Anda quase 2× mais rápido que a pé',M.bici?'<em>Tem</em>':'<button class="fz-btn sm" data-a="cmont" data-k="bici" '+(S.coins<900?'disabled':'')+'>900 moedas</button>')+'</ul>'}
  $('fzBody').innerHTML=h;$('fzPCoins').textContent=S.coins;$('fzBody').querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){doAction(b.dataset)}})}
 /* ---------- compras só na vila + guia e tutoriais ---------- */
 var EST_W=[66*TS+8,12*TS];
 function lojaVila(){
- return'<li><img src="'+ic('r_cenoura')+'" alt=""><span><b>Sementes e adubo: Hortifruti da vila</b><small>Hortifruti Carinho da Terra, das 6h ao meio-dia. Perdeu o horário? A feira da Rita, na praça, vende sementes básicas das 8h às 17h. E a Leila dá 2 sementes por dia no jardim da praça.</small></span></li>'
+ return'<li><img src="'+ic('r_cenoura')+'" alt=""><span><b>Sementes e adubo: Hortifruti da vila</b><small>Hortifruti Carinho da Terra, das 6h ao meio-dia. Perdeu o horário? De noite, o Mercadinho 24h vende sementes básicas. E a Leila dá 2 sementes por dia no jardim da praça.</small></span></li>'
  +'<li><img src="'+ic('t_pick')+'" alt=""><span><b>Ferramentas: Ferraria do Gabriel</b><small>Melhorias de enxada e regador, aspersor, automações, espada e lanterna. Das 8h às 17h.</small></span></li>'
  +'<li><span><b>Como chegar</b><small>Pegue o ônibus da Viação Minas Frutt na estação, no fim da estrada de cima. A ida custa 10 moedas e a volta é grátis.</small></span><button class="fz-btn sm" data-a="guiaest">Mostrar a estação</button></li>'}
 function guiaEstacao(){closePanel();closeDlg&&closeDlg();if(SCENE!=='fora'){toast('A estação fica na fazenda, no fim da estrada de cima.');return}centerOn(EST_W[0],EST_W[1]);float(EST_W[0],EST_W[1]-30,null,'Estação: ônibus para a vila');enqueue(66,12,estacao,8,8)}
 function semSemente(k){var tem=Object.keys(S.seeds).some(function(q){return S.seeds[q]>0});
  if(tem){toast('Sem sementes de '+CROPS[k].n.toLowerCase()+'. Escolha outra ou compre mais na vila.',3200);return}
- dlg('izador','Acabaram as sementes','Sementes, só na vila! O Hortifruti abre das 6h ao meio-dia e a feira da Rita, na praça, das 8h às 17h. O ônibus sai da estação, no fim da estrada de cima.',[['Mostrar a estação',guiaEstacao],['Depois',null]])}
+ dlg('izador','Acabaram as sementes','Sementes, só na vila! O Hortifruti abre das 6h ao meio-dia e o Mercadinho 24h fica aberto dia e noite. O ônibus sai da estação, no fim da estrada de cima.',[['Mostrar a estação',guiaEstacao],['Depois',null]])}
 var _vaG=vidaAct;vidaAct=function(d){
  if(d.a==='fseed'){var c=CROPS[d.k],q=+d.q,pr=Math.ceil(c.seed*1.5)*q;if(S.coins<pr){toast('Faltam moedas.');return true}S.coins-=pr;S.seeds[d.k]=(S.seeds[d.k]||0)+q;seed=d.k;SFX.coin();tutDone('compra');renderSeeds();save();hud();renderPanel();return true}
  if(d.a==='guiaest'){guiaEstacao();return true}
@@ -2170,7 +2171,7 @@ var _vaG=vidaAct;vidaAct=function(d){
  return _vaG(d)};
 /* primeira visita a cada lugar */
 var INTRO={
- cidade:['elder','Bem-vindo à vila!','Eu sou o Elder, motorista da Viação Minas Frutt. Toque nas portas para entrar e nas pessoas para conversar. Hortifruti (sementes e adubo) abre das 6h ao meio-dia; Ferraria das 8h às 17h; Minas Frutt Atacado compra sua colheita com 25% a mais; a Cozinha ABC compra seus pratos; na praça tem a feira da Rita. Para voltar, é só falar comigo no ponto de ônibus.'],
+ cidade:['elder','Bem-vindo à vila!','Eu sou o Elder, motorista da Viação Minas Frutt. Toque nas portas para entrar e nas pessoas para conversar. Hortifruti (sementes e adubo) abre das 6h ao meio-dia; Ferraria das 8h às 17h; Minas Frutt Atacado compra sua colheita com 25% a mais; a Cozinha ABC compra seus pratos; e o Mercadinho 24h, ao lado do Estábulo, nunca fecha. Para voltar, é só falar comigo no ponto de ônibus.'],
  praia:['waiton','Praia','Aqui a pesca é no mar, com peixes que não tem no lago. Procure conchas e garrafas na areia e venda peixes e conchas na barraca. Nadar só nos lagos da fazenda: o mar é bravo! O trem de volta sai da plataforma.'],
  mina:['gabriel','Mina','Toque nas pedras para quebrar e achar minérios e pedras preciosas. Cada golpe gasta energia. Bichos aparecem: toque neles para atacar, e melhore a espada na minha Ferraria. Ache a escada para descer. A fogueira deixa descansar e pegar atalho a cada 5 andares. O goblin compra pedras brilhantes.']};
 function introLugar(k){S.tips=S.tips||{};if(!INTRO[k]||S.tips['x_'+k]||SCENE!==k)return;S.tips['x_'+k]=1;save();var I=INTRO[k];dlg(I[0],I[1],I[2],[['Entendi!',null]])}
@@ -2191,13 +2192,15 @@ var _tcG=tipCheck;tipCheck=function(){_tcG();if(!AUTH||VISIT||coachOn())return;v
 /* Guia do jogo */
 var GUIA=[
  ['🌱','Horta','Pegue a <b>Enxada</b> e toque na terra para arar. Escolha a semente e toque na terra arada. Quando aparecer a gotinha, use o <b>Regador</b>. Madura? Toque para colher. O <b>adubo</b> dá +1 estrela e acelera 15%. Culturas da estação crescem 20% mais rápido. Arranque o mato e espante os passarinhos (o espantalho ajuda).'],
- ['🛒','Onde comprar','<b>Sementes e adubo</b>: Hortifruti da vila, das 6h ao meio-dia. <b>Feira da Rita</b> na praça: sementes básicas das 8h às 17h. <b>Leila</b> dá 2 sementes por dia no jardim da praça. <b>Ferraria do Gabriel</b> (8h às 17h): melhorias de enxada e regador, aspersor, automações, espada e lanterna. Na <b>Loja da fazenda</b> ficam animais, árvores, máquinas, decoração, pets, visual e ampliar a horta.'],
+ ['🛒','Onde comprar','<b>Sementes e adubo</b>: Hortifruti da vila, das 6h ao meio-dia. <b>Mercadinho 24h</b>: sementes básicas, adubo e lanches a qualquer hora. <b>Feira da Rita</b> na praça: sementes básicas das 8h às 17h. <b>Leila</b> dá 2 sementes por dia no jardim da praça. <b>Ferraria do Gabriel</b> (8h às 17h): melhorias de enxada e regador, aspersor, automações, espada e lanterna. Na <b>Loja da fazenda</b> ficam animais, árvores, máquinas, decoração, pets, visual e ampliar a horta.'],
  ['🚌','Estação, ônibus e trem','A estação fica no fim da estrada de cima da fazenda. <b>Ônibus</b> para a vila: 10 moedas. <b>Trem</b> para a praia: 15 moedas. A volta é grátis. Sem dinheiro, o Elder leva você até a vila de graça.'],
  ['💰','Vender','No <b>Armazém</b> você vende pelo preço normal. Os <b>Pedidos das lojas</b> pagam 50% a mais. Na vila, a <b>Minas Frutt Atacado</b> compra a colheita com 25% a mais e a <b>Cozinha ABC</b> compra pratos com 30% a mais. Peixes e conchas vendem na praia, pedras preciosas com o goblin da mina.'],
  ['🐔','Animais','Compre o cercado e o animal na Loja. Toque no animal para dar ração e toque de novo para pegar o produto, um por um.'],
- ['⚡','Energia','Toda ação gasta energia. Para recuperar: <b>comer</b> pelo Armazém, <b>deitar na cama</b> de casa (devagar), <b>nadar</b> nos lagos da fazenda (bem devagar, no mar não dá), <b>Clínica</b> da vila (energia cheia) ou a fogueira da mina (+15, uma vez por hora).'],
+ ['⚡','Energia','A pé, o fazendeiro anda devagar: a bicicleta e o cavalo do Estábulo ajudam muito. Toda ação gasta energia. Para recuperar: <b>comer</b> pelo Armazém, <b>deitar na cama</b> de casa (devagar), <b>nadar</b> nos lagos da fazenda (bem devagar, no mar não dá), <b>Clínica</b> da vila (energia cheia) ou a fogueira da mina (+15, uma vez por hora).'],
  ['🍳','Fogão e receitas','O Fogão Carinho da Terra está na Loja, aba Máquinas, a partir do nível 3. Use ingredientes da horta e da Mercearia do Hortifruti. Cada prato enche energia e alguns dão efeitos: andar mais rápido, sorte na pesca, vender melhor e outros.'],
- ['🏘️','Vila e pessoas','Cada pessoa da equipe tem rotina: trabalha, almoça e vai para casa. Toque para conversar. As lojas têm horário: Hortifruti 6h–12h, Minas Frutt 7h–18h, ABC 9h–21h, Ferraria 8h–17h, Clínica 8h–18h, Estábulo 8h–18h, Museu 8h–20h.'],
+ ['🏘️','Vila e pessoas','Cada pessoa da equipe tem rotina: trabalha, almoça e vai para casa. Toque para conversar. As lojas têm horário: Hortifruti 6h–12h, Minas Frutt 7h–18h, ABC 9h–21h, Ferraria 8h–17h, Clínica 8h–18h, Estábulo 8h–18h, Museu 8h–20h, Mercadinho 24h.'],
+ ['🧺','Caixotes e Feira da fazenda','Tudo que você colhe vai para os <b>caixotes</b> ao lado da horta (12 itens cada). Toque num caixote para carregar na cabeça e leve até a <b>Feira da fazenda</b>, na estrada de cima: lá a colheita vende com 30% a mais. Também dá para levar até o Armazém para guardar. Caixotes cheios mandam o resto direto para o Armazém. Compre mais caixotes na Loja, aba Horta.'],
+ ['🎥','Câmera','A câmera segue o seu fazendeiro. Arraste a tela para olhar em volta; ao tocar para andar, ela volta a seguir você.'],
  ['🏖️','Praia','Vá de trem. Pesque no mar, junte conchas e garrafas com mensagens na areia e fique de olho no mar. À noite pode aparecer uma surpresa.'],
  ['⛏️','Mina','A entrada fica nas pedras perto da horta. Quebre pedras, desça pelas escadas e cuidado com os bichos (toque para atacar). A fogueira deixa descansar e pegar atalho a cada 5 andares.'],
  ['🐴','Montarias','No Estábulo da vila: bicicleta (900 moedas, 50% mais rápido) e cavalo (nível 6, 3000 moedas, 80% mais rápido). Elas ficam na mochila; use o botão de montar.'],
@@ -2212,8 +2215,73 @@ function renderGuia(){$('fzPTitle').textContent='Guia do jogo';var h='<p class="
  $('fzGIntro').onclick=function(){closePanel();$('fzIntro').classList.add('on')};
  $('fzGTut').onclick=function(){S.tips={};S.coach=0;coachPan=-1;closePanel();save();toast('Tutorial e dicas reiniciados.')}}
 
+/* ================= CAIXOTES DA COLHEITA, FEIRA DA FAZENDA, MERCADINHO 24H, CÂMERA E VELOCIDADE ================= */
+var CXCAP=12,CXMAX=6,FEIRA={x:38,y:14,w:3};
+function cxSl(i){var sz=fieldSize();return[FIELD.x+sz[0]+(i%2),FIELD.y+Math.floor(i/2)]}
+function cxN(){return Math.min(CXMAX,S.cxN||3)}
+function cxList(){S.cx=S.cx||[];while(S.cx.length<cxN())S.cx.push({});return S.cx}
+function cxTot(c){var n=0;for(var k in c)n+=c[k];return n}
+function cxVal(c){var v=0;for(var k in c)v+=Math.round(ITEMS[k].p*1.3*(buffOn('venda')?1.2:1))*c[k];return v}
+function cxTop(c){var b=null,bn=0;for(var k in c)if(c[k]>bn){bn=c[k];b=k}return b}
+/* colheita vai para os caixotes; o que não couber vai para o Armazém */
+function cxAdd(k,q){if(VISIT||!S){add(k,q);return}var L=cxList(),left=q;
+ for(var pass=0;pass<2&&left>0;pass++)L.forEach(function(c,i){if(left<=0||i===S.carry)return;var tot=cxTot(c);if(pass===0&&!c[k])return;var sp=CXCAP-tot;if(sp<=0)return;var m=Math.min(sp,left);c[k]=(c[k]||0)+m;left-=m});
+ if(left>0){add(k,left);if(!S.cxAv||now()-S.cxAv>60000){S.cxAv=now();toast('Caixotes cheios! O resto foi para o Armazém. Leve os caixotes até a Feira da fazenda.',3600)}}
+ else if(!S.tips||!S.tips.cx0)tip('cx0','A colheita vai para os caixotes do lado da horta. Toque num caixote para carregar e leve até a Feira da fazenda: lá paga 30% a mais!',{w:[cxSl(0)[0]*TS+16,cxSl(0)[1]*TS]})}
+function cxDrop(msg){if(S.carry==null)return;S.carry=null;if(msg)toast(msg,3000)}
+function cxPick(i){var c=cxList()[i];if(!c)return;if(S.carry===i){cxDrop();toast('Você deixou o caixote no lugar.');return}if(S.carry!=null){toast('Você já está carregando um caixote. Leve até a Feira ou o Armazém.');return}
+ if(!cxTot(c)){toast('Este caixote está vazio. Colha na horta para encher.');return}S.carry=i;beep(420,.06);toast('Carregando '+cxTot(c)+' itens. Leve até a Feira da fazenda (vende 30% a mais) ou ao Armazém.',3400);save()}
+function cxVender(){var c=cxList()[S.carry];if(S.carry==null||!c){dlg('sonia','Feira da fazenda','Traga um caixote cheio da horta: aqui a colheita vende com 30% a mais do que no Armazém.',[['Ok',null]]);return}
+ var v=cxVal(c),n=cxTot(c);S.coins+=v;gain(Math.max(1,Math.round(n/3)),0,FEIRA.x*TS+24,FEIRA.y*TS-30);S.cx[S.carry]={};S.carry=null;SFX.coin();float(FEIRA.x*TS+24,FEIRA.y*TS-36,null,'+'+v+' moedas');particles(FEIRA.x*TS+24,FEIRA.y*TS-20,'#ffd23a',10);
+ S.cxVend=(S.cxVend||0)+1;hud();save();toast('Feira: '+n+' itens vendidos por '+v+' moedas!',3000)}
+function cxGuardar(){var c=cxList()[S.carry];if(!c)return;var n=cxTot(c);for(var k in c)add(k,c[k]);S.cx[S.carry]={};S.carry=null;beep(520,.06);hud();save();toast(n+' itens guardados no Armazém.')}
+function cxStTap(stt){if(typeof stt!=='string')return false;
+ if(stt.indexOf('cx_')===0){var i=+stt.slice(3),sl=cxSl(i);enqueue(sl[0],sl[1]+1,function(){cxPick(i)},8,4);return true}
+ if(stt==='feira'){enqueue(FEIRA.x+1,FEIRA.y+1,cxVender,8,4);return true}
+ if(S.carry!=null&&(stt==='ship'||stt==='silo'||stt==='chest')){var o=STATIC.filter(function(s){return s.c===stt})[0];enqueue(Math.floor((o.x+o.w/2)/TS),Math.floor((o.y+o.h)/TS),cxGuardar,8,6);return true}
+ return false}
+function cxIco(c,x,y,n){var k=cxTop(c);if(!k)return;var im=aget(ITEMS[k].ic);if(!im)return;var pos=[[0,0],[-4,1],[4,1]];for(var i=0;i<n;i++)X.drawImage(im,x-5+pos[i][0],y-9+pos[i][1],10,10)}
+function cxDrawOne(c,x,y){var e=xa('cx_v');if(e)X.drawImage(e,x,y);var tot=cxTot(c);if(tot)cxIco(c,x+8,y+6,tot>=CXCAP?3:tot>=CXCAP/2?2:1)}
+function cxObjs(objs){if(SCENE!=='fora'||VISIT)return;var L=cxList();
+ L.forEach(function(c,i){var sl=cxSl(i);if(!sl)return;var x=sl[0]*TS,y=sl[1]*TS;objs.push({b:y+15,vida:function(){if(S.carry===i){X.fillStyle='rgba(60,40,20,.25)';X.fillRect(x+2,y+11,12,4);return}cxDrawOne(c,x,y);var tot=cxTot(c);if(tot){X.fillStyle='rgba(0,0,0,.45)';X.fillRect(x+2,y+15,12,2);X.fillStyle=tot>=CXCAP?'#ffd23a':'#8fd14f';X.fillRect(x+2,y+15,12*tot/CXCAP,2)}CLICK.push({r:{x:x,y:y-6,w:16,h:22},o:{st:'cx_'+i}})}})});
+ var fx=FEIRA.x*TS,fy=FEIRA.y*TS;objs.push({b:fy+15,vida:function(t,at){var im=xa('b_tenda2');if(im){X.drawImage(im,fx,fy+16-im.height);CLICK.push({r:{x:fx,y:fy+16-im.height,w:48,h:im.height},o:{st:'feira'}})}cxDrawOne({morango:12},fx+8,fy-2);cxDrawOne({cenoura:12},fx+24,fy-2);var cf=xa('cx_t');if(cf){X.drawImage(cf,fx-14,fy+1);X.drawImage(cf,fx+48,fy+1)}
+  X.font='bold 6px sans-serif';X.textAlign='center';var tx_='Feira da fazenda';X.fillStyle='rgba(0,0,0,.55)';var tw=X.measureText(tx_).width+6;X.fillRect(fx+24-tw/2,fy+18,tw,9);X.fillStyle='#fff';X.fillText(tx_,fx+24,fy+25);X.textAlign='left';
+  if(S.carry!=null){var b=Math.abs(Math.sin(t/220))*3;X.fillStyle='#ffd23a';X.beginPath();X.moveTo(fx+19,fy-38-b);X.lineTo(fx+29,fy-38-b);X.lineTo(fx+24,fy-31-b);X.closePath();X.fill()}}});
+ if(S.carry!=null&&L[S.carry])objs.push({b:F.y+.5,vida:function(){if(DORME||F.swim)return;var c=L[S.carry],yy=F.y-31-(MONT?6:0)+(F.moving?Math.abs(Math.sin(now()/90)):0);cxDrawOne(c,Math.round(F.x-8),Math.round(yy))}});
+ objs.push({b:1e8,vida:readyIcons})}
+/* ícone da colheita pronta em cima do canteiro */
+var ICO2={};function icOut(k){if(ICO2[k])return ICO2[k];var im=aget(ITEMS[k].ic);if(!im)return null;var w=10,c=mk(w+2,w+2,function(x){x.imageSmoothingEnabled=false;var s=mk(w,w,function(y){y.imageSmoothingEnabled=false;y.drawImage(im,0,0,w,w);y.globalCompositeOperation='source-in';y.fillStyle='#fff';y.fillRect(0,0,w,w)});[[0,1],[2,1],[1,0],[1,2],[0,0],[2,2],[0,2],[2,0]].forEach(function(o){x.drawImage(s,o[0],o[1])});x.drawImage(im,1,1,w,w)});return ICO2[k]=c}
+function readyIcons(t){var vx0=cam.x-16,vx1=cam.x+VW/cam.z+16,vy0=cam.y-16,vy1=cam.y+VH/cam.z+24;
+ for(var k in S.crops){var c=S.crops[k];if(!cropState(c).ready)continue;var p=k.split(','),x=+p[0]*TS,y=+p[1]*TS;if(x<vx0||x>vx1||y<vy0||y>vy1)continue;var im=icOut(c.c);if(!im)continue;var b=Math.sin(t/300+x*.07+y*.05)*1.5;X.drawImage(im,x+2,Math.round(y-11+b))}}
+var _voC=vidaObjs;vidaObjs=function(objs){_voC(objs);cxObjs(objs)};
+/* caixote não vai para outras cenas */
+var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
+/* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
+function SPD(){return .6*(S&&S.carry!=null?.8:1)}
+/* câmera presa no personagem; arrastar solta; tocar para andar prende de novo */
+var FOLLOW=true;function camFollow(dt){if(!FOLLOW||pinch||(drag&&drag.moved&&!drag.paint)||(MODE==='place'))return;var tx=F.x-VW/cam.z/2,ty=F.y-10-VH/cam.z/2,k=Math.min(1,dt*6);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;clampCam()}
+var _teC=tipEnd;tipEnd=function(){_teC();FOLLOW=true};var _coC=centerOn;centerOn=function(wx,wy){_coC(wx,wy);FOLLOW=Math.hypot(wx-F.x,wy-F.y)<80};
+/* mercadinho 24h na vila */
+if(CID&&!CID.bld.some(function(b){return b.id==='merc'}))CID.bld.push({id:'merc',r:[33,13,3,2],porta:[34,15],n:'Mercadinho 24h',px:[528,192,48,48]});
+var _cdM=cidDraw;cidDraw=function(objs,t,at){_cdM(objs,t,at);objs.push({b:15*TS,f:function(){var im=xa('b_tenda2');if(im)X.drawImage(im,33*TS,15*TS-im.height);cxDrawOne({paodequeijo:12},33*TS+8,14*TS-2);cxDrawOne({cenoura:6},33*TS+24,14*TS-2);var cf=xa('cx_t'),cv_=xa('cx_v');if(cf){X.drawImage(cf,32*TS+2,14*TS);X.drawImage(cf,36*TS-2,14*TS)}if(cv_)X.drawImage(cv_,36*TS-2,13*TS+4)}})};
+var _clM=cidLoja;cidLoja=function(id){if(id==='merc'){LOJA='merc';openPanel('cidloja');return}_clM(id)};
+var MERCF=['paodequeijo','suco','bolo','leite'];
+var _rcM=renderCidLoja;renderCidLoja=function(){if(LOJA!=='merc'){_rcM();return}var T=$('fzPTitle'),h='';T.textContent='Mercadinho 24h';
+ h='<p class="fz-p">Aberto <b>dia e noite</b>, com o básico para não parar a roça. Os preços são um pouco maiores que no Hortifruti.</p><p class="fz-p"><b>Sementes básicas</b></p><ul class="fz-list">';
+ Object.keys(CROPS).filter(function(k){return CROPS[k].lv<=4}).forEach(function(k){var c=CROPS[k],pr=Math.ceil(c.seed*1.4),l=c.lv>S.lv;h+=line(ic('r_'+k),c.n+(S.seeds[k]?' · tem '+S.seeds[k]:''),l?'Libera no nível '+c.lv:'Semente: '+pr+' · cresce em '+fmt(c.t),l?'<em>Nível '+c.lv+'</em>':'<span class="fz-bb">'+buyBtn('data-a="mseed" data-k="'+k+'" data-q="1"',1,pr)+buyBtn('data-a="mseed" data-k="'+k+'" data-q="5"',5,pr*5)+'</span>')});
+ var ap=Math.ceil(ADC*1.4);h+=line(adSp().toDataURL(),'Adubo · tem '+(S.adubo||0),'Cada um custa '+ap+' moedas.',buyBtn('data-a="madubo"',1,ap))+'</ul><p class="fz-p"><b>Lanchinho</b> (energia)</p><ul class="fz-list">';
+ MERCF.forEach(function(k){if(!ITEMS[k])return;var pr=Math.ceil(ITEMS[k].p*1.5);h+=line(ic(k),ITEMS[k].n+(S.inv[k]?' · tem '+S.inv[k]:''),EAT[k]?'Comer dá +'+EAT[k]+' de energia':'',buyBtn('data-a="mfood" data-k="'+k+'" data-p="'+pr+'"',1,pr))});h+='</ul>';
+ $('fzBody').innerHTML=h;$('fzPCoins').textContent=S.coins;$('fzBody').querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){doAction(b.dataset)}})};
+var _vaM=vidaAct;vidaAct=function(d){
+ if(d.a==='mseed'){var c=CROPS[d.k],q=+d.q,pr=Math.ceil(c.seed*1.4)*q;if(S.coins<pr){toast('Faltam moedas.');return true}S.coins-=pr;S.seeds[d.k]=(S.seeds[d.k]||0)+q;seed=d.k;SFX.coin();tutDone('compra');renderSeeds();save();hud();renderPanel();return true}
+ if(d.a==='madubo'){var ap=Math.ceil(ADC*1.4);if(S.coins<ap){toast('Faltam moedas.');return true}S.coins-=ap;S.adubo=(S.adubo||0)+1;SFX.coin();save();hud();renderPanel();return true}
+ if(d.a==='mfood'){var p=+d.p;if(S.coins<p){toast('Faltam moedas.');return true}S.coins-=p;add(d.k,1);SFX.coin();save();hud();renderPanel();return true}
+ if(d.a==='cxbuy'){var pc=cxPreco();if(cxN()>=CXMAX||S.coins<pc)return true;S.coins-=pc;S.cxN=cxN()+1;cxList();SFX.up();save();hud();renderPanel();toast('Caixote novo ao lado da horta!');return true}
+ return _vaM(d)};
+function cxPreco(){return 200*(cxN()-2)}
+
 /* ---------- montarias ---------- */
-var MONT=null;function montMul(){return MONT==='cavalo'?1.8:MONT==='bici'?1.5:1}
+var MONT=null;function montMul(){return MONT==='cavalo'?2.6:MONT==='bici'?1.9:1}
 function montar(k){if(SCENE==='casa'||SCENE==='mina'){toast('Aqui não dá para montar.');return}if(F.swim){toast('Saia da água primeiro.');return}MONT=MONT===k?null:k;closePanel();toast(MONT?(k==='cavalo'?'Montou no cavalo!':'Subiu na bicicleta!'):'Desmontou.');montBtn()}
 function montBtn(){var b=$('fzMontB'),M=S.mont||{};if(!b){b=document.createElement('button');b.id='fzMontB';b.className='fz-montb';root.appendChild(b);b.onclick=function(){var M=S.mont||{};montar(M.cavalo?'cavalo':'bici')}}var tem=M.cavalo||M.bici;b.style.display=tem&&SCENE!=='casa'&&SCENE!=='mina'?'':'none';b.textContent=MONT?'Desmontar':(M.cavalo?'🐴 Montar':'🚲 Pedalar')}
 function montDraw(at,t,x,y,dir,flip,moving){if(!MONT)return 0;var d=dir==='down'?'s':dir==='up'?'n':'e';if(MONT==='cavalo'){var im=moving?xa('cav_'+d+(Math.floor(t/90)%6)):xa('cav_i'+({s:0,n:2,e:4}[d]+Math.floor(t/400)%2));if(im)at(im,x,y+10,d==='e'?!flip:false);return 9}var bi=xa('bic'+({s:0,n:4,e:8}[d]+(moving?Math.floor(t/90)%4:0)));if(bi)at(bi,x,y+8,d==='e'&&flip);return 3}
