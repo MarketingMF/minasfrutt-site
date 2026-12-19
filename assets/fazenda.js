@@ -903,7 +903,7 @@ function wander(dt){var t=now();S.animals.forEach(function(a){if(!a.tx||Math.ran
 var last=performance.now(),saveT=0;
 var LERR=0,GVIS=true,IDLE_T=0,PEMA=6,PSLOW=0,PFAST=0,QDPR=2,FCAM={x:0,y:0};
 try{new IntersectionObserver(function(e){GVIS=e[0].isIntersecting}).observe(cv)}catch(e){}
-function fpsAlvo(){if(FISHING||$('fzMini').classList.contains('on')||viagemOn())return 60;if(!GVIS)return 2;if(panel&&$('fzPanel').classList.contains('on'))return 8;var ativo=F.q.length||F.t||F.moving||drag||pinch||Math.abs(cam.x-FCAM.x)+Math.abs(cam.y-FCAM.y)>.3;FCAM.x=cam.x;FCAM.y=cam.y;if(ativo){IDLE_T=0;return 30}return IDLE_T>4?20:30}
+function fpsAlvo(){if(FISHING||$('fzMini').classList.contains('on')||viagemOn())return 60;if(!GVIS)return 2;var ov_=!!root.querySelector('.fz-ov.on');if(ov_!==root.classList.contains('fz-ovon'))root.classList.toggle('fz-ovon',ov_);if(ov_)return 8;var ativo=F.q.length||F.t||F.moving||drag||pinch||Math.abs(cam.x-FCAM.x)+Math.abs(cam.y-FCAM.y)>.3;FCAM.x=cam.x;FCAM.y=cam.y;if(ativo){IDLE_T=0;return 30}return IDLE_T>4?20:30}
 var FTGT=30;function loop(t){requestAnimationFrame(loop);if(t-last<1000/FTGT-3)return;try{var dt=Math.min(.1,(t-last)/1000);last=t;IDLE_T+=dt;var p0_=performance.now();
  if(!document.hidden){tickWorld(dt);stepFarmer(dt);camFollow(dt);wander(dt);petStep(dt,now());pestStep(dt);npcStep(dt);ambStep(dt,now());vidaStep(dt,now());mataStep(dt);nadoStep(dt);dormeStep(dt);if(FISHING)fishStep(dt);drawShk(dt);viagemDraw(dt);if(S.coach!==99)coachUI();tipUI();hudT+=dt;if(hudT>2){hudT=0;obrasTick();hud();montBtn();semBUpd()}if($('fzMini').classList.contains('on'))miniStep(dt);saveT+=dt;if(saveT>8){saveT=0;save()}}
  FTGT=fpsAlvo();qualidade(performance.now()-p0_,dt);
