@@ -653,7 +653,7 @@ function coachTarget(st){var r=root.getBoundingClientRect();
   if(!found)found=[0,0];wx=(FIELD.x+found[0]+.5)*TS;wy=(FIELD.y+found[1])*TS}
  return{x:(wx-cam.x)*cam.z,y:(wy-cam.y)*cam.z,wx:wx,wy:wy}}
 var coachPan=-1;
-function readLock(c,k,txt,hold){var now=Date.now();if(c._k!==k){c._k=k;c._t0=now}var ms=Math.max(900,Math.min(1800,txt.length*14)),left=ms-(now-c._t0),lk=left>0,bs=c.querySelectorAll('.fz-cb button');for(var i=0;i<bs.length;i++){bs[i].disabled=lk;bs[i].classList.toggle('wait',lk)}var ok=c.querySelector('[data-c=next],[data-c=ok]');if(ok)ok.textContent=lk?'Entendi ('+Math.ceil(left/1000)+')':'Entendi';c.classList.toggle('lock',lk||!!hold)}
+function readLock(c,k,txt,hold){var now=Date.now();if(c._k!==k){c._k=k;c._t0=now}var ms=500,left=ms-(now-c._t0),lk=left>0,bs=c.querySelectorAll('.fz-cb button');for(var i=0;i<bs.length;i++){bs[i].disabled=lk;bs[i].classList.toggle('wait',lk)}var ok=c.querySelector('[data-c=next],[data-c=ok]');if(ok)ok.textContent=lk?'Entendi ('+Math.ceil(left/1000)+')':'Entendi';c.classList.toggle('lock',lk||!!hold)}
 function ovOn(){return!!root.querySelector('.fz-ov.on')||!!REEL}
 function coachUI(force){if(!AOK)return;var c=coachEl(),i=S.coach||0,st=COACH[i];
  if(!st||!AUTH||VISIT||SCENE!=='fora'||ovOn()||$('fzIntro').classList.contains('on')||$('fzAuth').classList.contains('on')||$('fzPanel').classList.contains('on')){c.style.display='none';c._k=null;return}
@@ -1389,27 +1389,28 @@ function tip(id,t,tg,btn){if(!AUTH||VISIT)return;S.tips=S.tips||{};if(S.tips[id]
 function coachOn(){return S.coach!==99&&!!COACH[S.coach||0]}
 function tipEl(){var c=$('fzTip');if(!c){c=document.createElement('div');c.id='fzTip';c.className='fz-coach';c.innerHTML='<div class="fz-cb"><p></p><div><button class="fz-btn sm ghost" data-c="go"></button><button class="fz-btn sm" data-c="ok">Entendi</button></div></div><i class="fz-arrow"></i>';root.appendChild(c);
   c.addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(!b||b.disabled||!TIPC)return;var cur=TIPC;tipEnd();if(b.dataset.c==='go'&&cur.btn)cur.btn[1]()})}return c}
-function tipEnd(){if(!TIPC)return;S.tips=S.tips||{};S.tips[TIPC.id]=1;TIPC=null;window.__tipNext=Date.now()+(S.lv<3?20000:12000);save()}
+function tipEnd(){if(!TIPC)return;S.tips=S.tips||{};S.tips[TIPC.id]=1;TIPC=null;window.__tipNext=Date.now()+1500;save()}
 function tipTarget(g){var R=root.getBoundingClientRect();
  if(g.el){var e=moreTarget(document.querySelector(g.el));if(!e||!e.offsetParent)return null;var b=e.getBoundingClientRect();return{x:b.left-R.left+b.width/2,y:b.top-R.top,dom:true}}
  var wx,wy;if(g.crop){var p=g.crop.split(',');wx=(+p[0]+.5)*TS;wy=+p[1]*TS}else if(g.an){wx=g.an.x;wy=g.an.y-14}else if(g.w){wx=g.w[0];wy=g.w[1]}else return{none:true};
  return{x:(wx-cam.x)*cam.z,y:(wy-cam.y)*cam.z,wx:wx,wy:wy}}
 function tipUI(){var c=$('fzTip');
  if(!AUTH||VISIT||MODE||coachOn()||ovOn()||$('fzIntro').classList.contains('on')||$('fzAuth').classList.contains('on')||$('fzPanel').classList.contains('on')||$('fzLevel').classList.contains('on')){if(c){c.style.display='none';c._k=null}return}
- if(!TIPC){if(TCUR||Date.now()<(window.__tipNext||0)){if(c)c.style.display='none';return}TIPC=TIPQ.shift()||null;if(!TIPC){if(c)c.style.display='none';return}}
+ if(!TIPC){if(Date.now()<(window.__tipNext||0)){if(c)c.style.display='none';return}TIPC=TIPQ.shift()||null;if(!TIPC){if(c)c.style.display='none';return}}
  if(TIPC.tg.until&&TIPC.tg.until()){tipEnd();return}if(SCENE==='casa'&&!TIPC.tg.el&&(TIPC.tg.w||TIPC.tg.crop||TIPC.tg.an)){c=$('fzTip');if(c)c.style.display='none';return}
  c=tipEl();var tg=tipTarget(TIPC.tg);if(!tg){c.style.display='none';return}
- c.style.display='block';c.querySelector('p').textContent=TIPC.t;var go=c.querySelector('[data-c=go]');go.style.display=TIPC.btn?'':'none';if(TIPC.btn)go.textContent=TIPC.btn[0];readLock(c,'t'+TIPC.id,TIPC.t,!TIPC.tg.until);
+ if(c.style.display!=='block'&&TCUR)toastFim();c.style.display='block';c.querySelector('p').textContent=TIPC.t;var go=c.querySelector('[data-c=go]');go.style.display=TIPC.btn?'':'none';if(TIPC.btn)go.textContent=TIPC.btn[0];readLock(c,'t'+TIPC.id,TIPC.t,!TIPC.tg.until);
  var a=c.querySelector('.fz-arrow'),b=c.querySelector('.fz-cb'),R=root.getBoundingClientRect(),bw=Math.min(300,R.width-24);b.style.width=bw+'px';
+ if(!tg.dom&&!tg.none&&(tg.x<16||tg.y<70||tg.x>R.width-16||tg.y>R.height-110))tg={none:true};
  if(tg.none){a.style.display='none';b.style.left=(R.width-bw)/2+'px';b.style.top=Math.max(70,R.height*.3)+'px';return}
- a.style.display='';if(!tg.dom&&tipPan!==TIPC.id){tipPan=TIPC.id;centerOn(tg.wx,tg.wy+30);tg=tipTarget(TIPC.tg)}
+ a.style.display='';
  a.style.left=(tg.x-12)+'px';a.style.top=(tg.y-34+Math.sin(Date.now()/200)*4)+'px';
  var bx=Math.max(12,Math.min(R.width-bw-12,tg.x-bw/2)),by=tg.y-150;if(by<70)by=tg.y+30;if(tg.dom)by=Math.max(70,tg.y-160);b.style.left=bx+'px';b.style.top=by+'px'}
+function semTip(){}
 function tipCheck(){if(!AUTH||VISIT||coachOn())return;var T=S.tips||{};
  var n=Object.keys(S.inv).reduce(function(a,k){return a+S.inv[k]},0);
  if(!T.armazem&&n>0)tip('armazem','Tudo que você colhe vai para o Armazém.',{el:'#fzInv'});
  if(!T.pedido&&S.orders.some(canFill))tip('pedido','Você já pode entregar um pedido! Abra os Pedidos.',{el:'#fzOrders'});
- if(!T.pesca1&&(S.tut>=4||S.lv>=2))tip('pesca1','Dá para pescar! Pegue a Vara aqui.',{el:'.fz-tool[data-t=vara]',until:function(){return tool==='vara'}});
  if(!T.animal&&S.animals.length){var an=S.animals[0];tip('animal','Toque no animal para dar ração. Depois, toque de novo para coletar.',{an:an})}
  
  var nx=EXP[S.size+1],sz=fieldSize(),cnt=Object.keys(S.crops).length;if(!T.ampliar&&nx&&S.lv>=nx.lv&&S.coins>=nx.c&&cnt>=sz[0]*sz[1]-1)tip('ampliar','Sua horta está cheia! Você já pode ampliar para '+SIZES[S.size+1][0]+'×'+SIZES[S.size+1][1]+' canteiros na Loja.',{el:'#fzShop'},['Ampliar',function(){openPanel('loja','horta')}])}
@@ -2168,7 +2169,7 @@ function renderCidLoja(){var T=$('fzPTitle'),h='';
   var ec=((S.espada||0)+1)*400;h+=line(ic('t_sword'),'Espada nível '+((S.espada||0)+1),'Golpes mais fortes na mina',(S.espada||0)>=4?'<em>Máximo</em>':'<button class="fz-btn sm" data-a="cesp" '+(S.coins<ec?'disabled':'')+'>'+ec+' moedas</button>');
   h+=line(ic('t_pick'),'Lanterna de minerador','Enxerga mais longe na mina',S.lanterna?'<em>Tem</em>':'<button class="fz-btn sm" data-a="clant" '+(S.coins<600?'disabled':'')+'>600 moedas</button>');var AS=DADOS.aspersor,la=AS.lv>S.lv;h+=line(SP.aspIc.toDataURL(),'Aspersor'+(S.asp?' · tem '+S.asp:''),la?'Libera no nível '+AS.lv:'Rega sozinho as 8 casas em volta, até com o jogo fechado.',la?'<em>Nível '+AS.lv+'</em>':'<button class=\"fz-btn sm\" data-a=\"buyasp\" data-q=\"1\" '+(S.coins<AS.c?'disabled':'')+'>'+AS.c+' moedas</button>');Object.keys(DADOS.auto).forEach(function(ak){var D_=DADOS.auto[ak],tem=S.auto&&S.auto[ak],lk=D_.lv>S.lv;h+=line(ic(ak==='col'?'ovo':'milho'),D_.n+(tem?' · instalado':''),lk?'Libera no nível '+D_.lv:D_.d,tem?'<em>Ligado</em>':lk?'<em>Nível '+D_.lv+'</em>':'<button class=\"fz-btn sm\" data-a=\"buyauto\" data-k=\"'+ak+'\" '+(S.coins<D_.c?'disabled':'')+'>'+D_.c+' moedas</button>')});h+='</ul>'}
  else if(LOJA==='feira'){T.textContent='Feira da praça · Rita';h='<p class="fz-p">Sementes básicas para quem perdeu o horário do Hortifruti. Um pouco mais caras, mas salvam o dia! <b>Rita fica na praça das 8h às 17h.</b></p><ul class="fz-list">';Object.keys(CROPS).filter(function(k){return CROPS[k].lv<=2}).forEach(function(k){var c=CROPS[k],pr=Math.ceil(c.seed*1.5),l=c.lv>S.lv;h+=line(ic('r_'+k),c.n+(S.seeds[k]?' · tem '+S.seeds[k]:''),l?'Libera no nível '+c.lv:'Semente: '+pr+' · cresce em '+fmt(c.t),l?'<em>Nível '+c.lv+'</em>':'<span class="fz-bb">'+buyBtn('data-a="fseed" data-k="'+k+'" data-q="1"',1,pr)+buyBtn('data-a="fseed" data-k="'+k+'" data-q="5"',5,pr*5)+'</span>')});h+='</ul>'}
- else{T.textContent='Estábulo e Bicicletaria';var M=S.mont||{};h='<p class="fz-p">Atendimento da Ingrid. Montarias ficam na sua mochila (Armazém). Monte e desmonte quando quiser, fora de casa. <b>Aberto '+LOJAH.estabulo+'.</b></p><ul class="fz-list">'+line(xa('cav_e0')?xa('cav_e0').toDataURL():'','Cavalo','Anda 2,6× mais rápido que a pé',M.cavalo?'<em>Tem</em>':'<button class="fz-btn sm" data-a="cmont" data-k="cavalo" '+(S.coins<3000||S.lv<6?'disabled':'')+'>'+(S.lv<6?'Nível 6':'3000 moedas')+'</button>')+line(xa('bic8')?xa('bic8').toDataURL():'','Bicicleta','Anda quase 2× mais rápido que a pé',M.bici?'<em>Tem</em>':'<button class="fz-btn sm" data-a="cmont" data-k="bici" '+(S.coins<900?'disabled':'')+'>900 moedas</button>')+'</ul>'}
+ else{T.textContent='Estábulo e Bicicletaria';var M=S.mont||{};h='<p class="fz-p">Atendimento da Ingrid. Montarias ficam na sua mochila (Armazém). Monte e desmonte quando quiser, fora de casa. <b>Aberto '+LOJAH.estabulo+'.</b></p><ul class="fz-list">'+line(xa('cav_e0')?xa('cav_e0').toDataURL():'','Cavalo','Anda quase 2× mais rápido que a pé',M.cavalo?'<em>Tem</em>':'<button class="fz-btn sm" data-a="cmont" data-k="cavalo" '+(S.coins<3000||S.lv<6?'disabled':'')+'>'+(S.lv<6?'Nível 6':'3000 moedas')+'</button>')+line(xa('bic8')?xa('bic8').toDataURL():'','Bicicleta','Anda 50% mais rápido que a pé',M.bici?'<em>Tem</em>':'<button class="fz-btn sm" data-a="cmont" data-k="bici" '+(S.coins<900?'disabled':'')+'>900 moedas</button>')+'</ul>'}
  $('fzBody').innerHTML=h;$('fzPCoins').textContent=S.coins;$('fzBody').querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){doAction(b.dataset)}})}
 /* ---------- compras só na vila + guia e tutoriais ---------- */
 var EST_W=[66*TS+8,12*TS];
@@ -2194,17 +2195,17 @@ function introLugar(k){S.tips=S.tips||{};if(!INTRO[k]||S.tips['x_'+k]||SCENE!==k
 /* dicas de contexto */
 var _tcG=tipCheck;tipCheck=function(){_tcG();if(!AUTH||VISIT||coachOn())return;var T=S.tips||{};
  var semS=!Object.keys(S.seeds).some(function(q){return S.seeds[q]>0}),obj=TUT[S.tut];
- if(SCENE==='fora'&&!T.estacao&&obj&&obj.k==='onibus')tip('estacao','Esta é a estação. O ônibus leva até a vila, onde ficam as sementes, a Ferraria e as lojas da família. O trem vai para a praia.',{w:EST_W});
- if(SCENE==='fora'&&!T.mina0&&S.lv>=3)tip('mina0','Esta é a entrada da mina. Lá dentro tem minérios e pedras preciosas. Leve energia!',{w:[42*TS+8,8*TS]});
+ if(SCENE==='fora'&&!T.estacao&&obj&&obj.k==='onibus')semTip('estacao','Esta é a estação. O ônibus leva até a vila, onde ficam as sementes, a Ferraria e as lojas da família. O trem vai para a praia.',{w:EST_W});
+ if(SCENE==='fora'&&!T.mina0&&S.lv>=3)semTip('mina0','Esta é a entrada da mina. Lá dentro tem minérios e pedras preciosas. Leve energia!',{w:[42*TS+8,8*TS]});
  if(!T.energia&&enNow()<enMax()*.25)tip('energia','Energia acabando! Coma algo do Armazém, deite na cama de casa, nade num lago da fazenda ou vá à Clínica da vila.',{el:'#fzInv'});
  if(SCENE==='fora'&&!T.visita0&&typeof VISITA!=='undefined'&&VISITA&&!VISITA.leave){var vp=visitaPonto();tip('visita0','Alguém da equipe veio te visitar! Vá até a porta e toque na pessoa. As visitas acontecem de manhã.',{w:[vp.x,vp.y-14]})}
- if(!T.diario0&&S.lv>=2)tip('diario0','Diário de campo: registre bichos e momentos especiais da fazenda. Cada registro novo dá moedas.',{el:'#fzDia'});
- if(!T.hist0&&S.lv>=2&&T.diario0)tip('hist0','A cada nível você abre um capítulo da história da nossa empresa.',{el:'#fzHist'});
- if(!T.decor0&&S.lv>=3)tip('decor0','Decorar: mova e guarde decorações, mude a casa de lugar e pinte o telhado.',{el:'#fzDecor'});
+ if(!T.diario0&&S.lv>=2)semTip('diario0','Diário de campo: registre bichos e momentos especiais da fazenda. Cada registro novo dá moedas.',{el:'#fzDia'});
+ if(!T.hist0&&S.lv>=2&&T.diario0)semTip('hist0','A cada nível você abre um capítulo da história da nossa empresa.',{el:'#fzHist'});
+ if(!T.decor0&&S.lv>=3)semTip('decor0','Decorar: mova e guarde decorações, mude a casa de lugar e pinte o telhado.',{el:'#fzDecor'});
  if(!T.fogao0&&S.mach&&S.mach.some(function(m){return m.k==='fogao'}))tip('fogao0','Fogão pronto! Toque nele para cozinhar. Ingredientes vêm da horta e da Mercearia do Hortifruti. Pratos dão energia e efeitos, e a Cozinha ABC paga 30% a mais por eles.',{});
  if(!T.monta0&&S.mont&&(S.mont.cavalo||S.mont.bici))tip('monta0','Use este botão para montar e desmontar.',{el:'#fzMontB'});
  if(!T.cama0&&SCENE==='casa')tip('cama0','Toque na cama para deitar. A energia volta devagar. Toque na tela para levantar.',{});
- if(!T.guia0&&S.lv>=3&&!coachOn())tip('guia0','Esqueceu como algo funciona? O Guia do jogo explica tudo.',{el:'#fzHelp'})};
+ if(!T.guia0&&S.lv>=3&&!coachOn())semTip('guia0','Esqueceu como algo funciona? O Guia do jogo explica tudo.',{el:'#fzHelp'})};
 /* Guia do jogo */
 var GUIA=[
  ['🌱','Horta','Pegue a <b>Enxada</b> e toque na terra para arar. Escolha a semente e toque na terra arada. Quando aparecer a gotinha, use o <b>Regador</b>. Madura? Toque para colher. O <b>adubo</b> dá +1 estrela e acelera 15%. Culturas da estação crescem 20% mais rápido. Arranque o mato e espante os passarinhos. Cada <b>espantalho</b> protege só 5×5 canteiros em volta dele: horta grande precisa de vários. No Decorar, a área protegida aparece no chão.'],
@@ -2220,7 +2221,7 @@ var GUIA=[
  ['🎥','Câmera','A câmera segue o seu fazendeiro. Arraste a tela para olhar em volta; ao tocar para andar, ela volta a seguir você.'],
  ['🏖️','Praia','Vá de trem. Pesque no mar, junte conchas e garrafas com mensagens na areia e fique de olho no mar. À noite pode aparecer uma surpresa.'],
  ['⛏️','Mina','A entrada fica nas pedras perto da horta. Quebre pedras, desça pelas escadas e cuidado com os bichos (toque para atacar). A fogueira deixa descansar e pegar atalho a cada 5 andares.'],
- ['🐴','Montarias','No Estábulo da vila: bicicleta (900 moedas, 50% mais rápido) e cavalo (nível 6, 3000 moedas, 80% mais rápido). Elas ficam na mochila; use o botão de montar.'],
+ ['🐴','Montarias','No Estábulo da vila: bicicleta (900 moedas, 50% mais rápido) e cavalo (nível 6, 3000 moedas, quase 2× mais rápido). Elas ficam na mochila; use o botão de montar.'],
  ['🏡','Casa e decoração','No botão <b>Decorar</b> você move e guarda decorações, muda a casa de lugar e pinta o telhado. Caminhos, cercas e fogueiras ficam na Loja, aba Decoração.'],
  ['🚪','Visitas','De manhã, alguém da equipe pode bater na sua porta. Uma seta azul avisa. Eles trazem presentes, trocas e ajudas.'],
  ['📖','Diário e história','O <b>Diário</b> guarda bichos, paisagens e momentos que você registra; cada registro novo dá moedas. A <b>História</b> abre um capítulo da nossa empresa a cada nível.'],
@@ -2276,7 +2277,7 @@ function scareArea(t){var cs=scareCentros();if(MODE==='place'&&GHOST&&CATK[GHOST
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
-function SPD(){return .6*(S&&S.carry!=null?.8:1)}
+function SPD(){return .85*(S&&S.carry!=null?.9:1)}
 /* câmera presa no personagem; arrastar solta; tocar para andar prende de novo */
 var FOLLOW=true;function camFollow(dt){if(!FOLLOW||pinch||(drag&&drag.moved&&!drag.paint)||(MODE==='place'))return;var tx=F.x-VW/cam.z/2,ty=F.y-10-VH/cam.z/2,k=Math.min(1,dt*6);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;clampCam()}
 var _teC=tipEnd;tipEnd=function(){_teC();FOLLOW=true};var _coC=centerOn;centerOn=function(wx,wy){_coC(wx,wy);FOLLOW=Math.hypot(wx-F.x,wy-F.y)<80};
@@ -2366,7 +2367,7 @@ function qualidade(ms,dt){if(!GVIS||document.hidden)return;PEMA=PEMA*.92+ms*.08;
 var KXY={};function kxy(k){return KXY[k]||(KXY[k]=k.split(',').map(Number))}
 var _vtH=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&tool!=='mao'&&inFieldAll(Math.floor(w.x/TS),Math.floor(w.y/TS)))return false;return _vtH(w)};
 /* ---------- montarias ---------- */
-var MONT=null;function montMul(){return MONT==='cavalo'?2.6:MONT==='bici'?1.9:1}
+var MONT=null;function montMul(){return MONT==='cavalo'?1.9:MONT==='bici'?1.5:1}
 function montar(k){if(SCENE==='casa'||SCENE==='mina'){toast('Aqui não dá para montar.');return}if(F.swim){toast('Saia da água primeiro.');return}MONT=MONT===k?null:k;closePanel();toast(MONT?(k==='cavalo'?'Montou no cavalo!':'Subiu na bicicleta!'):'Desmontou.');montBtn()}
 function montBtn(){var b=$('fzMontB'),M=S.mont||{};if(!b){b=document.createElement('button');b.id='fzMontB';b.className='fz-montb';root.appendChild(b);b.onclick=function(){var M=S.mont||{};montar(M.cavalo?'cavalo':'bici')}}var tem=M.cavalo||M.bici;b.style.display=tem&&SCENE!=='casa'&&SCENE!=='mina'?'':'none';b.textContent=MONT?'Desmontar':(M.cavalo?'🐴 Montar':'🚲 Pedalar')}
 function montDraw(at,t,x,y,dir,flip,moving){if(!MONT)return 0;var d=dir==='down'?'s':dir==='up'?'n':'e';if(MONT==='cavalo'){var im=moving?xa('cav_'+d+(Math.floor(t/90)%6)):xa('cav_i'+({s:0,n:2,e:4}[d]+Math.floor(t/400)%2));if(im)at(im,x,y+10,d==='e'?!flip:false);return 9}var bi=xa('bic'+({s:0,n:4,e:8}[d]+(moving?Math.floor(t/90)%4:0)));if(bi)at(bi,x,y+8,d==='e'&&flip);return 3}
