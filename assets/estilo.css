@@ -551,3 +551,5 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 .fz-gop button{display:flex;align-items:center;gap:6px;text-align:left;border:2px solid #6b4220;background:#fff7e6;border-radius:6px;padding:8px;font:700 12.5px "Pixelify Sans",Montserrat,sans-serif;color:#4a2e14}
 .fz-gop button span{font-size:16px}
 #fzRoot.fz-ovon .fz-gob,#fzRoot.fz-ovon .fz-gop,#fzRoot:has(.fz-ov.on) .fz-gob,#fzRoot:has(.fz-ov.on) .fz-gop{display:none!important}
+
+.fz-coach .fz-arrow{animation:fzbob .8s ease-in-out infinite;will-change:transform}@keyframes fzbob{50%{transform:translateY(-6px)}}
