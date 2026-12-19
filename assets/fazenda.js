@@ -437,7 +437,7 @@ function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(
    if(c.e){var ws=Math.sin(t/300+o.tx)*.08;X.save();X.setTransform(z,0,ws*z,z,Math.round((o.tx*TS+8-cam.x)*z),Math.round((o.ty*TS+16-cam.y)*z));X.drawImage(weedSp(),-8,-16);X.restore();if(!c.p)alertBubble(wx,wy-12+Math.round(bob),'mato',t)}
    if(st.ready&&!c.p){var ns=stars(c);for(var si=0;si<ns;si++){var sx=wx-ns*2.5+si*5+.5,sy=wy-3;X.fillStyle='#3b2412';X.fillRect(sx-1,sy-1,5,4);X.fillStyle=c.au?'#fff6b0':'#ffd23a';X.fillRect(sx,sy,3,2);X.fillRect(sx+1,sy-1,1,4)}}
    if(c.p){var pk=Math.floor(t/180)%3===0?2:0,ci=A.crow;if(ci){X.drawImage(ci,Math.round(wx-16),Math.round(wy-30+pk))}var left=Math.max(0,35000-(t-(c.pt||t)))/35000;X.fillStyle='#3b2412';X.fillRect(wx-7,wy+1,14,3);X.fillStyle='#e04a2a';X.fillRect(wx-6,wy+2,12*left,1);alertBubble(wx,wy-25+Math.round(bob),'passaro',t);return}
-   if(c.e){}else if(st.thirsty)bubble(wx,wy-14+Math.round(bob),'drop');else if(st.ready&&(t/400|0)%2)X.drawImage(SP.spark,wx+3,wy-18);
+   if(c.e){}else if(st.thirsty)gotinha(wx,wy-10+Math.round(bob));else if(st.ready&&(t/400|0)%2)X.drawImage(SP.spark,wx+3,wy-18);
    else if(!st.ready){X.fillStyle='rgba(59,36,18,.75)';X.fillRect(wx-6,wy+1,12,2);X.fillStyle='#8fd14f';X.fillRect(wx-6,wy+1,Math.max(1,12*st.f),2);
     if(hover&&hover.x===o.tx&&hover.y===o.ty){var lb=fmt((1-st.f)*CROPS[c.c].t);X.font='bold 6px Montserrat,sans-serif';var lw2=X.measureText(lb).width+6;X.fillStyle='rgba(59,36,18,.9)';X.fillRect(wx-lw2/2,wy-24,lw2,9);X.fillStyle='#fff';X.textAlign='center';X.fillText(lb,wx,wy-17)}}
    return}
@@ -488,6 +488,7 @@ function alertEdges(t){if(VISIT||SCENE!=='fora')return;X.setTransform(DPR,0,0,DP
   X.save();X.translate(ex,ey);X.scale(pul,pul);X.rotate(ang);X.fillStyle=col;X.beginPath();X.moveTo(24,0);X.lineTo(12,-8);X.lineTo(12,8);X.closePath();X.fill();X.restore();
   X.save();X.translate(ex,ey);X.scale(pul,pul);X.fillStyle='#3b2412';X.beginPath();X.arc(0,0,15,0,7);X.fill();X.fillStyle=col;X.beginPath();X.arc(0,0,13,0,7);X.fill();X.fillStyle='#fffaf0';X.beginPath();X.arc(0,0,10,0,7);X.fill();
   X.imageSmoothingEnabled=false;if(a.v){visitaIcone(0,1,VISITA.req)}else if(a.b){var ci=A.crow;if(ci)X.drawImage(ci,-12,-15,24,24);else{X.fillStyle=col;X.fillRect(-2,-7,4,9);X.fillRect(-2,4,4,3)}}else X.drawImage(weedSp(),-8,-9,16,16);X.restore()})}
+function gotinha(x,y){x=Math.round(x);y=Math.round(y);X.fillStyle='#173250';X.fillRect(x-2,y-1,5,5);X.fillRect(x-1,y-3,3,2);X.fillRect(x-1,y+4,3,1);X.fillStyle='#4aa3e8';X.fillRect(x-1,y,3,4);X.fillRect(x,y-2,1,2);X.fillStyle='#d6f0ff';X.fillRect(x-1,y,1,1)}
 function bubble(wx,wy,what){wx=Math.round(wx);wy=Math.round(wy);var x0=wx-7,y0=wy-17;
  X.fillStyle='#3b2412';X.fillRect(x0-1,y0,16,14);X.fillRect(x0,y0-1,14,16);X.fillStyle='#fffaf0';X.fillRect(x0,y0,14,14);X.fillStyle='#e8dcc4';X.fillRect(x0,y0+12,14,2);
  X.fillStyle='#3b2412';X.fillRect(wx-1,y0+15,3,1);X.fillRect(wx,y0+16,1,1);
@@ -652,7 +653,7 @@ function coachTarget(st){var r=root.getBoundingClientRect();
   if(!found)found=[0,0];wx=(FIELD.x+found[0]+.5)*TS;wy=(FIELD.y+found[1])*TS}
  return{x:(wx-cam.x)*cam.z,y:(wy-cam.y)*cam.z,wx:wx,wy:wy}}
 var coachPan=-1;
-function readLock(c,k,txt,hold){var now=Date.now();if(c._k!==k){c._k=k;c._t0=now}var ms=Math.max(1800,Math.min(5000,txt.length*40)),left=ms-(now-c._t0),lk=left>0,bs=c.querySelectorAll('.fz-cb button');for(var i=0;i<bs.length;i++){bs[i].disabled=lk;bs[i].classList.toggle('wait',lk)}var ok=c.querySelector('[data-c=next],[data-c=ok]');if(ok)ok.textContent=lk?'Entendi ('+Math.ceil(left/1000)+')':'Entendi';c.classList.toggle('lock',lk||!!hold)}
+function readLock(c,k,txt,hold){var now=Date.now();if(c._k!==k){c._k=k;c._t0=now}var ms=Math.max(900,Math.min(1800,txt.length*14)),left=ms-(now-c._t0),lk=left>0,bs=c.querySelectorAll('.fz-cb button');for(var i=0;i<bs.length;i++){bs[i].disabled=lk;bs[i].classList.toggle('wait',lk)}var ok=c.querySelector('[data-c=next],[data-c=ok]');if(ok)ok.textContent=lk?'Entendi ('+Math.ceil(left/1000)+')':'Entendi';c.classList.toggle('lock',lk||!!hold)}
 function ovOn(){return!!root.querySelector('.fz-ov.on')||!!REEL}
 function coachUI(force){if(!AOK)return;var c=coachEl(),i=S.coach||0,st=COACH[i];
  if(!st||!AUTH||VISIT||SCENE!=='fora'||ovOn()||$('fzIntro').classList.contains('on')||$('fzAuth').classList.contains('on')||$('fzPanel').classList.contains('on')){c.style.display='none';c._k=null;return}
@@ -749,8 +750,9 @@ addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;var 
  if(e.key==='Escape')closePanel();var st=40/cam.z;if(e.key==='ArrowLeft'){cam.x-=st;clampCam()}if(e.key==='ArrowRight'){cam.x+=st;clampCam()}if(e.key==='ArrowUp'){cam.y-=st;clampCam()}if(e.key==='ArrowDown'){cam.y+=st;clampCam()}});
 
 /* ================= HUD ================= */
-function hud(){if(MST.inf)S.coins=Math.max(S.coins,999999);var hrs=gHr();if($('fzClock'))$('fzClock').style.transform='rotate('+((hrs-12)/24*360)+'deg)';
- if($('fzSea')){var chuva=S.rain>now(),noite=hrs>=19||hrs<5.5,SN={primavera:'Primavera',verao:'Verão',outono:'Outono'}[ASEA];$('fzSea').innerHTML='<img src="'+(chuva?'/assets/img/fz/w_chuva.png':noite?'/assets/img/fz/w_lua.png':{primavera:'/assets/img/fz/s_primavera.png',verao:'/assets/img/fz/s_verao.png',outono:'/assets/img/fz/s_outono.png'}[ASEA])+'" alt="">'+(chuva?(climaHoje()==='tempestade'?'Tempestade':'Chuva'):climaHoje()==='neblina'?'Neblina':noite?'Noite':(festaHoje()?festaHoje().cur:SN));$('fzSea').title='Hoje: '+CLN[climaHoje()]+' · '+SN+(festaHoje()?' · '+festaHoje().n:'')}
+var HUDQ=false;function hud(){if(HUDQ)return;HUDQ=true;requestAnimationFrame(function(){HUDQ=false;try{hudNow()}catch(e){}})}
+function hudNow(){if(MST.inf)S.coins=Math.max(S.coins,999999);var hrs=gHr();if($('fzClock'))$('fzClock').style.transform='rotate('+((hrs-12)/24*360)+'deg)';
+ if($('fzSea')){var chuva=S.rain>now(),noite=hrs>=19||hrs<5.5,SN={primavera:'Primavera',verao:'Verão',outono:'Outono'}[ASEA];var seaH_='<img src="'+(chuva?'/assets/img/fz/w_chuva.png':noite?'/assets/img/fz/w_lua.png':{primavera:'/assets/img/fz/s_primavera.png',verao:'/assets/img/fz/s_verao.png',outono:'/assets/img/fz/s_outono.png'}[ASEA])+'" alt="">'+(chuva?(climaHoje()==='tempestade'?'Tempestade':'Chuva'):climaHoje()==='neblina'?'Neblina':noite?'Noite':(festaHoje()?festaHoje().cur:SN));if($('fzSea')._h!==seaH_){$('fzSea').innerHTML=seaH_;$('fzSea')._h=seaH_};$('fzSea').title='Hoje: '+CLN[climaHoje()]+' · '+SN+(festaHoje()?' · '+festaHoje().n:'')}
  if($('fzLvBar'))$('fzLvBar').style.width=Math.min(100,S.xp/xpNeed(S.lv)*100)+'%';if($('fzMisN')){var mb=msBadge();$('fzMisN').textContent=mb;$('fzMisN').style.display=mb?'':'none'}$('fzLv').textContent=S.lv;enHud();adHud();$('fzXp').style.height=Math.min(96,S.xp/xpNeed(S.lv)*96)+'px';$('fzXpT').textContent=S.xp+'/'+xpNeed(S.lv);$('fzCoins').textContent=MST.inf?'∞':S.coins.toLocaleString('pt-BR');acctUI();tipCheck();
  var n=Object.keys(S.inv).reduce(function(a,k){return a+S.inv[k]},0);$('fzInvN').textContent=n;$('fzInvN').style.display=n?'':'none';$('fzSnd').setAttribute('aria-pressed',S.sound);
  var ready=S.orders.filter(function(o){return canFill(o)}).length;$('fzOrdN').textContent=ready;$('fzOrdN').style.display=ready?'':'none';
@@ -1128,7 +1130,7 @@ function neighbors(cb){if(!API||(AUTH&&AUTH.local)){var L=[];try{for(var i=0;i<l
  api({act:'vizinhos',usuario:AUTH.u,token:AUTH.tok}).then(cb).catch(function(){cb({ok:false,erro:'Sem conexão.'})})}
 function fetchFarm(u,cb){if(!API||(AUTH&&AUTH.local)){try{var s=JSON.parse(localStorage.getItem('fz-save-'+u));cb(s?{ok:true,usuario:u,save:JSON.stringify(pubSave(s))}:{ok:false,erro:'Fazenda não encontrada.'})}catch(e){cb({ok:false,erro:'Fazenda não encontrada.'})}return}
  api({act:'visitar',usuario:AUTH.u,token:AUTH.tok,alvo:u}).then(cb).catch(function(){cb({ok:false,erro:'Sem conexão.'})})}
-function startVisit(u){fetchFarm(u,function(j){if(!j.ok){toast(j.erro||'Não deu para abrir essa fazenda.');return}var st;try{st=pubSave(sanSave(JSON.parse(j.save||'{}')));st.lv=Math.max(1,Math.min(99,Math.floor(+st.lv||1)))}catch(e){toast('Fazenda indisponível.');return}if(st.era!==FZ_ERA){toast('Essa fazenda ainda não começou do zero na nova temporada. Volte quando o dono entrar de novo!',3800);return}
+function startVisit(u){saveFlush();fetchFarm(u,function(j){if(!j.ok){toast(j.erro||'Não deu para abrir essa fazenda.');return}var st;try{st=pubSave(sanSave(JSON.parse(j.save||'{}')));st.lv=Math.max(1,Math.min(99,Math.floor(+st.lv||1)))}catch(e){toast('Fazenda indisponível.');return}if(st.era!==FZ_ERA){toast('Essa fazenda ainda não começou do zero na nova temporada. Volte quando o dono entrar de novo!',3800);return}
   st.place=st.place||[];st.pets=st.pets||[];st.animals=st.animals||[];st.trees=st.trees||[];st.mach=st.mach||[];st.crops=st.crops||{};st.till=st.till||{};st.size=st.size||0;
   if(SCENE==='casa')exitHouse();closePanel();MODE=null;GHOST=null;SEL=null;decoBar();VISIT={u:j.usuario||u,S:st,own:VISIT?VISIT.own:S};S=Object.assign(fresh(),st);S.coins=0;S.house=S.house||{lv:1};S.pens=S.pens||{};S.cut=S.cut||{};rebuildOcc();rebuildPens();rebuildNat();rebuildHouse();F.q=[];F.t=null;
   var av=st.av||avDefault();avBuild(av,st.skin||'','vv_',function(){});root.classList.add('fz-visiting');var b=$('fzVisit');if(!b){b=document.createElement('div');b.id='fzVisit';b.className='fz-visit';root.appendChild(b)}b.innerHTML='<span>Visitando a fazenda de <b>'+esc(VISIT.u)+'</b> · nível '+(st.lv||1)+'</span><button class="fz-btn sm" id="fzVisitBack">Voltar para casa</button>';b.style.display='flex';$('fzVisitBack').onclick=endVisit;
@@ -1295,7 +1297,10 @@ var LOCAL={
   var c=LOCAL.contas()[u];if(!c)return Promise.resolve({ok:false,erro:'Usuário ou senha incorretos.'});return pbkdf2(p,c.sal).then(function(h){return h===c.hash?{ok:true,usuario:u,token:'local',save:''}:{ok:false,erro:'Usuário ou senha incorretos.'}})}};
 function authCall(act,u,p,em){if(!API)return LOCAL[act](u,p);var b={act:act,usuario:u,senha:p};if(em)b.email=em;return api(b)}
 function cacheKey(){return'fz-save-'+AUTH.u}
-function save(){if(!AUTH||VISIT)return;S.last=now();if(MST.inf)S.coins=Math.max(S.coins,999999);lsSet(cacheKey(),sj());DIRTY=true}
+var SAVE_T=0;function save(){if(!AUTH||VISIT)return;if(!SAVE_T)SAVE_T=setTimeout(saveNow,1500)}
+function saveFlush(){if(SAVE_T){clearTimeout(SAVE_T);saveNow()}}
+try{addEventListener('pagehide',saveFlush);document.addEventListener('visibilitychange',function(){if(document.hidden)saveFlush()})}catch(e){}
+function saveNow(){SAVE_T=0;if(!AUTH||VISIT)return;S.last=now();if(MST.inf)S.coins=Math.max(S.coins,999999);lsSet(cacheKey(),sj());DIRTY=true}
 function sj(){return JSON.stringify(S,function(k,v){return k.charAt(0)==='_'||k==='heart'||k==='tx'||k==='ty'||k==='mv'?undefined:v})}
 function sync(force,beacon){if(!AUTH||AUTH.local||!API||SYNCING||VISIT)return;if(!DIRTY&&!force)return;var body=JSON.stringify({act:'salvar',usuario:AUTH.u,token:AUTH.tok,save:sj(),nivel:S.lv,moedas:S.coins});DIRTY=false;
  if(beacon){try{fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,keepalive:true})}catch(e){}return}
@@ -1308,7 +1313,7 @@ function authDone(j,isNew){AUTH={u:j.usuario,tok:j.token,master:!!j.master,local
  if(!st&&isNew){lsSet('fazendinha-v7',null)}
  $('fzAuth').classList.remove('on');boot(st);setTimeout(function(){if(AUTH&&!AUTH.local&&!AUTH.email&&!AUTH.master)tip('email','Cadastre seu e-mail no botão do bonequinho para recuperar a senha se esquecer.',{el:'#fzAcct'})},25000);if(fromOld)toast('Trouxemos o progresso que já estava neste aparelho para a sua conta.',4500);
  if(st&&st.last)DIRTY=true;sync(true)}
-function logout(silent){if(VISIT)endVisit();if(AUTH&&!silent){save();sync(true)}lsSet('fz-sess',null);AUTH=null;MST.inf=false;TOFF=0;closePanel();$('fzIntro').classList.remove('on');authUI('entrar');$('fzAuth').classList.add('on');acctUI()}
+function logout(silent){if(VISIT)endVisit();if(AUTH&&!silent){saveFlush();saveNow();sync(true)}lsSet('fz-sess',null);AUTH=null;MST.inf=false;TOFF=0;closePanel();$('fzIntro').classList.remove('on');authUI('entrar');$('fzAuth').classList.add('on');acctUI()}
 var AMODE='entrar';
 function authUI(m,keepMsg){AMODE=m;var f=$('fzAuthF'),rec=m==='rec1'||m==='rec2',sh=function(id,on){var e=$(id);if(e)e.style.display=on?'':'none'};f.querySelectorAll('[data-m]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.m===m)});
  sh('fzA2',m==='criar'||m==='rec2');sh('fzAEm',m==='criar');sh('fzARc',m==='rec2');sh('fzAPL',m!=='rec1');if(!keepMsg)sh('fzAInfo',false);
@@ -1382,14 +1387,14 @@ function tip(id,t,tg,btn){if(!AUTH||VISIT)return;S.tips=S.tips||{};if(S.tips[id]
 function coachOn(){return S.coach!==99&&!!COACH[S.coach||0]}
 function tipEl(){var c=$('fzTip');if(!c){c=document.createElement('div');c.id='fzTip';c.className='fz-coach';c.innerHTML='<div class="fz-cb"><p></p><div><button class="fz-btn sm ghost" data-c="go"></button><button class="fz-btn sm" data-c="ok">Entendi</button></div></div><i class="fz-arrow"></i>';root.appendChild(c);
   c.addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(!b||b.disabled||!TIPC)return;var cur=TIPC;tipEnd();if(b.dataset.c==='go'&&cur.btn)cur.btn[1]()})}return c}
-function tipEnd(){if(!TIPC)return;S.tips=S.tips||{};S.tips[TIPC.id]=1;TIPC=null;save()}
+function tipEnd(){if(!TIPC)return;S.tips=S.tips||{};S.tips[TIPC.id]=1;TIPC=null;window.__tipNext=Date.now()+(S.lv<3?20000:12000);save()}
 function tipTarget(g){var R=root.getBoundingClientRect();
  if(g.el){var e=moreTarget(document.querySelector(g.el));if(!e||!e.offsetParent)return null;var b=e.getBoundingClientRect();return{x:b.left-R.left+b.width/2,y:b.top-R.top,dom:true}}
  var wx,wy;if(g.crop){var p=g.crop.split(',');wx=(+p[0]+.5)*TS;wy=+p[1]*TS}else if(g.an){wx=g.an.x;wy=g.an.y-14}else if(g.w){wx=g.w[0];wy=g.w[1]}else return{none:true};
  return{x:(wx-cam.x)*cam.z,y:(wy-cam.y)*cam.z,wx:wx,wy:wy}}
 function tipUI(){var c=$('fzTip');
  if(!AUTH||VISIT||MODE||coachOn()||ovOn()||$('fzIntro').classList.contains('on')||$('fzAuth').classList.contains('on')||$('fzPanel').classList.contains('on')||$('fzLevel').classList.contains('on')){if(c){c.style.display='none';c._k=null}return}
- if(!TIPC){TIPC=TIPQ.shift()||null;if(!TIPC){if(c)c.style.display='none';return}}
+ if(!TIPC){if(Date.now()<(window.__tipNext||0)){if(c)c.style.display='none';return}TIPC=TIPQ.shift()||null;if(!TIPC){if(c)c.style.display='none';return}}
  if(TIPC.tg.until&&TIPC.tg.until()){tipEnd();return}if(SCENE==='casa'&&!TIPC.tg.el&&(TIPC.tg.w||TIPC.tg.crop||TIPC.tg.an)){c=$('fzTip');if(c)c.style.display='none';return}
  c=tipEl();var tg=tipTarget(TIPC.tg);if(!tg){c.style.display='none';return}
  c.style.display='block';c.querySelector('p').textContent=TIPC.t;var go=c.querySelector('[data-c=go]');go.style.display=TIPC.btn?'':'none';if(TIPC.btn)go.textContent=TIPC.btn[0];readLock(c,'t'+TIPC.id,TIPC.t,!TIPC.tg.until);
@@ -1736,7 +1741,7 @@ var DIA=[
  {k:'ze',n:'Seu Zé pescando',d:'Encontre o Seu Zé no lago',r:20,ic:'t_rod'},{k:'cida',n:'Dona Cida na barraca',d:'Visite a Dona Cida',r:20,ic:'board'},{k:'visita',n:'Visita na porta de casa',d:'Receba alguém de manhã',r:25,ic:'mailbox'},{k:'fogueira',n:'Noite de fogueira',d:'Toque numa fogueira acesa à noite',r:30,ic:'fogo0'}];
 var DIAK={};DIA.forEach(function(e){DIAK[e.k]=e});
 var FOTO=0;
-function diaReg(k){if(VISIT||!AUTH)return false;S.dia=S.dia||{};if(S.dia[k]||!DIAK[k])return false;var e=DIAK[k],d=new Date();S.dia[k]=d.getDate()+'/'+(d.getMonth()+1);FOTO=Date.now();beep(1400,.03,'square',.03);setTimeout(function(){beep(900,.05,'triangle',.04)},70);
+function diaReg(k){if(VISIT||!AUTH)return false;if(S.lv<2&&(S.tut||0)<4)return false;S.dia=S.dia||{};if(S.dia[k]||!DIAK[k])return false;var e=DIAK[k],d=new Date();S.dia[k]=d.getDate()+'/'+(d.getMonth()+1);FOTO=Date.now();beep(1400,.03,'square',.03);setTimeout(function(){beep(900,.05,'triangle',.04)},70);
  S.coins+=e.r;gain(4,0);toast('📷 Diário de campo: '+e.n+' · +'+e.r+' moedas',3500);var n=Object.keys(S.dia).length,B={5:50,10:120,15:200};B[DIA.length]=400;if(B[n]){S.coins+=B[n];setTimeout(function(){toast(n===DIA.length?'Diário completo! Você é um explorador de verdade. +'+B[n]+' moedas':'Explorador: '+n+' registros no diário! +'+B[n]+' moedas',4500)},3600)}save();hud();diaHud();return true}
 function diaHud(){var e=$('fzDiaN');if(e){var n=Object.keys(S.dia||{}).length;e.textContent=n+'/'+DIA.length;e.style.display=''}}
 function renderDiario(){var T=$('fzPTitle');T.textContent='Diário de campo';var got=S.dia||{},n=DIA.filter(function(e){return got[e.k]}).length;
@@ -1779,7 +1784,7 @@ function vidaObjs(objs){if(SCENE!=='fora')return;mataObjs(objs);if(VISITA&&!VISI
 function vidaGlow(t){if(SCENE!=='fora')return;var z=cam.z*DPR;X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));
  if(FF.length){X.globalCompositeOperation='lighter';FF.forEach(function(f){var a=.5+.5*Math.sin(t/260+f.p*3);if(a<.15)return;X.fillStyle='rgba(200,255,90,'+(a*.25)+')';X.fillRect(f.x-2,f.y-2,5,5);X.fillStyle='rgba(235,255,140,'+a+')';X.fillRect(f.x,f.y,1.5,1.5)});X.globalCompositeOperation='source-over'}
  POL.forEach(function(q){X.fillStyle='rgba(255,240,150,'+Math.min(.8,q.l/3)+')';X.fillRect(q.x,q.y,1,1)});
- X.setTransform(DPR,0,0,DPR,0,0);if(FOTO){var e=(Date.now()-FOTO)/350;if(e>=1)FOTO=0;else{X.fillStyle='rgba(255,255,255,'+(1-e)*.75+')';X.fillRect(0,0,VW,VH)}}}
+ X.setTransform(DPR,0,0,DPR,0,0);if(FOTO){var e=(Date.now()-FOTO)/350;if(e>=1)FOTO=0;else{X.fillStyle='rgba(255,255,255,'+(1-e)*.18+')';X.fillRect(0,0,VW,VH)}}}
 
 /* ---------- toques: visita, folhas, bichos e paisagens para o diário ---------- */
 var MONS={sign_carinho:'painel_carinho',sign_minas:'painel_minas',sign_abc:'painel_abc',silo:'silo'};
@@ -2187,7 +2192,7 @@ function introLugar(k){S.tips=S.tips||{};if(!INTRO[k]||S.tips['x_'+k]||SCENE!==k
 /* dicas de contexto */
 var _tcG=tipCheck;tipCheck=function(){_tcG();if(!AUTH||VISIT||coachOn())return;var T=S.tips||{};
  var semS=!Object.keys(S.seeds).some(function(q){return S.seeds[q]>0}),obj=TUT[S.tut];
- if(SCENE==='fora'&&!T.estacao&&((obj&&obj.k==='onibus')||semS))tip('estacao','Esta é a estação. O ônibus leva até a vila, onde ficam as sementes, a Ferraria e as lojas da família. O trem vai para a praia.',{w:EST_W});
+ if(SCENE==='fora'&&!T.estacao&&obj&&obj.k==='onibus')tip('estacao','Esta é a estação. O ônibus leva até a vila, onde ficam as sementes, a Ferraria e as lojas da família. O trem vai para a praia.',{w:EST_W});
  if(SCENE==='fora'&&!T.mina0&&S.lv>=3)tip('mina0','Esta é a entrada da mina. Lá dentro tem minérios e pedras preciosas. Leve energia!',{w:[42*TS+8,8*TS]});
  if(!T.energia&&enNow()<enMax()*.25)tip('energia','Energia acabando! Coma algo do Armazém, deite na cama de casa, nade num lago da fazenda ou vá à Clínica da vila.',{el:'#fzInv'});
  if(SCENE==='fora'&&!T.visita0&&typeof VISITA!=='undefined'&&VISITA&&!VISITA.leave){var vp=visitaPonto();tip('visita0','Alguém da equipe veio te visitar! Vá até a porta e toque na pessoa. As visitas acontecem de manhã.',{w:[vp.x,vp.y-14]})}
@@ -2357,6 +2362,7 @@ function qualidade(ms,dt){if(!GVIS||document.hidden)return;PEMA=PEMA*.92+ms*.08;
  if(PSLOW>2.5&&QDPR>1){QDPR=QDPR>1.5?1.5:1;PSLOW=0;PEMA=6;resize()}
  else if(PFAST>20&&QDPR<2&&dev>QDPR){QDPR=QDPR<1.5?1.5:2;PFAST=0;resize()}}
 var KXY={};function kxy(k){return KXY[k]||(KXY[k]=k.split(',').map(Number))}
+var _vtH=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&tool!=='mao'&&inFieldAll(Math.floor(w.x/TS),Math.floor(w.y/TS)))return false;return _vtH(w)};
 /* ---------- montarias ---------- */
 var MONT=null;function montMul(){return MONT==='cavalo'?2.6:MONT==='bici'?1.9:1}
 function montar(k){if(SCENE==='casa'||SCENE==='mina'){toast('Aqui não dá para montar.');return}if(F.swim){toast('Saia da água primeiro.');return}MONT=MONT===k?null:k;closePanel();toast(MONT?(k==='cavalo'?'Montou no cavalo!':'Subiu na bicicleta!'):'Desmontou.');montBtn()}
