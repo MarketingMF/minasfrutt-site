@@ -553,3 +553,5 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot.fz-ovon .fz-gob,#fzRoot.fz-ovon .fz-gop,#fzRoot:has(.fz-ov.on) .fz-gob,#fzRoot:has(.fz-ov.on) .fz-gop{display:none!important}
 
 .fz-coach .fz-arrow{animation:fzbob .8s ease-in-out infinite;will-change:transform}@keyframes fzbob{50%{transform:translateY(-6px)}}
+#fzRoot:has(.fz-more.on) .fz-gob,#fzRoot:has(.fz-more[style*="flex"]) .fz-gob,#fzRoot:has(#fzPanel.on) .fz-gob,#fzRoot:has(#fzDlg.on) .fz-gob,#fzRoot:has(.fz-coach[style*="block"]) .fz-gob{display:none!important}
+.fz-tipalvo{animation:fzalvo .9s ease-in-out infinite;position:relative;z-index:30}@keyframes fzalvo{50%{filter:brightness(1.35) drop-shadow(0 0 6px #ffd23a)}}
