@@ -785,7 +785,7 @@ function canFill(o){for(var k in o.it)if((S.inv[k]||0)<o.it[k])return false;retu
 /* botão de compra claro: quantas leva e quanto paga, em duas linhas */
 function buyBtn(attrs,q,price,extra){return'<button class="fz-btn sm fz-buy" '+attrs+' '+(S.coins<price?'disabled':'')+'><b>Comprar '+q+'</b><small>'+price+' moeda'+(price>1?'s':'')+(extra?' · '+extra:'')+'</small></button>'}
 function line(icon,title,small,right){return '<li><img src="'+icon+'" alt=""><span><b>'+title+'</b>'+(small?'<small>'+small+'</small>':'')+'</span>'+right+'</li>'}
-function renderPanel(){if(panel==='guia'){renderGuia();return}if(panel==='cidloja'){renderCidLoja();return}if(panel==='historia'){renderHistoria();return}if(panel==='caderno'){renderCad();return}if(panel==='diario'){renderDiario();return}if(panel==='conta'||panel==='master'){renderExtra();return}if(panel==='visitar'){renderVisitPanel();return}if(panel==='decos'||panel==='petnew'||panel==='pet'||panel==='pen'||panel==='anim'||panel==='casa'||panel==='petfur'){renderMore();return}var h='',T=$('fzPTitle');
+function renderPanel(){if(panel==='guia'){renderGuia();return}if(panel==='cidloja'){renderCidLoja();return}if(panel==='historia'){renderHistoria();return}if(panel==='caderno'){renderCad();return}if(panel==='campo'){renderDiario();return}if(panel==='conta'||panel==='master'){renderExtra();return}if(panel==='visitar'){renderVisitPanel();return}if(panel==='decos'||panel==='petnew'||panel==='pet'||panel==='pen'||panel==='anim'||panel==='casa'||panel==='petfur'){renderMore();return}var h='',T=$('fzPTitle');
  if(panel==='pedidos'){T.textContent='Pedidos das lojas';fillOrders();
   h='<p class="fz-p">As lojas da rede estão pedindo produtos fresquinhos. Pedidos pagam bem mais que a venda comum.</p><ul class="fz-ord">';
   S.orders.forEach(function(o,i){var ok=canFill(o),its='';for(var k in o.it){var have=S.inv[k]||0;its+='<span class="fz-need'+(have>=o.it[k]?' ok':'')+'"><img src="'+ic(k)+'" alt="">'+Math.min(have,o.it[k])+'/'+o.it[k]+'</span>'}
@@ -907,8 +907,8 @@ function wander(dt){var t=now();S.animals.forEach(function(a){if(!a.tx||Math.ran
 var last=performance.now(),saveT=0;
 var LERR=0,GVIS=true,IDLE_T=0,PEMA=6,PSLOW=0,PFAST=0,QDPR=2,FCAM={x:0,y:0};
 try{new IntersectionObserver(function(e){GVIS=e[0].isIntersecting}).observe(cv)}catch(e){}
-function fpsAlvo(){if(FISHING||$('fzMini').classList.contains('on')||viagemOn())return 60;if(!GVIS)return 2;var ov_=!!root.querySelector('.fz-ov.on');if(ov_!==root.classList.contains('fz-ovon'))root.classList.toggle('fz-ovon',ov_);if(ov_)return 8;var ativo=F.q.length||F.t||F.moving||drag||pinch||Math.abs(cam.x-FCAM.x)+Math.abs(cam.y-FCAM.y)>.3;FCAM.x=cam.x;FCAM.y=cam.y;if(ativo){IDLE_T=0;return 30}return IDLE_T>4?20:30}
-var FTGT=30;function loop(t){requestAnimationFrame(loop);if(t-last<1000/FTGT-3)return;try{var dt=Math.min(.1,(t-last)/1000);last=t;IDLE_T+=dt;var p0_=performance.now();
+function fpsAlvo(){if(FISHING||$('fzMini').classList.contains('on')||viagemOn())return 60;if(!GVIS)return 2;var ov_=!!root.querySelector('.fz-ov.on');if(ov_!==root.classList.contains('fz-ovon'))root.classList.toggle('fz-ovon',ov_);if(ov_)return 8;var ativo=F.q.length||F.t||F.moving||drag||pinch||Math.abs(cam.x-FCAM.x)+Math.abs(cam.y-FCAM.y)>.3;FCAM.x=cam.x;FCAM.y=cam.y;if(ativo){IDLE_T=0;return 60}return IDLE_T>3?30:60}
+var FTGT=60;function loop(t){requestAnimationFrame(loop);if(FTGT<60&&t-last<1000/FTGT-4)return;try{var dt=Math.min(.1,(t-last)/1000);last=t;IDLE_T+=dt;var p0_=performance.now();
  if(!document.hidden){tickWorld(dt);stepFarmer(dt);camFollow(dt);wander(dt);petStep(dt,now());pestStep(dt);npcStep(dt);ambStep(dt,now());vidaStep(dt,now());mataStep(dt);nadoStep(dt);dormeStep(dt);if(FISHING)fishStep(dt);drawShk(dt);viagemDraw(dt);if(S.coach!==99)coachUI();tipUI();hudT+=dt;if(hudT>2){hudT=0;obrasTick();hud();montBtn();semBUpd()}if($('fzMini').classList.contains('on'))miniStep(dt);saveT+=dt;if(saveT>8){saveT=0;save()}}
  FTGT=fpsAlvo();qualidade(performance.now()-p0_,dt);
 }catch(err){var nw=Date.now();if(nw-LERR>3000){LERR=nw;console.warn('Fazendinha: erro recuperado',err&&err.stack||err)}}}
@@ -1299,7 +1299,7 @@ var LOCAL={
   var c=LOCAL.contas()[u];if(!c)return Promise.resolve({ok:false,erro:'Usuário ou senha incorretos.'});return pbkdf2(p,c.sal).then(function(h){return h===c.hash?{ok:true,usuario:u,token:'local',save:''}:{ok:false,erro:'Usuário ou senha incorretos.'}})}};
 function authCall(act,u,p,em){if(!API)return LOCAL[act](u,p);var b={act:act,usuario:u,senha:p};if(em)b.email=em;return api(b)}
 function cacheKey(){return'fz-save-'+AUTH.u}
-var SAVE_T=0;function save(){if(!AUTH||VISIT)return;if(!SAVE_T)SAVE_T=setTimeout(saveNow,1500)}
+var SAVE_T=0;function save(){if(!AUTH||VISIT)return;if(!SAVE_T)SAVE_T=setTimeout(function(){if(window.requestIdleCallback)requestIdleCallback(saveNow,{timeout:1500});else saveNow()},3000)}
 function saveFlush(){if(SAVE_T){clearTimeout(SAVE_T);saveNow()}}
 try{addEventListener('pagehide',saveFlush);document.addEventListener('visibilitychange',function(){if(document.hidden)saveFlush()})}catch(e){}
 function saveNow(){SAVE_T=0;if(!AUTH||VISIT)return;S.last=now();if(MST.inf)S.coins=Math.max(S.coins,999999);lsSet(cacheKey(),sj());DIRTY=true}
@@ -1811,7 +1811,7 @@ function vidaTap(w){if(mataTap(w))return true;
  return false}
 
 /* botão do diário no menu */
-(function(){var mn=document.querySelector('.fz-menu');if(mn&&!$('fzDia')){var m=document.createElement('button');m.className='fz-mb';m.id='fzDia';m.title='Diário de campo';m.innerHTML='<img src="/assets/img/fz/m_book.png" alt=""><span>Diário</span><em id="fzDiaN" style="display:none"></em>';mn.appendChild(m);m.onclick=function(){openPanel('diario')}}})();
+(function(){var mn=document.querySelector('.fz-menu');if(mn&&!$('fzDia')){var m=document.createElement('button');m.className='fz-mb';m.id='fzDia';m.title='Diário de campo';m.innerHTML='<img src="/assets/img/fz/m_book.png" alt=""><span>Diário</span><em id="fzDiaN" style="display:none"></em>';mn.appendChild(m);m.onclick=function(){openPanel('campo')}}})();
 /* ================= MUNDO NOVO (arte do Farm RPG Tiny Asset Pack): praia, mina, moradores da vila, lareira e bancadas ================= */
 var XSC={mina:1,praia:1},XBG={},XOK=false,XB={},XPL=[],XS=null,XOUT=null,FISH_RIO=FISH;
 (function(){if(!window.FZ_M)return;var img=new Image();img.onload=function(){for(var k in FZ_M.pos){var p=FZ_M.pos[k];A['x_'+k]=mk(p[2],p[3],function(x){x.drawImage(img,p[0],p[1],p[2],p[3],0,0,p[2],p[3])})}XOK=true;xPrep()};img.src=FZ_M.atlas;
