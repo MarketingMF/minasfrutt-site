@@ -664,7 +664,7 @@ function tutUI(){var T=TUT[S.tut],el=$('fzGoal');if(!T){el.style.display='none';
 
 /* ================= PAINÉIS ================= */
 var panel=null,sub=null,curMach=null;
-function openPanel(p,s){panel=p;sub=s||sub;$('fzPanel').classList.add('on');renderPanel()}
+function openPanel(p,s){if(VISIT&&p!=='visitar'&&p!=='conta'){toast('Volte para a sua fazenda para usar isso.');return}panel=p;sub=s||sub;$('fzPanel').classList.add('on');renderPanel()}
 function closePanel(){panel=null;$('fzPanel').classList.remove('on');hud()}
 $('fzClose').onclick=closePanel;$('fzPanel').addEventListener('click',function(e){if(e.target.id==='fzPanel')closePanel()});
 function canFill(o){for(var k in o.it)if((S.inv[k]||0)<o.it[k])return false;return true}
@@ -942,7 +942,7 @@ function skinApply(){if(!S.skins)S.skins=['','Farm'];if(S.skin===undefined)S.ski
 function avIcon(av,hat){var k='avi_'+JSON.stringify(av)+hat;if(ICON[k])return ICON[k];var st=avStrip('fi',av,hat);if(!st)return'';return ICON[k]=mk(32,32,function(x){x.drawImage(st,0,0,32,32,0,0,32,32)}).toDataURL()}
 /* editor */
 var AVE=null;
-function avEditor(first){avLoad(function(){AVE={av:JSON.parse(JSON.stringify(S.av||avDefault())),first:first,d:0};var o=$('fzAvatar');if(!o){o=document.createElement('div');o.id='fzAvatar';o.className='fz-ov';root.appendChild(o);o.addEventListener('click',avClick)}o.classList.add('on');avRender()})}
+function avEditor(first){if(VISIT){toast('Volte para a sua fazenda para mudar o visual.');return}avLoad(function(){AVE={av:JSON.parse(JSON.stringify(S.av||avDefault())),first:first,d:0};var o=$('fzAvatar');if(!o){o=document.createElement('div');o.id='fzAvatar';o.className='fz-ov';root.appendChild(o);o.addEventListener('click',avClick)}o.classList.add('on');avRender()})}
 function sw(group,val,label,color,on){return'<button class="fz-sw'+(on?' on':'')+'" data-g="'+group+'" data-v="'+val+'" title="'+label+'"'+(color?' style="background:'+color+'"':'')+'>'+(color?'':label)+'</button>'}
 function avRender(){var a=AVE.av,h='<div class="fz-card wide fz-ave"><h2>'+(AVE.first?'Crie seu fazendeiro':'Seu visual')+'</h2><div class="fz-avg"><div class="fz-avp"><canvas id="fzAvC" width="64" height="64"></canvas><div><button class="fz-btn sm ghost" data-g="rot">Girar</button></div></div><div class="fz-avo">';
  h+='<p>Rosto</p><div class="fz-sws">'+sw('eyes','m','Olhos 1',0,a.eyes==='m')+sw('eyes','f','Olhos 2',0,a.eyes==='f')+sw('beard',a.beard?0:1,a.beard?'Tirar barba':'Barba',0,false)+'</div>';
@@ -954,7 +954,7 @@ function avRender(){var a=AVE.av,h='<div class="fz-card wide fz-ave"><h2>'+(AVE.
  h+='<p>Detalhe da roupa</p><div class="fz-sws">'+Object.keys(AVCL).map(function(k){return sw('cd',k,k,AVCL[k][1],a.cd===k)}).join('')+'</div>';
  h+='<p>Chapéu</p><div class="fz-sws">'+HATS.filter(function(x){return(S.skins||[]).indexOf(x.p)>=0||x.p===''}).map(function(x){return sw('hat',x.p,x.n,0,(S.skin||'')===x.p)}).join('')+'</div><p class="fz-small">Mais chapéus na Loja, aba Visual, e como prêmio ao subir de nível.</p>';
  h+='</div></div><button class="btn lar" data-g="save">'+(AVE.first?'Pronto, vamos plantar!':'Salvar visual')+'</button>'+(AVE.first?'':' <button class="fz-btn ghost" data-g="close">Cancelar</button>')+'</div>';
- $('fzAvatar').innerHTML=h;avPrev()}
+ var o_=$('fzAvatar'),sc_=[],oT=o_.scrollTop;o_.querySelectorAll('.fz-ave,.fz-avo,.fz-card').forEach(function(e,i){sc_[i]=e.scrollTop});o_.innerHTML=h;o_.scrollTop=oT;o_.querySelectorAll('.fz-ave,.fz-avo,.fz-card').forEach(function(e,i){if(sc_[i])e.scrollTop=sc_[i]});avPrev()}
 var avPT=0;function avPrev(){var c=$('fzAvC');if(!c||!$('fzAvatar').classList.contains('on'))return;var st=avStrip('fw',AVE.av,AVE.hat!==undefined?AVE.hat:S.skin);var x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,64,64);var dirs=[0,2,1,3],di=dirs[AVE.d%4],fi=di*6+Math.floor(Date.now()/120)%6;if(st)x.drawImage(st,fi*32,0,32,32,0,0,64,64);cancelAnimationFrame(avPT);avPT=requestAnimationFrame(avPrev)}
 function avClick(e){var b=e.target.closest('[data-g]');if(!b)return;var g=b.dataset.g,v=b.dataset.v,a=AVE.av;
  if(g==='rot'){AVE.d++;return}if(g==='close'){$('fzAvatar').classList.remove('on');return}
@@ -1007,7 +1007,7 @@ function fetchFarm(u,cb){if(!API||(AUTH&&AUTH.local)){try{var s=JSON.parse(local
  api({act:'visitar',usuario:AUTH.u,token:AUTH.tok,alvo:u}).then(cb).catch(function(){cb({ok:false,erro:'Sem conexão.'})})}
 function startVisit(u){fetchFarm(u,function(j){if(!j.ok){toast(j.erro||'Não deu para abrir essa fazenda.');return}var st;try{st=pubSave(JSON.parse(j.save||'{}'))}catch(e){toast('Fazenda indisponível.');return}
   st.place=st.place||[];st.pets=st.pets||[];st.animals=st.animals||[];st.trees=st.trees||[];st.mach=st.mach||[];st.crops=st.crops||{};st.till=st.till||{};st.size=st.size||0;
-  if(SCENE==='casa')exitHouse();closePanel();MODE=null;GHOST=null;SEL=null;decoBar();VISIT={u:j.usuario||u,S:st,own:S};S=Object.assign(fresh(),st);S.coins=0;S.house=S.house||{lv:1};S.pens=S.pens||{};S.cut=S.cut||{};rebuildOcc();rebuildPens();rebuildNat();rebuildHouse();F.q=[];F.t=null;
+  if(SCENE==='casa')exitHouse();closePanel();MODE=null;GHOST=null;SEL=null;decoBar();VISIT={u:j.usuario||u,S:st,own:VISIT?VISIT.own:S};S=Object.assign(fresh(),st);S.coins=0;S.house=S.house||{lv:1};S.pens=S.pens||{};S.cut=S.cut||{};rebuildOcc();rebuildPens();rebuildNat();rebuildHouse();F.q=[];F.t=null;
   var av=st.av||avDefault();avBuild(av,st.skin||'','vv_',function(){});root.classList.add('fz-visiting');var b=$('fzVisit');if(!b){b=document.createElement('div');b.id='fzVisit';b.className='fz-visit';root.appendChild(b)}b.innerHTML='<span>Visitando a fazenda de <b>'+esc(VISIT.u)+'</b> · nível '+(st.lv||1)+'</span><button class="fz-btn sm" id="fzVisitBack">Voltar para casa</button>';b.style.display='flex';$('fzVisitBack').onclick=endVisit;
   var z=fieldSize();centerOn((FIELD.x+z[0]/2)*TS,(FIELD.y+z[1]/2)*TS);hud();toast('Você está só olhando: nada nesta fazenda pode ser mudado.',3500)})}
 function endVisit(){if(!VISIT)return;if(SCENE==='casa')exitHouse();S=VISIT.own;VISIT=null;rebuildOcc();rebuildPens();rebuildNat();rebuildHouse();root.classList.remove('fz-visiting');$('fzVisit').style.display='none';F.q=[];F.t=null;hud();renderSeeds()}
@@ -1180,7 +1180,7 @@ function authDone(j,isNew){AUTH={u:j.usuario,tok:j.token,master:!!j.master,local
  if(!st&&isNew){var old=lsGet('fazendinha-v7');if(old){try{st=JSON.parse(old);fromOld=true;lsSet('fazendinha-v7',null)}catch(e){}}}
  $('fzAuth').classList.remove('on');boot(st);setTimeout(function(){if(AUTH&&!AUTH.local&&!AUTH.email&&!AUTH.master)tip('email','Cadastre seu e-mail no botão do bonequinho para recuperar a senha se esquecer.',{el:'#fzAcct'})},25000);if(fromOld)toast('Trouxemos o progresso que já estava neste aparelho para a sua conta.',4500);
  if(st&&st.last)DIRTY=true;sync(true)}
-function logout(silent){if(AUTH&&!silent){save();sync(true)}lsSet('fz-sess',null);AUTH=null;MST.inf=false;TOFF=0;closePanel();$('fzIntro').classList.remove('on');authUI('entrar');$('fzAuth').classList.add('on');acctUI()}
+function logout(silent){if(VISIT)endVisit();if(AUTH&&!silent){save();sync(true)}lsSet('fz-sess',null);AUTH=null;MST.inf=false;TOFF=0;closePanel();$('fzIntro').classList.remove('on');authUI('entrar');$('fzAuth').classList.add('on');acctUI()}
 var AMODE='entrar';
 function authUI(m,keepMsg){AMODE=m;var f=$('fzAuthF'),rec=m==='rec1'||m==='rec2',sh=function(id,on){var e=$(id);if(e)e.style.display=on?'':'none'};f.querySelectorAll('[data-m]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.m===m)});
  sh('fzA2',m==='criar'||m==='rec2');sh('fzAEm',m==='criar');sh('fzARc',m==='rec2');sh('fzAPL',m!=='rec1');if(!keepMsg)sh('fzAInfo',false);
@@ -1285,7 +1285,7 @@ resize();addEventListener('resize',resize);
 cam.z=clamp(VW<600?2.4:2.6,cam.minZ,6);centerOn(VW<600?F.x:18*TS,VW<600?F.y+20:13*TS);
 window.__fz={get S(){return S},cam:cam,toScreen:function(wx,wy){var r=cv.getBoundingClientRect();return{x:r.left+(wx-cam.x)*cam.z,y:r.top+(wy-cam.y)*cam.z}},get AUTH(){return AUTH}};
 hud();setTool('mao');$('fzIntro').classList.remove('on');rebuildOcc();rebuildNat();
-function boot(st){var had=!!st;if(SCENE==='casa')exitHouse();S=st||fresh();S.till=S.till||{};S.tips=S.tips||{};S.house=S.house||{lv:1};S.pens=S.pens||{};S.cut=S.cut||{};S.animals.forEach(function(a){if(!S.pens[a.k])S.pens[a.k]={st:'ok'}});migrate();rebuildOcc();rebuildPens();rebuildNat();rebuildHouse();obrasTick();TIPQ=[];TIPC=null;if(!had)fillOrders();drawBG();
+function boot(st){var had=!!st;if(VISIT)endVisit();if(SCENE==='casa')exitHouse();S=st||fresh();S.till=S.till||{};S.tips=S.tips||{};S.house=S.house||{lv:1};S.pens=S.pens||{};S.cut=S.cut||{};S.animals.forEach(function(a){if(!S.pens[a.k])S.pens[a.k]={st:'ok'}});migrate();rebuildOcc();rebuildPens();rebuildNat();rebuildHouse();obrasTick();TIPQ=[];TIPC=null;if(!had)fillOrders();drawBG();
  skinApply();dailyCheck();msCheck();if(had)offline();renderSeeds();hud();setTool(had?'enxada':'mao');redeemFromURL();couponRetry();acctUI();save();
  var z=fieldSize();F.x=(FIELD.x+z[0]/2)*TS;F.y=(FIELD.y-1)*TS+12;F.q=[];F.t=null;QEND=null;centerOn((FIELD.x+z[0]/2)*TS,(FIELD.y+z[1]/2)*TS);
  if(had&&S.login&&!S.login.claimed)setTimeout(function(){openPanel('diario')},900);
