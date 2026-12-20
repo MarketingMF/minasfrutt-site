@@ -2920,6 +2920,46 @@ var _vgPre=viagem;viagem=function(v,dest,preco){vPreload(dest);return _vgPre.app
 var _xxVolta=xExit;xExit=function(silent){if(silent||VIAG||!(SCENE==='cidade'||SCENE==='floresta'||SCENE==='praia'))return _xxVolta.apply(this,arguments);vPreload('fazenda');closePanel();popClose();var tr=SCENE==='praia';VIAG={v:tr?'trem':'onibus',t:0,dest:'fazenda',fx:[],dur:9,volta:true};if(tr)sndApito();else sndBuzina()};
 setTimeout(function(){try{vImg('casa')}catch(e){}},8000);
 
+/* trilho e estrada que combinam com a paisagem; trem e ônibus apoiados de verdade */
+function vCor(im){if(im._c)return im._c;try{var c=document.createElement('canvas');c.width=16;c.height=4;var x=c.getContext('2d');x.drawImage(im,0,im.height*.84,im.width,im.height*.16,0,0,16,4);var d=x.getImageData(0,0,16,4).data,r=0,g=0,b=0;for(var i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}var n=d.length/4;im._c=[r/n|0,g/n|0,b/n|0]}catch(e){im._c=[70,110,60]}return im._c}
+function vBase(im){if(im._b!=null)return im._b;try{var c=document.createElement('canvas');c.width=im.width;c.height=im.height;var x=c.getContext('2d');x.drawImage(im,0,0);var d=x.getImageData(0,0,im.width,im.height).data,y1=0;for(var y=im.height-1;y>=0&&!y1;y--)for(var xx=0;xx<im.width;xx++)if(d[(y*im.width+xx)*4+3]>40){y1=y+1;break}im._b=y1||im.height}catch(e){im._b=im.height}return im._b}
+function rgb(c,k,a){return'rgba('+Math.min(255,c[0]*k|0)+','+Math.min(255,c[1]*k|0)+','+Math.min(255,c[2]*k|0)+','+(a==null?1:a)+')'}
+var _vdTrilho=viagemDraw;
+viagemDraw=function(dt){if(!VIAG){return _vdTrilho(dt)}var f=vFundo(VIAG.dest),bg=vImg(f[0]);if(!bg)return _vdTrilho(dt);
+ root.classList.add('fz-viag');VIAG.t+=dt;var T=VIAG.t,D=VIAG.dur,tr=VIAG.v==='trem',per=f[1],noite=per==='noite',dir=VIAG.volta?-1:1;X.setTransform(DPR,0,0,DPR,0,0);X.imageSmoothingEnabled=false;
+ vCover(bg,T,D,!!VIAG.volta);var cimg=bg;
+ if(VIAG.dest==='praia'&&T>D-3){var pi=vImg(per==='noite'?'praia_noite':'praia_dia');if(pi){X.globalAlpha=Math.min(1,(T-(D-3))/1.2);vCover(pi,T-(D-3),3,false,1.06);X.globalAlpha=1;if(T>D-2)cimg=pi}}
+ if(VIAG.dest!=='praia'){if(per==='tarde'){X.fillStyle='rgba(255,130,60,.16)';X.fillRect(0,0,VW,VH)}else if(noite){X.fillStyle='rgba(8,14,50,.5)';X.fillRect(0,0,VW,VH);X.fillStyle='rgba(255,255,255,.8)';for(var s_=0;s_<30;s_++)X.fillRect((s_*97)%VW,(s_*53)%(VH*.35),1,1)}}
+ var C=vCor(cimg),nk=noite&&VIAG.dest!=='praia'?.55:1,gy=Math.round(VH*.76),sp=tr?240:190,off=T*sp*dir;
+ /* chão da frente no tom da paisagem */
+ var gg=X.createLinearGradient(0,gy-14,0,VH);gg.addColorStop(0,rgb(C,.9*nk,0));gg.addColorStop(.18,rgb(C,.85*nk,.9));gg.addColorStop(1,rgb(C,.55*nk,1));X.fillStyle=gg;X.fillRect(0,gy-14,VW,VH-gy+14);
+ var vim=xa(tr?'trem':'onibus'),apoio;
+ if(tr){/* aterro, brita, dormentes e dois trilhos */
+  X.fillStyle=rgb([150,130,110],.8*nk);X.beginPath();X.moveTo(0,gy+2);X.lineTo(VW,gy+2);X.lineTo(VW,gy+40);X.lineTo(0,gy+40);X.fill();
+  for(var bx=-((off%6)+6)%6;bx<VW;bx+=6){X.fillStyle=rgb([120,108,96],nk);X.fillRect(bx,gy+6+((bx*7)&3),2,1);X.fillStyle=rgb([176,160,140],nk);X.fillRect(bx+3,gy+30+((bx*5)&3),2,1)}
+  for(var sx=-(((off%16)+16)%16);sx<VW+16;sx+=16){X.fillStyle=rgb([92,60,36],nk);X.fillRect(sx,gy+10,10,16);X.fillStyle=rgb([120,82,50],nk);X.fillRect(sx,gy+10,10,2)}
+  X.fillStyle=rgb([90,96,108],nk);X.fillRect(0,gy+12,VW,3);X.fillStyle=rgb([200,206,216],nk);X.fillRect(0,gy+12,VW,1);
+  X.fillStyle=rgb([90,96,108],nk);X.fillRect(0,gy+22,VW,4);X.fillStyle=rgb([214,220,230],nk);X.fillRect(0,gy+22,VW,1);
+  apoio=gy+22}
+ else{/* estrada larga com acostamento e faixa */
+  X.fillStyle=rgb([150,130,100],.85*nk);X.fillRect(0,gy-2,VW,4);X.fillStyle=rgb([70,70,78],nk);X.fillRect(0,gy+2,VW,52);
+  X.fillStyle=rgb([92,92,100],nk);for(var ax=-(((off%9)+9)%9);ax<VW;ax+=9){X.fillRect(ax,gy+8+((ax*3)&7),1,1);X.fillRect(ax+4,gy+38+((ax*5)&7),1,1)}
+  X.fillStyle=rgb([240,230,200],nk);X.fillRect(0,gy+4,VW,2);X.fillRect(0,gy+50,VW,2);
+  X.fillStyle=rgb([246,214,90],nk);for(var dx=-(((off%46)+46)%46);dx<VW;dx+=46)X.fillRect(dx,gy+26,24,3);
+  X.fillStyle=rgb([150,130,100],.85*nk);X.fillRect(0,gy+54,VW,4);apoio=gy+44}
+ /* moitas na frente, no tom da paisagem */
+ for(var i2=-1;i2<9;i2++){var fx=((i2*96-off*1.5)%(VW+140)+VW+140)%(VW+140)-70;X.fillStyle=rgb(C,.6*nk);X.beginPath();X.ellipse(fx,VH-4,30,16,0,0,7);X.fill();X.fillStyle=rgb(C,.78*nk);X.beginPath();X.ellipse(fx+10,VH-10,18,10,0,0,7);X.fill()}
+ if(vim){var sc=tr?Math.min(1.4,VW*.9/vim.width):Math.min(2.2,VW*.62/vim.width),w=vim.width*sc,hb=vBase(vim)*sc,h=vim.height*sc,ent=Math.min(1,T/1.4),sai=T>D-1.4?(T-(D-1.4))/1.4:0,x=(VW-w)/2+dir*((1-ent)*VW-sai*VW),bob=tr?(Math.sin(T*14)>.92?-1:0):Math.round(Math.sin(T*9)*1),yb=apoio-hb+bob;
+  X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(x+w/2,apoio+1,w*.48,4,0,0,7);X.fill();
+  X.save();X.translate(x+w/2,yb);if(dir<0)X.scale(-1,1);if(!tr)X.rotate(Math.sin(T*3.1)*.008);X.drawImage(vim,-w/2,0,w,h);X.restore();
+  if(noite){X.fillStyle='rgba(255,220,120,.18)';X.fillRect(x,yb+h*.25,w,h*.35)}
+  if(tr){var chx=dir>0?x+w-26*sc:x+26*sc,chy=yb+8*sc;if(Math.random()<.6)VIAG.fx.push({x:chx,y:chy,r:3,a:.9,vx:dir*(-40-sp*.25),vy:-18-Math.random()*12})}else if(Math.random()<.3)VIAG.fx.push({x:dir>0?x+6:x+w-6,y:apoio-6,r:2,a:.5,vx:-dir*60,vy:-4})}
+ VIAG.fx=VIAG.fx.filter(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*9;p.a-=dt*.45;X.fillStyle='rgba(240,240,244,'+Math.max(0,p.a)+')';X.beginPath();X.arc(p.x,p.y,p.r,0,7);X.fill();return p.a>0});
+ X.fillStyle='rgba(0,0,0,.35)';X.fillRect(0,VH*.06,VW,30);X.fillStyle='#fff';X.font='bold 15px Montserrat,sans-serif';X.textAlign='center';X.fillText(VIAG.volta?'De volta para casa':(VDEST[VIAG.dest]||'Viajando…'),VW/2,VH*.06+20);
+ if(T>1.5){X.font='600 11px Montserrat,sans-serif';X.fillStyle='rgba(255,255,255,.85)';X.fillText('toque para pular',VW/2,VH-14)}
+ var fa=T<.5?1-T/.5:T>D-.5?(T-(D-.5))/.5:0;if(fa>0){X.fillStyle='rgba(10,14,10,'+fa+')';X.fillRect(0,0,VW,VH)}
+ if(T>=D){var d=VIAG.dest,vo=VIAG.volta;VIAG=null;root.classList.remove('fz-viag');if(vo)_xxVolta(true);else xEnter(d)}};
+
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
