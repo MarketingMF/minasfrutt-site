@@ -1707,7 +1707,7 @@ function festaDraw(t){if(VISIT||SCENE!=='fora')return;var f=festaHoje();if(!f)re
  var vw=VW/cam.z,vh=VH/cam.z,x0=Math.max(16,cam.x-20),x1=Math.min(WW-16,cam.x+vw+20);
  /* varal de bandeirinhas (ou pisca-pisca) sobre a estrada de cima */
  function varal(y0,a,b,pass){if(cam.y>y0+20||cam.y+vh<y0-30)return;for(var px=Math.floor(a/pass)*pass;px<b;px+=pass){var sx=px,ex=px+pass;if(ex<x0||sx>x1)continue;var k=((sx/6)|0)%FCOR.length,ph=f.deco==='luz'?(t/400|0)%3:0;X.drawImage(varalSeg(f.deco,k,ph,pass),sx-2,y0-3)}}
- varal(170,32,1100,96);varal(206,80,370,96);
+ varal(170,32,1100,96);
  /* barraca no lugar onde era a casa */
  var b=BARRACA,bx=b.x-24,by=b.y-38;if(bx>x1||bx+48<x0||cam.y>b.y+10||cam.y+vh<by)return;
  X.fillStyle='rgba(0,0,0,.18)';X.fillRect(bx+2,b.y-2,46,4);
