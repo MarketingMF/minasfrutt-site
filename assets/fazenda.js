@@ -990,7 +990,7 @@ function slotNear(x,y){var st=VISIT?VISIT.S:S,all=[];(st.trees||[]).forEach(func
 function canPlace(k,x,y,ignore){if(k==='__casa')return canHouse(x,y);var c=CATK[k];if(!c)return false;var w=c.fw||1,h=c.fh||1;
  if(SCENE==='casa'){for(var j2=0;j2<h;j2++)for(var i2=0;i2<w;i2++){var ix=x+i2,iy=y-j2;if(ix<0||iy<3||ix>=MW||iy>=MH)return false;if(iy===MH-1&&ix===Math.floor(MW/2))return false;var o2=OCC[ix+','+iy];if(o2&&o2.i!==ignore)return false}return true}
  for(var j=0;j<h;j++)for(var i=0;i<w;i++){var tx=x+i,ty=y-j;if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;if(WALK0[ty].charAt(tx)==='#')return false;var kk=tx+','+ty;if(PENB[kk]||NATB[kk]||HOUSEB[kk]||SCENB[kk])return false;
-  if((inFieldAll(tx,ty)&&!(c.scare&&!S.crops[kk]&&!(S.spr&&S.spr[kk])))||inPen(tx,ty)||slotNear(tx,ty))return false;var o=OCC[tx+','+ty];if(o&&o.i!==ignore)return false;
+  if((inFieldAll(tx,ty)&&!(c.scare&&!S.crops[kk]&&!(S.spr&&S.spr[kk])&&vagaEm(tx,ty)&&vagaEm(tx,ty).t==='e'))||inPen(tx,ty)||slotNear(tx,ty))return false;var o=OCC[tx+','+ty];if(o&&o.i!==ignore)return false;
   var hm=FZ_MAP.home;if(Math.abs(tx-hm[0])<=1&&Math.abs(ty-hm[1])<=1)return false}
  return true}
 /* ---- caminho (A*) ---- */
@@ -1014,7 +1014,7 @@ function catIcon(c){var s=c.on||c.spr?(c.on||c.spr+'0'):c.k;return ic(s.replace(
 function decoCount(k){return((S.dinv||{})[k]||0)+((S.place||[]).concat((S.casa&&S.casa.place)||[]).filter(function(p){return p.k===k}).length)}
 function hasScare(){return(S.place||[]).some(function(p){return CATK[p.k]&&CATK[p.k].scare})}
 var SCR=2;function scareCentros(){return(S.place||[]).filter(function(p){return CATK[p.k]&&CATK[p.k].scare}).map(function(p){var fo=foot(p);return[p.x+Math.floor(fo.w/2),p.y]})}
-function scareProt(k){var q=k.split(','),x=+q[0],y=+q[1];return scareCentros().some(function(c){return Math.abs(c[0]-x)<=SCR&&Math.abs(c[1]-y)<=SCR})}
+function scareProt(k){var q=k.split(','),x=+q[0],y=+q[1];if(espBanda(x,y))return true;return scareCentros().some(function(c){return Math.abs(c[0]-x)<=SCR&&Math.abs(c[1]-y)<=SCR})}
 function startPlace(k,moving){var c=CATK[k];if(!moving){if(SCENE==='casa'&&!inOk(c)){toast('Esse item é para o lado de fora da casa.');return}if(SCENE!=='casa'&&c.g==='casa'){toast('Móveis da casa: entre em casa para colocar.');return}}closePanel();popClose();MODE='place';var t0=moving?{x:moving.x,y:moving.y}:{x:Math.floor((cam.x+VW/cam.z/2)/TS),y:Math.floor((cam.y+VH/cam.z/2)/TS)};GHOST={k:k,x:t0.x,y:t0.y,fl:moving?moving.fl:0,r:moving&&moving.r?1:0,mv:moving||null};decoBar();toast('Toque no lugar onde quer colocar. Depois aperte Colocar.',3500)}
 function decoBar(){var b=$('fzDeco');if(!b){b=document.createElement('div');b.id='fzDeco';b.className='fz-decobar';root.appendChild(b);b.addEventListener('click',function(e){var t=e.target.closest('[data-d]');if(t)decoAct(t.dataset.d)})}
  if(MODE==='text'){b.innerHTML='<b>Nome da placa</b><input id="fzSignT" maxlength="18" value="'+esc(PL()[SELT]&&PL()[SELT].t||'')+'" placeholder="Ex.: Sítio da Maria"><button class="fz-btn sm" data-d="txtok">Salvar</button><button class="fz-btn sm ghost" data-d="txtno">Sem nome</button>';b.style.display='flex';setTimeout(function(){var i=$('fzSignT');if(i)i.focus()},50);return}
@@ -1559,7 +1559,7 @@ function actArea(x,y){var lv=(tool==='enxada'||tool==='regador')?tlv(tool):0;if(
  alvo.sort(function(a,b){return Math.hypot(a[0]-x,a[1]-y)-Math.hypot(b[0]-x,b[1]-y)}).forEach(function(p,i){setTimeout(function(){act(p[0],p[1],true)},i*60)})}
 
 /* ================= ASPERSOR: rega sozinho as 8 casas em volta ================= */
-function sprCover(){var m={};for(var k in(S.spr||{})){var p=k.split(','),x=+p[0],y=+p[1];for(var j=-1;j<=1;j++)for(var i=-1;i<=1;i++)if(i||j)m[key(x+i,y+j)]=k}return m}
+function sprCover(){var m={},sz=fieldSize();for(var k in(S.spr||{})){var p=k.split(','),x=+p[0],y=+p[1],v=vagaEm(x,y);if(v&&v.t==='a'){for(var yy=FIELD.y;yy<FIELD.y+sz[1];yy++)for(var xx=v.x0;xx<=v.x1;xx++)m[key(xx,yy)]=k}else{for(var j=-1;j<=1;j++)for(var i=-1;i<=1;i++)if(i||j)m[key(x+i,y+j)]=k}}return m}
 var SPRT={};
 function sprTool(tx,ty){var k=key(tx,ty);S.spr=S.spr||{};
  if(S.spr[k]){delete S.spr[k];S.asp=(S.asp||0)+1;toast('Aspersor guardado.');beep(500,.06);adHud();save();return}
@@ -2540,13 +2540,42 @@ var _btCr=boot;boot=function(){try{cropsNivel()}catch(e){}var r=_btCr.apply(this
 /* ---------- cerca da horta: impede o mato de nascer ---------- */
 var CERCAC=900,CERCALV=4,CERCAQ=null;
 function cercaLinha(){var tem=!!S.cercaH,l=CERCALV>S.lv,im=decoSprite({k:'dc177'},0,false);return card(im&&im.toDataURL?im.toDataURL():'','Cerca da horta',tem?'Instalada: o mato não nasce mais na plantação.':'Cerca em volta da horta: o mato para de nascer na plantação.',tem?'<em>Instalada</em>':l?'<em>Nível '+CERCALV+'</em>':'<button class="fz-btn sm" data-a="cercah" '+(S.coins<CERCAC?'disabled':'')+'>'+CERCAC+' moedas</button>')}
-var _daCer=doAction;doAction=function(d){if(d.a==='cercah'){if(S.cercaH||S.coins<CERCAC||S.lv<CERCALV)return;S.coins-=CERCAC;S.cercaH=1;CERCAQ=null;SFX.up();toast('Cerca da horta instalada! O mato não nasce mais na plantação. O que já nasceu, arranque com a mão.',4200);save();hud();renderPanel();return}return _daCer(d)};
+var _daCer=doAction;doAction=function(d){if(d.a==='cercah'){if(S.cercaH||S.coins<CERCAC||S.lv<CERCALV)return;S.coins-=CERCAC;S.cercaH=1;CERCAQ=null;CERCAB=null;var ftx=Math.floor(F.x/TS),fty=Math.floor((F.y-4)/TS);if(cercaBloq()[ftx+','+fty]){var sz_=fieldSize(),x0_=FIELD.x-1,gm_=x0_+2*Math.floor((FIELD.x+sz_[0]-x0_)/4);F.x=(gm_+1)*TS;F.y=(FIELD.y+sz_[1]+1)*TS+8;F.q=[];F.t=null;QEND=null}SFX.up();toast('Cerca da horta instalada! O mato não nasce mais na plantação. O que já nasceu, arranque com a mão.',4200);save();hud();renderPanel();return}return _daCer(d)};
 function cercaPecas(){var sz=fieldSize(),sig=sz.join('x');if(CERCAQ&&CERCAQ.sig===sig)return CERCAQ.L;var L=[],x0=FIELD.x-1,x1=FIELD.x+sz[0],y0=FIELD.y-1,y1=FIELD.y+sz[1],gm=FIELD.x+Math.floor(sz[0]/2)-1;
  gm=x0+2*Math.floor((x1-x0)/4);for(var x=x0;x<=x1;x+=2){var w=Math.min(2,x1-x+1);L.push({h:1,x:x,y:y0,w:w});if(x===gm&&w===2){L.push({g:1,x:x,y:y1});continue}L.push({h:1,x:x,y:y1,w:w})}
  for(var y=y0+2;y<y1;y+=2)[x0,x1].forEach(function(xx){L.push({v:1,x:xx,y:Math.min(y1-1,y+1)})});CERCAQ={sig:sig,L:L};return L}
 function cercaDraw(pc,t){var night=isNight();if(pc.v){var im=xa('vf_dc177');if(im)X.drawImage(im,Math.round(pc.x*TS+8-im.width/2),Math.round((pc.y+1)*TS-im.height));return}
  var im2=pc.g?decoSprite({k:'dc182'},t,night):decoSprite({k:'dc177'},t,night);if(!im2)return;if(pc.w===1&&!pc.g){X.drawImage(im2,0,0,16,im2.height,pc.x*TS,(pc.y+1)*TS-im2.height,16,im2.height);return}var cx=pc.g?pc.x*TS+16:(pc.x+(pc.w||2)/2)*TS;X.drawImage(im2,Math.round(cx-im2.width/2),Math.round((pc.y+1)*TS-im2.height))}
 var _voCer=vidaObjs;vidaObjs=function(objs){_voCer(objs);if(SCENE!=='fora'||!(VISIT?VISIT.S:S).cercaH)return;var L=cercaPecas();for(var i=0;i<L.length;i++)(function(pc){objs.push({b:(pc.y+1)*TS-2,vida:function(t){cercaDraw(pc,t)}})})(L[i])};
+
+/* ================= VAGAS NA HORTA: aspersor e espantalho cobrem a faixa inteira; ampliar a horta libera mais vagas ================= */
+var VAGQ=null,VAGN=[1,1,2,2,3,3,4];
+function vagas(){var sig=S.size;if(VAGQ&&VAGQ.sig===sig)return VAGQ.L;var sz=fieldSize(),n=VAGN[S.size]||1,bw=Math.ceil(sz[0]/n),ym=FIELD.y+Math.floor(sz[1]/2),L=[];
+ for(var b=0;b<n;b++){var x0=FIELD.x+b*bw,x1=Math.min(FIELD.x+sz[0]-1,x0+bw-1);if(x0>x1)break;var c=Math.floor((x0+x1)/2),c2=c+1<=x1?c+1:c-1;L.push({x:c,y:ym,t:'a',b:b,x0:x0,x1:x1});L.push({x:c2,y:ym,t:'e',b:b,x0:x0,x1:x1})}
+ VAGQ={sig:sig,L:L,M:{}};L.forEach(function(v){VAGQ.M[v.x+','+v.y]=v});return L}
+function vagaEm(x,y){vagas();return VAGQ.M[x+','+y]||null}
+function espBanda(x,y){if(!inField(x,y))return false;var L=vagas();for(var i=0;i<L.length;i++){var v=L[i];if(v.t!=='e'||x<v.x0||x>v.x1)continue;if((S.place||[]).some(function(p){return p.x===v.x&&p.y===v.y&&CATK[p.k]&&CATK[p.k].scare}))return true}return false}
+function vagaSig(){return S.size+':'+vagas().map(function(v){return v.x+','+v.y}).join(';')}
+function vagasCheca(){if(VISIT||!S)return;var sg=vagaSig();if(!S.vagSig){S.vagSig=sg;vagasMigra(false);return}if(S.vagSig===sg)return;S.vagSig=sg;vagasMigra(true)}
+function vagasMigra(msg){var n=0;for(var k in(S.spr||{})){var p=k.split(','),v=vagaEm(+p[0],+p[1]);if(!v||v.t!=='a'){delete S.spr[k];S.asp=(S.asp||0)+1;n++}}
+ for(var i=S.place.length-1;i>=0;i--){var pl=S.place[i],c=CATK[pl.k];if(c&&c.scare&&inFieldAll(pl.x,pl.y)){var v2=vagaEm(pl.x,pl.y);if(!v2||v2.t!=='e'){S.place.splice(i,1);S.dinv[pl.k]=(S.dinv[pl.k]||0)+1;n++}}}
+ if(n){rebuildOcc();adHud();save();if(msg)toast('A horta mudou de tamanho: aspersores e espantalhos voltaram para a mochila. Coloque nos novos espaços marcados.',4500);else toast('Agora aspersor e espantalho têm espaço marcado dentro da horta. Os seus voltaram para a mochila.',4500)}}
+var _actVag=act;act=function(tx,ty,free){var v=vagaEm(tx,ty),k=key(tx,ty);if(v&&inField(tx,ty)&&!S.crops[k]){
+  if(v.t==='a'){if(tool==='aspersor'||S.spr&&S.spr[k]){if(tool==='aspersor')sprTool(tx,ty);else toast('Aspersor: rega sozinho toda esta faixa da horta. Para tirar, use a ferramenta Aspersor nele.',3200);return}if(!free)toast('Espaço do aspersor: escolha a ferramenta Aspersor e toque aqui. Ele rega a faixa inteira da horta.',3400);return}
+  var o=OCC[k];if(o&&!o.flat)return _actVag(tx,ty,free);if(!free)toast('Espaço do espantalho: compre um espantalho na Loja e coloque aqui pelo Decorar. Ele protege a faixa inteira dos passarinhos.',4000);return}
+ if(tool==='aspersor'&&!S.spr[k]){if(!free)toast('O aspersor vai no espaço marcado com uma gota dentro da horta.',3000);return}
+ return _actVag(tx,ty,free)};
+var _stVag=sprTool;sprTool=function(tx,ty){var v=vagaEm(tx,ty),k=key(tx,ty);if(!(S.spr&&S.spr[k])&&(!v||v.t!=='a')){toast('O aspersor vai no espaço marcado com uma gota dentro da horta.',3000);return}_stVag(tx,ty);if(S.spr&&S.spr[k])tip('aspvaga','Este aspersor rega a faixa inteira da horta, até com o jogo fechado. Ampliando a horta, aparecem mais espaços.')};
+function vagaDraw(v,t){var x=v.x*TS,y=v.y*TS,k=v.x+','+v.y;if(S.crops[k])return;if(v.t==='a'&&S.spr&&S.spr[k])return;if(v.t==='e'){var o=OCC[k];if(o&&!o.flat)return}
+ X.fillStyle='rgba(60,40,20,.28)';X.fillRect(x+2,y+3,12,11);X.fillStyle='#b9a68a';X.fillRect(x+2,y+2,12,10);X.fillStyle='#d8c8aa';X.fillRect(x+3,y+3,10,1);X.fillStyle='#8a7658';X.fillRect(x+2,y+11,12,1);
+ var a=.55+.25*Math.sin(t/500+v.x);X.globalAlpha=a;if(v.t==='a'){X.fillStyle='#4aa8ff';X.fillRect(x+7,y+4,2,1);X.fillRect(x+6,y+5,4,2);X.fillRect(x+5,y+7,6,2);X.fillRect(x+6,y+9,4,1)}else{X.fillStyle='#c8902e';X.fillRect(x+5,y+5,6,1);X.fillRect(x+6,y+4,4,1);X.fillStyle='#8a5a2b';X.fillRect(x+7,y+6,2,4);X.fillRect(x+5,y+7,6,1)}X.globalAlpha=1}
+function vagaArea(t){var show=tool==='aspersor'||(MODE==='place'&&GHOST&&CATK[GHOST.k]&&CATK[GHOST.k].scare);if(!show)return;var sz=fieldSize(),tp=tool==='aspersor'&&MODE!=='place'?'a':'e';vagas().forEach(function(v){if(v.t!==tp)return;var x=v.x0*TS,y=FIELD.y*TS,w=(v.x1-v.x0+1)*TS,h=sz[1]*TS;X.fillStyle=tp==='a'?'rgba(90,170,255,.12)':'rgba(255,220,90,.12)';X.fillRect(x,y,w,h);X.strokeStyle=tp==='a'?'rgba(90,170,255,.75)':'rgba(255,210,60,.8)';X.setLineDash([3,2]);X.lineWidth=1;X.strokeRect(x+.5,y+.5,w-1,h-1);X.setLineDash([])})}
+var _voVag=vidaObjs;vidaObjs=function(objs){_voVag(objs);if(SCENE!=='fora'||VISIT)return;vagas().forEach(function(v){objs.push({b:v.y*TS+1,vida:function(t){vagaDraw(v,t)}})});objs.push({b:-1e6+1,vida:vagaArea})};
+/* cerca da horta: o personagem só entra pelo portão */
+var CERCAB=null;function cercaBloq(){var sz=fieldSize(),sig=sz.join('x');if(CERCAB&&CERCAB.sig===sig)return CERCAB.M;var M={},x0=FIELD.x-1,x1=FIELD.x+sz[0],y0=FIELD.y-1,y1=FIELD.y+sz[1],gm=x0+2*Math.floor((x1-x0)/4);
+ for(var x=x0;x<=x1;x++){M[x+','+y0]=1;if(x!==gm&&x!==gm+1)M[x+','+y1]=1}for(var y=y0;y<=y1;y++){M[x0+','+y]=1;M[x1+','+y]=1}CERCAB={sig:sig,M:M};return M}
+var _blCer=blocked;blocked=function(x,y){if(SCENE==='fora'&&S&&S.cercaH&&!VISIT&&cercaBloq()[x+','+y])return true;return _blCer(x,y)};
+var _psVag=pestStep;pestStep=function(dt){_psVag(dt);if(!VISIT&&SCENE==='fora'){var t=now();if(!vagasCheca._t||t-vagasCheca._t>1500){vagasCheca._t=t;vagasCheca()}}};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
