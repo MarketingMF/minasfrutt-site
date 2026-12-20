@@ -1340,20 +1340,25 @@ function bakKey(){return'fz-bak-'+AUTH.u}
 function bakLer(){try{var b=JSON.parse(lsGet(bakKey())||'null');return b&&b.era===FZ_ERA?b:null}catch(e){return null}}
 function saveNow(){SAVE_T=0;if(!AUTH||VISIT)return;S.last=now();if(MST.inf)S.coins=Math.max(S.coins,999999);var js_=sj();lsSet(cacheKey(),js_);var b_=bakLer();if(!b_||(S.lv||1)>(b_.lv||1)||((S.lv||1)===(b_.lv||1)&&(S.xp||0)>=(b_.xp||0)))lsSet(bakKey(),js_);DIRTY=true}
 function sj(){return JSON.stringify(S,function(k,v){return k.charAt(0)==='_'||k==='heart'||k==='tx'||k==='ty'||k==='mv'?undefined:v})}
-function sync(force,beacon){if(!AUTH||AUTH.local||!API||SYNCING||VISIT)return;if(!DIRTY&&!force)return;var body=JSON.stringify({act:'salvar',usuario:AUTH.u,token:AUTH.tok,save:sj(),nivel:S.lv,moedas:S.coins});DIRTY=false;
+var SRV={ok:false,lv:0,xp:0,last:0},SRVCHK=0;
+function srvSet(save){var st=null;try{st=save?JSON.parse(save):null}catch(e){st=null}if(st&&st.era!==FZ_ERA)st=null;SRV={ok:true,lv:st?(st.lv||1):0,xp:st?(st.xp||0):0,last:st?(st.last||0):0};return st}
+function srvMelhor(){return SRV.ok&&SRV.lv>0&&(SRV.lv>(S.lv||1)||(SRV.lv===(S.lv||1)&&SRV.xp>(S.xp||0)+30&&SRV.last>(S.last||0)))}
+function srvPuxar(){if(!AUTH||AUTH.local||!API||SYNCING)return;SYNCING=true;api({act:'carregar',usuario:AUTH.u,token:AUTH.tok}).then(function(j){SYNCING=false;if(!j.ok){if(j.sessao){toast('Sua sessão terminou. Entre de novo para salvar.',4000);logout(true)}return}var st=srvSet(j.save);if(st&&srvMelhor()){boot(st);lsSet(cacheKey(),j.save);toast('Trouxemos o seu progresso salvo no servidor.',4000)}else{DIRTY=true;sync(true)}}).catch(function(){SYNCING=false;DIRTY=true})}
+function sync(force,beacon){if(!AUTH||AUTH.local||!API||SYNCING||VISIT)return;if(!DIRTY&&!force)return;
+ if(!SRV.ok||srvMelhor()){if(!beacon&&Date.now()-SRVCHK>8000){SRVCHK=Date.now();srvPuxar()}return}var body=JSON.stringify({act:'salvar',usuario:AUTH.u,token:AUTH.tok,save:sj(),nivel:S.lv,moedas:S.coins});DIRTY=false;
  if(beacon){try{fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,keepalive:true})}catch(e){}return}
- SYNCING=true;fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body}).then(function(r){return r.json()}).then(function(j){SYNCING=false;if(j.ok){LASTSYNC=Date.now();SYNCERR=''}else{DIRTY=true;SYNCERR=j.erro||'erro';if(j.sessao){toast('Sua sessão terminou. Entre de novo para salvar.',4000);logout(true)}}}).catch(function(){SYNCING=false;DIRTY=true;SYNCERR='sem conexão'})}
+ SYNCING=true;fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body}).then(function(r){return r.json()}).then(function(j){SYNCING=false;if(j.ok){LASTSYNC=Date.now();SYNCERR='';SRV.lv=Math.max(SRV.lv,S.lv||1);SRV.xp=S.xp||0;SRV.last=S.last||0}else{DIRTY=true;SYNCERR=j.erro||'erro';if(j.sessao){toast('Sua sessão terminou. Entre de novo para salvar.',4000);logout(true)}}}).catch(function(){SYNCING=false;DIRTY=true;SYNCERR='sem conexão'})}
 function pickSave(remote){var loc=null;try{loc=JSON.parse(lsGet(cacheKey())||'null')}catch(e){}var rem=null;try{rem=remote?JSON.parse(remote):null}catch(e){}
  if(loc&&loc.era!==FZ_ERA)loc=null;if(rem&&rem.era!==FZ_ERA)rem=null;
- var best=loc&&rem?((loc.last||0)>(rem.last||0)?loc:rem):(loc||rem),bk=AUTH?bakLer():null;
+ var best=loc&&rem?((loc.lv||1)!==(rem.lv||1)?((loc.lv||1)>(rem.lv||1)?loc:rem):((loc.last||0)>(rem.last||0)?loc:rem)):(loc||rem),bk=AUTH?bakLer():null;
  if(bk&&(!best||(bk.lv||1)>(best.lv||1)+0||((bk.lv||1)===(best.lv||1)&&(bk.xp||0)>(best.xp||0)+50&&(best.lv||1)<=1))){best=bk;setTimeout(function(){toast('Recuperamos o seu progresso salvo neste aparelho.',4000)},1500)}
  return best}
-function authDone(j,isNew){AUTH={u:j.usuario,tok:j.token,master:!!j.master,local:!API,email:j.email||''};lsSet('fz-sess',JSON.stringify(AUTH));
+function authDone(j,isNew){AUTH={u:j.usuario,tok:j.token,master:!!j.master,local:!API,email:j.email||''};lsSet('fz-sess',JSON.stringify(AUTH));if(API)srvSet(j.save);
  var st=pickSave(j.save),fromOld=false;
  if(!st&&isNew){lsSet('fazendinha-v7',null)}
  $('fzAuth').classList.remove('on');boot(st);setTimeout(function(){if(AUTH&&!AUTH.local&&!AUTH.email&&!AUTH.master)tip('email','Cadastre seu e-mail no botão do bonequinho para recuperar a senha se esquecer.',{el:'#fzAcct'})},25000);if(fromOld)toast('Trouxemos o progresso que já estava neste aparelho para a sua conta.',4500);
  if(st&&st.last)DIRTY=true;sync(true)}
-function logout(silent){if(VISIT)endVisit();if(AUTH&&!silent){saveFlush();saveNow();sync(true)}lsSet('fz-sess',null);AUTH=null;MST.inf=false;TOFF=0;closePanel();$('fzIntro').classList.remove('on');authUI('entrar');$('fzAuth').classList.add('on');acctUI()}
+function logout(silent){if(VISIT)endVisit();if(AUTH&&!silent){saveFlush();saveNow();sync(true)}lsSet('fz-sess',null);AUTH=null;SRV={ok:false,lv:0,xp:0,last:0};MST.inf=false;TOFF=0;closePanel();$('fzIntro').classList.remove('on');authUI('entrar');$('fzAuth').classList.add('on');acctUI()}
 var AMODE='entrar';
 function authUI(m,keepMsg){AMODE=m;var f=$('fzAuthF'),rec=m==='rec1'||m==='rec2',sh=function(id,on){var e=$(id);if(e)e.style.display=on?'':'none'};f.querySelectorAll('[data-m]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.m===m)});
  sh('fzA2',m==='criar'||m==='rec2');sh('fzAEm',m==='criar');sh('fzARc',m==='rec2');sh('fzAPL',m!=='rec1');if(!keepMsg)sh('fzAInfo',false);
@@ -1382,7 +1387,7 @@ function authInit(){var f=$('fzAuthF');f.querySelectorAll('[data-m]').forEach(fu
  if(ss&&ss.u&&(!!API)===!ss.local){
   if(!API){AUTH=ss;boot(pickSave(null));return}
   AUTH=ss;var loc=pickSave(null);
-  api({act:'carregar',usuario:ss.u,token:ss.tok}).then(function(j){if(j.ok){AUTH.master=!!j.master;AUTH.email=j.email||'';boot(pickSave(j.save));sync();setTimeout(function(){if(AUTH&&!AUTH.email&&!AUTH.master)tip('email','Cadastre seu e-mail no botão do bonequinho para recuperar a senha se esquecer.',{el:'#fzAcct'})},25000)}else{AUTH=null;lsSet('fz-sess',null);$('fzAuth').classList.add('on')}}).catch(function(){boot(loc);toast('Sem internet: jogando com o progresso salvo neste aparelho.',4000)});return}
+  api({act:'carregar',usuario:ss.u,token:ss.tok}).then(function(j){if(j.ok){srvSet(j.save);AUTH.master=!!j.master;AUTH.email=j.email||'';boot(pickSave(j.save));sync();setTimeout(function(){if(AUTH&&!AUTH.email&&!AUTH.master)tip('email','Cadastre seu e-mail no botão do bonequinho para recuperar a senha se esquecer.',{el:'#fzAcct'})},25000)}else{AUTH=null;lsSet('fz-sess',null);$('fzAuth').classList.add('on')}}).catch(function(){boot(loc);toast('Sem internet: jogando com o progresso salvo neste aparelho.',4000)});return}
  $('fzAuth').classList.add('on')}
 function acctUI(){var b=$('fzMaster');if(b)b.style.display=AUTH&&AUTH.master?'':'none'}
 setInterval(function(){sync()},30000);
