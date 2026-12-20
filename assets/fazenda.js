@@ -3650,6 +3650,33 @@ setTimeout(function(){if(!VISIT&&bcPos()){bcSim();if(BCOFF&&BCOFF.v)toast('🧺 
 
 var _cpCl=closePanel;closePanel=function(){var r=_cpCl.apply(this,arguments);try{clChip()}catch(e){}return r};
 var _evCl=endVisit;endVisit=function(){var r=_evCl.apply(this,arguments);try{clChip();clFx(desafioDe(new Date()))}catch(e){}return r};
+/* =================== TEMA: balões de emoção, conversa nova e relógio =================== */
+var EMOK={coracao:0,gota:1,duvida:2,reticencias:3,feliz:4,zz:5,exclama:6,musica:7,bravo:8,dinheiro:9,vazio:10},EMOI=new Image();EMOI.src='/assets/img/fz/ui/emotes.png';
+function emoteDraw(k,x,y,t0,ic){if(!EMOI.complete||!EMOI.naturalWidth)return;var i=EMOK[k];if(i==null)return;var tn=performance.now(),e=t0==null?1:Math.min(1,(tn-t0)/160),s=e<1?.4+e*.6:1,b=Math.round(Math.sin(tn/260)*.8),w=Math.round(20*s),h=Math.round(18*s),x0=Math.round(x-w/2),y0=Math.round(y-h)+b;X.drawImage(EMOI,i*20,0,20,18,x0,y0,w,h);if(ic&&e>=1){var ii=SP[ITEMS[ic]&&ITEMS[ic].ic]||A[ITEMS[ic]&&ITEMS[ic].ic];if(ii)X.drawImage(ii,x0+5,y0+3,10,10)}}
+/* banca: balões no estilo novo */
+function bcDraw(c,t){var im=c.mv?xaf('p_'+c.k+'_e',Math.floor(t/120)%6):xaf('p_'+c.k+'_i',Math.floor(t/260)%4);X.globalAlpha=c.a;X.fillStyle='rgba(0,0,0,.2)';X.beginPath();X.ellipse(c.x,c.y,5,1.6,0,0,7);X.fill();
+ if(im){var x0=Math.round(c.x),y0=Math.round(c.y-im.height+2);if(c.fl){X.save();X.translate(x0,0);X.scale(-1,1);X.drawImage(im,-Math.round(im.width/2),y0);X.restore()}else X.drawImage(im,x0-Math.round(im.width/2),y0)}
+ if(c.bub&&c.a>.5){if(!c.bub.t0)c.bub.t0=performance.now();var by=c.y-(im?im.height:24)+1,k=c.bub.tx==='😊'?'coracao':c.bub.tx==='💸'?'bravo':c.bub.tx==='❓'?'duvida':'vazio';emoteDraw(k,c.x,by,c.bub.t0,k==='vazio'?c.bub.ic:null)}
+ X.globalAlpha=1}
+/* visita na porta: "!" */
+var _vdEmo=visitaDraw;visitaDraw=function(t,at){var r=_vdEmo.apply(this,arguments);var V=VISITA;if(V&&!V.mv&&!V.leave&&V.a>.8){if(!V._e0)V._e0=performance.now();emoteDraw('exclama',V.x,V.y-30,V._e0)}return r};
+/* pets: coração no carinho e "zz" dormindo */
+var _pdEmo=petDraw;petDraw=function(p,t,at){var r=_pdEmo.apply(this,arguments);try{if(r&&SCENE!=='mina'){if(p.heart&&t<p.heart){if(!p._eh||p._eh<t-2000)p._eh0=performance.now();p._eh=t;emoteDraw('coracao',p.x,r.y+1,p._eh0)}else if((isNight()||p.st==='dorme')&&!p.mv&&(Math.floor(t/3000)%3)!==0){emoteDraw('zz',p.x+5,r.y+2)}}}catch(e){}return r};
+/* conversa: caixa de texto + retrato + plaquinha com nome, texto aparecendo letra por letra */
+var DLGT=null;
+function retratoDe(sp){var h=Math.min(sp.height,Math.round(sp.width*1.05)),c=document.createElement('canvas');c.width=sp.width;c.height=h;var x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(sp,0,0,sp.width,h,0,0,sp.width,h);return c.toDataURL()}
+function dlg(k,nome,txt,btns){var o=$('fzDlg');if(!o){o=document.createElement('div');o.id='fzDlg';o.className='fz-dlg';root.appendChild(o);o.addEventListener('click',function(e){var tb=e.target.closest('.fz-dlgt');var d2=o.querySelector('.fz-dlg2');if(d2&&!d2.classList.contains('ready')&&(tb||e.target===o)){dlgFim();return}var b=e.target.closest('[data-i]');if(b){var f=DLGF[+b.dataset.i];closeDlg();if(f)f()}else if(e.target===o)closeDlg()})}
+ var pt=xa('pt_'+k+'0'),src=pt?pt.toDataURL():'';if(!src){var sp=xaf('p_'+k+'_i',0)||(NPCV[k]&&A[NPCV[k].pre+'fi_s0']);if(sp)src=retratoDe(sp)}
+ DLGF=btns.map(function(b){return b[1]});
+ var nm=String(nome),sub='',ix=nm.indexOf(' · ');if(ix>0){sub=nm.slice(ix+3);nm=nm.slice(0,ix)}nome=nm;o.innerHTML='<div class="fz-dlg2"><div class="fz-dlgt">'+(sub?'<span class="fz-dlgsub">'+esc(sub)+'</span>':'')+'<p class="fz-dlgtx"></p><div class="fz-dlgb">'+btns.map(function(b,i){return'<button class="fz-dlbt" data-i="'+i+'"><i>▶</i>'+esc(b[0])+'</button>'}).join('')+'</div><span class="fz-dlgnx">▼</span></div><div class="fz-dlgp"><div class="fz-dlgi">'+(src?'<img src="'+src+'" alt="">':'')+'</div><div class="fz-dlgn">'+esc(nome)+'</div></div></div>';o.classList.add('on');
+ var el=o.querySelector('.fz-dlgtx'),full=String(txt),i=0;if(DLGT)clearInterval(DLGT);DLGT=setInterval(function(){i=Math.min(full.length,i+2);el.textContent=full.slice(0,i);if(i%6===0&&full.charAt(i-1)!==' ')beep(560+Math.random()*120,.018,'square',.012);if(i>=full.length)dlgFim()},28);o._full=full}
+function dlgFim(){if(DLGT){clearInterval(DLGT);DLGT=null}var o=$('fzDlg');if(!o)return;var el=o.querySelector('.fz-dlgtx'),d2=o.querySelector('.fz-dlg2');if(el&&o._full!=null)el.textContent=o._full;if(d2)d2.classList.add('ready')}
+var _cdEmo=closeDlg;closeDlg=function(){if(DLGT){clearInterval(DLGT);DLGT=null}return _cdEmo.apply(this,arguments)};
+/* relógio: disco do dia, data e hora */
+(function(){var c=$('fzClock');if(c)c.src='/assets/img/fz/ui/dial.png';var p=document.querySelector('.fz-hud .fz-panel');if(p&&!$('fzDate')){var d=document.createElement('span');d.className='fz-dt';d.id='fzDate';p.insertBefore(d,p.firstChild);var t=document.createElement('span');t.className='fz-tm';t.id='fzTime';p.appendChild(t)}
+ function tick(){var d=new Date(),h=gHr(),hh=Math.floor(h),mm=Math.floor((h-hh)*60),D=$('fzDate'),T=$('fzTime');if(D)D.textContent=['Dom.','Seg.','Ter.','Qua.','Qui.','Sex.','Sáb.'][d.getDay()]+' '+d.getDate();if(T)T.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')}
+ tick();setInterval(tick,10000)})();
+
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
