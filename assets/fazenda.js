@@ -3789,7 +3789,7 @@ function serraTap(w){var tx=Math.floor(w.x/TS),ty=Math.floor(w.y/TS),Sx=serSt();
 var _xtSer=xTap;xTap=function(w){if(SCENE==='serra'){serraTap(w);return true}return _xtSer.apply(this,arguments)};
 var _xhSer=xHud;xHud=function(){_xhSer.apply(this,arguments);try{clChip();clFx(desafioDe(new Date()))}catch(e){}if(SCENE==='serra'){var b=$('fzXBar');if(b){var t=b.querySelector('b');if(t)t.textContent='🏔️ Serra'}}};
 var _xxSer=xExit;xExit=function(silent){if(SCENE==='serra'&&!silent&&!VIAG){vPreload&&vPreload('fazenda');closePanel();popClose();XS&&(XS.pesca=null);VIAG={v:'trem',t:0,dest:'fazenda',fx:[],dur:9,volta:true};sndApito();return}return _xxSer.apply(this,arguments)};
-var _vfSer=vFundo;vFundo=function(dest){if(dest==='serra'){var p=vPer();return['mont_'+p,p]}return _vfSer.apply(this,arguments)};
+var _vfSer=vFundo;vFundo=function(dest){if(dest==='serra'){var p=vPer();return['serra',p]}return _vfSer.apply(this,arguments)};
 function tremDlg(){dlg('estacao','Estação de trem da vila','Para onde vamos? A volta é por conta da casa!',[['🏖️ Trem para a praia · 15 moedas',function(){viagem('trem','praia',15)}],['🏔️ Trem para a serra · 30 moedas',function(){if(S.lv<5){toast('A serra libera no nível 5.');return}viagem('trem','serra',30)}],['Ficar na vila',null]])}
 CQ.push({id:'boneco',n:'Rei da neve',ic:'⛄',k:'boneco',t:[3,15,50],d:'Bonecos de neve montados na serra'});
 
