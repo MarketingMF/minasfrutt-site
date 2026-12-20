@@ -593,3 +593,5 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 .fz-cxchip img{width:22px;height:22px;image-rendering:pixelated}
 .fz-cxchip.pulse{animation:fzCxP .9s ease 3}
 @keyframes fzCxP{0%,100%{transform:translateX(-50%) scale(1)}40%{transform:translateX(-50%) scale(1.14)}}
+
+#fzRoot.fz-viag>*:not(canvas){opacity:0!important;pointer-events:none!important;transition:opacity .3s}
