@@ -2545,7 +2545,7 @@ function cercaPecas(){var sz=fieldSize(),sig=sz.join('x');if(CERCAQ&&CERCAQ.sig=
  gm=x0+2*Math.floor((x1-x0)/4);for(var x=x0;x<=x1;x+=2){var w=Math.min(2,x1-x+1);L.push({h:1,x:x,y:y0,w:w});if(x===gm&&w===2){L.push({g:1,x:x,y:y1});continue}L.push({h:1,x:x,y:y1,w:w})}
  for(var y=y0+2;y<y1;y+=2)[x0,x1].forEach(function(xx){L.push({v:1,x:xx,y:Math.min(y1-1,y+1)})});CERCAQ={sig:sig,L:L};return L}
 function cercaDraw(pc,t){var night=isNight();if(pc.v){var im=xa('vf_dc177');if(im)X.drawImage(im,Math.round(pc.x*TS+8-im.width/2),Math.round((pc.y+1)*TS-im.height));return}
- var im2=pc.g?decoSprite({k:'dc182'},t,night):decoSprite({k:'dc177'},t,night);if(!im2)return;if(pc.w===1&&!pc.g){X.drawImage(im2,0,0,16,im2.height,pc.x*TS,(pc.y+1)*TS-im2.height,16,im2.height);return}var cx=pc.g?pc.x*TS+16:(pc.x+(pc.w||2)/2)*TS;X.drawImage(im2,Math.round(cx-im2.width/2),Math.round((pc.y+1)*TS-im2.height))}
+ var im2=pc.g?decoSprite({k:'dc182'},t,night):decoSprite({k:'dc177'},t,night);if(!im2)return;var by=(pc.y+1)*TS;if(pc.y>=FIELD.y)by=Math.max(by,pc.y*TS+im2.height);/* cerca de baixo nunca sobe por cima da última fileira */if(pc.w===1&&!pc.g){X.drawImage(im2,0,0,16,im2.height,pc.x*TS,by-im2.height,16,im2.height);return}var cx=pc.g?pc.x*TS+16:(pc.x+(pc.w||2)/2)*TS;X.drawImage(im2,Math.round(cx-im2.width/2),Math.round(by-im2.height))}
 var _voCer=vidaObjs;vidaObjs=function(objs){_voCer(objs);if(SCENE!=='fora'||!(VISIT?VISIT.S:S).cercaH)return;var L=cercaPecas();for(var i=0;i<L.length;i++)(function(pc){objs.push({b:(pc.y+1)*TS-2,vida:function(t){cercaDraw(pc,t)}})})(L[i])};
 
 /* ================= VAGAS NA HORTA: aspersor e espantalho cobrem a faixa inteira; ampliar a horta libera mais vagas ================= */
