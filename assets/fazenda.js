@@ -3176,22 +3176,20 @@ var _ceuAbr2=ceuAbrir;ceuAbrir=function(){ceu2Monta();_ceuAbr2.apply(this,argume
 function cMetNovo(dir,rapido){var o=ocular(),a=.5+Math.random()*.3,sp=(rapido?400:320)+Math.random()*160,ox=o.cx-dir*o.R*(.2+Math.random()*.9)+(Math.random()-.5)*o.R*.6,oy=o.cy-o.R*(.2+Math.random()*.8);return{sx0:ox,sy0:oy,vx:Math.cos(a)*sp*dir,vy:Math.sin(a)*sp,t:0,d:.6+Math.random()*.5,len:14+(Math.random()*10|0),c:Math.random()<.25?1:0}}
 function cLoop(now_){if(!CV)return;requestAnimationFrame(cLoop);var dt=Math.min(.1,(now_-CV.last)/1000);CV.last=now_;CV.t+=dt;if(CV.msgT>0){CV.msgT-=dt;if(CV.msgT<=0){var m=$('fzCeuM');if(m)m.classList.remove('on')}}
  if(!CEU2)ceu2Monta();
- var c=$('fzCeuC'),d=DPR;if(c.width!==Math.round(VW*d)||c.height!==Math.round(VH*d)){c.width=Math.round(VW*d);c.height=Math.round(VH*d)}var x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.imageSmoothingEnabled=false;var noite=isNight(),T=CV.t,z=CV.z,zr=z/CV.zmin;
+ var c=$('fzCeuC'),d=Math.min(DPR,2);if(c.width!==Math.round(VW*d)||c.height!==Math.round(VH*d)){c.width=Math.round(VW*d);c.height=Math.round(VH*d)}var x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.imageSmoothingEnabled=false;var noite=isNight(),T=CV.t,z=CV.z,zr=z/CV.zmin;
  var x0=CV.x-VW/2/z,y0=CV.y-VH/2/z,x1=CV.x+VW/2/z,y1=CV.y+VH/2/z;
  /* fundo em faixas */
  var bgc=noite?CEU2.bg:CEU2.bgd,fy0=y0/CEU.H*64,fy1=y1/CEU.H*64;x.drawImage(bgc,0,Math.max(0,fy0),1,Math.max(.01,Math.min(64,fy1)-Math.max(0,fy0)),0,0,VW,VH);
  var u=1.5;
  if(noite){x.globalAlpha=.6;x.imageSmoothingEnabled=true;x.drawImage(CEU.mw,x0/4,y0/4,(x1-x0)/4,(y1-y0)/4,0,0,VW,VH);x.globalAlpha=1;x.imageSmoothingEnabled=false;
-  var G=CEU2.G,cx0=Math.floor(x0/G),cx1=Math.floor(x1/G),cy0=Math.floor(y0/G),cy1=Math.floor(y1/G);
+  var G=CEU2.G,cx0=Math.floor(x0/G),cx1=Math.floor(x1/G),cy0=Math.floor(y0/G),cy1=Math.floor(y1/G),ck=Math.round(x0*2)+'|'+Math.round(y0*2)+'|'+z.toFixed(4)+'|'+VW+'|'+VH+'|'+d,reb=CEU2.ck!==ck,dx_=null;if(reb){CEU2.ck=ck;var dc=CEU2.dc||(CEU2.dc=document.createElement('canvas'));dc.width=Math.round(VW*d);dc.height=Math.round(VH*d);dx_=dc.getContext('2d');dx_.setTransform(d,0,0,d,0,0)}
   for(var gy=cy0;gy<=cy1;gy++)for(var gx=cx0;gx<=cx1;gx++){var L=CEU2.cells[gx+','+gy];if(!L)continue;
-   for(var i=0;i<L.length;i++){var s=L[i];if(s.x<x0||s.x>x1||s.y<y0||s.y>y1)continue;var px=Math.round((s.x-CV.x)*z+VW/2),py=Math.round((s.y-CV.y)*z+VH/2),tw=.5+.5*Math.sin(T*s.s+s.p),a=s.a*(.35+.65*tw);x.globalAlpha=a;x.fillStyle=s.c;
-    if(s.t===0){x.fillRect(px,py,u,u)}
-    else if(s.t===1){x.fillRect(px,py,2*u,2*u)}
-    else if(s.t===2){x.fillRect(px,py,2*u,2*u);if(tw>.75){x.globalAlpha=a*.55;x.fillRect(px-2*u,py+u*.5,6*u,u);x.fillRect(px+u*.5,py-2*u,u,6*u)}}
+   for(var i=0;i<L.length;i++){var s=L[i];if(s.x<x0||s.x>x1||s.y<y0||s.y>y1)continue;var px=Math.round((s.x-CV.x)*z+VW/2),py=Math.round((s.y-CV.y)*z+VH/2);if(s.t<=1){if(dx_){dx_.globalAlpha=s.a*.8;dx_.fillStyle=s.c;dx_.fillRect(px,py,s.t?2*u:u,s.t?2*u:u)}continue}var tw=.5+.5*Math.sin(T*s.s+s.p),a=s.a*(.35+.65*tw);x.globalAlpha=a;x.fillStyle=s.c;
+    if(s.t===2){x.fillRect(px,py,2*u,2*u);if(tw>.75){x.globalAlpha=a*.55;x.fillRect(px-2*u,py+u*.5,6*u,u);x.fillRect(px+u*.5,py-2*u,u,6*u)}}
     else if(s.t===3){var q=2;x.fillRect(px-q/2,py-q/2,q,q);if(tw>.3){x.fillRect(px-q*1.5,py-q/2,q,q);x.fillRect(px+q/2,py-q/2,q,q);x.fillRect(px-q/2,py-q*1.5,q,q);x.fillRect(px-q/2,py+q/2,q,q)}}
     else if(s.t===4){var q2=2;if(tw>.5){x.fillRect(px-q2*1.5,py-q2*1.5,q2,q2);x.fillRect(px+q2/2,py-q2*1.5,q2,q2);x.fillRect(px-q2*1.5,py+q2/2,q2,q2);x.fillRect(px+q2/2,py+q2/2,q2,q2);x.fillRect(px-q2/2,py-q2/2,q2,q2)}else{x.fillRect(px-q2/2,py-q2/2,q2,q2);x.globalAlpha=a*.5;x.fillRect(px-q2*1.5,py-q2/2,q2*3,q2);x.fillRect(px-q2/2,py-q2*1.5,q2,q2*3)}}
     else{var q3=2,ar=tw>.6?3:tw>.25?2:1;x.fillRect(px-q3/2,py-q3/2,q3,q3);x.globalAlpha=a*.8;for(var k=1;k<=ar;k++){x.fillRect(px-q3/2-k*q3,py-q3/2,q3,q3);x.fillRect(px-q3/2+k*q3,py-q3/2,q3,q3);x.fillRect(px-q3/2,py-q3/2-k*q3,q3,q3);x.fillRect(px-q3/2,py-q3/2+k*q3,q3,q3)}}}}
-  x.globalAlpha=1;
+  x.globalAlpha=1;if(CEU2.dc)x.drawImage(CEU2.dc,0,0,VW,VH);
   var CS=ceuS();cConstVis().forEach(function(cn){var vis=cn.x>x0-120&&cn.x<x1+120&&cn.y>y0-120&&cn.y<y1+120;if(!vis)return;var P=cn.p.map(function(q){return cSc(cn.x+q[0],cn.y+q[1])});if(CS.d[cn.id]){x.strokeStyle='rgba(140,200,255,.45)';x.lineWidth=1;cn.l.forEach(function(l){x.beginPath();x.moveTo(P[l[0]][0]+.5,P[l[0]][1]+.5);x.lineTo(P[l[1]][0]+.5,P[l[1]][1]+.5);x.stroke()});x.fillStyle='rgba(180,220,255,.85)';x.font='600 10px Montserrat,sans-serif';x.textAlign='center';x.fillText(cn.n,P[0][0],P[0][1]-12)}
    P.forEach(function(p,i){var tw=.6+.4*Math.sin(T*2+i*1.7+cn.x),px=Math.round(p[0]),py=Math.round(p[1]);x.globalAlpha=tw;x.fillStyle='#f4f8ff';x.fillRect(px-1,py-1,3,3);x.fillStyle='rgba(200,230,255,.6)';x.fillRect(px-4,py,9,1);x.fillRect(px,py-4,1,9);x.globalAlpha=1})})}
  /* objetos: planetas não piscam; com pouco zoom são só pontinhos */
@@ -3328,7 +3326,7 @@ function cFoto(){if(!CV)return;var o=ocular(),z=CV.z,best=null,noite=isNight();
  cObjsVis().forEach(function(ob){if(!noite&&ob.id!=='lua')return;var p=cSc(ob.x,ob.y),R=ob.r*z,need=ob.t==='planeta'?10:ob.t==='profundo'?12:(ob.t==='nebulosa'||ob.t==='galaxia')?40:0;cand(ob.id,ob.n,p[0],p[1],R,R>=need)});
  if(noite)cConstVis().forEach(function(cn){var p=cSc(cn.x,cn.y);cand(cn.id,cn.n,p[0],p[1],60*z,true)});
  if(noite&&CV.raro){var ra=CV.raro,p2=cSc(ra.x,ra.y),RR=ra.r*z,E=CEXTRA.filter(function(e){return e.id===ra.id})[0];if(E)cand(ra.id,E.n,p2[0],p2[1],RR*1.6,RR>=8)}
- var url=null;try{var c=$('fzCeuC'),d=DPR,sz=Math.round(o.R*2*d),s=document.createElement('canvas');s.width=s.height=96;var sx=s.getContext('2d');sx.fillStyle='#05081a';sx.fillRect(0,0,96,96);sx.beginPath();sx.arc(48,48,47,0,7);sx.clip();sx.drawImage(c,Math.round((o.cx-o.R)*d),Math.round((o.cy-o.R)*d),sz,sz,0,0,96,96);url=s.toDataURL('image/jpeg',.75)}catch(e){}
+ var url=null;try{var c=$('fzCeuC'),d=Math.min(DPR,2),sz=Math.round(o.R*2*d),s=document.createElement('canvas');s.width=s.height=96;var sx=s.getContext('2d');sx.fillStyle='#05081a';sx.fillRect(0,0,96,96);sx.beginPath();sx.arc(48,48,47,0,7);sx.clip();sx.drawImage(c,Math.round((o.cx-o.R)*d),Math.round((o.cy-o.R)*d),sz,sz,0,0,96,96);url=s.toDataURL('image/jpeg',.75)}catch(e){}
  CV.flash=.35;beep(1500,.03,'square',.05);setTimeout(function(){beep(900,.05,'square',.04)},70);
  if(!best){cMsg('📷 Nada de especial no centro. Mire na Lua, num planeta ou numa constelação!',3);return}
  var CS=ceuS(),V=cVarHoje(),vv=V&&V.o===best.id,key=best.id+(vv?'|'+V.id:''),nm=best.n+(vv?' ('+V.n+')':''),prev=(CS.fo=CS.fo||{})[key],extra=[];
@@ -3793,6 +3791,8 @@ var _vfSer=vFundo;vFundo=function(dest){if(dest==='serra'){var p=vPer();return['
 function tremDlg(){dlg('estacao','Estação de trem da vila','Para onde vamos? A volta é por conta da casa!',[['🏖️ Trem para a praia · 15 moedas',function(){viagem('trem','praia',15)}],['🏔️ Trem para a serra · 30 moedas',function(){if(S.lv<5){toast('A serra libera no nível 5.');return}viagem('trem','serra',30)}],['Ficar na vila',null]])}
 CQ.push({id:'boneco',n:'Rei da neve',ic:'⛄',k:'boneco',t:[3,15,50],d:'Bonecos de neve montados na serra'});
 
+/* telescópio aberto: a fazenda por baixo não precisa ser desenhada */
+var _drCeu=draw;draw=function(dt){if(CV&&$('fzCeu')&&$('fzCeu').style.display!=='none')return;return _drCeu.apply(this,arguments)};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
