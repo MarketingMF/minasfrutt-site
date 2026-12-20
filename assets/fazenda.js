@@ -971,7 +971,7 @@ var FTGT=60;function loop(t){requestAnimationFrame(loop);if(FTGT<60&&t-last<1000
 }catch(err){var nw=Date.now();if(nw-LERR>3000){LERR=nw;console.warn('Fazendinha: erro recuperado',err&&err.stack||err)}}}
 
 /* ================= MUNDO GRANDE: caminhos, cercados, decoração livre ================= */
-function asrc(p){if(p&&p.indexOf('data:,')===0&&window.IMG&&IMG[p.slice(6)])return IMG[p.slice(6)];return p}
+function asrc(p){if(p&&p.indexOf('data:,')===0&&window.IMG&&IMG[p.slice(6)])return IMG[p.slice(6)];if(p&&window.FZ_V&&p.indexOf('/assets/')===0&&p.indexOf('?')<0)return p+'?v='+encodeURIComponent(FZ_V);return p}
 var WALK0=FZ_MAP.walk,PENS=FZ_MAP.pens,CATL=FZ_CAT.cat,CATK={},PETV=FZ_CAT.pets;CATL.forEach(function(c){CATK[c.k]=c});
 var VISIT=null,MODE=null,GHOST=null,SEL=null;
 function inPen(x,y,k){for(var p in PENS){if(k&&p!==k)continue;var P=PENS[p];if(x>=P.x-1&&x<=P.x+P.w&&y>=P.y-1&&y<=P.y+P.h)return p}return null}
@@ -2521,7 +2521,7 @@ var _btArv=boot;boot=function(){var r=_btArv.apply(this,arguments);try{arvSlots(
 var ESPN=['Espada de madeira','Espada de cobre','Espada de ferro','Espada de ouro','Espada de platina'],ESPI={},ESPF={};
 function espLv(){return Math.max(0,Math.min(4,S.espada||0))}
 function espadaLinha(){var l=espLv(),im=xa('espic'+l);return'<div class="fz-espl">'+(im?'<img src="'+im.toDataURL()+'" alt="">':'')+'<span><b>'+ESPN[l]+'</b><small>Força '+(l+1)+' · na mina, toque num bicho para atacar. Melhore na Ferraria do Gabriel.</small></span></div>'}
-function espadaFx(at){if(!F.anim||F.anim.k!=='fsw'||F.anim.t>=F.anim.d)return;var l=espLv()+1,im=ESPI[l];if(!im){im=ESPI[l]=new Image();im.src='/assets/img/fz/av/esp'+l+'.png';return}if(!im.complete||!im.naturalWidth)return;
+function espadaFx(at){if(!F.anim||F.anim.k!=='fsw'||F.anim.t>=F.anim.d)return;var l=espLv()+1,im=ESPI[l];if(!im){im=ESPI[l]=new Image();im.src=asrc('/assets/img/fz/av/esp'+l+'.png');return}if(!im.complete||!im.naturalWidth)return;
  var di=F.dir==='down'?0:F.dir==='up'?1:2,fi=di*10+Math.min(9,Math.floor(F.anim.t/F.anim.d*10)),ck=l+'_'+fi,c=ESPF[ck];if(!c){c=ESPF[ck]=document.createElement('canvas');c.width=32;c.height=32;c.getContext('2d').drawImage(im,fi*32,0,32,32,0,0,32,32)}at(c,F.x,F.y+7,F.flip)}
 function espadaChip(){var b=$('fzEsp');if(!b){b=document.createElement('button');b.id='fzEsp';b.className='fz-espchip';b.onclick=function(){toast(ESPN[espLv()]+': toque num bicho da mina para atacar. Golpe força '+(espLv()+1)+'.',3200)};root.appendChild(b)}
  var on=SCENE==='mina'&&!VISIT;b.style.display=on?'':'none';if(on){var l=espLv();if(b._l!==l){var im=xa('espic'+l);b.innerHTML=(im?'<img src="'+im.toDataURL()+'" alt="">':'')+'<span>'+ESPN[l]+'</span>';b._l=l}}}
