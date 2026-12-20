@@ -1358,7 +1358,7 @@ function authDone(j,isNew){AUTH={u:j.usuario,tok:j.token,master:!!j.master,local
  if(!st&&isNew){lsSet('fazendinha-v7',null)}
  $('fzAuth').classList.remove('on');boot(st);setTimeout(function(){if(AUTH&&!AUTH.local&&!AUTH.email&&!AUTH.master)tip('email','Cadastre seu e-mail no botão do bonequinho para recuperar a senha se esquecer.',{el:'#fzAcct'})},25000);if(fromOld)toast('Trouxemos o progresso que já estava neste aparelho para a sua conta.',4500);
  if(st&&st.last)DIRTY=true;sync(true)}
-function logout(silent){if(VISIT)endVisit();if(AUTH&&!silent){saveFlush();saveNow();sync(true)}lsSet('fz-sess',null);AUTH=null;SRV={ok:false,lv:0,xp:0,last:0};MST.inf=false;TOFF=0;closePanel();$('fzIntro').classList.remove('on');authUI('entrar');$('fzAuth').classList.add('on');acctUI()}
+function logout(silent){if(VISIT)endVisit();if(AUTH&&!silent){saveFlush();saveNow();sync(true)}lsSet('fz-sess',null);AUTH=null;SRV={ok:false,lv:0,xp:0,last:0};MST.inf=false;if($('fzACont'))$('fzACont').style.display='none';TOFF=0;closePanel();$('fzIntro').classList.remove('on');authUI('entrar');$('fzAuth').classList.add('on');acctUI()}
 var AMODE='entrar';
 function authUI(m,keepMsg){AMODE=m;var f=$('fzAuthF'),rec=m==='rec1'||m==='rec2',sh=function(id,on){var e=$(id);if(e)e.style.display=on?'':'none'};f.querySelectorAll('[data-m]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.m===m)});
  sh('fzA2',m==='criar'||m==='rec2');sh('fzAEm',m==='criar');sh('fzARc',m==='rec2');sh('fzAPL',m!=='rec1');if(!keepMsg)sh('fzAInfo',false);
@@ -1384,10 +1384,16 @@ function authInit(){var f=$('fzAuthF');f.querySelectorAll('[data-m]').forEach(fu
   authCall(AMODE==='criar'?'registrar':'entrar',u,p,AMODE==='criar'?em:'').then(function(j){bt.disabled=false;authUI(AMODE);if(j.ok){$('fzAP').value='';$('fzAP2').value='';authDone(j,AMODE==='criar')}else er.textContent=j.erro||'Não deu certo. Tente de novo.'}).catch(function(){bt.disabled=false;authUI(AMODE);er.textContent='Sem conexão com o servidor. Verifique a internet.'})};
  authUI('entrar');
  var ss=null;try{ss=JSON.parse(lsGet('fz-sess')||'null')}catch(e){}
- if(ss&&ss.u&&(!!API)===!ss.local){
-  if(!API){AUTH=ss;boot(pickSave(null));return}
-  AUTH=ss;var loc=pickSave(null);
-  api({act:'carregar',usuario:ss.u,token:ss.tok}).then(function(j){if(j.ok){srvSet(j.save);AUTH.master=!!j.master;AUTH.email=j.email||'';boot(pickSave(j.save));sync();setTimeout(function(){if(AUTH&&!AUTH.email&&!AUTH.master)tip('email','Cadastre seu e-mail no botão do bonequinho para recuperar a senha se esquecer.',{el:'#fzAcct'})},25000)}else{AUTH=null;lsSet('fz-sess',null);$('fzAuth').classList.add('on')}}).catch(function(){boot(loc);toast('Sem internet: jogando com o progresso salvo neste aparelho.',4000)});return}
+ if(ss&&ss.u&&(!!API)===!ss.local){var cw=$('fzACont'),cb=$('fzAContB'),ce=$('fzAContE');
+  if(cw&&cb){cw.style.display='';cb.innerHTML='Continuar como <b></b>';cb.querySelector('b').textContent=ss.u;$('fzAU').value=ss.u;
+   cb.onclick=function(){ce.textContent='';cb.disabled=true;cb.textContent='Carregando sua fazenda...';
+    var fim=function(){cb.disabled=false;cb.innerHTML='Continuar como <b></b>';cb.querySelector('b').textContent=ss.u};
+    if(!API){AUTH=ss;boot(pickSave(null));$('fzAuth').classList.remove('on');fim();return}
+    AUTH=ss;var loc=pickSave(null);
+    api({act:'carregar',usuario:ss.u,token:ss.tok}).then(function(j){fim();if(j.ok){srvSet(j.save);AUTH.master=!!j.master;AUTH.email=j.email||'';boot(pickSave(j.save));$('fzAuth').classList.remove('on');acctUI();sync();setTimeout(function(){if(AUTH&&!AUTH.email&&!AUTH.master)tip('email','Cadastre seu e-mail no botão do bonequinho para recuperar a senha se esquecer.',{el:'#fzAcct'})},25000)}
+     else{AUTH=null;if(j.sessao){lsSet('fz-sess',null);cw.style.display='none';$('fzAErr').textContent='Sua sessão terminou. Digite sua senha para entrar.'}else ce.textContent=j.erro||'O servidor não respondeu. Tente de novo.'}})
+    .catch(function(){fim();if(loc){boot(loc);$('fzAuth').classList.remove('on');toast('Sem internet: jogando com o progresso salvo neste aparelho. Ele vai para o servidor quando a internet voltar.',5000)}else{AUTH=null;ce.textContent='Sem conexão com o servidor. Verifique a internet e tente de novo.'}})}}
+ }
  $('fzAuth').classList.add('on')}
 function acctUI(){var b=$('fzMaster');if(b)b.style.display=AUTH&&AUTH.master?'':'none'}
 setInterval(function(){sync()},30000);
