@@ -658,3 +658,22 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 .fz-cbuy{border:2px solid #ffd23a;background:rgba(255,210,58,.18);color:#fff;border-radius:8px;padding:6px 8px;font:700 11.5px Montserrat,sans-serif;flex:none;max-width:96px}
 .fz-cbuy:disabled{opacity:.45}
 .fz-telsw button.lk{filter:saturate(.35) brightness(.7)}
+
+.fz-zoomv{position:absolute;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(3,5,15,.84);padding:18px;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.fz-zvc{width:100%;max-width:360px;background:#0c1430;border:2px solid #8cc8ff;border-radius:16px;padding:14px;text-align:center;color:#fff;animation:fzzin .22s ease-out;font-family:Montserrat,sans-serif}
+@keyframes fzzin{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.fz-zvi{width:min(76vw,300px);aspect-ratio:1;margin:0 auto 10px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#05071a}
+.fz-zvi img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.fz-zvi.foto{border-radius:50%;border:6px solid #8a8f96;box-shadow:inset 0 0 20px #000}
+.fz-zvi.foto img{image-rendering:auto}
+.fz-zvc b{display:block;font:700 18px "Pixelify Sans",Montserrat,sans-serif}
+.fz-zvc em{display:block;font-style:normal;font-size:12px;color:#ffd23a;margin:3px 0 6px}
+.fz-zvc p{font-size:13px;line-height:1.45;margin:0 0 10px;opacity:.92}
+.fz-zvc button{border:2px solid #8cc8ff;background:transparent;color:#fff;border-radius:10px;padding:7px 18px;font:700 13px Montserrat,sans-serif}
+.fz-zoomv.campo .fz-zvc{background:#fff8e6;border-color:#6b4220;color:#4a2e14}
+.fz-zoomv.campo .fz-zvi{background:radial-gradient(circle,#d8f0b0,#8cc860);border:3px solid #6b4220}
+.fz-zoomv.campo .fz-zvi img{width:62%;height:62%}
+.fz-zoomv.campo .fz-zvc em{color:#8a5c34}
+.fz-zoomv.campo .fz-zvc button{border-color:#6b4220;color:#4a2e14}
+.fz-ceui.zz,.fz-cft.zz,.fz-diai.zz{cursor:pointer}
+.fz-ceui.zz:active,.fz-cft.zz:active,.fz-diai.zz:active{transform:scale(.97)}
