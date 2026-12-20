@@ -810,3 +810,12 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 .fz-dlgi{width:108px;height:108px;padding:0}
 @media(max-width:480px){.fz-dlgp{width:128px}.fz-dlgi{width:108px;height:108px}}
 @media(max-width:360px){.fz-dlgp{width:112px}.fz-dlgi{width:76px;height:76px}}
+
+.fz-insg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+#fzRoot .fz-insi{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:6px 4px;border-style:solid;border-width:8px;border-image:url(/assets/img/fz/ui/fr_bar.png) 4 fill/8px round;image-rendering:pixelated;color:#3d1a05;opacity:.75}
+#fzRoot .fz-insi.ok{opacity:1}
+.fz-insi img{width:40px;height:40px;image-rendering:pixelated}
+#fzRoot .fz-insi b{font-size:11.5px;line-height:1.1}
+#fzRoot .fz-insi small{font-size:9.5px;color:#7a4a20;line-height:1.15}
+.fz-insi i{position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%}
+.fz-insi i.r1{background:#9a9a9a}.fz-insi i.r2{background:#4aa04a}.fz-insi i.r3{background:#3a7ad0}.fz-insi i.r4{background:#c040d0;box-shadow:0 0 4px #ff80ff}
