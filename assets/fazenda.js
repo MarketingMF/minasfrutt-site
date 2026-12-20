@@ -2739,6 +2739,11 @@ function swDive(){F.anim={k:'fsu',t:0,d:520};SWDIVE=now();beep(300,.05,'sine',.0
 var _nsSw=nadoStep;nadoStep=function(dt){if(F.swim&&!SWPREV){swMark();swDive()}SWPREV=!!F.swim;if(SWDIVE&&F.anim&&F.anim.k==='fsu'&&F.anim.t>=F.anim.d){F.anim={k:'fso',t:0,d:480};SWDIVE=0;beep(520,.04,'sine',.04)}return _nsSw.apply(this,arguments)};
 var _ntSw=nadoTap;nadoTap=function(tx,ty){if(F.swim&&SCENE==='fora'&&tx===Math.floor(F.x/TS)&&Math.abs(ty-Math.floor((F.y-4)/TS))<=1&&!F.q.length){swDive();return true}return _ntSw.apply(this,arguments)};
 
+
+/* ícones dos produtos das máquinas com a arte do pack */
+var FIK=['suco','vitamina','sucouva','sucomelancia','sucoabacaxi','geleia','doce','geleiauva','doceabobora','goiabada','bolo','torta','paodequeijo','pizza','bolomilho','pao','broa','queijo','queijocabra','manteiga','requeijao','mel','melflor','meljatai','melmandacaia','melurucu','geleiareal','picles','conserva','vinagre','farinha','fuba','barracobre','barraouro','barraferro','barraprata','tecido','cachecol','tapete'];
+function fiAplica(){FIK.forEach(function(k){if(ITEMS[k]&&A['x_fi_'+k]){ITEMS[k].ic='x_fi_'+k;delete ICON[k];delete ICON['x_fi_'+k];delete ICON['i_'+k]}})}
+var _xpFi=xPrep;xPrep=function(){var r=_xpFi.apply(this,arguments);try{fiAplica();if(panel)renderPanel()}catch(e){}return r};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
