@@ -804,3 +804,9 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 
 .fz-dlgsub{display:block;font-family:VT323,monospace;font-size:17px;color:#a24e10;margin-bottom:2px}
 #fzRoot .fz-seedbar{border-style:solid!important;border-width:12px!important;border-image:url(/assets/img/fz/ui/fr_menu.png) 8 fill/12px round!important;border-radius:0!important;background:none!important;box-shadow:0 3px 0 rgba(61,26,5,.35)!important;image-rendering:pixelated}
+
+.fz-dlgpt{display:block;width:100%;height:100%;background-size:400% 200%;background-repeat:no-repeat;image-rendering:pixelated}
+.fz-dlgp{width:144px}
+.fz-dlgi{width:108px;height:108px;padding:0}
+@media(max-width:480px){.fz-dlgp{width:128px}.fz-dlgi{width:108px;height:108px}}
+@media(max-width:360px){.fz-dlgp{width:112px}.fz-dlgi{width:76px;height:76px}}
