@@ -819,3 +819,29 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-insi small{font-size:9.5px;color:#7a4a20;line-height:1.15}
 .fz-insi i{position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%}
 .fz-insi i.r1{background:#9a9a9a}.fz-insi i.r2{background:#4aa04a}.fz-insi i.r3{background:#3a7ad0}.fz-insi i.r4{background:#c040d0;box-shadow:0 0 4px #ff80ff}
+
+/* tutoriais e novidades */
+.fz-tut{position:absolute;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;background:rgba(20,10,4,.55);padding:16px}
+.fz-tut.on{display:flex}
+#fzRoot .fz-tutc{width:100%;max-width:340px;border-style:solid;border-width:16px;border-image:url(/assets/img/fz/ui/fr_menu.png) 8 fill/16px round;image-rendering:pixelated;color:#3d1a05;text-align:center;padding:2px 4px;animation:fzzin .2s ease-out}
+.fz-tuth{display:flex;align-items:center;gap:8px;border-bottom:2px solid #e3a24c;padding-bottom:6px;margin-bottom:8px}
+.fz-tuth img{width:30px;height:30px;image-rendering:pixelated;object-fit:contain}
+#fzRoot .fz-tuth b{flex:1;text-align:left;font-family:"Jersey 10",sans-serif!important;font-size:26px;font-weight:400;line-height:1}
+#fzRoot .fz-tuth span{font-family:"Jersey 10",sans-serif!important;font-size:18px;color:#a24e10}
+.fz-tuti{font-size:42px;line-height:1.1;margin:4px 0}
+#fzRoot .fz-tutc h4{margin:2px 0 4px;font-family:"Jersey 10",sans-serif!important;font-weight:400;font-size:24px;color:#7a3a10}
+#fzRoot .fz-tutc p{margin:0 0 8px;font-family:VT323,monospace!important;font-size:21px;line-height:1.12}
+.fz-tutd{display:flex;justify-content:center;gap:5px;margin-bottom:8px}
+.fz-tutd i{width:8px;height:8px;background:#e9b86a;box-shadow:inset 0 0 0 1px #a8520f}
+.fz-tutd i.on{background:#c0401a}
+.fz-tutb{display:flex;justify-content:space-between;gap:8px}
+.fz-novh{text-align:center;margin-bottom:8px}
+#fzRoot .fz-novh b{display:block;font-family:"Jersey 10",sans-serif!important;font-weight:400;font-size:28px;color:#3d1a05}
+.fz-novh small{color:#a24e10;font-size:12px}
+#fzRoot .fz-novi{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;gap:4px 8px;align-items:center;border-style:solid;border-width:8px;border-image:url(/assets/img/fz/ui/fr_bar.png) 4 fill/8px round;image-rendering:pixelated;margin-bottom:6px;color:#3d1a05}
+.fz-novi img,.fz-novi>i{width:36px;height:36px;object-fit:contain;image-rendering:pixelated;font-style:normal;font-size:26px;text-align:center;line-height:36px;grid-row:span 2}
+#fzRoot .fz-novi b{font-family:"Jersey 10",sans-serif!important;font-weight:400;font-size:21px;line-height:1}
+#fzRoot .fz-novi p{margin:2px 0;font-size:12px;line-height:1.3}
+#fzRoot .fz-novi small{font-size:10.5px;color:#7a4a20}
+.fz-novi .fz-btn{grid-column:2;justify-self:start}
+.fz-novb{margin-left:auto}

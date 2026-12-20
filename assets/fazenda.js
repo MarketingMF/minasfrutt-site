@@ -3793,6 +3793,93 @@ CQ.push({id:'boneco',n:'Rei da neve',ic:'⛄',k:'boneco',t:[3,15,50],d:'Bonecos 
 
 /* telescópio aberto: a fazenda por baixo não precisa ser desenhada */
 var _drCeu=draw;draw=function(dt){if(CV&&$('fzCeu')&&$('fzCeu').style.display!=='none')return;return _drCeu.apply(this,arguments)};
+/* =================== NOVIDADES E TUTORIAIS =================== */
+var TUTS={
+ telescopio:{t:'Telescópio',ic:'x_telescopio',p:[
+  ['🔭','Procure no céu','Arraste o dedo para olhar o céu e use dois dedos, os botões − e + ou dois toques para aproximar.'],
+  ['✨','Estrela ou planeta?','As estrelas piscam e os planetas não. Planeta de longe é só um pontinho parado: aproxime bem e toque nele para descobrir.'],
+  ['🌙','Brilhinhos e prêmios','A Lua e os planetas já descobertos têm brilhinhos todo dia. Toque neles para ganhar moedas, poeira estelar e pedras.'],
+  ['🎯','Missão e diário','No alto aparecem a missão do dia, o pedido de um morador e a fase da Lua. O Diário guarda tudo o que você achou.'],
+  ['📷','Câmera e oficina','📷 tira foto (centralize para ganhar ★★★). 🔧 abre a Oficina: lentes, filtro e as cores do seu telescópio.'],
+  ['🌠','Estrela dourada','De vez em quando passa uma estrela cadente dourada. Toque nela e faça um pedido para a sua fazenda!']]},
+ banca:{t:'Banca de hortifruti',ic:'x_banca',p:[
+  ['🧺','Monte a banca','Toque numa gôndola vazia e escolha um produto do armazém: frutas, verduras, ovos, geleias, sucos…'],
+  ['🏷️','Escolha o preço','Barato vende mais e sobe a reputação. Muito caro espanta os clientes.'],
+  ['🥬','Cuidado com o frescor','Frutas e verduras murcham em cerca de 1 dia. Produto murcho vende pela metade e, se passar do ponto, vira quebra.'],
+  ['💰','Recolha o caixa','Os clientes pagam no caixa, até com você fora do jogo. Toque em Recolher para pegar as moedas.'],
+  ['❓','Ouça os clientes','O balão mostra o que o cliente quer. O painel conta o que procuraram e não acharam.']]},
+ rede:{t:'Coleção de insetos',ic:'x_i_rede',p:[
+  ['🦋','Use a rede','Selecione a Rede na barra de ferramentas e toque num inseto para tentar pegar.'],
+  ['🕐','Hora e lugar','Cada inseto aparece num horário e lugar: mariposas à noite, libélulas perto da água, caracóis quando chove, pulga-da-praia na praia.'],
+  ['📖','Monte o álbum','A coleção fica no Perfil, na aba Insetos. Espécie nova dá moedas, e quanto mais rara, mais vale.']]},
+ perfil:{t:'Perfil',ic:'x_ib_monarch',p:[
+  ['🏅','Conquistas','Cada atividade tem medalhas de bronze, prata e ouro, e cada medalha dá moedas e experiência.'],
+  ['🎖️','Seu título','Escolha uma conquista como título. Ele aparece para quem visita a sua fazenda.'],
+  ['🦋','Insetos','A aba Insetos mostra a sua coleção. Toque num inseto para ver bem grande.'],
+  ['✉️','Recados','A aba Recados mostra quem regou a sua horta, mandou presente ou deixou recado.']]},
+ vizinhos:{t:'Ajude os vizinhos',ic:'x_i_rede',p:[
+  ['💧','Regar','Na fazenda de um colega, toque em Regar para molhar a horta dele (1 vez por dia). Você ganha moedas.'],
+  ['🎁','Presente','Mande 1 item do seu armazém. Ele chega no armazém do colega.'],
+  ['✉️','Recado','Escolha uma frase e deixe um recado. Aparece no Perfil do colega.']]},
+ clima:{t:'Clima com desafios',ic:'',p:[
+  ['⚠️','Previsão','Geada, onda de calor e ventania são avisadas na véspera. O selo no canto da tela mostra o alerta.'],
+  ['🛡️','Proteja a horta','No painel do Clima, compre a manta, o sombrite ou as estacas. Com proteção a horta não sofre e você ganha moedas.'],
+  ['🪵','Dica','Na ventania, 3 estacas de bambu da Serraria valem como proteção. No calor, os canteiros com aspersor não secam.']]},
+ serra:{t:'Serra com neve',ic:'x_ping_d0',p:[
+  ['🎣','Pesca no gelo','Toque num furo do lago e espere. Quando aparecer o "!", toque rápido para fisgar.'],
+  ['⛄','Bonecos de neve','Toque nos montes de neve para montar um boneco por partes. Pronto, ele dá moedas.'],
+  ['🌰','Pinhão e pinguins','O pinhão brilha embaixo dos pinheiros, 6 por dia. Fazer carinho nos pinguins dá moedas no primeiro do dia.'],
+  ['☕','Cabana da Sônia','A Sônia vende chocolate quente, que dá energia e a faz voltar mais rápido. Para voltar, toque no trem.']]},
+ alquimia:{t:'Mesa de alquimia',ic:'x_malq0',p:[
+  ['🧪','Poções','Misture frutas, flores, pedras preciosas e poeira estelar para fazer 7 poções.'],
+  ['⚡','Efeitos','Beba pelo Armazém: velocidade, fôlego, sorte, pescador, estelar (+experiência), dedo verde e força. Cada efeito dura alguns minutos.']]},
+ serraria:{t:'Serraria',ic:'x_mserra0',p:[
+  ['🪵','Tábuas em lote','Transforma madeira em tábuas mais rápido que a carpintaria.'],
+  ['🎋','Estacas','Faz estacas de bambu. 3 estacas protegem a horta na ventania.']]},
+ afiar:{t:'Estação de afiar',ic:'x_mafiar0',p:[
+  ['⚒️','Ferramentas afiadas','Com pedra e barra de ferro, faz um kit. Use pelo Armazém: minerar não gasta energia por 20 minutos.']]},
+ visual:{t:'Visual novo',ic:'',p:[
+  ['🪵','Madeira e papel','Menus, avisos e botões ganharam moldura de madeira e letras em pixel.'],
+  ['💬','Conversas','Agora as conversas têm retrato com expressões e o texto aparece letra por letra. Toque na caixa para mostrar tudo de uma vez.'],
+  ['🕐','Relógio','O disco gira com o sol e a lua, e o painel mostra o dia, a hora e as moedas.'],
+  ['🔍','Diários','No Diário de campo e no Diário do céu, toque numa descoberta para ver bem grande.']]}
+};
+function tutAbrir(id,force){var T=TUTS[id];if(!T)return;S.tips=S.tips||{};if(!force&&S.tips['tut_'+id])return;S.tips['tut_'+id]=1;save();var o=$('fzTut');if(!o){o=document.createElement('div');o.id='fzTut';o.className='fz-tut';root.appendChild(o)}var i=0;
+ function pinta(){var p=T.p[i],im=T.ic?ic(T.ic):'';o.innerHTML='<div class="fz-tutc"><div class="fz-tuth">'+(im?'<img src="'+im+'" alt="">':'')+'<b>'+T.t+'</b><span>'+(i+1)+'/'+T.p.length+'</span></div><div class="fz-tuti">'+p[0]+'</div><h4>'+p[1]+'</h4><p>'+p[2]+'</p><div class="fz-tutd">'+T.p.map(function(_,k){return'<i class="'+(k===i?'on':'')+'"></i>'}).join('')+'</div><div class="fz-tutb">'+(i>0?'<button class="fz-btn sm ghost" data-t="v">Voltar</button>':'<button class="fz-btn sm ghost" data-t="x">Pular</button>')+'<button class="fz-btn sm" data-t="n">'+(i<T.p.length-1?'Próximo':'Entendi!')+'</button></div></div>';o.classList.add('on')}
+ o.onclick=function(e){var b=e.target.closest('[data-t]');if(!b)return;var a=b.dataset.t;if(a==='n'){if(i<T.p.length-1){i++;pinta();beep(880,.03,'triangle',.03)}else{o.classList.remove('on');beep(1046,.05,'triangle',.04)}}else if(a==='v'){i=Math.max(0,i-1);pinta()}else o.classList.remove('on')};pinta()}
+/* gatilhos dos tutoriais */
+var _ceuTut=ceuAbrir;ceuAbrir=function(){_ceuTut.apply(this,arguments);setTimeout(function(){tutAbrir('telescopio')},400)};
+var _rbTut=renderBanca;renderBanca=function(){_rbTut.apply(this,arguments);setTimeout(function(){tutAbrir('banca')},250)};
+var _rpTut=renderPerfil;renderPerfil=function(){_rpTut.apply(this,arguments);setTimeout(function(){tutAbrir('perfil')},250)};
+var _rcTut=renderClima;renderClima=function(){_rcTut.apply(this,arguments);setTimeout(function(){tutAbrir('clima')},250)};
+var _stTut=setTool;setTool=function(t){var r=_stTut.apply(this,arguments);if(t==='rede'&&S.rede)setTimeout(function(){tutAbrir('rede')},300);return r};
+var _xeTut=xEnter;xEnter=function(k){var r=_xeTut.apply(this,arguments);if(k==='serra'&&SCENE==='serra'){S.tips=S.tips||{};S.tips.x_serra=1;setTimeout(function(){closeDlg();tutAbrir('serra')},1000)}return r};
+var _svTut=startVisit;startVisit=function(){var r=_svTut.apply(this,arguments);setTimeout(function(){if(VISIT)tutAbrir('vizinhos')},1800);return r};
+var _mtTut=machTap;machTap=function(m){var r=_mtTut.apply(this,arguments);if(m&&TUTS[m.k])setTimeout(function(){tutAbrir(m.k)},300);return r};
+/* dicas que apontam para os botões novos */
+var _tcTut=tipCheck;tipCheck=function(){_tcTut.apply(this,arguments);if(!AUTH||VISIT||coachOn()||SCENE!=='fora')return;var T=S.tips||{};
+ if(!T.pf0&&S.lv>=2)tip('pf0','Perfil: suas medalhas, seu título, a coleção de insetos e os recados dos vizinhos.',{el:'#fzPf'});
+ if(!T.rede0&&S.lv>=2&&T.pf0)tip('rede0','Rede de insetos: pegue borboletas, besouros e caracóis para a sua coleção.',{el:'.fz-tool[data-t=rede]'});
+ var cc=$('fzClChip');if(!T.clima0&&cc&&cc.style.display!=='none')tip('clima0','Alerta do clima! Toque aqui para ver a previsão e proteger a horta.',{el:'#fzClChip'})};
+/* painel de novidades */
+var NOVV='2026-12-20';
+var NOVS=[['telescopio','x_telescopio','Telescópio novo','Explore o céu com zoom, ache planetas, constelações e raridades, fotografe e complete o Diário do céu. O céu muda todo dia!','Loja → Decoração → Lazer (nível 4)'],
+ ['banca','x_banca','Banca de hortifruti','Venda seus produtos para os moradores. Cuide do preço e do frescor, e recolha o caixa.','Loja → Decoração → Lazer (nível 3)'],
+ ['rede','x_i_rede','Coleção de insetos','Pegue 42 espécies com a rede: borboletas, mariposas, libélulas, caracóis…','Barra de ferramentas → Rede'],
+ ['serra','x_ping_d0','Viagem para a serra','Neve, pesca no gelo, bonecos de neve, pinhão e pinguins!','Estação da vila → trem (nível 5)'],
+ ['alquimia','x_malq0','Bancadas novas','Mesa de alquimia (poções), Serraria (tábuas e estacas) e Estação de afiar.','Loja → Máquinas'],
+ ['vizinhos','x_banca','Ajude os vizinhos','Regue a horta, mande presentes e recados para os colegas.','Visite uma fazenda pelo menu'],
+ ['clima','','Clima com desafios','Geada, calor e ventania com aviso na véspera. Proteja a horta e ganhe moedas.','Selo de alerta no canto da tela'],
+ ['perfil','x_ib_monarch','Conquistas e títulos','Medalhas de bronze, prata e ouro e um título para mostrar aos vizinhos.','Menu → Perfil'],
+ ['visual','','Visual novo','Menus de madeira, letras em pixel, conversas com retrato, relógio novo e balões de emoção.','Em todo o jogo']];
+function renderNovidades(){$('fzPTitle').textContent='Novidades';var h='<div class="fz-novh"><b>📰 O que tem de novo</b><small>Atualização de '+NOVV.split('-').reverse().join('/')+'</small></div>';
+ NOVS.forEach(function(n){var im=n[1]?ic(n[1]):'';h+='<div class="fz-novi">'+(im?'<img src="'+im+'" alt="">':'<i>'+({clima:'⛅',visual:'🪵'}[n[0]]||'✨')+'</i>')+'<div><b>'+n[2]+'</b><p>'+n[3]+'</p><small>📍 '+n[4]+'</small></div><button class="fz-btn sm" data-a="nov_tut" data-k="'+n[0]+'">Como funciona</button></div>'});
+ h+='<p class="fz-p small" style="text-align:center">Você pode rever esta lista em Perfil → Novidades.</p>';pnBind(h)}
+var _rpNov=renderPanel;renderPanel=function(){if(panel==='novidades'){renderNovidades();return}return _rpNov.apply(this,arguments)};
+var _daNovT=doAction;doAction=function(d){if(d&&d.a==='nov_tut'){tutAbrir(d.k,true);return}if(d&&d.a==='nov_abrir'){openPanel('novidades');return}return _daNovT.apply(this,arguments)};
+var _rpfNov=renderPerfil;renderPerfil=function(){_rpfNov.apply(this,arguments);var h=$('fzBody').querySelector('.fz-pfh');if(h&&!h.querySelector('.fz-novb')){var b=document.createElement('button');b.className='fz-btn sm ghost fz-novb';b.dataset.a='nov_abrir';b.textContent='📰 Novidades';b.onclick=function(){doAction(b.dataset)};h.appendChild(b)}};
+setTimeout(function novAuto(){if(!AUTH||VISIT||!S){setTimeout(novAuto,4000);return}if(S.novV===NOVV)return;if(coachOn()||(S.lv||1)<2||panel||$('fzIntro')&&$('fzIntro').classList.contains('on')||$('fzAuth')&&$('fzAuth').classList.contains('on')||(typeof ovOn==='function'&&ovOn())){setTimeout(novAuto,5000);return}S.novV=NOVV;save();openPanel('novidades')},5000);
+
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
