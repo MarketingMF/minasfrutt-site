@@ -613,3 +613,12 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 .fz-ceui b{display:block;font:700 13px Montserrat,sans-serif}
 .fz-ceui small{display:block;font:500 11px Montserrat,sans-serif;opacity:.85;line-height:1.35}
 .fz-ceui.no{opacity:.65}
+
+.fz-ceubar b{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fz-ceubar button{padding:6px 8px}
+.fz-telpv{display:flex;justify-content:center;padding:6px 0;background:radial-gradient(circle,#1d2a5a,#0b1028);border-radius:10px}
+.fz-telpv img{width:126px;height:126px;image-rendering:pixelated}
+.fz-telsw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fz-telsw button{height:54px;border-radius:10px;border:3px solid rgba(255,255,255,.25);position:relative;display:flex;align-items:flex-end;justify-content:center;padding:0 0 3px}
+.fz-telsw button span{font:700 10px Montserrat,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+.fz-telsw button.on{border-color:#ffd23a;box-shadow:0 0 0 2px #ffd23a}
