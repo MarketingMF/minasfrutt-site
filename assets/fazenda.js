@@ -4707,6 +4707,45 @@ function chocaAnim(k,f,up){var ave=k==='galinha'||k==='pato',o=$('fzChoca');if(!
   requestAnimationFrame(frame)}requestAnimationFrame(frame)}
 var _rpCh=renderPen;renderPen=function(){var h=_rpCh(),k=curPen;if(k==='galinha'||k==='pato'){h=h.replace('>Ter um filhote</button>','>Chocar um ovo</button>').replace('Cria de filhotes','Chocar ovos')}
  if(ESPEC[k]){var P=(S.criaP||{})[k]||0;h=h.replace('Os raros dão mais produto e valem mais na venda.','Os raros dão mais produto, valem mais na venda e têm cor diferente. Depois de 5 crias sem melhorar, a próxima melhora com certeza ('+Math.min(P,4)+'/5).')}return h};
+/* ================= BICHOS MAIS LENTOS (os raros produzem mais rápido) ================= */
+(function(){var NT={galinha:900,pato:1080,ovelha:2100,vaca:1800,cabra:2100,porco:3000};for(var k in NT)if(ANIMALS[k]){ANIMALS[k].t0=ANIMALS[k].t0||ANIMALS[k].t;ANIMALS[k].t=NT[k]}})();
+anCresce=function(k){return(ANIMALS[k].t0||ANIMALS[k].t)*20*1000};
+var RARVEL=[1,.9,.8,.7,.6];
+function anVel(){if(!S||!S.animals)return;S.animals.forEach(function(a){if(!a.r||a.bb||!(a.ra>0)||a._rr===a.r)return;var D=ANIMALS[a.k];if(!D)return;var falta=a.r-now();if(falta>0&&falta<=D.t*1000+5000)a.r=Math.round(a.r-D.t*1000*(1-RARVEL[a.ra]));a._rr=a.r})}
+var _wdVel=wander;wander=function(dt){_wdVel(dt);try{anVel()}catch(e){}};
+var _asVel=animStatus;animStatus=function(a){var s=_asVel(a);if(a.ra>0)s=[s[0],s[1]+' · produz '+Math.round((1-RARVEL[a.ra])*100)+'% mais rápido'];return s};
+
+/* ================= REVELAÇÃO GENÉRICA (rainha da colmeia) ================= */
+function revelaAnim(o){var w=$('fzChoca');if(!w){w=document.createElement('div');w.id='fzChoca';w.className='fz-choca';root.appendChild(w)}
+ w.innerHTML='<div class="fz-chocac"><canvas width="96" height="96"></canvas><div class="fz-chocat"><b>'+o.tit+'</b></div><button class="fz-btn" style="visibility:hidden">Que lindo!</button></div>';w.classList.add('on');
+ var c=w.querySelector('canvas'),x=c.getContext('2d'),t0=performance.now(),bt=w.querySelector('button'),tx=w.querySelector('.fz-chocat'),fim=false,cor=RARC[o.ra||0],pr=[];x.imageSmoothingEnabled=false;bt.onclick=function(){fim=true;w.classList.remove('on')};
+ function hexa(cx,cy,r,cl){x.fillStyle=cl;x.beginPath();for(var i=0;i<6;i++){var a=Math.PI/3*i+Math.PI/6;x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}x.closePath();x.fill()}
+ function fr(){if(fim)return;var t=(performance.now()-t0)/1000;x.clearRect(0,0,96,96);
+  if(t<1.6){var s=1+Math.sin(t*14)*.08*Math.min(1,t);hexa(48,50,26*s,'#2e1a10');hexa(48,50,23*s,'#e8a018');hexa(48,50,15*s,'#f9c719');if(t>1){x.fillStyle='#2e1a10';x.fillRect(40,46,4,1);x.fillRect(46,52,5,1);x.fillRect(52,44,3,1)}}
+  else{var q=Math.min(1,(t-1.6)/.35);if(q<1){x.fillStyle='rgba(255,255,255,'+(1-q)+')';x.fillRect(0,0,96,96)}x.save();x.translate(48,50);x.rotate(t*.6);x.fillStyle=cor;x.globalAlpha=.35;for(var i=0;i<8;i++){x.rotate(Math.PI/4);x.beginPath();x.moveTo(0,0);x.lineTo(-7,-60);x.lineTo(7,-60);x.closePath();x.fill()}x.restore();x.globalAlpha=1;
+   var im=o.img;if(im){var sc=Math.max(2,Math.floor(44/Math.max(im.width,im.height))),w2=im.width*sc,h2=im.height*sc,by=Math.round(Math.sin(t*6)*2);x.drawImage(im,Math.round(48-w2/2),Math.round(50-h2/2+by),w2,h2)}
+   if(o.ra>=2&&Math.random()<.3)pr.push({x:20+Math.random()*56,y:70,v:-20-Math.random()*20,a:1});pr.forEach(function(p){p.y+=p.v/60;p.a-=.015;x.globalAlpha=Math.max(0,p.a);x.fillStyle=o.ra===4?'#ffe27a':'#fff';x.fillRect(Math.round(p.x),Math.round(p.y),2,2)});x.globalAlpha=1;pr=pr.filter(function(p){return p.a>0});
+   if(!tx.dataset.ok){tx.dataset.ok=1;tx.innerHTML=(o.up?'<em class="fz-chup">Raridade nova!</em>':'')+'<b>'+esc(o.nome)+'</b><span style="color:'+cor+'">'+RARN[o.ra||0]+'</span><small>'+esc(o.dica||'')+'</small>';bt.style.visibility='visible';try{(o.up?SFX.up:SFX.coin)()}catch(e){}if(o.up&&typeof confetti==='function')try{confetti()}catch(e){}}}
+  requestAnimationFrame(fr)}requestAnimationFrame(fr)}
+
+/* ================= COLMEIA: cruzamento com revelação, garantia de melhora e abelha da cor da raridade ================= */
+function abelhaIm(e){var b=xa('beeic');if(!b)return null;return e>0?rarIm(b,e):b}
+var _vaApR=vidaAct;vidaAct=function(d){if(d&&d.a==='apcruza'){var p=S.place[APX],o=S.place[+d.i],Q=(S.api=S.api||{q:[]}).q;if(!p||!p.ab||!o||!o.ab||S.coins<150)return true;var t=now();if((p.ab.cz||0)>t||(o.ab.cz||0)>t)return true;
+  S.coins-=150;var base=Math.max(p.ab.e,o.ab.e),e=rarCruza(p.ab.e,o.ab.e);S.apP=S.apP||0;if(e<=base&&base<4){S.apP++;if(S.apP>=5)e=base+1}if(e>base)S.apP=0;var up=e>base;
+  p.ab.cz=t+APCD;o.ab.cz=t+APCD;Q.push({e:e});gain(10+e*6,0);save();hud();renderPanel();
+  revelaAnim({tit:'A nova rainha está nascendo…',img:abelhaIm(e),nome:'Nasceu: rainha '+BEES[e].n.toLowerCase(),ra:e,up:up,dica:'Ela foi para as rainhas guardadas. '+(e>=2?'Faz mel especial: '+ITEMS[BEES[e].out].n.toLowerCase()+'.':'Cruze as mais raras para ter mel especial.')});return true}
+ return _vaApR(d)};
+var _rpApR=renderPanel;renderPanel=function(){_rpApR.apply(this,arguments);if(panel!=='api')return;try{var B=$('fzBody');if(B&&!B.querySelector('.fz-appity'))B.insertAdjacentHTML('beforeend','<p class="fz-p small fz-appity">Cruzar rainhas pode dar uma espécie mais rara. Depois de 5 cruzamentos sem melhorar, o próximo melhora com certeza ('+Math.min(S.apP||0,4)+'/5). Use o mel nas receitas do forno, da panela, do tacho, da prensa e do barril.</p>')}catch(e){}};
+
+/* ================= RECEITAS COM MEL ================= */
+(function(){var N={bolomel:['Bolo de mel',420,'x_fd_vanilla_cake'],paomel:['Pão de mel',480,'x_fd_banana_bread'],biscmel:['Biscoitos de mel',430,'x_fd_cookies'],panqmel:['Panquecas com mel',380,'x_fd_pancakes'],chamel:['Chá de laranja com mel',230,'x_fd_fruit_tea'],granmel:['Granola com mel',290,'x_fd_honey'],vitmel:['Vitamina com mel',280,'x_fi_vitamina'],docemel:['Doce de leite com mel',360,'x_fi_doce'],hidromel:['Hidromel',640,'vinhoI'],hidrojat:['Hidromel de jataí',950,'vinhoI'],licorur:['Licor de mel de uruçu',1200,'vinhoI']};
+ for(var k in N)if(!ITEMS[k])ITEMS[k]={n:N[k][0],p:N[k][1],ic:N[k][2]};
+ function add_(m,r){if(MACH[m]&&!MACH[m].r.some(function(q){return q.out===r.out}))MACH[m].r.push(r)}
+ add_('forno',{out:'bolomel',in:{mel:1,ovo:2,farinha:1},t:2400});add_('forno',{out:'paomel',in:{mel:1,farinha:2,leite:1},t:2700});add_('forno',{out:'biscmel',in:{mel:1,farinha:1,manteiga:1},t:2100});
+ add_('panela',{out:'panqmel',in:{farinha:1,ovo:2,mel:1},t:1500});add_('panela',{out:'chamel',in:{mel:1,laranja:3},t:900});add_('panela',{out:'granmel',in:{trigo:3,mel:1},t:1200});
+ add_('prensa',{out:'vitmel',in:{banana:2,leite:1,mel:1},t:1500});add_('tacho',{out:'docemel',in:{leite:3,mel:1},t:2700});
+ add_('barrilf',{out:'hidromel',in:{mel:3},t:5400});add_('barrilf',{out:'hidrojat',in:{meljatai:3},t:7200});add_('barrilf',{out:'licorur',in:{melurucu:2},t:9000});
+ if(typeof EAT==='object'){EAT.bolomel=40;EAT.paomel=36;EAT.biscmel=28;EAT.panqmel=34;EAT.chamel=18;EAT.granmel=26;EAT.vitmel=30;EAT.docemel=30}})();
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
