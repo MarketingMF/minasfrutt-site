@@ -4537,7 +4537,7 @@ var NGIC={};function ngIc(i){if(NGIC[i])return NGIC[i];if(!PXIMG.complete||!PXIM
 /* ---------- sprites de luxo (pack): estátuas, caminhão-feira e troféus ---------- */
 var LUXR={lux_est:[0,0,32,48],lux_ouro:[33,0,32,48],lux_truck:[66,0,96,64],lux_tro1:[163,0,16,28],lux_tro2:[180,0,16,28],lux_tro3:[197,0,16,28]},LUXIMG=new Image();
 LUXIMG.onload=function(){for(var k in LUXR){var r=LUXR[k],c=document.createElement('canvas');c.width=r[2];c.height=r[3];var x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(LUXIMG,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);SP[k]=c;delete ICON[k]}CGIC={}};
-LUXIMG.src=asrc('/assets/img/fz/ui/luxo.png?v=1');
+LUXIMG.src=asrc('/assets/img/fz/ui/luxo.png?v=2');
 CATG.push(['luxo','Luxo']);
 [{k:'x_fontelux',n:'Fonte de luxo',g:'luxo',c:30000,lv:8,fw:3,spr:'x_fonte',anim:4},{k:'lux_est',n:'Estátua de pedra',g:'luxo',c:9000,lv:6,fw:2},{k:'lux_ouro',n:'Estátua dourada',g:'luxo',c:75000,lv:10,fw:2}].forEach(function(c){if(!CATK[c.k]){CATK[c.k]=c;CATL.push(c)}});
 /* prêmios e bens: ficam guardados em "Minhas decorações", não aparecem à venda */
