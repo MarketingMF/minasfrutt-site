@@ -4095,6 +4095,19 @@ var _xfGelo=xFarmer;xFarmer=function(t,at){if(SCENE==='serra'&&XS&&XS.pesca&&!FI
 /* selo do clima: depois de protegido mostra o ✓ por alguns segundos e some */
 var CLOK_T=0,CLOK_K='';var _clChipSome=clChip;clChip=function(){_clChipSome.apply(this,arguments);var b=$('fzClChip');if(!b)return;var tx=b.textContent||'';if(/✓/.test(tx)){var vk=today()+tx;if(S&&S.clOkV===vk){b.style.display='none';return}if(CLOK_K!==tx){CLOK_K=tx;CLOK_T=Date.now();setTimeout(function(){if(S)S.clOkV=vk;try{clChip()}catch(e){}},4300)}if(Date.now()-CLOK_T>4000){b.style.display='none';if(S)S.clOkV=vk}}else{CLOK_K='';CLOK_T=0}};
 setTimeout(function(){try{clChip()}catch(e){}},1500);
+/* ---- tela limpa: menu da esquerda num botão só, bicicleta só com o ícone ---- */
+(function(){var mn=document.querySelector('.fz-menu');if(!mn||$('fzMenuMain'))return;var b=document.createElement('button');b.className='fz-mb fz-mbmain';b.id='fzMenuMain';b.title='Menu';b.innerHTML='<img alt="" id="fzMenuIc"><span>Menu</span><em id="fzMenuN" style="display:none"></em>';mn.insertBefore(b,mn.firstChild);
+ var ics=['m_ship','m_board','m_book','m_chest'],ok=0,im=[];ics.forEach(function(k,i){var e=new Image();e.onload=function(){if(++ok===4){var c=document.createElement('canvas');c.width=32;c.height=32;var x=c.getContext('2d');x.imageSmoothingEnabled=false;im.forEach(function(q,j){x.drawImage(q,(j%2)*16,Math.floor(j/2)*16,16,16)});$('fzMenuIc').src=c.toDataURL()}};e.src='/assets/img/fz/'+k+'.png';im[i]=e});
+ b.onclick=function(e){e.stopPropagation();menuAbre(!mn.classList.contains('ab'))};
+ mn.addEventListener('click',function(e){var t=e.target.closest('.fz-mb');if(t&&t!==b)setTimeout(function(){menuAbre(false)},60)});
+ cv.addEventListener('pointerdown',function(){if(mn.classList.contains('ab')&&!MENUAUTO)menuAbre(false)})})();
+var MENUAUTO=false;function menuAbre(on){var mn=document.querySelector('.fz-menu');if(!mn)return;mn.classList.toggle('ab',!!on);if(!on)MENUAUTO=false;try{beep(on?660:520,.03,'triangle',.03)}catch(e){}}
+setInterval(function(){var n=0;['fzOrdN','fzMisN','fzPfN'].forEach(function(id){var e=$(id);if(e&&e.style.display!=='none'){var v=parseInt(e.textContent,10);if(v>0)n+=v}});var m=$('fzMenuN');if(m){m.textContent=n;m.style.display=n?'':'none'}
+ /* dica apontando para um botão do menu: abre o menu sozinho enquanto ela está na tela */
+ var mn=document.querySelector('.fz-menu');if(!mn)return;var alvo=null;try{if(TIPC&&TIPC.tg&&TIPC.tg.el)alvo=document.querySelector(TIPC.tg.el)}catch(e){}
+ if(alvo&&alvo.closest('.fz-menu')&&alvo.id!=='fzMenuMain'){if(!mn.classList.contains('ab')){mn.classList.add('ab');MENUAUTO=true}}else if(MENUAUTO){mn.classList.remove('ab');MENUAUTO=false}},600);
+var _montBtnIc=montBtn;montBtn=function(){_montBtnIc.apply(this,arguments);var b=$('fzMontB');if(!b)return;var M=S.mont||{},cav=!!M.cavalo,k=cav?'cav_i4':'biq8',im=xa(k),key=k+(MONT?'1':'0');b.title=MONT?'Descer':(cav?'Montar no cavalo':'Pedalar');b.classList.toggle('on',!!MONT);if(!im){b.textContent=cav?'🐴':'🚲';return}if(b._k!==key){b._k=key;var c=document.createElement('canvas');c.width=im.width;c.height=im.height;var x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,0,0);b._src=c.toDataURL()}b.innerHTML='<img alt="" src="'+b._src+'">'};
+setTimeout(function(){try{montBtn()}catch(e){}},2500);
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */

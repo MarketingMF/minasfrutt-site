@@ -919,3 +919,26 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-dlgnm{display:block;font-family:"Jersey 10",sans-serif;font-weight:400;font-size:22px;color:#a24e10}
 #fzRoot .fz-vplaca .fz-vtit{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;display:block}
 .fz-visiting .fz-morebtn{display:none!important}
+/* menu da esquerda num botão só: as opções descem quando toca */
+#fzRoot .fz-menu:not(.ab) .fz-mb:not(.fz-mbmain){display:none!important}
+#fzRoot .fz-menu.ab .fz-mb:not(.fz-mbmain){animation:fzMenuIn .18s ease-out both}
+#fzRoot .fz-menu.ab .fz-mb:nth-child(2){animation-delay:.02s}#fzRoot .fz-menu.ab .fz-mb:nth-child(3){animation-delay:.04s}#fzRoot .fz-menu.ab .fz-mb:nth-child(4){animation-delay:.06s}#fzRoot .fz-menu.ab .fz-mb:nth-child(5){animation-delay:.08s}#fzRoot .fz-menu.ab .fz-mb:nth-child(6){animation-delay:.1s}#fzRoot .fz-menu.ab .fz-mb:nth-child(7){animation-delay:.12s}#fzRoot .fz-menu.ab .fz-mb:nth-child(8){animation-delay:.14s}
+@keyframes fzMenuIn{from{opacity:0;transform:translateY(-8px) scale(.9)}to{opacity:1;transform:none}}
+#fzRoot .fz-menu .fz-mbmain{display:flex}
+#fzRoot .fz-menu.ab .fz-mbmain{filter:brightness(1.12)}
+#fzRoot .fz-menu .fz-mbmain img{image-rendering:pixelated}
+.fz-inside .fz-menu .fz-mbmain{display:flex!important}
+.fz-visiting .fz-menu .fz-mbmain{display:none!important}
+/* bicicleta/cavalo: só o ícone */
+#fzRoot .fz-montb{width:54px;height:54px;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:0!important;background:none!important;border-style:solid!important;border-width:8px!important;border-image:url(/assets/img/fz/ui/fr_menu.png) 8 fill/8px round!important;box-shadow:0 3px 0 rgba(61,26,5,.35)!important;image-rendering:pixelated;font-size:24px}
+#fzRoot .fz-montb img{width:40px;height:auto;max-height:40px;image-rendering:pixelated;object-fit:contain}
+#fzRoot .fz-montb.on{border-image:url(/assets/img/fz/ui/fr_btn.png) 4 fill/8px round!important}
+/* menu ☰: painel de madeira que abre perto do botão */
+#fzRoot .fz-more{align-items:flex-end!important;justify-content:flex-end!important;padding:0 10px calc(150px + env(safe-area-inset-bottom)) 10px;background:rgba(20,12,6,.3)!important}
+#fzRoot .fz-morec{background:none!important;border-radius:0!important;box-shadow:0 6px 0 rgba(61,26,5,.35)!important;border-style:solid!important;border-width:16px!important;border-image:url(/assets/img/fz/ui/fr_menu.png) 8 fill/16px round!important;image-rendering:pixelated;padding:2px 4px!important;width:min(320px,92%)!important;transform-origin:bottom right;animation:fzMoreIn .2s ease-out}
+@keyframes fzMoreIn{from{opacity:0;transform:scale(.85) translateY(10px)}to{opacity:1;transform:none}}
+#fzRoot .fz-morec>b{font-family:"Jersey 10",sans-serif;font-weight:400;font-size:26px;color:#3d1a05;margin:0 0 6px;border-style:solid;border-width:4px 12px;border-image:url(/assets/img/fz/ui/plate.png) 2 6 fill/4px 12px stretch;display:block;width:max-content;margin:0 auto 8px;padding:0 6px}
+#fzRoot .fz-moreg{gap:6px}
+#fzRoot .fz-moreg button{border-radius:0!important;background:none!important;border-style:solid!important;border-width:8px!important;border-image:url(/assets/img/fz/ui/fr_bar.png) 4 fill/8px round!important;font-family:VT323,monospace!important;font-size:18px;color:#3d1a05;min-height:70px;padding:2px!important;image-rendering:pixelated}
+#fzRoot .fz-moreg button:active{transform:translateY(2px)}
+#fzRoot .fz-more{z-index:40!important}
