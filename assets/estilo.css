@@ -886,3 +886,36 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-cenab p small{font-family:VT323,monospace!important;font-size:19px;line-height:1.1;color:#5e2c0b;margin-top:4px}
 #fzRoot .fz-cenabt .fz-btn{font-family:"Jersey 10",sans-serif!important;font-size:22px;font-weight:400;min-width:150px}
 #fzRoot .fz-cenan span{border-radius:0;background:none;border-style:solid;border-width:4px 12px;border-image:url(/assets/img/fz/ui/plate.png) 2 6 fill/4px 12px stretch;padding:0 2px;font-family:"Jersey 10",sans-serif!important;font-size:18px;color:#3d1a05;line-height:1.1;image-rendering:pixelated}
+/* telescópio: missões recolhidas */
+.fz-ceumis{left:12px!important;transform:none!important;align-items:flex-start!important;width:auto!important;max-width:88%}
+.fz-cmbtn{pointer-events:auto;font-family:"Pixelify Sans",Montserrat,sans-serif;font-size:14px;color:#fff;background:rgba(10,20,50,.75);border:2px solid rgba(140,200,255,.55);border-radius:8px;padding:3px 10px;cursor:pointer}
+.fz-cmbtn b{color:#ffd23a;margin-left:2px}
+.fz-cmlist{display:none;flex-direction:column;align-items:flex-start;gap:4px;margin-top:4px}
+.fz-cmlist.on{display:flex}
+/* visita: carregando e barra limpa de madeira embaixo */
+.fz-vcarr{position:absolute;inset:0;z-index:96;display:none;align-items:center;justify-content:center;background:rgba(20,12,6,.35)}
+.fz-vcarr.on{display:flex}
+#fzRoot .fz-vcarrc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:220px;border-style:solid;border-width:16px;border-image:url(/assets/img/fz/ui/fr_menu.png) 8 fill/16px round;image-rendering:pixelated;color:#3d1a05;padding:4px 10px;text-align:center}
+.fz-vcarrc i{font-style:normal;font-size:30px;animation:fzVpula 1s ease-in-out infinite}
+.fz-vcarrc b{font-family:"Jersey 10",sans-serif;font-weight:400;font-size:24px;line-height:1.05}
+.fz-vdots{display:flex;gap:6px;margin-top:2px}.fz-vdots em{width:7px;height:7px;background:#a24e10;animation:fzVdot 1s infinite}.fz-vdots em:nth-child(2){animation-delay:.2s}.fz-vdots em:nth-child(3){animation-delay:.4s}
+@keyframes fzVdot{0%,100%{opacity:.25}50%{opacity:1}}@keyframes fzVpula{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+#fzRoot .fz-visit{top:auto!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;left:50%;transform:translateX(-50%);min-width:0!important;max-width:calc(100% - 16px);flex-wrap:nowrap!important;gap:6px!important;padding:2px 4px!important;background:none!important;border-radius:0!important;box-shadow:0 4px 0 rgba(61,26,5,.3)!important;border-style:solid;border-width:12px;border-image:url(/assets/img/fz/ui/fr_menu.png) 8 fill/12px round;image-rendering:pixelated;color:#3d1a05!important}
+#fzRoot .fz-vplaca{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:150px;line-height:1.05}
+#fzRoot .fz-vplaca b{font-family:"Jersey 10",sans-serif;font-weight:400;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+#fzRoot .fz-vplaca small{font-family:VT323,monospace;font-size:16px;color:#7a3a10}
+#fzRoot .fz-vplaca .fz-vtit{font-family:VT323,monospace;font-size:15px;color:#a24e10;margin:0}
+#fzRoot .fz-vplaca .fz-bio{margin:2px 0 0;font-size:11px;padding:0 5px}
+#fzRoot .fz-visit .fz-btn{font-family:"Jersey 10",sans-serif!important;font-size:19px;font-weight:400;white-space:nowrap;padding:3px 8px!important}
+/* janelinhas de escolha no visual de madeira */
+#fzRoot .fz-ajpc{background:none;border-radius:0;border-style:solid;border-width:16px;border-image:url(/assets/img/fz/ui/fr_menu.png) 8 fill/16px round;image-rendering:pixelated;color:#3d1a05;padding:2px 6px}
+#fzRoot .fz-ajpc>b{font-family:"Jersey 10",sans-serif;font-weight:400;font-size:22px;line-height:1.05}
+#fzRoot .fz-ajpl button{font-family:VT323,monospace!important;font-size:20px;color:#3d1a05}
+#fzRoot .fz-ajpc>.fz-btn{font-family:"Jersey 10",sans-serif!important;font-size:18px;font-weight:400}
+/* conversas com lugares: ícone no retrato, nome sem estourar */
+#fzRoot .fz-dlgi .fz-dlgico{width:86%;height:auto;max-height:90%;object-fit:contain;margin:auto;image-rendering:pixelated;border:0;background:none;align-self:center}
+#fzRoot .fz-dlgn.longo{font-size:15px!important;line-height:1!important}
+#fzRoot .fz-dlg2.semrt .fz-dlgp{display:none}
+#fzRoot .fz-dlgnm{display:block;font-family:"Jersey 10",sans-serif;font-weight:400;font-size:22px;color:#a24e10}
+#fzRoot .fz-vplaca .fz-vtit{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;display:block}
+.fz-visiting .fz-morebtn{display:none!important}
