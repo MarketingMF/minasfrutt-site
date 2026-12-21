@@ -4015,61 +4015,52 @@ NOVS.unshift(['coracao','x_i_alianca','Namoro e casamento','Peça alguém em nam
 NOVV='2026-12-20b';
 var _pfActRel=pfAct;pfAct=function(d){if(d.a==='pf_sub'&&d.s==='rel'){PFSUB='rel';renderPanel();setTimeout(function(){tutAbrir('coracao')},300);return}return _pfActRel.apply(this,arguments)};
 
-/* ================= CENA DO NAMORO NOS GIRASSÓIS ================= */
-var CENA=null,GIRA={im:null,ok:false,W:236,H:420,n:26,mask:null};
-var CENA_X=[72,164],CENA_PE=376,CENA_K=3; /* onde os dois ficam no campo (pixels da cena) */
-function giraCarrega(cb){if(GIRA.ok){cb();return}if(GIRA.im){GIRA.cbs.push(cb);return}GIRA.cbs=[cb];var im=new Image();GIRA.im=im;im.onload=function(){GIRA.ok=true;try{giraMascaras()}catch(e){GIRA.mask=null}GIRA.cbs.forEach(function(f){f()})};im.onerror=function(){GIRA.im=null;GIRA.cbs.forEach(function(f){f()})};im.src='/assets/img/fz/cena/girassol.png'}
-/* pétalas que ficam NA FRENTE dos dois: assim eles parecem estar no meio dos girassóis */
-function giraMascaras(){var W=GIRA.W,H=GIRA.H,n=GIRA.n,c=document.createElement('canvas');c.width=W*n;c.height=H;var x=c.getContext('2d');x.drawImage(GIRA.im,0,0);var d=x.getImageData(0,0,W*n,H),p=d.data;
- var x0=CENA_X[0]-70,x1=CENA_X[1]+70,y0=CENA_PE-20,y1=CENA_PE+22;GIRA.mask=[];
- for(var f=0;f<n;f++){var m=document.createElement('canvas');m.width=W;m.height=H;var mx=m.getContext('2d'),md=mx.createImageData(W,H),q=md.data;
-  for(var yy=y0;yy<y1;yy++)for(var xx=x0;xx<x1;xx++){var i=(yy*W*n+f*W+xx)*4,r=p[i],g=p[i+1],b=p[i+2];
-   var petala=r>200&&g>140&&b<120;var fade=yy<y0+5?(yy-y0+1)/6:1;if(!petala)continue;var o=(yy*W+xx)*4;q[o]=r;q[o+1]=g;q[o+2]=b;q[o+3]=Math.round(255*fade)}
-  mx.putImageData(md,0,0);GIRA.mask.push(m)}}
+/* ================= CENA DO NAMORO (só quando o pedido é aceito) ================= */
+var CENA=null,CAMPO={im:null,ok:false,W:160,H:284.4};
+var CENA_X=[69,91],CENA_PE=262; /* posição dos dois na grama (pixels do desenho: 160 de largura) */
+function campoCarrega(cb){if(CAMPO.ok){cb();return}if(CAMPO.im){CAMPO.cbs.push(cb);return}CAMPO.cbs=[cb];var im=new Image();CAMPO.im=im;im.onload=function(){CAMPO.ok=true;CAMPO.cbs.forEach(function(f){f()})};im.onerror=function(){CAMPO.cbs.forEach(function(f){f()})};im.src='/assets/img/fz/cena/campo.png'}
 function vTopo(im){if(im._t!=null)return im._t;try{var d=im.getContext('2d').getImageData(0,0,im.width,im.height).data;for(var y=0;y<im.height;y++)for(var x=0;x<im.width;x++)if(d[(y*im.width+x)*4+3]>40){im._t=y;return y}}catch(e){}im._t=0;return 0}
 function cenaAv(av,skin,pre,cb){if(!av){cb();return}avBuild(av,skin||'',pre,cb)}
-/* abre a cena: eu = {u,av,skin}, ele = {u,av,skin}; txt; botoes = [[rótulo, função, estilo]] */
-function cenaNamoro(o){if(CENA)cenaFecha();var el=document.createElement('div');el.className='fz-cena';el.innerHTML='<canvas></canvas><div class="fz-cenan"><span>'+esc(o.eu.u)+'</span><span>'+esc(o.ele.u)+'</span></div><div class="fz-cenab"><p></p><div class="fz-cenabt"></div></div>';root.appendChild(el);
- CENA={el:el,cv:el.querySelector('canvas'),o:o,t0:performance.now(),fx:[],estado:'chega',tc:0};cenaTexto(o.txt,o.botoes);
- var falta=3,pronto=function(){if(--falta===0&&CENA){CENA.ok=true;CENA.t0=performance.now();cenaLoop()}};
- giraCarrega(pronto);cenaAv(o.eu.av,o.eu.skin,'cs1_',pronto);cenaAv(o.ele.av,o.ele.skin,'cs2_',pronto);try{SFX.up()}catch(e){}}
-function cenaTexto(t,botoes){if(!CENA)return;var b=CENA.el.querySelector('.fz-cenab');b.querySelector('p').innerHTML=t;var bt=b.querySelector('.fz-cenabt');bt.innerHTML='';(botoes||[['Fechar',null,'ghost']]).forEach(function(x){var e=document.createElement('button');e.className='fz-btn'+(x[2]?' '+x[2]:'');e.textContent=x[0];e.onclick=function(){if(x[1])x[1]();else cenaFecha()};bt.appendChild(e)})}
+/* eu = {u,av,skin}, ele = {u,av,skin}; o texto aparece quando os dois se encontram */
+function cenaNamoro(o){if(CENA)cenaFecha();var el=document.createElement('div');el.className='fz-cena';el.innerHTML='<canvas></canvas><div class="fz-cenan"><span>'+esc(o.eu.u)+'</span><span>'+esc(o.ele.u)+'</span></div><div class="fz-cenab esc"><p></p><div class="fz-cenabt"></div></div>';root.appendChild(el);
+ CENA={el:el,cv:el.querySelector('canvas'),o:o,fx:[],estado:'chega'};
+ var falta=3,pronto=function(){if(--falta===0&&CENA){CENA.t0=performance.now();cenaLoop();setTimeout(function(){if(!CENA||CENA.el!==el)return;el.querySelector('.fz-cenab').classList.remove('esc');cenaFesta(o.txt,o.botoes)},2100)}};
+ campoCarrega(pronto);cenaAv(o.eu.av,o.eu.skin,'cs1_',pronto);cenaAv(o.ele.av,o.ele.skin,'cs2_',pronto)}
+function cenaTexto(t,botoes){if(!CENA)return;var b=CENA.el.querySelector('.fz-cenab');b.querySelector('p').innerHTML=t;var bt=b.querySelector('.fz-cenabt');bt.innerHTML='';(botoes||[['Que lindo! ❤️',null]]).forEach(function(x){var e=document.createElement('button');e.className='fz-btn'+(x[2]?' '+x[2]:'');e.textContent=x[0];e.onclick=function(){if(x[1])x[1]();else cenaFecha()};bt.appendChild(e)})}
 function cenaFecha(){if(!CENA)return;var c=CENA;CENA=null;c.el.classList.add('sai');setTimeout(function(){c.el.remove()},350)}
-function cenaFesta(t,botoes){if(!CENA)return;CENA.estado='festa';CENA.tf=performance.now();cenaTexto(t,botoes||[['Que lindo! ❤️',null]]);try{SFX.up();beep(988,.08,'triangle',.05);setTimeout(function(){beep(1318,.1,'triangle',.05)},120)}catch(e){}}
+function cenaFesta(t,botoes){if(!CENA)return;CENA.estado='festa';cenaTexto(t,botoes);try{SFX.up();beep(988,.08,'triangle',.05);setTimeout(function(){beep(1318,.1,'triangle',.05)},120)}catch(e){}}
 function cenaLoop(){if(!CENA)return;requestAnimationFrame(cenaLoop);var C=CENA,cv=C.cv,r=C.el.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
- var w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}var x=cv.getContext('2d');x.imageSmoothingEnabled=false;
- var G=GIRA,sc=Math.max(w/G.W,h/G.H),ox=Math.round((w-G.W*sc)/2),oy=Math.round((h-G.H*sc)*.8),t=performance.now(),dt=t-C.t0,f=Math.floor(t/100)%G.n;
- x.setTransform(1,0,0,1,0,0);x.fillStyle='#8cae94';x.fillRect(0,0,w,h);
- x.setTransform(sc,0,0,sc,ox,oy);
- if(G.ok)x.drawImage(G.im,f*G.W,0,G.W,G.H,0,0,G.W,G.H);
- /* os dois chegam andando pelo campo e param um de frente para o outro */
- var ch=Math.min(1,dt/1800),ease=1-Math.pow(1-ch,2),anda=ch<1,gap=90*(1-ease),K=CENA_K;
+ var w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}var x=cv.getContext('2d');
+ var G=CAMPO,sc=Math.max(w/G.W,h/G.H),ox=Math.round((w-G.W*sc)/2),oy=Math.round(h-G.H*sc),t=performance.now(),dt=t-C.t0;
+ x.setTransform(1,0,0,1,0,0);x.fillStyle='#7ac8f8';x.fillRect(0,0,w,h);
+ if(G.ok){x.imageSmoothingEnabled=true;x.drawImage(G.im,ox,oy,G.W*sc,G.H*sc)}
+ x.imageSmoothingEnabled=false;x.setTransform(sc,0,0,sc,ox,oy);
+ /* os dois chegam andando pela grama e param um de frente para o outro */
+ var ch=Math.min(1,dt/1800),ease=1-Math.pow(1-ch,2),anda=ch<1,gap=48*(1-ease);
  [['cs1_',CENA_X[0]-gap,false],['cs2_',CENA_X[1]+gap,true]].forEach(function(p,i){var k=anda?'fw':'fi',nf=anda?6:4,fr=Math.floor(t/(anda?110:260))%nf,im=A[p[0]+k+'_e'+fr]||A[p[0]+'fi_e0'];if(!im)return;
-  var bx=Math.round(p[1]),base=vBase(im),y=CENA_PE-(base-1)*K+(anda&&fr%3===1?-K:0);x.save();x.translate(bx,0);if(p[2])x.scale(-1,1);x.drawImage(im,-im.width*K/2,y,im.width*K,im.height*K);x.restore();
+  var bx=Math.round(p[1]),base=vBase(im),y=CENA_PE-base+(anda&&fr%3===1?-1:0);
+  x.fillStyle='rgba(40,70,40,.25)';x.beginPath();x.ellipse(bx,CENA_PE,6,1.6,0,0,7);x.fill();
+  x.save();x.translate(bx,0);if(p[2])x.scale(-1,1);x.drawImage(im,-im.width/2,y);x.restore();
   /* balão de coração em cima da cabeça */
-  if(!anda&&EMOI.complete){var tb=t-C.t0-1800-i*180;if(tb>0){var pop=Math.min(1,tb/220),s=pop<1?(.4+.8*pop):1+Math.sin(t/260+i)*.04,top=vTopo(im),hb=CENA_PE-(base-1)*K+top*K-28+Math.round(Math.sin(t/300+i*1.7)*1.5);x.save();x.translate(bx+(p[2]?-2:2),hb+4);x.scale(s*2.2,s*2.2);x.drawImage(EMOI,EMOK.coracao*20,0,20,20,-10,-10,20,20);x.restore()}}});
- if(G.mask&&G.mask[f])x.drawImage(G.mask[f],0,0);
+  if(!anda&&EMOI.complete){var tb=dt-1800-i*180;if(tb>0){var pop=Math.min(1,tb/220),s=pop<1?(.4+.8*pop):1+Math.sin(t/260+i)*.04,hb=CENA_PE-base+vTopo(im)-13+Math.round(Math.sin(t/300+i*1.7)*.8);x.save();x.translate(bx+(p[2]?-1:1),hb);x.scale(s*.8,s*.8);x.drawImage(EMOI,EMOK.coracao*20,0,20,20,-10,-10,20,20);x.restore()}}});
  /* coraçõezinhos subindo entre os dois */
- if(!anda&&Math.random()<(C.estado==='festa'?.35:.06))C.fx.push({x:(CENA_X[0]+CENA_X[1])/2+(Math.random()-.5)*(C.estado==='festa'?80:20),y:CENA_PE-64,vy:-(8+Math.random()*10),vx:(Math.random()-.5)*6,a:1,s:Math.random()<.5?1:2});
+ if(!anda&&Math.random()<(C.estado==='festa'?.3:.08))C.fx.push({x:(CENA_X[0]+CENA_X[1])/2+(Math.random()-.5)*(C.estado==='festa'?50:10),y:CENA_PE-14,vy:-(6+Math.random()*8),vx:(Math.random()-.5)*5,a:1,s:Math.random()<.4?2:1});
  C.fx=C.fx.filter(function(p){p.y+=p.vy/60;p.x+=p.vx/60;p.a-=.006;if(p.a<=0)return false;x.globalAlpha=Math.max(0,p.a);x.fillStyle=p.s>1?'#ff6b8a':'#ff9db1';var px=Math.round(p.x),py=Math.round(p.y);x.fillRect(px-1,py,1,1);x.fillRect(px+1,py,1,1);x.fillRect(px-1,py+1,3,1);x.fillRect(px,py+2,1,1);if(p.s>1){x.fillRect(px-2,py,1,1);x.fillRect(px+2,py,1,1)}x.globalAlpha=1;return true});
  x.setTransform(1,0,0,1,0,0);
- /* nomes acompanham os personagens */
- var nm=C.el.querySelector('.fz-cenan');if(nm&&!nm._ok&&!anda){nm._ok=1;var sp=nm.querySelectorAll('span');[0,1].forEach(function(i){sp[i].style.left=((ox+CENA_X[i]*sc)/dpr)+'px';sp[i].style.top=((oy+(CENA_PE-114)*sc)/dpr)+'px'});nm.classList.add('on')}}
-/* pessoas da cena */
+ var nm=C.el.querySelector('.fz-cenan');if(nm&&!nm._ok&&!anda){nm._ok=1;var sp=nm.querySelectorAll('span');[0,1].forEach(function(i){sp[i].style.left=((ox+CENA_X[i]*sc+(i?6:-6)*sc)/dpr)+'px';sp[i].style.top=((oy+(CENA_PE+3)*sc)/dpr)+'px'});nm.classList.add('on')}}
 function cenaEu(){return{u:(AUTH&&AUTH.u)||'Você',av:S.av||avDefault(),skin:S.skin||''}}
 function cenaDe(u,cb){if(VISIT&&VISIT.u===u){cb({u:u,av:VISIT.S.av||avDefault(),skin:VISIT.S.skin||''});return}fetchFarm(u,function(j){var st={};try{st=JSON.parse(j&&j.save||'{}')}catch(e){}cb({u:u,av:st.av||avDefault(),skin:st.skin||''})})}
-/* pedir em namoro: a cena abre com o pedido */
-relPedir=(function(velho){return function(u,tipo){if(tipo!=='namoro')return velho(u,tipo);
- cenaDe(u,function(ele){cenaNamoro({eu:cenaEu(),ele:ele,txt:'💌 Pedir <b>'+esc(u)+'</b> em namoro?<small>Se '+esc(u)+' aceitar, vocês começam a namorar e isso aparece no perfil dos dois.</small>',botoes:[['💌 Pedir em namoro',function(){cenaTexto('Enviando o pedido...',[]);relApi({act:'rel_pedir',alvo:u,tipo:'namoro'},function(j){if(!j.ok){cenaTexto('😕 '+esc(j.erro||'Não deu para fazer o pedido.'),[['Fechar',null,'ghost']]);return}relAtualiza();cenaTexto('💌 Pedido enviado!<small>'+esc(u)+' vai ver esta mesma cena e responder. A resposta chega no seu mural.</small>',[['Fechar',null]])})}],['Agora não',null,'ghost']]})})}})(relPedir);
-/* quem recebe o pedido vê a mesma cena e responde ali mesmo */
-function cenaPedido(de){cenaDe(de,function(ele){cenaNamoro({eu:cenaEu(),ele:ele,txt:'💌 <b>'+esc(de)+'</b> quer namorar com você!',botoes:[['❤️ Aceitar',function(){cenaTexto('Um segundinho...',[]);relApi({act:'rel_responder',de:de,tipo:'namoro',aceitar:true},function(j){if(!j.ok){cenaTexto('😕 '+esc(j.erro||'Não deu.'),[['Fechar',null,'ghost']]);relAtualiza();return}cenaFesta('❤️ Agora você e <b>'+esc(de)+'</b> estão namorando!');relAtualiza()})}],['Recusar',function(){relApi({act:'rel_responder',de:de,tipo:'namoro',aceitar:false},function(){relAtualiza()});cenaFecha();toast('Pedido recusado.')},'ghost'],['Depois',null,'ghost']]})})}
-function cenaAceitou(de){cenaDe(de,function(ele){cenaNamoro({eu:cenaEu(),ele:ele,txt:'',botoes:[]});setTimeout(function(){cenaFesta('❤️ <b>'+esc(de)+'</b> aceitou! Agora vocês estão namorando.')},1900)})}
-/* avisos que chegam no mural abrem a cena (uma vez por aviso) */
+/* a cena só aparece quando o pedido é aceito: para quem aceitou e para quem pediu */
+function cenaJuntos(com,tipo){cenaDe(com,function(ele){cenaNamoro({eu:cenaEu(),ele:ele,txt:tipo==='casamento'?'💍 Você e <b>'+esc(com)+'</b> se casaram!<small>A aliança já aparece no perfil dos dois.</small>':'❤️ Você e <b>'+esc(com)+'</b> estão namorando!<small>Isso aparece no perfil dos dois.</small>'})})}
+relResponde=(function(velho){return function(de,tipo,sim){if(!sim||(tipo!=='namoro'&&tipo!=='casamento'))return velho(de,tipo,sim);
+ relApi({act:'rel_responder',de:de,tipo:tipo,aceitar:true},function(j){if(!j.ok){toast(j.erro||'Não deu.',3500);relAtualiza();return}closePanel();closeDlg&&closeDlg();cenaJuntos(de,tipo);REL.rel=j.rel||REL.rel;relAtualiza()})}})(relResponde);
+/* quem recebe um pedido ganha uma janelinha para responder (sem cena ainda) */
+function relPedidoPop(de,tipo){var tx=tipo==='namoro'?'💌 '+esc(de)+' quer namorar com você!':'💍 '+esc(de)+' quer casar com você!';
+ ajPop(tx,[{t:'❤️ Aceitar',v:1},{t:'Recusar',v:2},{t:'Responder depois',v:0}],function(it){if(it.v===1)relResponde(de,tipo,true);else if(it.v===2)relResponde(de,tipo,false)})}
 var _ajApCena=ajAplica;ajAplica=function(L){_ajApCena(L);if(VISIT||!L)return;var q=L.filter(function(r){return r.tipo==='rel'});if(!q.length)return;
- setTimeout(function(){q.forEach(function(r,i){var m=String(r.msg||''),de=String(r.de||'');setTimeout(function(){if(CENA)return;if(/pediu em namoro/.test(m))relAtualiza(function(){if(REL.recebidos.some(function(p){return p.de===de&&p.tipo==='namoro'}))cenaPedido(de)});else if(/aceitou namorar/.test(m))cenaAceitou(de)},i*400)})},6000)};
-/* no Perfil, o pedido de namoro abre a cena */
-var _relHtmlCena=relHtml;relHtml=function(){var h=_relHtmlCena();return h.replace(/<button class="fz-btn sm" data-r="sim" data-de="([^"]+)" data-t="namoro"[^>]*>Aceitar<\/button>/g,'<button class="fz-btn sm" data-r="cena" data-de="$1" data-t="namoro">💌 Abrir</button>')};
-var _relAcaoCena=relAcao;relAcao=function(d){if(d.r==='cena'){closePanel();cenaPedido(d.de);return}return _relAcaoCena(d)};
+ setTimeout(function(){q.forEach(function(r,i){var m=String(r.msg||''),de=String(r.de||'');setTimeout(function(){if(CENA)return;
+  if(/aceitou namorar/.test(m))cenaJuntos(de,'namoro');else if(/aceitou casar/.test(m))cenaJuntos(de,'casamento');
+  else if(/pediu em (namoro|casamento)/.test(m)){var tp=/namoro/.test(m)?'namoro':'casamento';relAtualiza(function(){if(REL.recebidos.some(function(p){return p.de===de&&p.tipo===tp}))relPedidoPop(de,tp)})}},i*400)})},6000)};
 
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
