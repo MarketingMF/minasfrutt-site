@@ -169,6 +169,7 @@ function xpNeed(l){return l<=2?Math.round((10*l*l+15*l)*1.3):22*l*l+30*l}
 /* ================= ESTADO ================= */
 var S;
 var FZ_ERA=2;
+var FZPC=(function(){try{return matchMedia('(hover:hover) and (pointer:fine)').matches}catch(e){return false}})();
 function fresh(){return{v:4,era:FZ_ERA,place:[],dinv:{},pets:[],house:{lv:1},pens:{},cut:{},casa:{place:[],fl:0,wl:0},coins:40,xp:0,lv:1,size:0,crops:{},animals:[],trees:[],mach:[],deco:[],inv:{},seeds:{cenoura:6,morango:3},orders:[],best:0,tut:0,last:now(),sound:true,rain:0,pestT:now()+30000,ordT:0}}
 function fieldSize(){return SIZES[S.size]}
 function inField(tx,ty){var s=fieldSize();return tx>=FIELD.x&&ty>=FIELD.y&&tx<FIELD.x+s[0]&&ty<FIELD.y+s[1]}
@@ -489,7 +490,7 @@ function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(
   if(o.ghost){var gc=CATK[GHOST.k],gi=decoSprite({k:GHOST.k,r:GHOST.r,tk:GHOST.tk},t,false),gfo=foot({k:GHOST.k,r:GHOST.r}),gw=gfo.w,gh=gfo.h,ok=canPlace(GHOST.k,GHOST.x,GHOST.y,GHOST.mv?GHOST.mv.i:-1);X.fillStyle=ok?'rgba(120,230,120,.35)':'rgba(240,80,60,.4)';X.fillRect(GHOST.x*TS,(GHOST.y-gh+1)*TS,gw*TS,gh*TS);if(gi){X.globalAlpha=.75;at(gi,(GHOST.x+gw/2)*TS,(GHOST.y+1)*TS,GHOST.fl);X.globalAlpha=1}return}
   if(o.an){var a=o.an,D=ANIMALS[a.k],ready=!a.bb&&a.r&&t>=a.r,hungry=!a.bb&&!a.r,fr=Math.floor(t/(a.mv?150:420)+a.ph*3)%4,im6=animIm(a,a.k==='pato'?Math.floor(t/220+a.ph*3)%4:fr,a.mv);
    if(!im6)return;var small=a.k==='galinha'||a.k==='pato',r6=at(im6,a.x,a.y+(small?1:4),a.fl);CLICK.push({r:r6,o:{an:a}});
-   if(ready&&small){if(a._ex==null){a._ex=a.x+(a.fl?5:-5);a._ey=a.y+3}var ei=aget(ITEMS[D.out].ic);if(ei){X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(a._ex,a._ey,4,1.5,0,0,7);X.fill();X.drawImage(ei,Math.round(a._ex-5),Math.round(a._ey-10+Math.sin(t/300+a.ph)*.6),10,10)}CLICK.push({r:{x:a._ex-8,y:a._ey-13,w:16,h:16},o:{an:a}})}else if(ready)bubble(a.x,r6.y+(small?2:8),ITEMS[D.out].ic);else if(hungry)bubble(a.x,r6.y+(small?2:8),anComidaIc(a.k));if(!ready)a._ex=null;if(a.ra>0)anRarDraw(a,r6,t);return}
+   if(ready&&small){if(a._ex==null){a._ex=a.x+(a.fl?5:-5);a._ey=a.y+3}var ei=aget(ITEMS[D.out].ic);if(ei){X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(a._ex,a._ey,4,1.5,0,0,7);X.fill();X.drawImage(ei,Math.round(a._ex-5),Math.round(a._ey-10+Math.sin(t/300+a.ph)*.6),10,10)}CLICK.push({r:{x:a._ex-8,y:a._ey-13,w:16,h:16},o:{an:a,ovo:1}})}else if(ready)bubble(a.x,r6.y+(small?2:8),ITEMS[D.out].ic);else if(hungry)bubble(a.x,r6.y+(small?2:8),anComidaIc(a.k));if(!ready)a._ex=null;if(a.ra>0)anRarDraw(a,r6,t);return}
   if(o.farmer&&FISHING){var FG=FISHING,fd=FG.dir,fk=FG.st==='cast'?'fc_'+fd+Math.min(14,Math.floor(FG.t/80)):FG.st==='wait'?'fwt_'+fd+(Math.floor(t/200)%4):(FG.st==='bite'||FG.st==='reel')?'fk_'+fd+(Math.floor(t/90)%8):'fg_'+fd+Math.min(3,Math.floor(FG.t/220)),ff=A[SKP+fk],fo=FZ_FOFF[SKP+fk.replace(/\d+$/,'')]||[0,0];X.fillStyle='rgba(30,50,20,.18)';X.beginPath();X.ellipse(F.x,F.y,5,2,0,0,7);X.fill();
    if(ff){if(FG.flip){X.save();X.translate(Math.round(F.x),0);X.scale(-1,1);X.drawImage(ff,-32+fo[0],Math.round(F.y-41+fo[1]));X.restore()}else X.drawImage(ff,Math.round(F.x-32+fo[0]),Math.round(F.y-41+fo[1]))}
    if(FG.st==='bite'){var ex=F.x,ey=F.y-30+Math.round(bob);X.fillStyle='#3b2412';X.fillRect(ex-4,ey-12,9,13);X.fillStyle='#ffd23a';X.fillRect(ex-3,ey-11,7,11);X.fillStyle='#c0261c';X.fillRect(ex-1,ey-9,3,5);X.fillRect(ex-1,ey-3,3,2)}return}
@@ -724,7 +725,7 @@ document.addEventListener('click',function(){OVQT=0},true);addEventListener('res
 /* ================= ENTRADA (toque, arrastar, zoom) ================= */
 var hover=null,ptrs={},drag=null,pinch=null;
 function hit(w){var tx=Math.floor(w.x/TS),ty=Math.floor(w.y/TS);
- for(var i=CLICK.length-1;i>=0;i--){var c=CLICK[i],r=c.r;if(w.x>=r.x&&w.x<r.x+r.w&&w.y>=r.y+r.h*.15&&w.y<r.y+r.h){var o=c.o;if(o.an)return{an:o.an};if(o.tr)return{tr:o.tr};if(o.m)return{m:o.m};if(o.st)return{st:o.st}}}
+ for(var i=CLICK.length-1;i>=0;i--){var c=CLICK[i],r=c.r;if(w.x>=r.x&&w.x<r.x+r.w&&w.y>=r.y+r.h*.15&&w.y<r.y+r.h){var o=c.o;if(o.an)return{an:o.an,ovo:o.ovo};if(o.tr)return{tr:o.tr};if(o.m)return{m:o.m};if(o.st)return{st:o.st}}}
  if(inFieldAll(tx,ty))return{tile:{x:tx,y:ty}};
  return{walk:{x:tx,y:ty}}}
 var TAPFX=null;
@@ -768,7 +769,7 @@ function tap(cx,cy){popClose();var w0_=toWorld(cx,cy);TAPFX={x:w0_.x,y:w0_.y,t:D
  var ttx=Math.floor(w.x/TS),tty=Math.floor(w.y/TS),ntr=natAt(ttx,tty,'t');if(ntr&&pi<0){popMenu(ntr[2]*TS+8,ntr[3]*TS-30,'Árvore',[['Cortar · '+TREE_COST+' moedas (+3 madeiras)',function(){cutTree(ntr)}],['Deixar como está',null]]);return}
  if(pi>=0){var pp=S.place[pi],cc=CATK[pp.k];if(cc&&cc.arcade){enqueue(pp.x,pp.y+1,function(){openArcade(cc.arcade)},8,6);return}}
  var h=hit(w);if(!h.an&&!h.tr&&!h.m&&!h.st){var pk=inPen(ttx,tty);if(pk&&!(penState(pk)==='ok'&&inPen(ttx,tty)&&h.tile)){var gt=PENS[pk].gate;enqueue(gt[0],gt[1]-1,null,8,12);openPen(pk);return}}
- if(h.an){var a=h.an;enqueue(Math.floor(a.x/TS),Math.floor(a.y/TS),function(){animalTap(a)},0,12);return}
+ if(h.an){var a=h.an;if(h.ovo&&a._ex!=null){var ex=a._ex,ey=a._ey;enqueue(Math.floor(ex/TS),Math.floor(ey/TS),function(){animalTap(a)},Math.round(ex-Math.floor(ex/TS)*TS),Math.round(ey-Math.floor(ey/TS)*TS)+2);return}enqueue(Math.floor(a.x/TS),Math.floor(a.y/TS),function(){animalTap(a)},0,12);return}
  if(h.tr){var sl=TREE_SLOTS[h.tr.s],tr=h.tr;enqueue(sl[0],sl[1]+1,function(){treeTap(tr)},8,4);return}
  if(h.m){var m=h.m,ms=MACH_SLOTS[m.s];enqueue(ms[0],ms[1]+1,function(){machTap(m)},8,4);return}
  if(h.st){var stt=h.st;if(cxStTap(stt))return;
@@ -2575,9 +2576,11 @@ function vagaEm(x,y){vagas();return VAGQ.M[x+','+y]||null}
 function espBanda(x,y){if(!inField(x,y))return false;var L=vagas();for(var i=0;i<L.length;i++){var v=L[i];if(v.t!=='e'||x<v.x0||x>v.x1)continue;if((S.place||[]).some(function(p){return p.x===v.x&&p.y===v.y&&CATK[p.k]&&CATK[p.k].scare}))return true}return false}
 function vagaSig(){return S.size+':'+vagas().map(function(v){return v.x+','+v.y}).join(';')}
 function vagasCheca(){if(VISIT||!S)return;var sg=vagaSig();if(!S.vagSig){S.vagSig=sg;vagasMigra(false);return}if(S.vagSig===sg)return;S.vagSig=sg;vagasMigra(true)}
-function vagasMigra(msg){var n=0;for(var k in(S.spr||{})){var p=k.split(','),v=vagaEm(+p[0],+p[1]);if(!v||v.t!=='a'){delete S.spr[k];S.asp=(S.asp||0)+1;n++}}
- for(var i=S.place.length-1;i>=0;i--){var pl=S.place[i],c=CATK[pl.k];if(c&&c.scare&&inFieldAll(pl.x,pl.y)){var v2=vagaEm(pl.x,pl.y);if(!v2||v2.t!=='e'){S.place.splice(i,1);S.dinv[pl.k]=(S.dinv[pl.k]||0)+1;n++}}}
- if(n){rebuildOcc();adHud();save();if(msg)toast('A horta mudou de tamanho: aspersores e espantalhos voltaram para a mochila. Coloque nos novos espaços marcados.',4500);else toast('Agora aspersor e espantalho têm espaço marcado dentro da horta. Os seus voltaram para a mochila.',4500)}}
+function vagasMigra(msg){var n=0,mv=0,L=vagas(),livreA=L.filter(function(v){var k=v.x+','+v.y;return v.t==='a'&&!(S.spr&&S.spr[k])&&!S.crops[k]}),livreE=L.filter(function(v){var k=v.x+','+v.y;return v.t==='e'&&!S.crops[k]&&!(S.place||[]).some(function(p){return p.x===v.x&&p.y===v.y})});
+ /* a horta mudou: leva cada aspersor e espantalho para um espaço novo livre; só volta para a mochila se não sobrar espaço */
+ for(var k in(S.spr||{})){var p=k.split(','),v=vagaEm(+p[0],+p[1]);if(!v||v.t!=='a'){delete S.spr[k];var nv=livreA.shift();if(nv){var nk=nv.x+','+nv.y;S.spr[nk]=1;S.till[nk]=1;mv++}else{S.asp=(S.asp||0)+1;n++}}}
+ for(var i=S.place.length-1;i>=0;i--){var pl=S.place[i],c=CATK[pl.k];if(c&&c.scare&&inFieldAll(pl.x,pl.y)){var v2=vagaEm(pl.x,pl.y);if(!v2||v2.t!=='e'){var ne=livreE.shift();if(ne){pl.x=ne.x;pl.y=ne.y;mv++}else{S.place.splice(i,1);S.dinv[pl.k]=(S.dinv[pl.k]||0)+1;n++}}}}
+ if(n||mv){rebuildOcc();adHud();try{aspHud()}catch(e){}save();if(n)toast(msg?'A horta mudou de tamanho e não sobrou espaço para todos: alguns aspersores e espantalhos voltaram para a mochila.':'Agora aspersor e espantalho têm espaço marcado dentro da horta. Os seus voltaram para a mochila.',4500);else if(msg)toast('A horta cresceu! Seus aspersores e espantalhos foram para os novos espaços marcados.',4000)}}
 var _actVag=act;act=function(tx,ty,free){var v=vagaEm(tx,ty),k=key(tx,ty);if(v&&inField(tx,ty)&&!S.crops[k]){
   if(v.t==='a'){if(tool==='aspersor'||S.spr&&S.spr[k]){if(tool==='aspersor')sprTool(tx,ty);else toast('Aspersor: rega sozinho toda esta faixa da horta. Para tirar, use a ferramenta Aspersor nele.',3200);return}if(!free)toast('Espaço do aspersor: escolha a ferramenta Aspersor e toque aqui. Ele rega a faixa inteira da horta.',3400);return}
   var o=OCC[k];if(o&&!o.flat)return _actVag(tx,ty,free);if(!free)toast('Espaço do espantalho: compre um espantalho na Loja e coloque aqui pelo Decorar. Ele protege a faixa inteira dos passarinhos.',4000);return}
@@ -3055,7 +3058,7 @@ function ceuAbrir(){ceuMonta();var o=$('fzCeu');if(!o){o=document.createElement(
   cv.addEventListener('dblclick',function(e){var R=cv.getBoundingClientRect();cZoom(2,e.clientX-R.left,e.clientY-R.top)})}
  o.style.display='block';$('fzCeuD').style.display='none';var zmin=Math.max(VW/CEU.W,VH/CEU.H);CV={x:CEU.W*.3,y:CEU.H*.3,z:zmin*1.6,zmin:zmin,t:0,met:[],nm:15+Math.random()*25,raro:null,last:performance.now(),msgT:0};
  var rr=Math.random();if(rr<.04)CV.raro={id:'ovni',x:200+Math.random()*(CEU.W-400),y:200+Math.random()*(CEU.H-400),r:5,vx:12};else if(rr<.07)CV.raro={id:'estacao',x:200+Math.random()*(CEU.W-400),y:200+Math.random()*(CEU.H-400),r:5,vx:0};else if(rr<.17)CV.raro={id:'cometa',x:200+Math.random()*(CEU.W-400),y:200+Math.random()*(CEU.H-400),r:7,vx:-4};
- cMsg(isNight()?'Arraste para procurar e aproxime com dois dedos ou +. Estrelas piscam, planetas não!':'De dia o céu fica claro e só a Lua aparece. Volte à noite para ver tudo!',5);cClamp();requestAnimationFrame(cLoop)}
+ cMsg(isNight()?(FZPC?'Arraste para procurar e aproxime com a rodinha do mouse ou +. Estrelas piscam, planetas não!':'Arraste para procurar e aproxime com dois dedos ou +. Estrelas piscam, planetas não!'):'De dia o céu fica claro e só a Lua aparece. Volte à noite para ver tudo!',5);cClamp();requestAnimationFrame(cLoop)}
 function ceuFechar(){var o=$('fzCeu');if(o)o.style.display='none';CV=null;save();hud()}
 function cClamp(){if(!CV)return;var hw=VW/2/CV.z,hh=VH/2/CV.z;CV.x=Math.max(hw,Math.min(CEU.W-hw,CV.x));CV.y=Math.max(hh,Math.min(CEU.H-hh,CV.y))}
 function cZoomTo(z,sx,sy){var wx=CV.x+(sx-VW/2)/CV.z,wy=CV.y+(sy-VH/2)/CV.z;CV.z=Math.max(CV.zmin,Math.min(14,z));CV.x=wx-(sx-VW/2)/CV.z;CV.y=wy-(sy-VH/2)/CV.z;cClamp()}
@@ -3166,7 +3169,7 @@ function cNuvSpr(n,noite){var k=noite?'n':'d';if(n.cv[k])return n.cv[k];var c=do
 
 /* ---------- moldura da ocular (vista pelo telescópio) ---------- */
 var OCU=null;
-function ocular(){var key=VW+'x'+VH;if(OCU&&OCU.k===key)return OCU;var u=2,w=Math.ceil(VW/u),h=Math.ceil(VH/u),c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data,cx=w/2,cy=h/2,R=Math.min(w*.47,h*.37),RW=Math.max(6,Math.round(R*.08));
+function ocular(){var key=VW+'x'+VH;if(OCU&&OCU.k===key)return OCU;var u=2,w=Math.ceil(VW/u),h=Math.ceil(VH/u),c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data,cx=w/2,cy=h/2,R=Math.max(40,Math.min(w*.47,h*.37,h/2-64)),RW=Math.max(6,Math.round(R*.08));
  var BL=[[cx+Math.cos(-.62)*(R+RW*2.6),cy+Math.sin(-.62)*(R+RW*2.6)],[cx+Math.cos(.62)*(R+RW*2.6),cy+Math.sin(.62)*(R+RW*2.6)]],br=Math.max(3,RW*.6);
  for(var py=0;py<h;py++)for(var px=0;px<w;px++){var i=(py*w+px)*4,dx=px+.5-cx,dy=py+.5-cy,dd=Math.sqrt(dx*dx+dy*dy),ang=Math.atan2(dy,dx),hs=cHash(px,py,9),rr=0,gg=0,bb=0,a=0;
   if(dd<R){var f=Math.max(0,(dd-(R-9))/9);if(f<=0)continue;a=Math.round(f*f*150+((px+py)&1&&f>.4?20:0));rr=gg=bb=0}
@@ -3807,7 +3810,7 @@ var _drCeu=draw;draw=function(dt){if(CV&&$('fzCeu')&&$('fzCeu').style.display!==
 /* =================== NOVIDADES E TUTORIAIS =================== */
 var TUTS={
  telescopio:{t:'Telescópio',ic:'x_telescopio',p:[
-  ['🔭','Procure no céu','Arraste o dedo para olhar o céu e use dois dedos, os botões − e + ou dois toques para aproximar.'],
+  ['🔭','Procure no céu',(FZPC?'Arraste com o mouse para olhar o céu e use a rodinha do mouse, os botões − e + ou dois cliques para aproximar.':'Arraste o dedo para olhar o céu e use dois dedos, os botões − e + ou dois toques para aproximar.')],
   ['✨','Estrela ou planeta?','As estrelas piscam e os planetas não. Planeta de longe é só um pontinho parado: aproxime bem e toque nele para descobrir.'],
   ['🌙','Brilhinhos e prêmios','A Lua e os planetas já descobertos têm brilhinhos todo dia. Toque neles para ganhar moedas, poeira estelar e pedras.'],
   ['🎯','Missão e diário','No alto aparecem a missão do dia, o pedido de um morador e a fase da Lua. O Diário guarda tudo o que você achou.'],
@@ -4197,6 +4200,12 @@ NOVS.unshift(['mural','x_i_camera','Mural de fotos','Tire fotos com o botão de 
 setInterval(function(){var t=document.querySelector('.fz-tools');if(!t)return;var n=0;t.querySelectorAll('.fz-tool').forEach(function(b){if(b.style.display!=='none'&&b.offsetWidth)n++});t.classList.toggle('apertada',n>=8);t.classList.toggle('apertada2',n>=9)},700);
 /* constelações maiores, para dar para ver o desenho */
 var CK=1.6;
+/* patos: na água usam o desenho nadando, na grama sempre o desenho em pé (nada de pato "deitado" na grama ou andando em cima do lago) */
+function patoNaAgua(a){var P=PENS.pato,W=P&&P.water;if(!W)return false;var tx=a.x/TS,ty=a.y/TS;return tx>=W.x+.15&&tx<W.x+W.w-.15&&ty>=W.y+.3&&ty<W.y+W.h-.1}
+var _aiPato=animIm;animIm=function(a,fr,mv){if(a&&a.k==='pato'&&!a.bb){var v=a.v||0,agua=patoNaAgua(a),im=A['an_pato'+v+(agua?'i':'w')+(agua?fr:(mv?fr:0))];if(im)return im}return _aiPato.apply(this,arguments)};
+/* computador: ao começar a jogar, rola a página para o jogo ficar inteiro na tela */
+function fzEnquadra(){try{if(window.innerWidth<=700||document.documentElement.classList.contains('fz-imm'))return;var r=root.getBoundingClientRect();if(r.top<70||r.bottom>window.innerHeight+2)root.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}}
+(function(){var go=$('fzSpGo');if(go)go.addEventListener('click',function(){setTimeout(fzEnquadra,400)});var feito=false;root.addEventListener('pointerdown',function(){if(feito)return;feito=true;setTimeout(fzEnquadra,50)},true)})();
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */

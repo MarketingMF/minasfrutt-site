@@ -989,3 +989,7 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-pfh .fz-bio{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 5px;max-width:100%;width:fit-content;box-sizing:border-box;white-space:nowrap;line-height:1.15;padding:3px 9px;border-radius:0;border:0;border-style:solid;border-width:6px;border-image:url(/assets/img/fz/ui/fr_bar.png) 4 fill/6px round;image-rendering:pixelated;background:none;color:#7a2e3a;font-family:"Pixelify Sans",sans-serif;font-size:13px}
 #fzRoot .fz-pfh .fz-bio b{color:#a0283c;white-space:nowrap}
 #fzRoot .fz-bio{max-width:100%;box-sizing:border-box}
+/* computador: o jogo cabe inteiro na tela, logo abaixo do menu do site */
+@media(min-width:701px){.fz-root{height:clamp(460px,calc(100vh - 104px),860px);scroll-margin-top:86px}}
+@media(min-width:701px){#fzRoot .fz-seedbar.on{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:max-content}#fzRoot .fz-seedbar{width:max-content;flex-wrap:nowrap;max-width:calc(100% - 16px);margin-left:auto!important;margin-right:auto!important}}
+@media(min-width:1200px){.fzpage .fz-root:not(.x){width:min(1400px,calc(100vw - 48px));margin-left:calc(50% - min(700px,50vw - 24px))}}
