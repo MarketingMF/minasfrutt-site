@@ -4016,42 +4016,47 @@ NOVV='2026-12-20b';
 var _pfActRel=pfAct;pfAct=function(d){if(d.a==='pf_sub'&&d.s==='rel'){PFSUB='rel';renderPanel();setTimeout(function(){tutAbrir('coracao')},300);return}return _pfActRel.apply(this,arguments)};
 
 /* ================= CENA DO NAMORO (só quando o pedido é aceito) ================= */
-var CENA=null,CAMPO={im:null,ok:false,W:160,H:284.4};
-var CENA_X=[69,91],CENA_PE=262; /* posição dos dois na grama (pixels do desenho: 160 de largura) */
-function campoCarrega(cb){if(CAMPO.ok){cb();return}if(CAMPO.im){CAMPO.cbs.push(cb);return}CAMPO.cbs=[cb];var im=new Image();CAMPO.im=im;im.onload=function(){CAMPO.ok=true;CAMPO.cbs.forEach(function(f){f()})};im.onerror=function(){CAMPO.cbs.forEach(function(f){f()})};im.src='/assets/img/fz/cena/campo.png'}
+var CENA=null;
+/* cenários: namoro no campo, casamento no salão (posição dos pés e dos dois em pixels do desenho) */
+var CENARIOS={campo:{src:'/assets/img/fz/cena/campo.png',W:160,H:284.4,pe:262,xs:[69,91],fit:'cover',bg:'#7ac8f8',liso:true},
+ casamento:{src:'/assets/img/fz/cena/casamento.png',W:100,H:100,pe:89,xs:[40,60],fit:'contain',bg:'#fbf8ef',liso:false}};
+function campoCarrega(G,cb){if(G.ok){cb();return}if(G.im){G.cbs.push(cb);return}G.cbs=[cb];var im=new Image();G.im=im;im.onload=function(){G.ok=true;G.cbs.forEach(function(f){f()})};im.onerror=function(){G.cbs.forEach(function(f){f()})};im.src=G.src}
 function vTopo(im){if(im._t!=null)return im._t;try{var d=im.getContext('2d').getImageData(0,0,im.width,im.height).data;for(var y=0;y<im.height;y++)for(var x=0;x<im.width;x++)if(d[(y*im.width+x)*4+3]>40){im._t=y;return y}}catch(e){}im._t=0;return 0}
 function cenaAv(av,skin,pre,cb){if(!av){cb();return}avBuild(av,skin||'',pre,cb)}
 /* eu = {u,av,skin}, ele = {u,av,skin}; o texto aparece quando os dois se encontram */
 function cenaNamoro(o){if(CENA)cenaFecha();var el=document.createElement('div');el.className='fz-cena';el.innerHTML='<canvas></canvas><div class="fz-cenan"><span>'+esc(o.eu.u)+'</span><span>'+esc(o.ele.u)+'</span></div><div class="fz-cenab esc"><p></p><div class="fz-cenabt"></div></div>';root.appendChild(el);
- CENA={el:el,cv:el.querySelector('canvas'),o:o,fx:[],estado:'chega'};
+ var G=CENARIOS[o.cena]||CENARIOS.campo;CENA={el:el,cv:el.querySelector('canvas'),o:o,fx:[],cf:[],estado:'chega',G:G};el.style.background=G.bg;
  var falta=3,pronto=function(){if(--falta===0&&CENA){CENA.t0=performance.now();cenaLoop();setTimeout(function(){if(!CENA||CENA.el!==el)return;el.querySelector('.fz-cenab').classList.remove('esc');cenaFesta(o.txt,o.botoes)},2100)}};
- campoCarrega(pronto);cenaAv(o.eu.av,o.eu.skin,'cs1_',pronto);cenaAv(o.ele.av,o.ele.skin,'cs2_',pronto)}
+ campoCarrega(G,pronto);cenaAv(o.eu.av,o.eu.skin,'cs1_',pronto);cenaAv(o.ele.av,o.ele.skin,'cs2_',pronto)}
 function cenaTexto(t,botoes){if(!CENA)return;var b=CENA.el.querySelector('.fz-cenab');b.querySelector('p').innerHTML=t;var bt=b.querySelector('.fz-cenabt');bt.innerHTML='';(botoes||[['Que lindo! ❤️',null]]).forEach(function(x){var e=document.createElement('button');e.className='fz-btn'+(x[2]?' '+x[2]:'');e.textContent=x[0];e.onclick=function(){if(x[1])x[1]();else cenaFecha()};bt.appendChild(e)})}
 function cenaFecha(){if(!CENA)return;var c=CENA;CENA=null;c.el.classList.add('sai');setTimeout(function(){c.el.remove()},350)}
 function cenaFesta(t,botoes){if(!CENA)return;CENA.estado='festa';cenaTexto(t,botoes);try{SFX.up();beep(988,.08,'triangle',.05);setTimeout(function(){beep(1318,.1,'triangle',.05)},120)}catch(e){}}
 function cenaLoop(){if(!CENA)return;requestAnimationFrame(cenaLoop);var C=CENA,cv=C.cv,r=C.el.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
  var w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}var x=cv.getContext('2d');
- var G=CAMPO,sc=Math.max(w/G.W,h/G.H),ox=Math.round((w-G.W*sc)/2),oy=Math.round(h-G.H*sc),t=performance.now(),dt=t-C.t0;
- x.setTransform(1,0,0,1,0,0);x.fillStyle='#7ac8f8';x.fillRect(0,0,w,h);
- if(G.ok){x.imageSmoothingEnabled=true;x.drawImage(G.im,ox,oy,G.W*sc,G.H*sc)}
+ var G=C.G,CENA_X=G.xs,CENA_PE=G.pe,sc=G.fit==='cover'?Math.max(w/G.W,h/G.H):Math.max(1,Math.floor(Math.min(w*.96/G.W,h*.62/G.H))),ox=Math.round((w-G.W*sc)/2),oy=Math.round(G.fit==='cover'?h-G.H*sc:(h-G.H*sc)*.62),t=performance.now(),dt=t-C.t0;
+ x.setTransform(1,0,0,1,0,0);x.fillStyle=G.bg;x.fillRect(0,0,w,h);
+ if(G.ok){x.imageSmoothingEnabled=G.liso;x.drawImage(G.im,ox,oy,G.W*sc,G.H*sc)}
  x.imageSmoothingEnabled=false;x.setTransform(sc,0,0,sc,ox,oy);
  /* os dois chegam andando pela grama e param um de frente para o outro */
- var ch=Math.min(1,dt/1800),ease=1-Math.pow(1-ch,2),anda=ch<1,gap=48*(1-ease);
+ var ch=Math.min(1,dt/1800),ease=1-Math.pow(1-ch,2),anda=ch<1,gap=(G.fit==='cover'?48:26)*(1-ease);
  [['cs1_',CENA_X[0]-gap,false],['cs2_',CENA_X[1]+gap,true]].forEach(function(p,i){var k=anda?'fw':'fi',nf=anda?6:4,fr=Math.floor(t/(anda?110:260))%nf,im=A[p[0]+k+'_e'+fr]||A[p[0]+'fi_e0'];if(!im)return;
   var bx=Math.round(p[1]),base=vBase(im),y=CENA_PE-base+(anda&&fr%3===1?-1:0);
   x.fillStyle='rgba(40,70,40,.25)';x.beginPath();x.ellipse(bx,CENA_PE,6,1.6,0,0,7);x.fill();
   x.save();x.translate(bx,0);if(p[2])x.scale(-1,1);x.drawImage(im,-im.width/2,y);x.restore();
   /* balão de coração em cima da cabeça */
-  if(!anda&&EMOI.complete){var tb=dt-1800-i*180;if(tb>0){var pop=Math.min(1,tb/220),s=pop<1?(.4+.8*pop):1+Math.sin(t/260+i)*.04,hb=CENA_PE-base+vTopo(im)-13+Math.round(Math.sin(t/300+i*1.7)*.8);x.save();x.translate(bx+(p[2]?-1:1),hb);x.scale(s*.8,s*.8);x.drawImage(EMOI,EMOK.coracao*20,0,20,20,-10,-10,20,20);x.restore()}}});
+  if(!anda&&EMOI.complete){var tb=dt-1800-i*180;if(tb>0){var pop=Math.min(1,tb/220),s=pop<1?(.4+.8*pop):1+Math.sin(t/260+i)*.04,hb=CENA_PE-base+vTopo(im)-13+Math.round(Math.sin(t/300+i*1.7)*.8);x.save();x.translate(bx+(p[2]?-1:1),hb);var es=G.fit==='cover'?.8:.65;x.scale(s*es,s*es);x.drawImage(EMOI,EMOK.coracao*20,0,20,20,-10,-10,20,20);x.restore()}}});
  /* coraçõezinhos subindo entre os dois */
- if(!anda&&Math.random()<(C.estado==='festa'?.3:.08))C.fx.push({x:(CENA_X[0]+CENA_X[1])/2+(Math.random()-.5)*(C.estado==='festa'?50:10),y:CENA_PE-14,vy:-(6+Math.random()*8),vx:(Math.random()-.5)*5,a:1,s:Math.random()<.4?2:1});
+ if(!anda&&Math.random()<(C.estado==='festa'?.3:.08))C.fx.push({x:(CENA_X[0]+CENA_X[1])/2+(Math.random()-.5)*(C.estado==='festa'?50:10),y:CENA_PE-27,vy:-(6+Math.random()*8),vx:(Math.random()-.5)*5,a:1,s:Math.random()<.4?2:1});
  C.fx=C.fx.filter(function(p){p.y+=p.vy/60;p.x+=p.vx/60;p.a-=.006;if(p.a<=0)return false;x.globalAlpha=Math.max(0,p.a);x.fillStyle=p.s>1?'#ff6b8a':'#ff9db1';var px=Math.round(p.x),py=Math.round(p.y);x.fillRect(px-1,py,1,1);x.fillRect(px+1,py,1,1);x.fillRect(px-1,py+1,3,1);x.fillRect(px,py+2,1,1);if(p.s>1){x.fillRect(px-2,py,1,1);x.fillRect(px+2,py,1,1)}x.globalAlpha=1;return true});
+ /* casamento: pétalas caindo */
+ if(G.fit!=='cover'&&!anda){if(C.cf.length<(C.estado==='festa'?60:25)&&Math.random()<.5)C.cf.push({x:Math.random()*G.W,y:-3,vy:8+Math.random()*10,f:Math.random()*6,c:['#f7b6c8','#ffffff','#f2d6e0','#e9a3b8'][Math.floor(Math.random()*4)]});
+  C.cf=C.cf.filter(function(p){p.y+=p.vy/60;p.f+=.04;var px=Math.round(p.x+Math.sin(p.f)*2),py=Math.round(p.y);x.fillStyle=p.c;x.fillRect(px,py,1,1);if(Math.sin(p.f*2)>0)x.fillRect(px+1,py,1,1);return p.y<G.H+2})}
  x.setTransform(1,0,0,1,0,0);
  var nm=C.el.querySelector('.fz-cenan');if(nm&&!nm._ok&&!anda){nm._ok=1;var sp=nm.querySelectorAll('span');[0,1].forEach(function(i){sp[i].style.left=((ox+CENA_X[i]*sc+(i?6:-6)*sc)/dpr)+'px';sp[i].style.top=((oy+(CENA_PE+3)*sc)/dpr)+'px'});nm.classList.add('on')}}
 function cenaEu(){return{u:(AUTH&&AUTH.u)||'Você',av:S.av||avDefault(),skin:S.skin||''}}
 function cenaDe(u,cb){if(VISIT&&VISIT.u===u){cb({u:u,av:VISIT.S.av||avDefault(),skin:VISIT.S.skin||''});return}fetchFarm(u,function(j){var st={};try{st=JSON.parse(j&&j.save||'{}')}catch(e){}cb({u:u,av:st.av||avDefault(),skin:st.skin||''})})}
 /* a cena só aparece quando o pedido é aceito: para quem aceitou e para quem pediu */
-function cenaJuntos(com,tipo){cenaDe(com,function(ele){cenaNamoro({eu:cenaEu(),ele:ele,txt:tipo==='casamento'?'💍 Você e <b>'+esc(com)+'</b> se casaram!<small>A aliança já aparece no perfil dos dois.</small>':'❤️ Você e <b>'+esc(com)+'</b> estão namorando!<small>Isso aparece no perfil dos dois.</small>'})})}
+function cenaJuntos(com,tipo){cenaDe(com,function(ele){cenaNamoro({eu:cenaEu(),ele:ele,cena:tipo==='casamento'?'casamento':'campo',txt:tipo==='casamento'?'💍 Você e <b>'+esc(com)+'</b> se casaram!<small>A aliança já aparece no perfil dos dois.</small>':'❤️ Você e <b>'+esc(com)+'</b> estão namorando!<small>Isso aparece no perfil dos dois.</small>'})})}
 relResponde=(function(velho){return function(de,tipo,sim){if(!sim||(tipo!=='namoro'&&tipo!=='casamento'))return velho(de,tipo,sim);
  relApi({act:'rel_responder',de:de,tipo:tipo,aceitar:true},function(j){if(!j.ok){toast(j.erro||'Não deu.',3500);relAtualiza();return}closePanel();closeDlg&&closeDlg();cenaJuntos(de,tipo);REL.rel=j.rel||REL.rel;relAtualiza()})}})(relResponde);
 /* quem recebe um pedido ganha uma janelinha para responder (sem cena ainda) */
