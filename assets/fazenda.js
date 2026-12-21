@@ -4213,6 +4213,16 @@ vagas=function(){var sig='acc'+S.size;if(VAGQ&&VAGQ.sig===sig)return VAGQ.L;var 
   for(var b=0;b<n;b++){var x0=FIELD.x+b*bw,x1=Math.min(FIELD.x+sz[0]-1,x0+bw-1);if(x0>x1)break;var c=Math.floor((x0+x1)/2),c2=c+1<=x1?c+1:c-1;
    [[c,'a'],[c2,'e']].forEach(function(q){var x=q[0],y=ym;if(!livre(x,y)){var ok=false;[[0,1],[0,-1],[2,0],[-2,0],[1,1],[-1,1]].some(function(d){if(livre(x+d[0],y+d[1])){x+=d[0];y+=d[1];ok=true;return true}return false});if(!ok)return}var v={x:x,y:y,t:q[1],b:b,x0:x0,x1:x1,sz:s};L.push(v);M[x+','+y]=v})}}
  VAGQ={sig:sig,L:L,M:M};return L};
+/* carregando caixote: botões para ir direto ao Armazém ou à Feira, sem precisar do "Ir para" */
+function carregaBar(){var b=$('fzCarB');var on=(S.carry!=null||!!S.gcarry)&&SCENE==='fora'&&!VISIT&&!DORME&&!F.swim&&!panel&&!MODE;
+ if(!b){if(!on)return;b=document.createElement('div');b.id='fzCarB';b.className='fz-carb';b.innerHTML='<button data-c="arm"><img alt="" id="fzCarI1"><span>Armazém</span></button><button data-c="feira"><img alt="" id="fzCarI2"><span>Feira <em>+15%</em></span></button>';root.appendChild(b);
+  b.querySelectorAll('button').forEach(function(x){x.onclick=function(e){e.stopPropagation();F.q=[];F.t=null;QEND=null;FOLLOW=true;if(x.dataset.c==='feira'){cxStTap('feira');float(F.x,F.y-30,null,'Indo para a Feira')}else{var st=['silo','ship','chest'].filter(function(c){return STATIC.some(function(o){return o.c===c})})[0];if(st){cxStTap(st);float(F.x,F.y-30,null,'Indo para o Armazém')}}}});
+  try{var u1=ic('silo')||ic('x_silo'),u2=ic('x_feira')||ic('x_banca');if(u1)$('fzCarI1').src=u1;else $('fzCarI1').remove();if(u2)$('fzCarI2').src=u2;else $('fzCarI2').remove()}catch(e){}}
+ b.style.display=on?'':'none'}
+setInterval(function(){try{carregaBar()}catch(e){}},400);
+/* avisos pequenos (caixotes para pegar etc.) ficam empilhados à direita, embaixo do aviso do clima */
+function avisosPilha(){var P=$('fzAvisos');if(!P){P=document.createElement('div');P.id='fzAvisos';P.className='fz-avisos';root.appendChild(P)}['fzClChip','fzCx'].forEach(function(id){var e=$(id);if(e&&e.parentElement!==P)P.appendChild(e)})}
+setInterval(function(){try{avisosPilha()}catch(e){}},1000);
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */

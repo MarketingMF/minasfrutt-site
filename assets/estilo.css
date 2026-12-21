@@ -993,3 +993,16 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 @media(min-width:701px){.fz-root{height:clamp(460px,calc(100vh - 104px),860px);scroll-margin-top:86px}}
 @media(min-width:701px){#fzRoot .fz-seedbar.on{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:max-content}#fzRoot .fz-seedbar{width:max-content;flex-wrap:nowrap;max-width:calc(100% - 16px);margin-left:auto!important;margin-right:auto!important}}
 @media(min-width:1200px){.fzpage .fz-root:not(.x){width:min(1400px,calc(100vw - 48px));margin-left:calc(50% - min(700px,50vw - 24px))}}
+/* pilha de avisos pequenos à direita (clima, caixotes) */
+#fzRoot .fz-avisos{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 182px);z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:none;max-width:60%}
+#fzRoot .fz-avisos>*{position:static!important;transform:none!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;pointer-events:auto;margin:0}
+#fzRoot .fz-avisos .fz-cxchip{border:2px solid #6b4220;background:#fff3c4;border-radius:999px;padding:2px 9px 2px 4px;font:700 11.5px Montserrat,sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.25);gap:4px}
+#fzRoot .fz-avisos .fz-cxchip img{width:16px;height:16px}
+/* botões de levar o caixote */
+#fzRoot .fz-carb{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:24;display:flex;gap:6px}
+#fzRoot .fz-carb button{display:flex;align-items:center;gap:5px;padding:2px 8px;border-style:solid;border-width:8px;border-image:url(/assets/img/fz/ui/fr_menu.png) 8 fill/8px round;image-rendering:pixelated;background:none;color:#3d1a05;font-family:"Jersey 10",sans-serif;font-size:19px;line-height:1;cursor:pointer;box-shadow:0 3px 0 rgba(61,26,5,.35)}
+#fzRoot .fz-carb button img{width:20px;height:20px;image-rendering:pixelated}
+#fzRoot .fz-carb em{font-style:normal;color:#2e7d22;font-size:15px}
+#fzRoot .fz-carb button:active{transform:translateY(2px)}
+#fzRoot .fz-avisos #fzClChip{order:0}#fzRoot .fz-avisos #fzCx{order:1}
+#fzRoot .fz-carb button{white-space:nowrap}#fzRoot .fz-carb button span{white-space:nowrap}
