@@ -4206,6 +4206,13 @@ var _aiPato=animIm;animIm=function(a,fr,mv){if(a&&a.k==='pato'&&!a.bb){var v=a.v
 /* computador: ao começar a jogar, rola a página para o jogo ficar inteiro na tela */
 function fzEnquadra(){try{if(window.innerWidth<=700||document.documentElement.classList.contains('fz-imm'))return;var r=root.getBoundingClientRect();if(r.top<70||r.bottom>window.innerHeight+2)root.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}}
 (function(){var go=$('fzSpGo');if(go)go.addEventListener('click',function(){setTimeout(fzEnquadra,400)});var feito=false;root.addEventListener('pointerdown',function(){if(feito)return;feito=true;setTimeout(fzEnquadra,50)},true)})();
+/* vagas acumulam: ao ampliar a horta, os espaços antigos de aspersor e espantalho continuam e os novos são somados */
+vagas=function(){var sig='acc'+S.size;if(VAGQ&&VAGQ.sig===sig)return VAGQ.L;var L=[],M={},cur=fieldSize();
+ function livre(x,y){return!M[x+','+y]&&x>=FIELD.x&&y>=FIELD.y&&x<FIELD.x+cur[0]&&y<FIELD.y+cur[1]}
+ for(var s=0;s<=S.size;s++){var sz=SIZES[s],n=VAGN[s]||1,bw=Math.ceil(sz[0]/n),ym=FIELD.y+Math.floor(sz[1]/2);
+  for(var b=0;b<n;b++){var x0=FIELD.x+b*bw,x1=Math.min(FIELD.x+sz[0]-1,x0+bw-1);if(x0>x1)break;var c=Math.floor((x0+x1)/2),c2=c+1<=x1?c+1:c-1;
+   [[c,'a'],[c2,'e']].forEach(function(q){var x=q[0],y=ym;if(!livre(x,y)){var ok=false;[[0,1],[0,-1],[2,0],[-2,0],[1,1],[-1,1]].some(function(d){if(livre(x+d[0],y+d[1])){x+=d[0];y+=d[1];ok=true;return true}return false});if(!ok)return}var v={x:x,y:y,t:q[1],b:b,x0:x0,x1:x1,sz:s};L.push(v);M[x+','+y]=v})}}
+ VAGQ={sig:sig,L:L,M:M};return L};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
