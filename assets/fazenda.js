@@ -4017,11 +4017,11 @@ var _pfActRel=pfAct;pfAct=function(d){if(d.a==='pf_sub'&&d.s==='rel'){PFSUB='rel
 
 /* ================= CENA DO NAMORO NOS GIRASSÓIS ================= */
 var CENA=null,GIRA={im:null,ok:false,W:236,H:420,n:26,mask:null};
-var CENA_X=[84,152],CENA_PE=300,CENA_K=2; /* onde os dois ficam no campo (pixels da cena) */
+var CENA_X=[72,164],CENA_PE=376,CENA_K=3; /* onde os dois ficam no campo (pixels da cena) */
 function giraCarrega(cb){if(GIRA.ok){cb();return}if(GIRA.im){GIRA.cbs.push(cb);return}GIRA.cbs=[cb];var im=new Image();GIRA.im=im;im.onload=function(){GIRA.ok=true;try{giraMascaras()}catch(e){GIRA.mask=null}GIRA.cbs.forEach(function(f){f()})};im.onerror=function(){GIRA.im=null;GIRA.cbs.forEach(function(f){f()})};im.src='/assets/img/fz/cena/girassol.png'}
 /* pétalas que ficam NA FRENTE dos dois: assim eles parecem estar no meio dos girassóis */
 function giraMascaras(){var W=GIRA.W,H=GIRA.H,n=GIRA.n,c=document.createElement('canvas');c.width=W*n;c.height=H;var x=c.getContext('2d');x.drawImage(GIRA.im,0,0);var d=x.getImageData(0,0,W*n,H),p=d.data;
- var x0=CENA_X[0]-50,x1=CENA_X[1]+50,y0=CENA_PE-22,y1=CENA_PE+14;GIRA.mask=[];
+ var x0=CENA_X[0]-70,x1=CENA_X[1]+70,y0=CENA_PE-20,y1=CENA_PE+22;GIRA.mask=[];
  for(var f=0;f<n;f++){var m=document.createElement('canvas');m.width=W;m.height=H;var mx=m.getContext('2d'),md=mx.createImageData(W,H),q=md.data;
   for(var yy=y0;yy<y1;yy++)for(var xx=x0;xx<x1;xx++){var i=(yy*W*n+f*W+xx)*4,r=p[i],g=p[i+1],b=p[i+2];
    var petala=r>200&&g>140&&b<120;var fade=yy<y0+5?(yy-y0+1)/6:1;if(!petala)continue;var o=(yy*W+xx)*4;q[o]=r;q[o+1]=g;q[o+2]=b;q[o+3]=Math.round(255*fade)}
@@ -4038,23 +4038,23 @@ function cenaFecha(){if(!CENA)return;var c=CENA;CENA=null;c.el.classList.add('sa
 function cenaFesta(t,botoes){if(!CENA)return;CENA.estado='festa';CENA.tf=performance.now();cenaTexto(t,botoes||[['Que lindo! ❤️',null]]);try{SFX.up();beep(988,.08,'triangle',.05);setTimeout(function(){beep(1318,.1,'triangle',.05)},120)}catch(e){}}
 function cenaLoop(){if(!CENA)return;requestAnimationFrame(cenaLoop);var C=CENA,cv=C.cv,r=C.el.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
  var w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}var x=cv.getContext('2d');x.imageSmoothingEnabled=false;
- var G=GIRA,sc=Math.max(w/G.W,h/G.H),ox=Math.round((w-G.W*sc)/2),oy=Math.round((h-G.H*sc)*.62),t=performance.now(),dt=t-C.t0,f=Math.floor(t/100)%G.n;
+ var G=GIRA,sc=Math.max(w/G.W,h/G.H),ox=Math.round((w-G.W*sc)/2),oy=Math.round((h-G.H*sc)*.8),t=performance.now(),dt=t-C.t0,f=Math.floor(t/100)%G.n;
  x.setTransform(1,0,0,1,0,0);x.fillStyle='#8cae94';x.fillRect(0,0,w,h);
  x.setTransform(sc,0,0,sc,ox,oy);
  if(G.ok)x.drawImage(G.im,f*G.W,0,G.W,G.H,0,0,G.W,G.H);
  /* os dois chegam andando pelo campo e param um de frente para o outro */
- var ch=Math.min(1,dt/1800),ease=1-Math.pow(1-ch,2),anda=ch<1,gap=60*(1-ease),K=CENA_K;
+ var ch=Math.min(1,dt/1800),ease=1-Math.pow(1-ch,2),anda=ch<1,gap=90*(1-ease),K=CENA_K;
  [['cs1_',CENA_X[0]-gap,false],['cs2_',CENA_X[1]+gap,true]].forEach(function(p,i){var k=anda?'fw':'fi',nf=anda?6:4,fr=Math.floor(t/(anda?110:260))%nf,im=A[p[0]+k+'_e'+fr]||A[p[0]+'fi_e0'];if(!im)return;
   var bx=Math.round(p[1]),base=vBase(im),y=CENA_PE-(base-1)*K+(anda&&fr%3===1?-K:0);x.save();x.translate(bx,0);if(p[2])x.scale(-1,1);x.drawImage(im,-im.width*K/2,y,im.width*K,im.height*K);x.restore();
   /* balão de coração em cima da cabeça */
-  if(!anda&&EMOI.complete){var tb=t-C.t0-1800-i*180;if(tb>0){var pop=Math.min(1,tb/220),s=pop<1?(.4+.8*pop):1+Math.sin(t/260+i)*.04,top=vTopo(im),hb=CENA_PE-(base-1)*K+top*K-24+Math.round(Math.sin(t/300+i*1.7)*1.5);x.save();x.translate(bx+(p[2]?-2:2),hb+10);x.scale(s*1.6,s*1.6);x.drawImage(EMOI,EMOK.coracao*20,0,20,20,-10,-10,20,20);x.restore()}}});
+  if(!anda&&EMOI.complete){var tb=t-C.t0-1800-i*180;if(tb>0){var pop=Math.min(1,tb/220),s=pop<1?(.4+.8*pop):1+Math.sin(t/260+i)*.04,top=vTopo(im),hb=CENA_PE-(base-1)*K+top*K-28+Math.round(Math.sin(t/300+i*1.7)*1.5);x.save();x.translate(bx+(p[2]?-2:2),hb+4);x.scale(s*2.2,s*2.2);x.drawImage(EMOI,EMOK.coracao*20,0,20,20,-10,-10,20,20);x.restore()}}});
  if(G.mask&&G.mask[f])x.drawImage(G.mask[f],0,0);
  /* coraçõezinhos subindo entre os dois */
- if(!anda&&Math.random()<(C.estado==='festa'?.35:.06))C.fx.push({x:(CENA_X[0]+CENA_X[1])/2+(Math.random()-.5)*(C.estado==='festa'?80:20),y:CENA_PE-40,vy:-(8+Math.random()*10),vx:(Math.random()-.5)*6,a:1,s:Math.random()<.5?1:2});
+ if(!anda&&Math.random()<(C.estado==='festa'?.35:.06))C.fx.push({x:(CENA_X[0]+CENA_X[1])/2+(Math.random()-.5)*(C.estado==='festa'?80:20),y:CENA_PE-64,vy:-(8+Math.random()*10),vx:(Math.random()-.5)*6,a:1,s:Math.random()<.5?1:2});
  C.fx=C.fx.filter(function(p){p.y+=p.vy/60;p.x+=p.vx/60;p.a-=.006;if(p.a<=0)return false;x.globalAlpha=Math.max(0,p.a);x.fillStyle=p.s>1?'#ff6b8a':'#ff9db1';var px=Math.round(p.x),py=Math.round(p.y);x.fillRect(px-1,py,1,1);x.fillRect(px+1,py,1,1);x.fillRect(px-1,py+1,3,1);x.fillRect(px,py+2,1,1);if(p.s>1){x.fillRect(px-2,py,1,1);x.fillRect(px+2,py,1,1)}x.globalAlpha=1;return true});
  x.setTransform(1,0,0,1,0,0);
  /* nomes acompanham os personagens */
- var nm=C.el.querySelector('.fz-cenan');if(nm&&!nm._ok&&!anda){nm._ok=1;var sp=nm.querySelectorAll('span');[0,1].forEach(function(i){sp[i].style.left=((ox+CENA_X[i]*sc)/dpr)+'px';sp[i].style.top=((oy+(CENA_PE-72)*sc)/dpr)+'px'});nm.classList.add('on')}}
+ var nm=C.el.querySelector('.fz-cenan');if(nm&&!nm._ok&&!anda){nm._ok=1;var sp=nm.querySelectorAll('span');[0,1].forEach(function(i){sp[i].style.left=((ox+CENA_X[i]*sc)/dpr)+'px';sp[i].style.top=((oy+(CENA_PE-114)*sc)/dpr)+'px'});nm.classList.add('on')}}
 /* pessoas da cena */
 function cenaEu(){return{u:(AUTH&&AUTH.u)||'Você',av:S.av||avDefault(),skin:S.skin||''}}
 function cenaDe(u,cb){if(VISIT&&VISIT.u===u){cb({u:u,av:VISIT.S.av||avDefault(),skin:VISIT.S.skin||''});return}fetchFarm(u,function(j){var st={};try{st=JSON.parse(j&&j.save||'{}')}catch(e){}cb({u:u,av:st.av||avDefault(),skin:st.skin||''})})}
