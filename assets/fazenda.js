@@ -4665,6 +4665,48 @@ var _ctBar=cidTap;cidTap=function(w){if(!MOR&&S&&!VISIT){var tx=Math.floor(w.x/T
   if(tx>=BARX&&tx<=BARX+2&&(ty===BARY||ty===BARY-1||ty===BARY-2)){enqueue(BARX+1,BARY+1,function(){if(S.bar){NGSUB='barraca';openPanel('negocios')}else{var L=BARL[1];dlg('luis','Ponto à venda','Este ponto é perfeito para uma barraca! Você abastece com a sua colheita e ela vende sozinha, pagando 20% a mais. Custa '+ngFmt(L.c)+' moedas'+(S.lv<L.lv?' e libera no nível '+L.lv:'')+'.',[['Ver em Negócios',function(){NGSUB='barraca';openPanel('negocios')}],['Agora não',null]])}},8,10);return true}
   if(CID.mural&&tx===CID.mural[0]&&ty===CID.mural[1]){dlg('elder','Mural da vila','Aqui ficam a história da Minas Frutt e o ranking da semana: quem mais ganhou moedas leva prêmio toda segunda-feira!',[['Ranking da semana',function(){NGSUB='riqueza';openPanel('negocios')}],['História da Minas Frutt',function(){historia()}],['Fechar',null]]);return true}}
  return _ctBar(w)};
+/* ================= ENTRADA DA MINA ILUMINADA À NOITE: tochas nos pilares e brilho saindo do túnel ================= */
+var MINAL=[[642.5,47],[680.5,47],[717.5,47]];
+var _llMina=lightsList;lightsList=function(night){var L=_llMina.apply(this,arguments);if(night&&SCENE==='fora'){MINAL.forEach(function(p){L.push({x:p[0],y:p[1]-3,r:46})});L.push({x:701,y:60,r:36})}return L};
+var _nlMina=nightLayer;nightLayer=function(t){_nlMina.apply(this,arguments);if(SCENE!=='fora')return;var hr=gHr();if(!(hr>=17.5||hr<6.5))return;var z=cam.z*DPR,k=hr>=19||hr<5.5?1:hr>=17.5&&hr<19?(hr-17.5)/1.5:(6.5-hr);
+ X.setTransform(1,0,0,1,0,0);X.globalAlpha=Math.max(0,Math.min(1,k));
+ MINAL.forEach(function(p,i){var sx=(p[0]-cam.x)*z,sy=(p[1]-cam.y)*z;if(sx<-60||sy<-60||sx>cv.width+60||sy>cv.height+60)return;var u=z,fl=Math.sin(t/90+i*2)>0?1:0,fl2=Math.sin(t/140+i)>.3?1:0;
+  X.fillStyle='#2e1a10';X.fillRect(sx-2*u,sy-2*u,4*u,9*u);X.fillStyle='#8a4f24';X.fillRect(sx-1*u,sy-1*u,2*u,7*u);
+  X.fillStyle='#2e1a10';X.fillRect(sx-3*u,sy-3*u,6*u,2*u);
+  X.fillStyle='#de5c01';X.fillRect(sx-2*u,sy-8*u-fl*u,4*u,5*u+fl*u);X.fillStyle='#f9c719';X.fillRect(sx-1*u,sy-7*u-fl2*u,2*u,4*u+fl2*u);X.fillStyle='#fff2a0';X.fillRect(sx-.5*u,sy-5*u,1*u,2*u)});
+ var ex=(701-cam.x)*z,ey=(60-cam.y)*z;X.globalCompositeOperation='lighter';X.globalAlpha=.18*Math.max(0,Math.min(1,k))*(0.85+.15*Math.sin(t/200));var gr=30*z;X.drawImage(GLOWSP,ex-gr,ey-gr,gr*2,gr*2);X.globalCompositeOperation='source-over';X.globalAlpha=1};
+/* ================= CHOCAR / CRIA COM ANIMAÇÃO: mostra o filhote que nasceu e a raridade; bichos raros com cor própria ================= */
+var RARTINT=[null,[176,112,64],[90,110,170],[150,90,210],[240,190,50]];
+function rarIm(im,ra){var key='_rar'+ra;if(im[key])return im[key];var c=document.createElement('canvas');c.width=im.width;c.height=im.height;var x=c.getContext('2d');x.drawImage(im,0,0);
+ try{var d=x.getImageData(0,0,c.width,c.height),p=d.data,T=RARTINT[ra];for(var i=0;i<p.length;i+=4){if(p[i+3]<10)continue;var r=p[i],g=p[i+1],b=p[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(r*.3+g*.59+b*.11)/255;
+  if(l<.2||mx-mn>95)continue;var f=.38+.85*l,m=ra===4?.85:.7;p[i]=Math.min(255,Math.round(r*(1-m)+T[0]*f*m));p[i+1]=Math.min(255,Math.round(g*(1-m)+T[1]*f*m));p[i+2]=Math.min(255,Math.round(b*(1-m)+T[2]*f*m))}x.putImageData(d,0,0)}catch(e){}
+ try{im[key]=c}catch(e){}return c}
+var _aiRar=animIm;animIm=function(a){var im=_aiRar.apply(this,arguments);return im&&a&&a.ra>0?rarIm(im,a.ra):im};
+
+/* cria: mesma chance de antes, mas depois de 5 crias sem melhorar a próxima melhora com certeza */
+anCruzar=function(k){var msg=anPodeCruzar(k);if(msg){toast(msg,3200);return}
+ var ad=S.animals.filter(function(a){return a.k===k&&!a.bb}).sort(function(x,y){return(y.ra||0)-(x.ra||0)}),pa=ad[0],pb=ad[1],n0=S.animals.length,tt=toast;
+ toast=function(){};try{_acR(k)}finally{toast=tt}
+ if(S.animals.length<=n0)return;var f=S.animals[S.animals.length-1],base=Math.max(pa.ra||0,pb.ra||0),ra=rarCruza(pa.ra||0,pb.ra||0);S.criaP=S.criaP||{};
+ if(ra<=base&&base<4){S.criaP[k]=(S.criaP[k]||0)+1;if(S.criaP[k]>=5)ra=base+1}if(ra>base)S.criaP[k]=0;
+ f.ra=ra;save();renderPanel();chocaAnim(k,f,ra>base)};
+function chocaAnim(k,f,up){var ave=k==='galinha'||k==='pato',o=$('fzChoca');if(!o){o=document.createElement('div');o.id='fzChoca';o.className='fz-choca';root.appendChild(o)}
+ o.innerHTML='<div class="fz-chocac"><canvas width="96" height="96"></canvas><div class="fz-chocat"><b>'+(ave?'Chocando o ovo…':'Vem aí um filhote…')+'</b></div><button class="fz-btn" style="visibility:hidden">Que lindo!</button></div>';o.classList.add('on');
+ var cv2=o.querySelector('canvas'),x=cv2.getContext('2d'),t0=performance.now(),ovo=aget(ITEMS[ANIMALS[k].out].ic),bt=o.querySelector('button'),txt=o.querySelector('.fz-chocat'),fim=false,cor=RARC[f.ra||0],fa=Object.assign({},f),pr=[];delete fa.bb;var sp=animIm(fa,0,false);
+ bt.onclick=function(){fim=true;o.classList.remove('on')};x.imageSmoothingEnabled=false;try{SFX.plant()}catch(e){}
+ function heart(cx,cy,s){var H=[".##.##.","#######","#######",".#####.","..###..","...#..."];x.fillStyle='#e84a6a';H.forEach(function(r,j){for(var i=0;i<7;i++)if(r[i]==='#')x.fillRect(Math.round(cx+(i-3.5)*s),Math.round(cy+(j-3)*s),Math.ceil(s),Math.ceil(s))})}
+ function frame(){if(fim)return;var t=(performance.now()-t0)/1000;x.clearRect(0,0,96,96);
+  if(t<1.6){var a=Math.sin(t*22)*Math.min(1,t*.9)*.35;x.save();x.translate(48,60);
+   if(ave&&ovo){x.rotate(a);x.drawImage(ovo,-16,-28,32,32);if(t>1){x.fillStyle='#2e1a10';x.fillRect(-6,-16,3,1);x.fillRect(-3,-15,3,1);x.fillRect(0,-16,3,1);x.fillRect(3,-15,3,1)}}
+   else{var s=3+Math.sin(t*10)*.4+t*.6;x.restore();x.save();heart(48,48,s)}x.restore()}
+  else{var q=Math.min(1,(t-1.6)/.35);if(q<1){x.fillStyle='rgba(255,255,255,'+(1-q)+')';x.fillRect(0,0,96,96)}
+   x.save();x.translate(48,52);x.rotate(t*.6);x.fillStyle=cor;x.globalAlpha=.35;for(var i=0;i<8;i++){x.rotate(Math.PI/4);x.beginPath();x.moveTo(0,0);x.lineTo(-7,-60);x.lineTo(7,-60);x.closePath();x.fill()}x.restore();x.globalAlpha=1;
+   if(sp){var sc=Math.max(2,Math.floor(48/Math.max(sp.width,sp.height))),w=sp.width*sc,h=sp.height*sc,by=Math.round(Math.abs(Math.sin(t*4))*-3);x.drawImage(sp,Math.round(48-w/2),Math.round(66-h+by),w,h)}
+   if(f.ra>=2&&Math.random()<.3)pr.push({x:20+Math.random()*56,y:70,v:-20-Math.random()*20,a:1});pr.forEach(function(p){p.y+=p.v/60;p.a-=.015;x.globalAlpha=Math.max(0,p.a);x.fillStyle=f.ra===4?'#ffe27a':'#fff';x.fillRect(Math.round(p.x),Math.round(p.y),2,2)});x.globalAlpha=1;pr=pr.filter(function(p){return p.a>0});
+   if(!txt.dataset.ok){txt.dataset.ok=1;txt.innerHTML=(up?'<em class="fz-chup">Raridade nova!</em>':'')+'<b>'+(ave?'Nasceu: ':'Nasceu: ')+esc(anEsp(f))+'</b><span style="color:'+cor+'">'+RARN[f.ra||0]+'</span><small>'+(f.ra?'Quanto mais raro, mais '+ITEMS[ANIMALS[k].out].n.toLowerCase()+' e mais valor na venda.':'Cruze os mais raros para ter chance de uma espécie melhor.')+'</small>';bt.style.visibility='visible';try{(up?SFX.up:SFX.coin)()}catch(e){}if(up&&typeof confetti==='function')try{confetti()}catch(e){}}}
+  requestAnimationFrame(frame)}requestAnimationFrame(frame)}
+var _rpCh=renderPen;renderPen=function(){var h=_rpCh(),k=curPen;if(k==='galinha'||k==='pato'){h=h.replace('>Ter um filhote</button>','>Chocar um ovo</button>').replace('Cria de filhotes','Chocar ovos')}
+ if(ESPEC[k]){var P=(S.criaP||{})[k]||0;h=h.replace('Os raros dão mais produto e valem mais na venda.','Os raros dão mais produto, valem mais na venda e têm cor diferente. Depois de 5 crias sem melhorar, a próxima melhora com certeza ('+Math.min(P,4)+'/5).')}return h};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */

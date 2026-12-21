@@ -1107,3 +1107,13 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-vplaca b{font-size:22px}
 #fzRoot .fz-visit>#fzVisAj,#fzRoot .fz-visit>#fzVisitBack{flex:1 1 0;min-width:0}
 #fzRoot.fz-visiting #fzMontB,.fz-visiting #fzMontB{display:none!important}
+/* chocar: janela com a animação do filhote */
+#fzRoot .fz-choca{position:absolute;inset:0;z-index:300;display:none;align-items:center;justify-content:center;background:rgba(20,12,8,.72)}
+#fzRoot .fz-choca.on{display:flex}
+#fzRoot .fz-chocac{width:min(320px,86vw);box-sizing:border-box;padding:14px 16px;text-align:center;border-style:solid;border-width:12px;border-image:url(/assets/img/fz/ui/fr_menu.png) 8 fill/12px round;image-rendering:pixelated;color:#3d1a05}
+#fzRoot .fz-chocac canvas{width:240px;height:240px;max-width:100%;image-rendering:pixelated;display:block;margin:0 auto}
+#fzRoot .fz-chocat{font-family:FzPixel,monospace;margin:6px 0 10px;display:flex;flex-direction:column;gap:4px;align-items:center}
+#fzRoot .fz-chocat b{font-weight:400;font-size:20px}
+#fzRoot .fz-chocat span{font-size:20px;text-shadow:1px 1px 0 #2e1a10}
+#fzRoot .fz-chocat small{font-size:14px;color:#7a3a10}
+#fzRoot .fz-chocat .fz-chup{font-style:normal;font-size:16px;color:#fff;background:#de5c01;border:2px solid #2e1a10;padding:2px 8px}
