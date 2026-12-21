@@ -4033,7 +4033,7 @@ function cenaFecha(){if(!CENA)return;var c=CENA;CENA=null;c.el.classList.add('sa
 function cenaFesta(t,botoes){if(!CENA)return;CENA.estado='festa';cenaTexto(t,botoes);try{SFX.up();beep(988,.08,'triangle',.05);setTimeout(function(){beep(1318,.1,'triangle',.05)},120)}catch(e){}}
 function cenaLoop(){if(!CENA)return;requestAnimationFrame(cenaLoop);var C=CENA,cv=C.cv,r=C.el.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
  var w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}var x=cv.getContext('2d');
- var G=C.G,CENA_X=G.xs,CENA_PE=G.pe,sc=G.fit==='cover'?Math.max(w/G.W,h/G.H):Math.max(1,Math.floor(Math.min(w*.96/G.W,h*.62/G.H))),ox=Math.round((w-G.W*sc)/2),oy=Math.round(G.fit==='cover'?h-G.H*sc:(h-G.H*sc)*.62),t=performance.now(),dt=t-C.t0;
+ var G=C.G,CENA_X=G.xs,CENA_PE=G.pe,sc=G.fit==='cover'?Math.max(w/G.W,h/G.H):Math.max(1,Math.floor(Math.min(w*.96/G.W,h*.62/G.H))),ox=Math.round((w-G.W*sc)/2),oy=Math.round(G.fit==='cover'?h-G.H*sc:(h-G.H*sc)*.8),t=performance.now(),dt=t-C.t0;
  x.setTransform(1,0,0,1,0,0);x.fillStyle=G.bg;x.fillRect(0,0,w,h);
  if(G.ok){x.imageSmoothingEnabled=G.liso;x.drawImage(G.im,ox,oy,G.W*sc,G.H*sc)}
  x.imageSmoothingEnabled=false;x.setTransform(sc,0,0,sc,ox,oy);

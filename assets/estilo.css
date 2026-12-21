@@ -879,3 +879,10 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 .fz-cenabt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .fz-cenabt:empty{display:none}
 .fz-cenab{transition:opacity .4s,transform .4s}.fz-cenab.esc{opacity:0;transform:translateY(-10px);pointer-events:none}
+/* cenas do namoro e casamento no visual do jogo (moldura de madeira e fontes pixel) */
+#fzRoot .fz-cenab{background:none;border-radius:0;box-shadow:0 4px 0 rgba(61,26,5,.35);border-style:solid;border-width:16px;border-image:url(/assets/img/fz/ui/fr_menu.png) 8 fill/16px round;image-rendering:pixelated;color:#3d1a05;padding:2px 6px;max-width:360px}
+#fzRoot .fz-cenab p{font-family:"Jersey 10",sans-serif!important;font-weight:400;font-size:24px;line-height:1.05;margin:2px 0 6px;color:#3d1a05}
+#fzRoot .fz-cenab p b{font-weight:400;color:#a24e10}
+#fzRoot .fz-cenab p small{font-family:VT323,monospace!important;font-size:19px;line-height:1.1;color:#5e2c0b;margin-top:4px}
+#fzRoot .fz-cenabt .fz-btn{font-family:"Jersey 10",sans-serif!important;font-size:22px;font-weight:400;min-width:150px}
+#fzRoot .fz-cenan span{border-radius:0;background:none;border-style:solid;border-width:4px 12px;border-image:url(/assets/img/fz/ui/plate.png) 2 6 fill/4px 12px stretch;padding:0 2px;font-family:"Jersey 10",sans-serif!important;font-size:18px;color:#3d1a05;line-height:1.1;image-rendering:pixelated}
