@@ -1100,3 +1100,10 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-rank li:nth-child(1) b{color:#d49a1c}
 #fzRoot:has(.fz-menu.ab) #fzGoB{visibility:hidden}
 #fzRoot .fz-dlbt i.pxi{opacity:1;font-size:18px;margin-right:4px;vertical-align:-.3em}
+/* barra da visita: placa com o nome em cima (inteira) e os botões embaixo, sem sobrepor */
+#fzRoot .fz-visit{flex-wrap:wrap!important;width:min(380px,calc(100% - 16px));box-sizing:border-box;justify-content:center;row-gap:6px!important}
+#fzRoot .fz-visit>.fz-vplaca{flex:1 1 100%;max-width:100%;align-items:center;text-align:center}
+#fzRoot .fz-vplaca b,#fzRoot .fz-vplaca .fz-vtit{max-width:100%}
+#fzRoot .fz-vplaca b{font-size:22px}
+#fzRoot .fz-visit>#fzVisAj,#fzRoot .fz-visit>#fzVisitBack{flex:1 1 0;min-width:0}
+#fzRoot.fz-visiting #fzMontB,.fz-visiting #fzMontB{display:none!important}
