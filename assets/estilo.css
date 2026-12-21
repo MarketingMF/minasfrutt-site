@@ -845,3 +845,22 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-novi small{font-size:10.5px;color:#7a4a20}
 .fz-novi .fz-btn{grid-column:2;justify-self:start}
 .fz-novb{margin-left:auto}
+/* namoro, casamento e vizinhos */
+.fz-bio{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:12px;color:#7a2e3a;background:#fff1f3;border:1px solid #f2b8c2;border-radius:10px;padding:1px 7px;white-space:nowrap}
+.fz-bio img{width:16px;height:16px;image-rendering:pixelated}
+.fz-pfh .fz-bio{margin:4px 0 0;display:inline-flex}
+.fz-relw{margin-top:8px}
+.fz-relc{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#fff1f3;border:2px solid #f2b8c2;margin:6px 0 10px}
+.fz-relc.cas{background:#fff8e6;border-color:#e7c46a}
+.fz-relc img{width:40px;height:40px;image-rendering:pixelated}
+.fz-relc i{font-style:normal;font-size:30px}
+.fz-relc b{display:block;font-size:16px}
+.fz-relc small{color:#7b6a55}
+.fz-relb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px}
+.fz-relt{margin:12px 0 4px;font-size:15px}
+.fz-relpb{display:flex;gap:6px}
+.fz-casab{text-align:center}
+.fz-casab .fz-casai{font-size:38px;margin-bottom:4px}
+.fz-casab .fz-btn{display:block;width:100%;margin-top:8px}
+.fz-ajb button[data-aj="namoro"],.fz-ajb button[data-aj="casamento"],.fz-ajb button[data-aj="morar"]{background:#ffe3e8;border-color:#e58a9a}
+.fz-pfh>div{min-width:0}.fz-pfh .fz-bio{white-space:normal;font-size:11px;max-width:60%}

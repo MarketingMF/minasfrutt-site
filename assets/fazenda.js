@@ -1397,17 +1397,17 @@ function sj(){return JSON.stringify(S,function(k,v){return k.charAt(0)==='_'||k=
 var SRV={ok:false,lv:0,xp:0,last:0},SRVCHK=0;
 function srvSet(save){var st=null;try{st=save?JSON.parse(save):null}catch(e){st=null}if(st&&st.era!==FZ_ERA)st=null;SRV={ok:true,lv:st?(st.lv||1):0,xp:st?(st.xp||0):0,last:st?(st.last||0):0};return st}
 function srvMelhor(){return SRV.ok&&SRV.lv>0&&(SRV.lv>(S.lv||1)||(SRV.lv===(S.lv||1)&&SRV.xp>(S.xp||0)+30&&SRV.last>(S.last||0)))}
-function srvPuxar(){if(!AUTH||AUTH.local||!API||SYNCING)return;SYNCING=true;api({act:'carregar',usuario:AUTH.u,token:AUTH.tok}).then(function(j){SYNCING=false;if(!j.ok){if(j.sessao){toast('Sua sessão terminou. Entre de novo para salvar.',4000);logout(true)}return}var st=srvSet(j.save);if(st&&srvMelhor()){boot(st);lsSet(cacheKey(),j.save);toast('Trouxemos o seu progresso salvo no servidor.',4000)}else{DIRTY=true;sync(true)}}).catch(function(){SYNCING=false;DIRTY=true})}
+function srvPuxar(){if(!AUTH||AUTH.local||!API||SYNCING)return;SYNCING=true;api({act:'carregar',usuario:AUTH.u,token:AUTH.tok}).then(function(j){SYNCING=false;if(!j.ok){if(j.sessao){toast('Sua sessão terminou. Entre de novo para salvar.',4000);logout(true)}return}if(j.ocupado||(j.casa!==undefined&&((j.casa&&j.casa.dono)||'')!==casaDono())){casaResp(j);return}var st=srvSet(j.save);if(st&&srvMelhor()){boot(st);lsSet(cacheKey(),j.save);toast('Trouxemos o seu progresso salvo no servidor.',4000)}else{DIRTY=true;sync(true)}}).catch(function(){SYNCING=false;DIRTY=true})}
 function sync(force,beacon){if(!AUTH||AUTH.local||!API||SYNCING||VISIT)return;if(!DIRTY&&!force)return;
- if(!SRV.ok||srvMelhor()){if(!beacon&&Date.now()-SRVCHK>8000){SRVCHK=Date.now();srvPuxar()}return}var body=JSON.stringify({act:'salvar',usuario:AUTH.u,token:AUTH.tok,save:sj(),nivel:S.lv,moedas:S.coins});DIRTY=false;
+ if(!SRV.ok||srvMelhor()){if(!beacon&&Date.now()-SRVCHK>8000){SRVCHK=Date.now();srvPuxar()}return}var body=JSON.stringify({act:'salvar',usuario:AUTH.u,token:AUTH.tok,casa:casaDono(),save:sj(),nivel:S.lv,moedas:S.coins});DIRTY=false;
  if(beacon){try{fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,keepalive:true})}catch(e){}return}
- SYNCING=true;fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body}).then(function(r){return r.json()}).then(function(j){SYNCING=false;if(j.ok){LASTSYNC=Date.now();SYNCERR='';SRV.lv=Math.max(SRV.lv,S.lv||1);SRV.xp=S.xp||0;SRV.last=S.last||0}else{DIRTY=true;SYNCERR=j.erro||'erro';if(j.sessao){toast('Sua sessão terminou. Entre de novo para salvar.',4000);logout(true)}}}).catch(function(){SYNCING=false;DIRTY=true;SYNCERR='sem conexão'})}
+ SYNCING=true;fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body}).then(function(r){return r.json()}).then(function(j){SYNCING=false;casaResp(j);if(j.ok){LASTSYNC=Date.now();SYNCERR='';SRV.lv=Math.max(SRV.lv,S.lv||1);SRV.xp=S.xp||0;SRV.last=S.last||0}else{DIRTY=true;SYNCERR=j.erro||'erro';if(j.sessao){toast('Sua sessão terminou. Entre de novo para salvar.',4000);logout(true)}}}).catch(function(){SYNCING=false;DIRTY=true;SYNCERR='sem conexão'})}
 function pickSave(remote){var loc=null;try{loc=JSON.parse(lsGet(cacheKey())||'null')}catch(e){}var rem=null;try{rem=remote?JSON.parse(remote):null}catch(e){}
  if(loc&&loc.era!==FZ_ERA)loc=null;if(rem&&rem.era!==FZ_ERA)rem=null;
  var best=loc&&rem?((loc.lv||1)!==(rem.lv||1)?((loc.lv||1)>(rem.lv||1)?loc:rem):((loc.last||0)>(rem.last||0)?loc:rem)):(loc||rem),bk=AUTH?bakLer():null;
  if(bk&&(!best||(bk.lv||1)>(best.lv||1)+0||((bk.lv||1)===(best.lv||1)&&(bk.xp||0)>(best.xp||0)+50&&(best.lv||1)<=1))){best=bk;setTimeout(function(){toast('Recuperamos o seu progresso salvo neste aparelho.',4000)},1500)}
  return best}
-function authDone(j,isNew){AUTH={u:j.usuario,tok:j.token,master:!!j.master,local:!API,email:j.email||''};lsSet('fz-sess',JSON.stringify(AUTH));if(API)srvSet(j.save);
+function authDone(j,isNew){AUTH={u:j.usuario,tok:j.token,master:!!j.master,local:!API,email:j.email||''};lsSet('fz-sess',JSON.stringify(AUTH));if(API){casaSet(j);srvSet(j.save)}
  var st=pickSave(j.save),fromOld=false;
  if(!st&&isNew){lsSet('fazendinha-v7',null)}
  $('fzAuth').classList.remove('on');boot(st);setTimeout(function(){if(AUTH&&!AUTH.local&&!AUTH.email&&!AUTH.master)tip('email','Cadastre seu e-mail no botão do bonequinho para recuperar a senha se esquecer.',{el:'#fzAcct'})},25000);if(fromOld)toast('Trouxemos o progresso que já estava neste aparelho para a sua conta.',4500);
@@ -1444,7 +1444,7 @@ function authInit(){var f=$('fzAuthF');f.querySelectorAll('[data-m]').forEach(fu
     var fim=function(){cb.disabled=false;cb.innerHTML='Continuar como <b></b>';cb.querySelector('b').textContent=ss.u};
     if(!API){AUTH=ss;boot(pickSave(null));$('fzAuth').classList.remove('on');fim();return}
     AUTH=ss;var loc=pickSave(null);
-    api({act:'carregar',usuario:ss.u,token:ss.tok}).then(function(j){fim();if(j.ok){srvSet(j.save);AUTH.master=!!j.master;AUTH.email=j.email||'';boot(pickSave(j.save));$('fzAuth').classList.remove('on');acctUI();sync();setTimeout(function(){if(AUTH&&!AUTH.email&&!AUTH.master)tip('email','Cadastre seu e-mail no botão do bonequinho para recuperar a senha se esquecer.',{el:'#fzAcct'})},25000)}
+    api({act:'carregar',usuario:ss.u,token:ss.tok}).then(function(j){fim();if(j.ok){casaSet(j);srvSet(j.save);AUTH.master=!!j.master;AUTH.email=j.email||'';boot(pickSave(j.save));$('fzAuth').classList.remove('on');acctUI();sync();setTimeout(function(){if(AUTH&&!AUTH.email&&!AUTH.master)tip('email','Cadastre seu e-mail no botão do bonequinho para recuperar a senha se esquecer.',{el:'#fzAcct'})},25000)}
      else{AUTH=null;if(j.sessao){lsSet('fz-sess',null);cw.style.display='none';$('fzAErr').textContent='Sua sessão terminou. Digite sua senha para entrar.'}else ce.textContent=j.erro||'O servidor não respondeu. Tente de novo.'}})
     .catch(function(){fim();if(loc){boot(loc);$('fzAuth').classList.remove('on');toast('Sem internet: jogando com o progresso salvo neste aparelho. Ele vai para o servidor quando a internet voltar.',5000)}else{AUTH=null;ce.textContent='Sem conexão com o servidor. Verifique a internet e tente de novo.'}})}}
  }
@@ -3619,7 +3619,7 @@ function renderPerfil(){var Q=cqSt();$('fzPTitle').textContent='Perfil';var h='<
  if(PFSUB==='cq'){CQNOVO=0;var tot=0;CQ.forEach(function(a){tot+=cqNivel(a)+1});h+='<p class="fz-p small" style="text-align:center">'+tot+' de '+CQ.length*3+' medalhas · escolha uma conquista para usar como título. Seu título aparece para quem visita sua fazenda.</p><div class="fz-cqg">';
   CQ.forEach(function(a){var n=cqNivel(a),v=cqVal(a),nx=n<2?a.t[n+1]:a.t[2],pc=Math.min(100,Math.round(v/nx*100)),uso=Q.tit===a.id;
    h+='<div class="fz-cq'+(n>=0?' got':'')+(uso?' uso':'')+'"><i>'+a.ic+'</i><b>'+a.n+'</b><span class="fz-cqm">'+TIER.map(function(t,i){return'<em class="'+(n>=i?'on':'')+'">'+t[1]+'</em>'}).join('')+'</span><small>'+a.d+(n<2?' · '+Math.min(v,nx)+'/'+nx:' · completo!')+'</small><div class="fz-cqb"><span style="width:'+pc+'%"></span></div>'+(n>=0?(uso?'<button class="fz-btn sm ghost" data-a="pf_tit" data-i="">Tirar título</button>':'<button class="fz-btn sm" data-a="pf_tit" data-i="'+a.id+'">Usar título</button>'):'')+'</div>'});h+='</div>'}
- else{var M=S.mural||[];h+='<p class="fz-p small" style="text-align:center">Visite a fazenda dos colegas para regar a horta, mandar presentes e recados. Cada ajuda dá moedas para os dois.</p><p style="text-align:center"><button class="fz-btn" data-a="pf_viz">🏡 Visitar vizinhos</button></p>';
+ else{var M=S.mural||[];h+='<p class="fz-p small" style="text-align:center">Visite a fazenda dos colegas para regar a horta, tirar as pragas e mandar recados. Cada ajuda dá moedas.</p><p style="text-align:center"><button class="fz-btn" data-a="pf_viz">🏡 Visitar vizinhos</button></p>';
   if(!M.length)h+='<p class="fz-empty">Nenhum recado ainda.</p>';else{h+='<ul class="fz-mural">';M.forEach(function(m){var ic_=m.t==='regar'?'💧':m.t==='presente'?'🎁':'✉️',tx=m.t==='regar'?'regou sua horta':m.t==='presente'?'mandou '+(ITEMS[m.m]?'1 '+ITEMS[m.m].n.toLowerCase():'um presente'):'“'+esc(m.m)+'”';var dd=new Date(m.d);h+='<li class="'+(m.nv?'nv':'')+'"><i>'+ic_+'</i><div><b>'+esc(m.de)+'</b> '+tx+'<small>'+dd.getDate()+'/'+(dd.getMonth()+1)+' às '+dd.getHours()+'h'+String(dd.getMinutes()).padStart(2,'0')+'</small></div></li>'});h+='</ul>';M.forEach(function(m){m.nv=0});save()}}
  pnBind(h);pfBadge()}
 function pfAct(d){var a=d.a;if(a==='pf_sub')PFSUB=d.s;else if(a==='pf_tit'){var Q=cqSt();Q.tit=d.i||'';S.tit=Q.tit?cqTitTxt(Q.tit):'';save();toast(S.tit?'Título: '+S.tit:'Título removido.')}else if(a==='pf_viz'){openPanel('visitar');return}renderPanel()}
@@ -3828,7 +3828,8 @@ var TUTS={
   ['✉️','Recados','A aba Recados mostra quem regou a sua horta, mandou presente ou deixou recado.']]},
  vizinhos:{t:'Ajude os vizinhos',ic:'x_i_rede',p:[
   ['💧','Regar','Na fazenda de um colega, toque em Regar para molhar a horta dele (1 vez por dia). Você ganha moedas.'],
-  ['🎁','Presente','Mande 1 item do seu armazém. Ele chega no armazém do colega.'],
+  ['🐛','Tirar pragas','Tire o mato e espante o passarinho da horta dele (1 vez por dia). Você ganha moedas.'],
+  ['🔒','Só ajuda','Na fazenda dos outros não dá para colher, pegar itens nem usar ferramentas. Na sua também não!'],
   ['✉️','Recado','Escolha uma frase e deixe um recado. Aparece no Perfil do colega.']]},
  clima:{t:'Clima com desafios',ic:'',p:[
   ['⚠️','Previsão','Geada, onda de calor e ventania são avisadas na véspera. O selo no canto da tela mostra o alerta.'],
@@ -3888,6 +3889,131 @@ var _rpNov=renderPanel;renderPanel=function(){if(panel==='novidades'){renderNovi
 var _daNovT=doAction;doAction=function(d){if(d&&d.a==='nov_tut'){tutAbrir(d.k,true);return}if(d&&d.a==='nov_abrir'){openPanel('novidades');return}return _daNovT.apply(this,arguments)};
 var _rpfNov=renderPerfil;renderPerfil=function(){_rpfNov.apply(this,arguments);var h=$('fzBody').querySelector('.fz-pfh');if(h&&!h.querySelector('.fz-novb')){var b=document.createElement('button');b.className='fz-btn sm ghost fz-novb';b.dataset.a='nov_abrir';b.textContent='📰 Novidades';b.onclick=function(){doAction(b.dataset)};h.appendChild(b)}};
 setTimeout(function novAuto(){if(!AUTH||VISIT||!S){setTimeout(novAuto,4000);return}if(S.novV===NOVV)return;if(coachOn()||(S.lv||1)<2||panel||$('fzIntro')&&$('fzIntro').classList.contains('on')||$('fzAuth')&&$('fzAuth').classList.contains('on')||(typeof ovOn==='function'&&ovOn())){setTimeout(novAuto,5000);return}S.novV=NOVV;save();openPanel('novidades')},5000);
+
+/* ================= VIZINHOS SÓ AJUDAM (REGAR E TIRAR PRAGAS) ================= */
+var _ssTool=setTool;setTool=function(t){if(VISIT&&t!=='mao'){toast('Na fazenda dos outros você só olha e ajuda: regar e tirar pragas.');return}return _ssTool.apply(this,arguments)};
+var _tapVis=tap;tap=function(cx,cy){if(VISIT){MODE=null;GHOST=null;SEL=null;if(tool!=='mao')tool='mao';if(FISHING)FISHING=null}return _tapVis.apply(this,arguments)};
+var VREL=null;var _ffRel=fetchFarm;fetchFarm=function(u,cb){_ffRel(u,function(j){VREL=(j&&j.rel)||null;cb(j)})};
+function ajPragasConta(){var n=0;for(var k in S.crops){var c=S.crops[k];if(c&&(c.e||c.p))n++}return n}
+function ajPragasTira(){var n=0,t=now();for(var k in S.crops){var c=S.crops[k];if(c&&(c.e||c.p)){delete c.e;delete c.p;delete c.pt;n++}}try{GAFA.forEach(function(g){if(g.st!=='run')gafaSai(g)})}catch(e){}S.weedT=t+20*60000;S.pestT=t+20*60000;return n}
+function relTxt(r,nome){if(!r)return'';var c=r.com;return r.estado==='casado'?'casado(a) com '+c:'namorando '+c}
+var ALIANCA='';function aliancaSrc(){if(ALIANCA)return ALIANCA;var im=xa('i_alianca');try{if(im)ALIANCA=im.toDataURL()}catch(e){}return ALIANCA}
+function relBio(r){if(!r)return'';var al=aliancaSrc();return r.estado==='casado'?'<span class="fz-bio">'+(al?'<img src="'+al+'" alt="">':'💍')+' Casado(a) com <b>'+esc(r.com)+'</b></span>':'<span class="fz-bio">❤️ Namorando <b>'+esc(r.com)+'</b></span>'}
+function relOnline(){return!!(API&&AUTH&&!AUTH.local)}
+ajBarra=function(){var b=$('fzVisit');if(!b||!VISIT||b.querySelector('.fz-ajb'))return;var u=VISIT.u,sp=b.querySelector('span');
+ if(sp){if(VISIT.S&&VISIT.S.tit)sp.insertAdjacentHTML('beforeend','<small class="fz-vtit">'+esc(VISIT.S.tit)+'</small>');if(VREL)sp.insertAdjacentHTML('beforeend',relBio(VREL))}
+ var meu=REL&&REL.rel,par=meu&&meu.com===u,rb='';
+ if(relOnline()&&u!=='master'){if(!meu&&!VREL)rb='<button data-aj="namoro">💌 Namorar</button>';else if(par&&meu.estado==='namoro')rb='<button data-aj="casamento">💍 Casamento</button>';else if(par&&meu.estado==='casado'&&!meu.mora)rb='<button data-aj="morar">🏡 Morar juntos</button>'}
+ var d=document.createElement('div');d.className='fz-ajb';d.innerHTML='<button data-aj="regar">💧 Regar</button><button data-aj="pragas">🐛 Tirar pragas</button><button data-aj="recado">✉️ Recado</button>'+rb;b.appendChild(d);
+ d.onclick=function(e){var bt=e.target.closest('[data-aj]');if(!bt||!VISIT)return;var t=bt.dataset.aj,own=VISIT.own;
+  var falha=function(j){toast(j.erro&&j.erro.indexOf('Sess')<0?j.erro:(j.erro||AJERRO),3500)};
+  if(t==='regar'){if(ajConta(u,'regar')){toast('Você já regou a horta de '+u+' hoje.');return}var ks=Object.keys(S.crops);if(!ks.length){toast(u+' não tem nada plantado agora.');return}
+   ks.slice(0,40).forEach(function(k){var p=k.split(','),wx=+p[0]*TS+8,wy=+p[1]*TS+8;for(var i=0;i<3;i++)parts.push({x:wx,y:wy-6,vx:(Math.random()-.5)*30,vy:-Math.random()*40,c:'#6ec6ff',a:.9})});SFX.water();
+   ajEnviar(u,'regar','',function(j){if(!j.ok){falha(j);return}ajMarca(u,'regar');own.coins=(own.coins||0)+20;cqAdd('ajuda');toast('💧 Você regou a horta de '+u+'! +20 moedas.',3500)});return}
+  if(t==='pragas'){if(ajConta(u,'pragas')){toast('Você já tirou as pragas de '+u+' hoje.');return}var np=ajPragasConta();if(!np){toast('A horta de '+u+' está sem mato e sem passarinho agora. 👍');return}
+   for(var k in S.crops){var c=S.crops[k];if(c.e||c.p){var p=k.split(','),wx=+p[0]*TS+8,wy=+p[1]*TS+8;for(var i=0;i<4;i++)parts.push({x:wx,y:wy-4,vx:(Math.random()-.5)*40,vy:-Math.random()*36,c:i%2?'#7cc95a':'#c9a35a',a:.9});delete c.e;delete c.p}}beep(700,.05,'triangle',.05);
+   ajEnviar(u,'pragas','',function(j){if(!j.ok){falha(j);return}ajMarca(u,'pragas');own.coins=(own.coins||0)+20;cqAdd('ajuda');toast('🐛 Você tirou '+np+' praga'+(np>1?'s':'')+' da horta de '+u+'! +20 moedas.',3500)});return}
+  if(t==='recado'){if(ajConta(u,'recado')>=3){toast('Você já mandou 3 recados para '+u+' hoje.');return}var L=RECADOS.slice();if(par)L=L.concat(RECAMOR);
+   ajPop('✉️ Recado para '+esc(u),L.map(function(r){return{t:r}}),function(it){ajEnviar(u,'recado',it.t,function(j){if(!j.ok){falha(j);return}ajMarca(u,'recado');if(ajConta(u,'recado')===1)cqAdd('ajuda');beep(988,.05,'triangle',.04);toast('✉️ Recado enviado para '+u+'!')})});return}
+  if(t==='namoro')relPedir(u,'namoro');else if(t==='casamento')relPedir(u,'casamento');else if(t==='morar')relMorar(u)}};
+var RECAMOR=['Pensando em você 💕','Bom dia, meu amor ☀️','Te amo! ❤️'];
+var _ajApRel=ajAplica;ajAplica=function(L){if(VISIT)return;var resto=[],msgs=[],np=0,rel=false;S.mural=S.mural||[];
+ L.forEach(function(r){var de=String(r.de||'').slice(0,20);if(r.tipo==='pragas'){np+=ajPragasTira();msgs.push('🐛 '+de+' tirou as pragas da sua horta');S.mural.unshift({d:r.d||now(),de:de,t:'pragas',m:'',nv:1})}
+  else if(r.tipo==='rel'){rel=true;msgs.push('💞 '+de+' '+String(r.msg||'').slice(0,120));S.mural.unshift({d:r.d||now(),de:de,t:'rel',m:String(r.msg||'').slice(0,120),nv:1})}
+  else resto.push(r)});
+ if(resto.length)_ajApRel(resto);
+ if(msgs.length){S.mural=S.mural.slice(0,40);setTimeout(function(){toast(msgs.join(' · ')+'! Veja em Perfil.',5500)},resto.length?5600:0);SFX.up();save();hud();pfBadge()}
+ if(rel)relAtualiza()};
+
+/* ================= NAMORO, CASAMENTO E CASA JUNTOS ================= */
+var REL={rel:null,recebidos:[],enviados:[],ok:false};
+function relApi(o,cb){if(!relOnline()){cb({ok:false,erro:'Namoro e casamento funcionam com a conta online.'});return}o.usuario=AUTH.u;o.token=AUTH.tok;api(o).then(function(j){if(j&&j.sessao){toast('Sua sessão terminou. Entre de novo.',4000)}cb(j||{ok:false})}).catch(function(){cb({ok:false,erro:'Sem conexão.'})})}
+function relAtualiza(cb){relApi({act:'rel_info'},function(j){if(j.ok){REL={rel:j.rel||null,recebidos:j.recebidos||[],enviados:j.enviados||[],ok:true};S.rel=REL.rel?{com:REL.rel.com,estado:REL.rel.estado}:null;var n=REL.recebidos.length;RELN=n;pfBadge();casaConfere(REL.rel);if(panel==='perfil'&&$('fzPanel').classList.contains('on')&&PFSUB==='rel')renderPanel()}if(cb)cb(j)})}
+var RELN=0;var _pfbRel=pfBadge;pfBadge=function(){_pfbRel();var e=$('fzPfN');if(!e||!S)return;var n=(+e.textContent||0)+(RELN||0);e.textContent=n;e.style.display=n?'':'none'};
+setTimeout(function(){if(relOnline())relAtualiza()},4000);setInterval(function(){if(relOnline()&&!document.hidden)relAtualiza()},5*60000);
+function relPedir(u,tipo){var tx={namoro:['💌 Pedir '+u+' em namoro?','Se '+u+' aceitar, vocês começam a namorar e isso aparece no perfil dos dois.'],casamento:['💍 Pedir '+u+' em casamento?','Se '+u+' aceitar, a aliança aparece no perfil dos dois. Depois vocês podem morar juntos.']}[tipo];
+ ajPop(tx[0],[{t:'Sim, fazer o pedido'},{t:'Agora não'}],function(it){if(it.t!=='Sim, fazer o pedido')return;relApi({act:'rel_pedir',alvo:u,tipo:tipo},function(j){if(!j.ok){toast(j.erro||'Não deu para fazer o pedido.',3500);return}SFX.up();toast((tipo==='namoro'?'💌':'💍')+' Pedido enviado! '+u+' vai ver no Perfil, aba Coração.',4000);relAtualiza()})})}
+function relMorar(u){var eu=AUTH.u;ajPop('🏡 Morar juntos: qual fazenda fica?',[{t:'Ficar com a minha fazenda',f:eu},{t:'Ficar com a fazenda de '+u,f:u}],function(it){
+  ajPop('Confirmar: a fazenda de '+esc(it.f)+' vira a casa dos dois?',[{t:'Sim, mandar o pedido',ok:1},{t:'Voltar'}],function(c){if(!c.ok)return;
+   relApi({act:'rel_pedir',alvo:u,tipo:'morar',fazenda:it.f},function(j){if(!j.ok){toast(j.erro||'Não deu para fazer o pedido.',3500);return}SFX.up();toast('🏡 Pedido enviado! Quando '+u+' aceitar, vocês passam a morar na fazenda de '+it.f+'.',4500);relAtualiza()})})})}
+function relResponde(de,tipo,sim){relApi({act:'rel_responder',de:de,tipo:tipo,aceitar:sim},function(j){if(!j.ok){toast(j.erro||'Não deu.',3500);relAtualiza();return}
+  if(sim){SFX.up();toast({namoro:'❤️ Agora você namora '+de+'!',casamento:'💍 Vocês se casaram! A aliança já está no perfil.',morar:'🏡 Agora vocês moram juntos!'}[tipo],4500);if(tipo==='casamento')cqAdd&&cqAdd('ajuda')}else toast('Pedido recusado.');
+  REL.rel=j.rel||REL.rel;relAtualiza();if(j.casa!==undefined)casaTrocar(j.casa)})}
+function relConfirma(titulo,sim,fn){ajPop(titulo,[{t:sim,ok:1},{t:'Cancelar'}],function(it){if(it.ok)fn()})}
+
+/* aba Coração no Perfil */
+var _rpRel=renderPerfil;
+function relPfExtras(){var B=$('fzBody');if(!B)return;var tabs=B.querySelector('.fz-tabs');if(tabs&&!tabs.querySelector('[data-s="rel"]')){var bt=document.createElement('button');bt.dataset.a='pf_sub';bt.dataset.s='rel';bt.className=PFSUB==='rel'?'on':'';bt.innerHTML='💞 Coração'+(RELN?' ('+RELN+')':'');bt.onclick=function(){doAction(bt.dataset)};tabs.appendChild(bt)}
+ var hd=B.querySelector('.fz-pfh small');if(hd&&REL.rel&&!B.querySelector('.fz-pfh .fz-bio'))hd.insertAdjacentHTML('afterend',relBio(REL.rel));
+ if(PFSUB==='rel'){tabs&&tabs.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.s==='rel')});var pr=B.querySelectorAll('.fz-p.small, .fz-cqg, .fz-mural, .fz-empty');pr.forEach(function(e){if(!e.closest('.fz-pfh'))e.remove()});B.querySelectorAll('p[style*="center"]').forEach(function(e){e.remove()});
+  var w=document.createElement('div');w.className='fz-relw';w.innerHTML=relHtml();B.appendChild(w);w.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){relAcao(b.dataset)}})}
+ /* mural com pragas e avisos do coração */
+ B.querySelectorAll('.fz-mural li').forEach(function(li,i){var m=(S.mural||[])[i];if(!m)return;if(m.t==='pragas'){li.querySelector('i').textContent='🐛';var bb=li.querySelector('div b');if(bb&&bb.nextSibling)bb.nextSibling.textContent=' tirou as pragas da sua horta'}else if(m.t==='rel'){li.querySelector('i').textContent='💞';var b2=li.querySelector('div b');if(b2&&b2.nextSibling)b2.nextSibling.textContent=' '+m.m}})}
+renderPerfil=function(){if(PFSUB==='rel'){var sv=PFSUB;PFSUB='cq';_rpRel.call(this);PFSUB=sv;relPfExtras();if(relOnline()&&!relPfExtras.t){relPfExtras.t=1;relAtualiza(function(){relPfExtras.t=0})}return}_rpRel.call(this);relPfExtras()};
+function relHtml(){if(!relOnline())return'<p class="fz-empty">Namoro e casamento funcionam com a conta online.</p>';
+ var r=REL.rel,h='',al=aliancaSrc();
+ if(r){var d=new Date(r.estado==='casado'&&r.casado_em?r.casado_em:r.desde);h+='<div class="fz-relc '+(r.estado==='casado'?'cas':'nam')+'">'+(r.estado==='casado'?(al?'<img src="'+al+'" alt="">':'<i>💍</i>'):'<i>❤️</i>')+'<div><b>'+(r.estado==='casado'?'Casado(a) com ':'Namorando ')+esc(r.com)+'</b><small>desde '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+(r.mora?' · moram juntos na fazenda de '+esc(r.mora):'')+'</small></div></div>';
+  h+='<div class="fz-relb">';
+  if(r.estado==='namoro')h+='<button class="fz-btn" data-r="casamento">💍 Pedir em casamento</button>';
+  if(r.estado==='casado'&&!r.mora)h+='<button class="fz-btn" data-r="morar">🏡 Morar juntos</button>';
+  if(r.mora)h+='<button class="fz-btn ghost" data-r="separar">🏠 Cada um na sua fazenda</button>';
+  h+='<button class="fz-btn ghost" data-r="terminar">💔 '+(r.estado==='casado'?'Divórcio':'Terminar namoro')+'</button></div>';
+  if(r.mora)h+='<p class="fz-p small">Só uma pessoa por vez mexe na fazenda de vocês, para nada se perder. Cada um continua com seu visual, título, conquistas, cupons e energia. '+(r.mora===AUTH.u?'A fazenda de '+esc(r.com)+' ficou guardada do jeito que estava.':'A sua fazenda ficou guardada do jeito que estava e volta se vocês se separarem.')+'</p>'}
+ else h+='<p class="fz-p small" style="text-align:center">Visite a fazenda de alguém e toque em <b>💌 Namorar</b>. Se a pessoa aceitar, vocês namoram, podem se casar (com aliança no perfil) e até morar juntos.</p>';
+ if(REL.recebidos.length){h+='<h4 class="fz-relt">Pedidos para você</h4><ul class="fz-list">';REL.recebidos.forEach(function(p){var tx=p.tipo==='namoro'?'quer namorar com você 💌':p.tipo==='casamento'?'quer casar com você 💍':'quer morar junto 🏡 — fica a fazenda de <b>'+esc(p.fazenda)+'</b>';
+   h+='<li><span><b>'+esc(p.de)+'</b><small>'+tx+'</small></span><span class="fz-relpb"><button class="fz-btn sm" data-r="sim" data-de="'+esc(p.de)+'" data-t="'+p.tipo+'" data-f="'+esc(p.fazenda||'')+'">Aceitar</button><button class="fz-btn sm ghost" data-r="nao" data-de="'+esc(p.de)+'" data-t="'+p.tipo+'">Recusar</button></span></li>'});h+='</ul>'}
+ if(REL.enviados.length){h+='<h4 class="fz-relt">Seus pedidos</h4><ul class="fz-list">';REL.enviados.forEach(function(p){h+='<li><span><b>'+esc(p.para)+'</b><small>'+(p.tipo==='namoro'?'💌 namoro':p.tipo==='casamento'?'💍 casamento':'🏡 morar juntos')+' · esperando resposta</small></span><button class="fz-btn sm ghost" data-r="cancelar" data-de="'+esc(p.para)+'" data-t="'+p.tipo+'">Cancelar</button></li>'});h+='</ul>'}
+ h+='<p style="text-align:center"><button class="fz-btn" data-a="pf_viz" data-r="viz">🏡 Visitar vizinhos</button></p>';return h}
+function relAcao(d){var r=REL.rel;
+ if(d.r==='viz'){openPanel('visitar');return}
+ if(d.r==='casamento'&&r){relPedir(r.com,'casamento');return}
+ if(d.r==='morar'&&r){relMorar(r.com);return}
+ if(d.r==='separar'&&r){relConfirma('Cada um volta para a sua fazenda?','Sim, separar as fazendas',function(){casaAntes(function(){relApi({act:'rel_separar'},function(j){if(!j.ok){toast(j.erro||'Não deu.');return}toast('🏠 Cada um voltou para a sua fazenda. Vocês continuam casados!',4000);relAtualiza();casaTrocar(null)})})});return}
+ if(d.r==='terminar'&&r){relConfirma(r.estado==='casado'?'Pedir o divórcio de '+esc(r.com)+'?':'Terminar o namoro com '+esc(r.com)+'?',r.estado==='casado'?'Sim, pedir o divórcio':'Sim, terminar',function(){casaAntes(function(){relApi({act:'rel_terminar'},function(j){if(!j.ok){toast(j.erro||'Não deu.');return}toast('💔 Fim do '+(r.estado==='casado'?'casamento':'namoro')+'.'+(r.mora?' Cada um voltou para a sua fazenda.':''),4000);relAtualiza();casaTrocar(null)})})});return}
+ if(d.r==='sim'){if(d.t==='morar'){relConfirma('A fazenda de '+esc(d.f)+' vira a casa dos dois?','Sim, vamos morar juntos',function(){casaAntes(function(){relResponde(d.de,d.t,true)})});return}relResponde(d.de,d.t,true);return}
+ if(d.r==='nao'){relResponde(d.de,d.t,false);return}
+ if(d.r==='cancelar'){relApi({act:'rel_cancelar',alvo:d.de,tipo:d.t},function(){toast('Pedido cancelado.');relAtualiza()})}}
+
+/* ---- casa dos dois: cada um salva no lugar certo e só um mexe por vez ---- */
+var CASA_RO=false,CASA_TROCANDO=false;
+function casaDono(){return(AUTH&&AUTH.casa)||''}
+function casaSou(){return casaDono()&&casaDono()!==AUTH.u}
+cacheKey=function(){return casaSou()?'fz-save-casa-'+casaDono():'fz-save-'+AUTH.u};
+bakKey=function(){return casaSou()?'fz-bak-casa-'+casaDono():'fz-bak-'+AUTH.u};
+function casaSet(j){if(!AUTH||!j)return;AUTH.casa=j.casa&&j.casa.dono?j.casa.dono:'';AUTH.com=j.casa&&j.casa.com?j.casa.com:'';try{lsSet('fz-sess',JSON.stringify(AUTH))}catch(e){}if(j.rel!==undefined){REL.rel=j.rel;S&&(S.rel=j.rel?{com:j.rel.com,estado:j.rel.estado}:null)}if(j.ocupado)setTimeout(function(){casaTrava(j.ocupado)},1800)}
+var _save0=save;save=function(){if(CASA_RO)return;return _save0.apply(this,arguments)};
+var _saveNow0=saveNow;saveNow=function(){if(CASA_RO)return;return _saveNow0.apply(this,arguments)};
+var _sync0=sync;sync=function(){if(CASA_RO||CASA_TROCANDO)return;return _sync0.apply(this,arguments)};
+/* antes de trocar de casa, manda o progresso atual para o lugar certo */
+function casaAntes(fn){if(!relOnline()||CASA_RO){fn();return}if(SAVE_T){clearTimeout(SAVE_T);SAVE_T=0;_saveNow0()}CASA_TROCANDO=true;
+ api({act:'salvar',usuario:AUTH.u,token:AUTH.tok,casa:casaDono(),save:sj(),nivel:S.lv,moedas:S.coins}).then(function(){DIRTY=false;CASA_TROCANDO=false;fn()}).catch(function(){CASA_TROCANDO=false;fn()})}
+function casaConfere(rel){var novo=rel&&rel.estado==='casado'&&rel.mora?rel.mora:'';if(novo!==casaDono())casaTrocar(novo?{dono:novo,com:rel.com}:null)}
+function casaTrocar(c){if(!AUTH||AUTH.local)return;var novo=c&&c.dono?c.dono:'',velho=casaDono();if(novo===velho||CASA_TROCANDO)return;
+ var precisa=(novo&&novo!==AUTH.u)||(velho&&velho!==AUTH.u);
+ casaAntes(function(){AUTH.casa=novo;AUTH.com=c&&c.com||'';try{lsSet('fz-sess',JSON.stringify(AUTH))}catch(e){}
+  if(!precisa){toast(novo?'🏡 '+AUTH.com+' agora mora com você aqui!':'🏠 Cada um na sua fazenda agora.',4500);return}
+  CASA_TROCANDO=true;api({act:'carregar',usuario:AUTH.u,token:AUTH.tok}).then(function(j){CASA_TROCANDO=false;if(!j||!j.ok)return;casaSet(j);var st=srvSet(j.save);if(VISIT)endVisit();boot(st||pickSave(j.save));try{lsSet(cacheKey(),j.save||'')}catch(e){}hud();
+   toast(casaSou()?'🏡 Bem-vindo(a) à casa de vocês! Agora vocês cuidam juntos da fazenda de '+casaDono()+'.':'🏠 Você voltou para a sua fazenda, do jeito que ela estava.',5000)}).catch(function(){CASA_TROCANDO=false})})}
+function casaTrava(quem){if(CASA_RO)return;CASA_RO=true;if(VISIT)endVisit();var o=$('fzCasaB');if(!o){o=document.createElement('div');o.id='fzCasaB';o.className='fz-ov';root.appendChild(o)}
+ o.innerHTML='<div class="fz-card mini fz-casab"><div class="fz-casai">🏡💞</div><h3>'+esc(quem)+' está cuidando da fazenda agora</h3><p class="fz-p">Só uma pessoa por vez mexe na fazenda de vocês, para nada se perder. Quando '+esc(quem)+' sair do jogo, toque em <b>Entrar na fazenda</b> (pode levar até 2 minutos).</p><button class="fz-btn" id="fzCasaT">Entrar na fazenda</button><button class="fz-btn ghost" id="fzCasaS">Sair da conta</button></div>';o.classList.add('on');
+ $('fzCasaT').onclick=function(){var bt=this;bt.disabled=true;bt.textContent='Conferindo...';relApi({act:'casa_ping',pegar:true},function(j){bt.disabled=false;bt.textContent='Entrar na fazenda';if(!j.ok){toast(j.erro||'Sem conexão.');return}if(j.ocupado){toast(j.ocupado+' ainda está jogando. Tente daqui a pouco!',3500);return}
+   CASA_RO=false;o.classList.remove('on');var c=j.casa;AUTH.casa=c&&c.dono||'';try{lsSet('fz-sess',JSON.stringify(AUTH))}catch(e){}CASA_TROCANDO=true;
+   api({act:'carregar',usuario:AUTH.u,token:AUTH.tok}).then(function(k){CASA_TROCANDO=false;if(!k||!k.ok)return;if(k.ocupado){casaTrava(k.ocupado);return}casaSet(k);var st=srvSet(k.save);boot(st||pickSave(k.save));try{lsSet(cacheKey(),k.save||'')}catch(e){}hud();toast('🏡 Pronto, a fazenda é sua agora!')}).catch(function(){CASA_TROCANDO=false})})};
+ $('fzCasaS').onclick=function(){CASA_RO=false;o.classList.remove('on');logout(true)}}
+/* respostas do servidor ao salvar e ao carregar */
+function casaResp(j){if(!j)return;if(j.ocupado){casaTrava(j.ocupado);return}if(j.casaMudou||(j.casa!==undefined&&((j.casa&&j.casa.dono)||'')!==casaDono()))casaTrocar(j.casa||null)}
+function casaPing(){if(!relOnline()||CASA_RO||CASA_TROCANDO||document.hidden)return;if(!casaDono()&&!(REL.rel&&REL.rel.estado==='casado'))return;
+ relApi({act:'casa_ping',pegar:true},function(j){if(!j||!j.ok)return;var novo=j.casa&&j.casa.dono||'';if(novo!==casaDono()){casaTrocar(j.casa);return}if(j.ocupado)casaTrava(j.ocupado)})}
+setInterval(casaPing,45000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(casaPing,600)});
+TUTS.coracao={t:'Namoro e casamento',ic:'x_i_alianca',p:[
+ ['💌','Peça em namoro','Visite a fazenda de alguém e toque em 💌 Namorar. A pessoa responde no Perfil, aba 💞 Coração.'],
+ ['💍','Casamento e aliança','Namorando, vocês podem se casar. A aliança aparece no perfil e para quem visita a fazenda.'],
+ ['🏡','Morar juntos','Casados podem morar juntos e escolhem qual fazenda fica. A outra fica guardada e volta se vocês se separarem.'],
+ ['🔒','Um de cada vez','Na fazenda do casal, só uma pessoa por vez mexe, para nada se perder. Cada um mantém visual, título, cupons e energia.'],
+ ['🤝','Vizinhos ajudam','Na fazenda dos outros dá só para olhar, regar e tirar pragas. Ninguém colhe nem pega nada seu.']]};
+NOVS.unshift(['coracao','x_i_alianca','Namoro e casamento','Peça alguém em namoro, case com aliança no perfil e, se quiserem, morem juntos escolhendo qual fazenda fica.','Visite uma fazenda → 💌 Namorar · Perfil → 💞 Coração'],['vizinhos','','Vizinhos só ajudam','Na fazenda dos outros agora dá só para regar e tirar pragas (mato e passarinho), além de mandar recados. Ninguém colhe nem pega nada seu.','Visitar fazendas']);
+NOVV='2026-12-20b';
+var _pfActRel=pfAct;pfAct=function(d){if(d.a==='pf_sub'&&d.s==='rel'){PFSUB='rel';renderPanel();setTimeout(function(){tutAbrir('coracao')},300);return}return _pfActRel.apply(this,arguments)};
 
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
