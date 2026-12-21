@@ -4522,6 +4522,10 @@ function rotaDraw(T,D){if(!VIAG)return;var de=VIAG.de||(VIAG.volta?(SCENE==='for
 var ORLC=null;function orlaCor(P){if(ORLC)return ORLC;ORLC={a:'#eed4a0',m:'#1fa6d8'};try{var b=XBG.praia,c=document.createElement('canvas');c.width=1;c.height=2;var x=c.getContext('2d');x.drawImage(b,40,P[2]*TS-6,1,1,0,0,1,1);x.drawImage(b,40,P[2]*TS+28,1,1,0,1,1,1);var d=x.getImageData(0,0,1,2).data;ORLC={a:'rgb('+d[0]+','+d[1]+','+d[2]+')',m:'rgb('+d[4]+','+d[5]+','+d[6]+')'}}catch(e){}return ORLC}
 function orlaOnda(ol,P){var C=orlaCor(P),y0=P[2]*TS,W_=P[0]*TS,t=performance.now()/1400;for(var px=0;px<W_;px+=4){var dy=Math.round(3.2*Math.sin(px/41)+2*Math.sin(px/17+1.3)+Math.sin(t+px/29));
  if(dy>0){X.fillStyle=C.a;X.fillRect(px,y0-1,4,dy+2)}else if(dy<0){X.fillStyle=C.m;X.fillRect(px,y0+dy,4,2-dy)}X.drawImage(ol,px%ol.width,0,4,ol.height,px,y0+dy,4,ol.height)}}
+/* ---------- economia mais difícil: sementes custam cerca de 55% do que a colheita paga e as máquinas demoram mais ---------- */
+(function(){for(var k in CROPS){var c=CROPS[k];c.seed=Math.max(c.seed,Math.round(c.p*.55))}
+ var FM={prensa:1.5,tacho:1.5,barrilf:1.5,minhocario:3,bancada:3,serraria:3};
+ for(var m in MACH){var M=MACH[m];if(!M||!M.r||M._lento)continue;var f=FM[m]||6;M.r.forEach(function(r){r.t=Math.round(r.t*f)});M._lento=1}})();
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
