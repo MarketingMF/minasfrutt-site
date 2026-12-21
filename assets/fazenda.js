@@ -4332,15 +4332,21 @@ var _xtTr=xTap;xTap=function(w){if(SCENE==='praia'&&XS&&XS.trem&&XS.trem._r){var
  if(SCENE==='floresta'&&XS&&XS.bus&&XS.bus._r){var B=XS.bus,r3=B._r;if(w.x>=r3.x&&w.x<r3.x+r3.w&&w.y>=r3.y&&w.y<r3.y+r3.h){enqueue(B.x-1,B.y,function(){transporte('onibus')},8,8);return true}}
  if(SCENE==='cidade'){var tx=Math.floor(w.x/TS),ty=Math.floor(w.y/TS);if(tx<=3&&ty>=19&&ty<=23){enqueue(2,21,function(){transporte('onibus')},8,10);return true}}
  return _xtTr.apply(this,arguments)};
-/* Minas Frutt Atacado com as cores e a placa da marca (verde, lima, laranja e amarelo) */
-(function(){var bg=XBG.cidade;if(!bg||!CID)return;var b=CID.bld.filter(function(q){return q.id==='minas'})[0];if(!b)return;
- function vai(){if(!bg.naturalWidth)return;var pl=new Image();pl.onload=function(){var c=document.createElement('canvas');c.width=bg.naturalWidth;c.height=bg.naturalHeight;var x=c.getContext('2d');x.drawImage(bg,0,0);
-  var R=b.px,d=x.getImageData(R[0],R[1],R[2],R[3]),p=d.data,L=[[45,74,30],[67,109,51],[92,122,54],[168,205,56],[214,236,122]],G=[[45,74,30],[67,109,51],[92,122,54],[130,168,58]];
-  for(var i=0;i<p.length;i+=4){if(p[i+3]<10)continue;var r=p[i],g=p[i+1],bl=p[i+2],lum=(r*.3+g*.59+bl*.11)/255,yy=(i/4/R[2])|0,cc=null;
-   var xx=(i/4)%R[2];if(bl>r+35&&g>r+35&&r<70)cc=L[Math.max(2,Math.min(4,1+Math.floor(lum*4.5)))];/* parede azul-piscina vira lima */
-   else if(yy<R[3]*.62&&xx<R[2]*.95&&r>g+18&&g>=bl-6&&r>70)cc=G[Math.min(3,Math.floor(lum*6))];/* telhado marrom vira verde escuro */
+/* Minas Frutt Atacado e Hortifruti Carinho da Terra com as cores e as placas da marca (verde, lima, laranja e amarelo) */
+(function(){var bg=XBG.cidade;if(!bg||!CID)return;var b=CID.bld.filter(function(q){return q.id==='minas'})[0],h=CID.bld.filter(function(q){return q.id==='horti'})[0];if(!b||!h)return;
+ var L=[[45,74,30],[67,109,51],[92,122,54],[168,205,56],[214,236,122]],G=[[45,74,30],[67,109,51],[92,122,54],[130,168,58]],OR=[[110,40,4],[150,58,6],[190,76,4],[222,92,1],[240,128,32]];
+ function pinta(x,R,teto){var d=x.getImageData(R[0],R[1],R[2],R[3]),p=d.data;
+  for(var i=0;i<p.length;i+=4){if(p[i+3]<10)continue;var r=p[i],g=p[i+1],bl=p[i+2],lum=(r*.3+g*.59+bl*.11)/255,yy=(i/4/R[2])|0,xx=(i/4)%R[2],cc=null;
+   if(bl>r+35&&g>r+35&&r<70)cc=L[Math.max(2,Math.min(4,1+Math.floor(lum*4.5)))];/* parede azul-piscina vira lima */
+   else if(teto(xx,yy)&&r>g+18&&g>=bl-6&&r>70)cc=(teto===tMF?G[Math.min(3,Math.floor(lum*6))]:OR[Math.min(4,Math.floor(lum*7))]);/* telhado marrom: verde no Atacado, laranja no Hortifruti */
    if(cc){p[i]=cc[0];p[i+1]=cc[1];p[i+2]=cc[2]}}
-  x.putImageData(d,R[0],R[1]);x.imageSmoothingEnabled=false;x.drawImage(pl,Math.round(R[0]+R[2]/2-pl.width/2),Math.round(R[1]+R[3]*.36));c.complete=true;XBG.cidade=c;BAIRRO_OK=false;try{bairroMonta()}catch(e){}};pl.src=asrc('/assets/img/fz/ui/placa_mf.png?v=1')}
+  x.putImageData(d,R[0],R[1])}
+ function tMF(xx,yy){return yy<b.px[3]*.62&&xx<b.px[2]*.95}
+ function tCT(xx,yy){return (xx<110&&yy<55)||(xx>=108&&yy>=30&&yy<62)}
+ function vai(){if(!bg.naturalWidth)return;var pl=new Image(),pc=new Image(),n=0;function ok(){if(++n<2)return;var c=document.createElement('canvas');c.width=bg.naturalWidth;c.height=bg.naturalHeight;var x=c.getContext('2d');x.drawImage(bg,0,0);
+  pinta(x,b.px,tMF);pinta(x,h.px,tCT);x.imageSmoothingEnabled=false;var R=b.px;x.drawImage(pl,Math.round(R[0]+R[2]/2-pl.width/2),Math.round(R[1]+R[3]*.36));
+  x.drawImage(pc,h.px[0]+55-pc.width/2|0,h.px[1]+24);c.complete=true;XBG.cidade=c;BAIRRO_OK=false;try{bairroMonta()}catch(e){}}
+  pl.onload=ok;pc.onload=ok;pl.src=asrc('/assets/img/fz/ui/placa_mf.png?v=1');pc.src=asrc('/assets/img/fz/ui/placa_ct.png?v=1')}
  if(bg.complete&&bg.naturalWidth)vai();else bg.addEventListener('load',vai)})();
 /* ================= VILA: moradores dentro das casas e lojas, telhados e postes respeitados, lojas por dentro ================= */
 cidAberta=(function(o){return function(id){var h=gHr();if(id==='horti')return h>=6&&h<20;if(id==='minas')return h>=7&&h<20;return o(id)}})(cidAberta);
@@ -4374,9 +4380,9 @@ function dentroDraw(){if(!DENTRO)return;var D=DENTRO,c=D.c,x=c.getContext('2d'),
  for(var y=62;y<H;y+=6){x.fillStyle=((y/6)&1)?'#a8763f':'#9a6a3a';x.fillRect(0,y,W,6);x.fillStyle='#6b4220';x.fillRect(0,y+5,W,1);for(var k=((y/6)&1)*24;k<W;k+=48)x.fillRect(k,y,1,5)}
  /* prateleiras com caixas de produtos */
  var prod=mf?['laranja','maca','banana','tomate','abobora','melancia','milho','cenoura']:['morango','cenoura','tomate','batata','repolho','milho','pimentao','abobora'];
- [[8,14],[8,36]].forEach(function(r,ri){x.fillStyle='#6b4220';x.fillRect(r[0],r[1]+14,176,3);x.fillStyle='#3b2412';x.fillRect(r[0],r[1]+17,176,1);for(var j=0;j<8;j++){if(mf&&ri===0&&(j===3||j===4))continue;var px=r[0]+4+j*22,it=ITEMS[prod[(j+ri*3)%prod.length]],im=it&&aget(it.ic);x.fillStyle='#8a4f24';x.fillRect(px,r[1]+6,18,8);x.fillStyle='#c07c3c';x.fillRect(px,r[1]+6,18,1);if(im)x.drawImage(im,px+1,r[1]-4,16,16)}});
+ [[8,14],[8,36]].forEach(function(r,ri){x.fillStyle='#6b4220';x.fillRect(r[0],r[1]+14,176,3);x.fillStyle='#3b2412';x.fillRect(r[0],r[1]+17,176,1);for(var j=0;j<8;j++){if(ri===0&&(j===3||j===4||(!mf&&(j===2||j===5))))continue;var px=r[0]+4+j*22,it=ITEMS[prod[(j+ri*3)%prod.length]],im=it&&aget(it.ic);x.fillStyle='#8a4f24';x.fillRect(px,r[1]+6,18,8);x.fillStyle='#c07c3c';x.fillRect(px,r[1]+6,18,1);if(im)x.drawImage(im,px+1,r[1]-4,16,16)}});
  /* placa da marca na parede */
- if(mf&&D.pl)x.drawImage(D.pl,74,4);else if(mf&&!D.pl){var pl=new Image();pl.src=asrc('/assets/img/fz/ui/placa_mf.png?v=1');D.pl=pl}
+ if(!D.pl){D.pl=new Image();D.pl.src=asrc(mf?'/assets/img/fz/ui/placa_mf.png?v=1':'/assets/img/fz/ui/placa_ct.png?v=1')}if(D.pl.complete&&D.pl.naturalWidth)x.drawImage(D.pl,96-D.pl.width/2|0,mf?4:2);
  /* vendedor atrás do balcão */
  var im=xaf('p_'+D.k+'_i',Math.floor(t/260)%4);if(im)x.drawImage(im,Math.round(96-im.width),Math.round(100-im.height*2),im.width*2,im.height*2);
  x.fillStyle='#3b2412';x.fillRect(46,86,100,22);x.fillStyle='#8a4f24';x.fillRect(47,87,98,20);x.fillStyle='#c07c3c';x.fillRect(47,87,98,3);x.fillStyle='#6b4220';for(var q=58;q<146;q+=14)x.fillRect(q,91,1,15);
@@ -4476,7 +4482,7 @@ inBuild=function(){var lv=hLv(),st=VISIT?VISIT.S:S;st.casa=st.casa||{place:[],fl
  if(!VISIT&&st.casa.place&&st.casa.place.length){var fora=0;st.casa.place=st.casa.place.filter(function(p){var ok=p.y>=0&&p.y<B.H&&p.x>=0&&p.x<B.W&&B.walk[p.y].charAt(p.x)==='.';if(!ok){S.dinv=S.dinv||{};S.dinv[p.k]=(S.dinv[p.k]||0)+1;fora++}return ok});if(fora){toast(fora+(fora>1?' decorações voltaram':' decoração voltou')+' para a mochila: a casa mudou de formato.',3200);try{save()}catch(e){}}}};
 
 /* ================= BAIRRO NOVO À DIREITA DA VILA: 12 casas do pack, uma para cada morador que dividia casa ================= */
-var BAIRRO=[[0, 0, 128, 112, 26], [129, 0, 80, 96, 22], [210, 0, 80, 96, 22], [291, 0, 80, 112, 24], [372, 0, 128, 112, 46], [501, 0, 80, 112, 44], [582, 0, 128, 96, 22], [711, 0, 128, 112, 22], [840, 0, 128, 112, 30], [969, 0, 128, 112, 46], [1098, 0, 128, 128, 28], [1227, 0, 128, 96, 22]],BAIRROX=48,BAIRROIMG=new Image(),BAIRRO_OK=false;
+var BAIRRO=[[1357,0,128,112,46],[1486,0,80,112,44],[1567,0,128,96,22],[1696,0,128,112,46],[372, 0, 128, 112, 46], [501, 0, 80, 112, 44], [582, 0, 128, 96, 22], [711, 0, 128, 112, 22], [1825,0,80,112,44], [969, 0, 128, 112, 46], [1098, 0, 128, 128, 28], [1227, 0, 128, 96, 22]],BAIRROX=48,BAIRROIMG=new Image(),BAIRRO_OK=false;
 (function(){if(!CID||CID.W>48)return;var C=[1,10,19,28],R=[{b:10,ids:['casa7','casa8','casa9','casa10']},{b:19,ids:['casa11','casa12','casa13','casa14']},{b:32,ids:['casa15','casa16','casa17','casa18']}],n=0;
  R.forEach(function(row){row.ids.forEach(function(id,i){var M=BAIRRO[n++],px=(BAIRROX+C[i])*TS,py=(row.b+1)*TS-M[3];var tx=Math.floor(px/TS),tw=Math.ceil(M[2]/TS),ty=Math.floor(py/TS);
   CID.bld.push({id:id,n:'',r:[tx,ty,tw,row.b-ty+1],px:[px,py,M[2],M[3]],porta:[Math.floor((px+M[4])/TS),row.b+1],bair:M})})});
@@ -4488,12 +4494,15 @@ function cidExtende(src){if(!src||src._bairro)return src;var W=CID.W*TS,H=(src.n
  var T=TREMC;if(T)for(x=x0;x<W;x+=48)g.drawImage(src,720,T.ry*TS-8,48,40,x,T.ry*TS-8,48,40);/* trilho continua */
  function cal(X0,Y0,X1,Y1){for(var yy=Y0;yy<=Y1;yy++)for(var xx=X0;xx<=X1;xx++)g.drawImage(src,656,336,16,16,xx*TS,yy*TS,16,16)}
  cal(BAIRROX+36,13,BAIRROX+36,19);cal(BAIRROX,33,BAIRROX+36,33);cal(BAIRROX+36,23,BAIRROX+36,33);cal(BAIRROX,12,BAIRROX,19);
+ /* estátua e poste da esquina inteiros: a rua nova não cobre a estátua e o poste ganha a lanterna da direita (espelho da esquerda) */
+ g.drawImage(src,724,280,40,72,724,280,40,72);g.drawImage(src,764,280,4,26,764,280,4,26);
+ try{var lp=g.getImageData(748,282,5,22),ld=lp.data,lo=g.getImageData(768,282,5,22),od=lo.data;for(var ly=0;ly<22;ly++)for(var lx=0;lx<5;lx++){var si=(ly*5+lx)*4,R_=ld[si],G_=ld[si+1],B_=ld[si+2];if(G_>R_+8)continue;if(R_>200&&G_>150&&B_<90)continue;var di=(ly*5+(4-lx))*4;od[di]=R_;od[di+1]=G_;od[di+2]=B_;od[di+3]=255}g.putImageData(lo,768,282)}catch(e){}
  CID.bld.forEach(function(b){if(!b.bair)return;var M=b.bair;cal(b.porta[0],b.porta[1],b.porta[0],b.porta[1]);g.drawImage(BAIRROIMG,M[0],M[1],M[2],M[3],b.px[0],b.px[1],M[2],M[3])});
  g.fillStyle='rgb(217,171,145)';g.fillRect(224,472,16,24);g.drawImage(src,222,441,20,21,222,472,20,21);
  g.fillStyle='#542a12';g.fillRect(451,496,15,20);g.fillStyle='#8a4f24';g.fillRect(452,497,13,19);g.fillStyle='#6b3a1c';g.fillRect(454,499,4,6);g.fillRect(459,499,4,6);g.fillRect(454,507,4,7);g.fillRect(459,507,4,7);g.fillStyle='#a8673a';g.fillRect(452,497,13,1);g.fillStyle='#e8c060';g.fillRect(462,506,2,2);
  c.complete=true;c._bairro=1;BAIRRO_OK=true;return c}
 function bairroMonta(){if(BAIRRO_OK)return;var bg=XBG.cidade;if(!bg||!BAIRROIMG.complete||!BAIRROIMG.naturalWidth)return;if(bg.tagName==='IMG'&&!(bg.complete&&bg.naturalWidth))return;XBG.cidade=cidExtende(bg)}
-BAIRROIMG.onload=function(){bairroMonta()};BAIRROIMG.src=asrc('/assets/img/fz/ui/bairro.png?v=1');
+BAIRROIMG.onload=function(){bairroMonta()};BAIRROIMG.src=asrc('/assets/img/fz/ui/bairro.png?v=2');
 var _cmBair=cidMonta;cidMonta=function(){bairroMonta();return _cmBair.apply(this,arguments)};
 /* à noite o bairro novo escurece junto com a vila */
 var _cdBair=cidDraw;cidDraw=function(objs,t,at){_cdBair.apply(this,arguments);if(MOR)return;var ea=cidEscuro();if(ea>0.01)objs.push({b:-1e6,f:function(){X.fillStyle='rgba(12,16,44,'+(ea*.72)+')';X.fillRect(BAIRROX*TS,0,(CID.W-BAIRROX)*TS,WH)}})};
