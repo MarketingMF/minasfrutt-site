@@ -4678,8 +4678,8 @@ var _nlMina=nightLayer;nightLayer=function(t){_nlMina.apply(this,arguments);if(S
 /* ================= CHOCAR / CRIA COM ANIMAÇÃO: mostra o filhote que nasceu e a raridade; bichos raros com cor própria ================= */
 var RARTINT=[null,[176,112,64],[90,110,170],[150,90,210],[240,190,50]];
 function rarIm(im,ra,bb){var key='_rar'+ra+(bb?'b':'');if(im[key])return im[key];var c=document.createElement('canvas');c.width=im.width;c.height=im.height;var x=c.getContext('2d');x.drawImage(im,0,0);
- try{var d=x.getImageData(0,0,c.width,c.height),p=d.data,T=RARTINT[ra];for(var i=0;i<p.length;i+=4){if(p[i+3]<10)continue;var r=p[i],g=p[i+1],b=p[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(r*.3+g*.59+b*.11)/255;
-  if(l<.2||(bb?r>g+90:mx-mn>95))continue;var f=.38+.85*l,m=ra===4?.85:.7;p[i]=Math.min(255,Math.round(r*(1-m)+T[0]*f*m));p[i+1]=Math.min(255,Math.round(g*(1-m)+T[1]*f*m));p[i+2]=Math.min(255,Math.round(b*(1-m)+T[2]*f*m))}x.putImageData(d,0,0)}catch(e){}
+ try{var d=x.getImageData(0,0,c.width,c.height),p=d.data,T=RARTINT[ra],sl=0,nl=0;for(var j=0;j<p.length;j+=4)if(p[j+3]>10){sl+=(p[j]*.3+p[j+1]*.59+p[j+2]*.11)/255;nl++}var esc_=nl&&sl/nl<.42;for(var i=0;i<p.length;i+=4){if(p[i+3]<10)continue;var r=p[i],g=p[i+1],b=p[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(r*.3+g*.59+b*.11)/255;
+  if(l<.1||(r>200&&g<80&&b<80))continue;var f=esc_?Math.min(1.3,.38+l*1.1):Math.min(1.4,.12+l*1.3),m=ra===4?.9:.82;p[i]=Math.min(255,Math.round(r*(1-m)+T[0]*f*m));p[i+1]=Math.min(255,Math.round(g*(1-m)+T[1]*f*m));p[i+2]=Math.min(255,Math.round(b*(1-m)+T[2]*f*m))}x.putImageData(d,0,0)}catch(e){}
  try{im[key]=c}catch(e){}return c}
 var _aiRar=animIm;animIm=function(a){var im=_aiRar.apply(this,arguments);return im&&a&&a.ra>0?rarIm(im,a.ra):im};
 
