@@ -942,3 +942,9 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-moreg button{border-radius:0!important;background:none!important;border-style:solid!important;border-width:8px!important;border-image:url(/assets/img/fz/ui/fr_bar.png) 4 fill/8px round!important;font-family:VT323,monospace!important;font-size:18px;color:#3d1a05;min-height:70px;padding:2px!important;image-rendering:pixelated}
 #fzRoot .fz-moreg button:active{transform:translateY(2px)}
 #fzRoot .fz-more{z-index:40!important}
+#fzRoot .fz-nuvc{max-width:320px}
+#fzRoot .fz-nuvc p{margin:4px 0;font-family:VT323,monospace;font-size:21px;line-height:1.1}
+#fzRoot .fz-nuvc p b{font-weight:400;color:#a24e10}
+#fzRoot .fz-nuvc small{display:block;font-family:VT323,monospace;font-size:17px;line-height:1.1;color:#5e2c0b;margin:2px 0 6px}
+#fzRoot .fz-nuvb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#fzRoot .fz-nuvb .fz-btn{font-family:"Jersey 10",sans-serif!important;font-size:19px;font-weight:400}
