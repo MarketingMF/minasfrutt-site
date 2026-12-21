@@ -4313,7 +4313,7 @@ DLGIC.estacao=function(){var t=SP.i_trem;if(!t)return null;var c=document.create
 /* montado no cavalo: sentado na sela (pernas escondidas no lombo), não em pé em cima dele */
 function montRider(at,fs,moy){if(MONT!=='cavalo'){at(fs,F.x,F.y+7-moy,F.flip);return}var by=F.y+5,cut=by-7;X.save();X.beginPath();X.rect(F.x-40,by-80,80,cut-(by-80));X.clip();at(fs,F.x,by,F.flip);X.restore()}
 /* ================= TRANSPORTE: de qualquer lugar dá para ir a qualquer outro pelo trem ou pelo ônibus ================= */
-var TDEST={fazenda:['Fazenda',0,'🏠'],cidade:['Vila',10,'🏘'],floresta:['Floresta',10,'🌲'],praia:['Praia',15,'🏖️'],serra:['Serra',30,'🏔️']};
+var TDEST={fazenda:['Fazenda',0,'🏠'],cidade:['Vila',10,'🏚'],floresta:['Floresta',10,'🌲'],praia:['Praia',15,'🏖️'],serra:['Serra',30,'🏔️']};
 function transporte(v){var aqui=SCENE==='fora'?'fazenda':SCENE,L=v==='trem'?['fazenda','cidade','praia','serra']:['fazenda','cidade','floresta'],op=[];
  L.forEach(function(d){if(d===aqui)return;var D=TDEST[d],pr=d==='fazenda'?0:D[1];op.push([D[2]+' '+(v==='trem'?'Trem':'Ônibus')+' para '+(d==='cidade'?'a vila':d==='fazenda'?'a fazenda':d==='floresta'?'a floresta':d==='praia'?'a praia':'a serra')+(pr?' · '+pr+' moedas':' · grátis'),function(){viajarPara(v,d,pr)}])});
  op.push(['Ficar mais um pouco',null]);dlg('estacao',v==='trem'?'Estação de trem':'Ônibus Minas Frutt','Para onde vamos?',op)}

@@ -1064,7 +1064,7 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 /* o ícone pixelado não herda estilos de outros <i> do jogo */
 #fzRoot .pxi{display:inline-block!important;width:1.25em!important;height:1.25em!important;background-image:url(/assets/img/fz/ui/icones.png?v=4)!important;background-size:10em 15em!important;background-repeat:no-repeat!important;background-color:transparent!important;border-radius:0!important;box-shadow:none!important;border:0!important;transition:none!important;flex:none!important}
 /* ícones pixelados sempre em escala inteira (16, 32, 48 px), para cada pixel ficar do mesmo tamanho */
-#fzRoot .pxi{--w:1.25em;width:var(--w)!important;height:var(--w)!important;background-size:calc(var(--w)*8) calc(var(--w)*11)!important;background-position:calc(var(--w)*var(--c,0)*-1) calc(var(--w)*var(--r,0)*-1)!important}
+#fzRoot .pxi{--w:1.25em;width:var(--w)!important;height:var(--w)!important;background-size:calc(var(--w)*8) calc(var(--w)*12)!important;background-position:calc(var(--w)*var(--c,0)*-1) calc(var(--w)*var(--r,0)*-1)!important}
 @supports (width:round(nearest,10px,16px)){#fzRoot .pxi{--w:max(16px,round(nearest,1.25em,16px))}}
 #fzRoot .fz-moreg i{width:32px;height:32px}
 #fzRoot .fz-moreg i .pxi{--w:32px}
@@ -1099,3 +1099,4 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-rank li.eu{background:#e4f1b8;border-color:#5c7a36}
 #fzRoot .fz-rank li:nth-child(1) b{color:#d49a1c}
 #fzRoot:has(.fz-menu.ab) #fzGoB{visibility:hidden}
+#fzRoot .fz-dlbt i.pxi{opacity:1;font-size:18px;margin-right:4px;vertical-align:-.3em}
