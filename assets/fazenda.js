@@ -4677,9 +4677,9 @@ var _nlMina=nightLayer;nightLayer=function(t){_nlMina.apply(this,arguments);if(S
  var ex=(701-cam.x)*z,ey=(60-cam.y)*z;X.globalCompositeOperation='lighter';X.globalAlpha=.18*Math.max(0,Math.min(1,k))*(0.85+.15*Math.sin(t/200));var gr=30*z;X.drawImage(GLOWSP,ex-gr,ey-gr,gr*2,gr*2);X.globalCompositeOperation='source-over';X.globalAlpha=1};
 /* ================= CHOCAR / CRIA COM ANIMAÇÃO: mostra o filhote que nasceu e a raridade; bichos raros com cor própria ================= */
 var RARTINT=[null,[176,112,64],[90,110,170],[150,90,210],[240,190,50]];
-function rarIm(im,ra){var key='_rar'+ra;if(im[key])return im[key];var c=document.createElement('canvas');c.width=im.width;c.height=im.height;var x=c.getContext('2d');x.drawImage(im,0,0);
+function rarIm(im,ra,bb){var key='_rar'+ra+(bb?'b':'');if(im[key])return im[key];var c=document.createElement('canvas');c.width=im.width;c.height=im.height;var x=c.getContext('2d');x.drawImage(im,0,0);
  try{var d=x.getImageData(0,0,c.width,c.height),p=d.data,T=RARTINT[ra];for(var i=0;i<p.length;i+=4){if(p[i+3]<10)continue;var r=p[i],g=p[i+1],b=p[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(r*.3+g*.59+b*.11)/255;
-  if(l<.2||mx-mn>95)continue;var f=.38+.85*l,m=ra===4?.85:.7;p[i]=Math.min(255,Math.round(r*(1-m)+T[0]*f*m));p[i+1]=Math.min(255,Math.round(g*(1-m)+T[1]*f*m));p[i+2]=Math.min(255,Math.round(b*(1-m)+T[2]*f*m))}x.putImageData(d,0,0)}catch(e){}
+  if(l<.2||(bb?r>g+90:mx-mn>95))continue;var f=.38+.85*l,m=ra===4?.85:.7;p[i]=Math.min(255,Math.round(r*(1-m)+T[0]*f*m));p[i+1]=Math.min(255,Math.round(g*(1-m)+T[1]*f*m));p[i+2]=Math.min(255,Math.round(b*(1-m)+T[2]*f*m))}x.putImageData(d,0,0)}catch(e){}
  try{im[key]=c}catch(e){}return c}
 var _aiRar=animIm;animIm=function(a){var im=_aiRar.apply(this,arguments);return im&&a&&a.ra>0?rarIm(im,a.ra):im};
 
@@ -4692,7 +4692,7 @@ anCruzar=function(k){var msg=anPodeCruzar(k);if(msg){toast(msg,3200);return}
  f.ra=ra;save();renderPanel();chocaAnim(k,f,ra>base)};
 function chocaAnim(k,f,up){var ave=k==='galinha'||k==='pato',o=$('fzChoca');if(!o){o=document.createElement('div');o.id='fzChoca';o.className='fz-choca';root.appendChild(o)}
  o.innerHTML='<div class="fz-chocac"><canvas width="96" height="96"></canvas><div class="fz-chocat"><b>'+(ave?'Chocando o ovo…':'Vem aí um filhote…')+'</b></div><button class="fz-btn" style="visibility:hidden">Que lindo!</button></div>';o.classList.add('on');
- var cv2=o.querySelector('canvas'),x=cv2.getContext('2d'),t0=performance.now(),ovo=aget(ITEMS[ANIMALS[k].out].ic),bt=o.querySelector('button'),txt=o.querySelector('.fz-chocat'),fim=false,cor=RARC[f.ra||0],fa=Object.assign({},f),pr=[];delete fa.bb;var sp=animIm(fa,0,false);
+ var cv2=o.querySelector('canvas'),x=cv2.getContext('2d'),t0=performance.now(),ovo=aget(ITEMS[ANIMALS[k].out].ic),bt=o.querySelector('button'),txt=o.querySelector('.fz-chocat'),fim=false,cor=RARC[f.ra||0],fa=Object.assign({},f),pr=[];fa.bb=now()-anCresce(k)*.1;var sp=animIm(fa,0,false);if(!sp){delete fa.bb;sp=animIm(fa,0,false)}
  bt.onclick=function(){fim=true;o.classList.remove('on')};x.imageSmoothingEnabled=false;try{SFX.plant()}catch(e){}
  function heart(cx,cy,s){var H=[".##.##.","#######","#######",".#####.","..###..","...#..."];x.fillStyle='#e84a6a';H.forEach(function(r,j){for(var i=0;i<7;i++)if(r[i]==='#')x.fillRect(Math.round(cx+(i-3.5)*s),Math.round(cy+(j-3)*s),Math.ceil(s),Math.ceil(s))})}
  function frame(){if(fim)return;var t=(performance.now()-t0)/1000;x.clearRect(0,0,96,96);
@@ -4748,6 +4748,8 @@ function anRacao(a){var D=ANIMALS[a.k],pr=D.feed*2;if(S.coins<pr)return false;S.
 function anCresce(k){return ANIMALS[k].t*20*1000}
 function anBabyLeft(a){return Math.max(0,a.bb+anCresce(a.k)-now())}
 var _aiB=animIm;animIm=function(a,fr,mv){if(a.bb){var sm=a.k==='galinha'||a.k==='pato';if(sm&&now()-a.bb<anCresce(a.k)*.08)return xa('bb_ovo'+Math.min(3,Math.floor((now()-a.bb)/(anCresce(a.k)*.02))));return xa('bb_'+a.k+'_'+(mv?'w':'i')+(fr%4))}return _aiB(a,fr,mv)};
+/* filhotes raros também com a cor da raridade (o ovo continua branco) */
+var _aiRarB=animIm;animIm=function(a,fr,mv){var im=_aiRarB.apply(this,arguments);if(im&&a&&a.bb&&a.ra>0&&!(now()-a.bb<anCresce(a.k)*.08&&(a.k==='galinha'||a.k==='pato')))return rarIm(im,a.ra,1);return im};
 var _asB=animStatus;animStatus=function(a){if(a.bb)return['filhote','Filhote · vira adulto em '+fmt(anBabyLeft(a)/1000)];var s=_asB(a);if(s[0]==='fome')s[1]='Com fome · come '+anNomes(a.k);return s};
 var _atB=animalTap;animalTap=function(a){var D=ANIMALS[a.k];
  if(a.bb){toast((a.n||'Filhote de '+D.n.toLowerCase())+': vira adulto em '+fmt(anBabyLeft(a)/1000)+'.');for(var i=0;i<3;i++)parts.push({x:a.x,y:a.y-12,vx:(Math.random()-.5)*30,vy:-30-Math.random()*20,c:'#f7a8c8',a:.8});return}
