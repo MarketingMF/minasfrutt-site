@@ -985,3 +985,7 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 .fz-root .fz-tools.apertada .fz-tool span{font-size:8px;letter-spacing:-.2px}
 .fz-root .fz-tools.apertada2 .fz-tool{width:35px}
 #fzRoot .fz-visit>span:not(.fz-vplaca){white-space:nowrap;font-family:"Jersey 10",sans-serif;font-size:17px}
+/* selo de casado/namorando: o fundo cobre todo o texto */
+#fzRoot .fz-pfh .fz-bio{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 5px;max-width:100%;width:fit-content;box-sizing:border-box;white-space:nowrap;line-height:1.15;padding:3px 9px;border-radius:0;border:0;border-style:solid;border-width:6px;border-image:url(/assets/img/fz/ui/fr_bar.png) 4 fill/6px round;image-rendering:pixelated;background:none;color:#7a2e3a;font-family:"Pixelify Sans",sans-serif;font-size:13px}
+#fzRoot .fz-pfh .fz-bio b{color:#a0283c;white-space:nowrap}
+#fzRoot .fz-bio{max-width:100%;box-sizing:border-box}
