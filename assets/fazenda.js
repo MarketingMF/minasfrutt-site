@@ -455,8 +455,8 @@ function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(
  var cl0=cam.x-40,cl1=cam.x+VW/cam.z+40,ct0=cam.y-24,ct1=cam.y+VH/cam.z+72;function inV(x0,y0,x1,y1){return x1>=cl0&&x0<=cl1&&y1>=ct0&&y0<=ct1}
  if(AOK){for(var si_=0;si_<STATIC.length;si_++){var o_=STATIC[si_];if(o_._sp===undefined)o_._sp=(SMALLPL[o_.n]||(!o_.c&&o_.w<=18&&o_.h<=24&&o_.n!=='house'))?Math.floor((o_.x+o_.w/2)/TS)+','+Math.floor((o_.y+o_.h-1)/TS):'';if(o_._sp&&OCC[o_._sp])continue;if(o_.n==='house'||inV(o_.x,o_.y,o_.x+o_.w,o_.y+o_.h))objs.push(o_._e||(o_._e={b:o_.y+o_.h-(o_.f?6:0),st:o_}))}for(si_=0;si_<PENOBJ.length;si_++){o_=PENOBJ[si_];if(inV(o_.x,o_.y,o_.x+(o_.w||32),o_.y+(o_.h||32))){var e_=o_._e;if(!e_||e_.st!==o_)e_=o_._e={st:o_};e_.b=o_.y+o_.h-(o_.f?6:0);objs.push(e_)}}for(si_=0;si_<NAT.length;si_++){var n_=NAT[si_],nx_=n_[2]*TS,ny_=n_[3]*TS;if(inV(nx_-24,ny_-48,nx_+40,ny_+16)&&!natCut(n_)&&(n_[0]!=='g'||!gramaBloq(n_)))objs.push(n_._e||(n_._e={b:(n_[3]+1)*TS-(n_[0]==='t'?1:3),nat:n_}))}}
  for(k in S.crops){var ce_=CRE[k];if(!ce_){var p=kxy(k);ce_=CRE[k]={b:p[1]*TS+14,cr:null,tx:p[0],ty:p[1]}}var cx=ce_.tx,cy=ce_.ty;if(inField(cx,cy)&&inV(cx*TS,cy*TS-32,cx*TS+16,cy*TS+16)){ce_.cr=S.crops[k];objs.push(ce_)}}
- S.trees.forEach(function(tr){var sl=TREE_SLOTS[tr.s];objs.push({b:sl[1]*TS+16,tr:tr,wx:sl[0]*TS+8,wy:sl[1]*TS+16})});
- S.mach.forEach(function(m){var sl=MACH_SLOTS[m.s];objs.push({b:sl[1]*TS+16,m:m,wx:sl[0]*TS+8,wy:sl[1]*TS+16})});
+ S.trees.forEach(function(tr){var sl=TREE_SLOTS[tr.s];if(!sl)return;objs.push({b:sl[1]*TS+16,tr:tr,wx:sl[0]*TS+8,wy:sl[1]*TS+16})});
+ S.mach.forEach(function(m){var sl=MACH_SLOTS[m.s];if(!sl)return;objs.push({b:sl[1]*TS+16,m:m,wx:sl[0]*TS+8,wy:sl[1]*TS+16})});
  var night_=isNight();(S.place||[]).forEach(function(p,i){var fo=foot(p);if(!(MODE&&SEL===i)&&!inV(p.x*TS-40,p.y*TS-72,(p.x+fo.w)*TS+40,(p.y+1)*TS+16))return;objs.push({b:fo.flat?-1e5+p.y:(p.y+1)*TS-1,pl:p,pi:i,wx:(p.x+fo.w/2)*TS,wy:(p.y+1)*TS})});(S.pets||[]).forEach(function(p){objs.push({b:p.y+6,pet:p})});if(!VISIT){PEST.forEach(function(p){objs.push({b:p.y+6,pest:p})});for(var nk_ in NPCV)if(NPCV[nk_].on)objs.push({b:NPCV[nk_].y+6,npc:NPCV[nk_]});for(var sk_ in (S.spr||{})){var sp_k=sk_.split(',');objs.push({b:(+sp_k[1])*TS+13,spr:sk_})}}if(VISIT)objs.push({b:FZ_MAP.home[1]*TS+14,owner:1});if(MODE==='place'&&GHOST)objs.push({b:1e9,ghost:1});
  S.animals.forEach(function(a){objs.push({b:a.y,an:a})});
  AMB.rabs.forEach(function(r){objs.push({b:r.y,rb:r})});
@@ -1201,7 +1201,7 @@ var ARCGAMES={
   G.draw=function(x){x.fillStyle='#5a3a1e';x.fillRect(0,0,ARCW,ARCH);x.fillStyle='#7a4f2a';x.fillRect(0,30,N*cs,N*cs);x.imageSmoothingEnabled=false;var im=fruitIc(G.fi);if(im)x.drawImage(im,G.f[0]*cs,30+G.f[1]*cs,cs,cs);G.s.forEach(function(p,i){x.fillStyle=i?'#f0a0b0':'#e07a90';x.fillRect(p[0]*cs+1,30+p[1]*cs+1,cs-2,cs-2)});x.fillStyle='#fff';x.fillRect(G.s[0][0]*cs+4,30+G.s[0][1]*cs+4,2,2)};return G}};
 
 /* ================= VISITAR FAZENDAS ================= */
-var PUBK=['era','lv','size','crops','till','animals','trees','mach','place','pets','av','skin','v','pens','cut','house','casa'];
+var PUBK=['era','lv','size','crops','till','animals','trees','mach','place','pets','av','skin','v','pens','cut','house','casa','housePos','roof','tsl','spr','cx','cxN','cercaH','siloLv','cocho','vagSig','mont'];
 function pubSave(st){var o={};PUBK.forEach(function(k){if(st[k]!==undefined)o[k]=JSON.parse(JSON.stringify(st[k]))});o.inv={};o.seeds={};o.orders=[];o.deco=[];return o}
 function neighbors(cb){if(!API||(AUTH&&AUTH.local)){var L=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('fz-save-')===0&&k!=='fz-save-'+(AUTH&&AUTH.u)){var s=JSON.parse(localStorage.getItem(k));L.push({u:k.slice(8),lv:s.lv||1})}}}catch(e){}cb({ok:true,lista:L});return}
  api({act:'vizinhos',usuario:AUTH.u,token:AUTH.tok}).then(cb).catch(function(){cb({ok:false,erro:'Sem conexão.'})})}
@@ -2532,6 +2532,8 @@ var _daArv=decoAct;decoAct=function(d){if(GHOST&&GHOST.k==='__arv'){
   if(d==='flip'||d==='rot')return}
  return _daArv(d)};
 var _btArv=boot;boot=function(){var r=_btArv.apply(this,arguments);try{arvSlots()}catch(e){}return r};
+/* visitas: as árvores plantadas fora dos lugares fixos usam as posições do dono da fazenda visitada */
+var _roArv=rebuildOcc;rebuildOcc=function(){try{arvSlots()}catch(e){}return _roArv.apply(this,arguments)};
 
 /* ---------- espada: aparece no Armazém e na mina, com o golpe do pack ---------- */
 var ESPN=['Espada de madeira','Espada de cobre','Espada de ferro','Espada de ouro','Espada de platina'],ESPI={},ESPF={};
