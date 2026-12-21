@@ -2843,7 +2843,7 @@ function sndApito(){[0,420].forEach(function(dl,j){setTimeout(function(){[523,65
 function sndBuzina(){[0,330].forEach(function(dl){setTimeout(function(){beep(392,.22,'square',.035);beep(494,.22,'square',.03)},dl)})}
 estacao=function(){dlg('estacao','Ponto de ônibus da fazenda','O ônibus da Viação Minas Frutt leva até a vila e até a floresta. O trem para a praia agora sai da estação da vila.',[['🚌 Ônibus para a vila · 10 moedas',function(){viagem('onibus','cidade',10)}],['🌲 Ônibus para a floresta · 20 moedas',function(){viagem('onibus','floresta',20)}],['Ficar na fazenda',null]])};
 function tremDlg(){dlg('estacao','Estação de trem da vila','O trem sai daqui para a praia. A volta é por conta da casa!',[['🚂 Trem para a praia · 15 moedas',function(){viagem('trem','praia',15)}],['Ficar na vila',null]])}
-var VDEST={cidade:'Próxima parada: a vila',floresta:'Rumo à floresta',praia:'Partiu praia!'};
+var VDEST={cidade:'Próxima parada: a vila',floresta:'Rumo à floresta',praia:'Partiu praia!',serra:'Subindo a serra'};
 viagem=function(v,dest,preco){if(VIAG)return;if(S.coins<preco&&v==='onibus'&&dest==='cidade'){preco=0;toast('O Elder deixou você ir de graça desta vez. Ninguém fica sem sementes!',3500)}if(S.coins<preco){toast('Faltam moedas para a passagem.');return}S.coins-=preco;hud();closePanel();popClose();VIAG={v:v,t:0,dest:dest,fx:[],dur:10};if(v==='trem')sndApito();else sndBuzina()};
 function vMont(off,base,amp,seed,step){var p=[];for(var x=-step;x<=VW+step;x+=step){var wx=x+off,y=base-amp*(.55+.25*Math.sin(wx/97+seed)+.15*Math.sin(wx/41+seed*2.3)+.08*Math.sin(wx/17+seed*5))-Math.max(0,Math.sin(wx/230+seed))*amp*.5;p.push([x,y])}return p}
 function vFill(p,col,bot){X.fillStyle=col;X.beginPath();X.moveTo(p[0][0],bot);p.forEach(function(q){X.lineTo(q[0],q[1])});X.lineTo(p[p.length-1][0],bot);X.closePath();X.fill()}
@@ -2974,6 +2974,50 @@ viagemDraw=function(dt){if(!VIAG){return _vdTrilho(dt)}var f=vFundo(VIAG.dest),b
  VIAG.fx=VIAG.fx.filter(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*9;p.a-=dt*.45;X.fillStyle='rgba(240,240,244,'+Math.max(0,p.a)+')';X.beginPath();X.arc(p.x,p.y,p.r,0,7);X.fill();return p.a>0});
  X.fillStyle='rgba(0,0,0,.35)';X.fillRect(0,VH*.06,VW,30);X.fillStyle='#fff';X.font='bold 15px Montserrat,sans-serif';X.textAlign='center';X.fillText(VIAG.volta?'De volta para casa':(VDEST[VIAG.dest]||'Viajando…'),VW/2,VH*.06+20);
  if(T>1.5){X.font='600 11px Montserrat,sans-serif';X.fillStyle='rgba(255,255,255,.85)';X.fillText('toque para pular',VW/2,VH-14)}
+ var fa=T<.5?1-T/.5:T>D-.5?(T-(D-.5))/.5:0;if(fa>0){X.fillStyle='rgba(10,14,10,'+fa+')';X.fillRect(0,0,VW,VH)}
+ if(T>=D){var d=VIAG.dest,vo=VIAG.volta;VIAG=null;root.classList.remove('fz-viag');if(vo)_xxVolta(true);else xEnter(d)}};
+
+/* ================= VIAGEM EM PIXEL ART: cenário em camadas que passa pela janela ================= */
+var VPX={},VPXTOP={campo:120,floresta:125,montanha:124,praia:93,vila:122,serra:99};
+function vpx(n){var im=VPX[n];if(!im){im=VPX[n]=new Image();im.src=asrc('/assets/img/fz/viagem/px/'+n+'.png?v=1')}return im.complete&&im.naturalWidth?im:null}
+vImg=function(){return null};
+function vCena(dest,volta){if(volta){var s=SCENE;return s==='cidade'?'vila':s==='floresta'?'floresta':s==='praia'?'praia':s==='serra'?'serra':'vila'}return dest==='praia'?'montanha':dest==='floresta'?'floresta':dest==='cidade'?'vila':dest==='serra'?'serra':'campo'}
+vPreload=function(dest){vpx(vCena(dest,dest==='fazenda'));if(dest==='praia')vpx('praia');if(dest==='fazenda')vpx('campo')};
+setTimeout(function(){try{vpx('vila');vpx('campo')}catch(e){}},8000);
+var VCEU={manha:['#5aa8f0','#bfe6ff'],tarde:['#e06a44','#fff2a0'],noite:['#121a36','#3e5aa0']};
+function vChao(im){if(im._ch)return im._ch;try{var c=document.createElement('canvas');c.width=1;c.height=1;var x=c.getContext('2d');x.drawImage(im,480,143,1,1,0,0,1,1);var d=x.getImageData(0,0,1,1).data;im._ch='rgb('+d[0]+','+d[1]+','+d[2]+')'}catch(e){im._ch='#4a9a36'}return im._ch}
+function vCamada(im,i,s,off,k,y0,dy){var W=320*s,x=-Math.round((((off*k)%W)+W)%W/s)*s-W*(k<0?0:0);for(var xx=x;xx<VW;xx+=W)X.drawImage(im,i*320,0,320,144,xx,y0+(dy||0),W,144*s)}
+viagemDraw=function(dt){root.classList.toggle('fz-viag',!!VIAG);if(!VIAG)return;
+ VIAG.t+=dt;var T=VIAG.t,D=VIAG.dur,tr=VIAG.v==='trem',per=vPer(),noite=per==='noite',dir=VIAG.volta?-1:1;X.setTransform(DPR,0,0,DPR,0,0);X.imageSmoothingEnabled=false;
+ var c1=vCena(VIAG.dest,VIAG.volta),c2=VIAG.volta?'campo':VIAG.dest==='praia'?'praia':null,mx=c2&&T>D-3.2?Math.min(1,(T-(D-3.2))/1.2):0;
+ var s=Math.max(2,Math.round(VH/220)),sp=tr?240:190,off=T*sp*dir,gy=Math.round(VH*.76),nk=noite?.6:1,y0=gy+(tr?40:58)-144*s,yf=VH-144*s;
+ /* céu */
+ var cc=VCEU[per],g=X.createLinearGradient(0,0,0,VH*.7);g.addColorStop(0,cc[0]);g.addColorStop(1,cc[1]);X.fillStyle=g;X.fillRect(0,0,VW,VH);
+ if(noite){X.fillStyle='#fff6d6';for(var e=0;e<40;e++){var ex=(e*131)%VW,ey=(e*67)%(VH*.4);X.fillRect(ex,ey,(e%7)?1:2,(e%7)?1:2)}X.fillStyle='#fff2a0';X.fillRect(VW*.78|0,VH*.12|0,12,12);X.fillStyle=cc[0];X.fillRect((VW*.78|0)+4,(VH*.12|0)-2,10,10)}
+ else{X.fillStyle='rgba(255,255,255,.9)';for(var n=0;n<4;n++){var nx=((n*260-off*.05)%(VW+200)+VW+200)%(VW+200)-100,ny=VH*.08+n*23%70;X.fillRect(nx|0,ny|0,56,8);X.fillRect((nx|0)+12,(ny|0)-8,28,8);X.fillRect((nx|0)+8,(ny|0)+8,40,4)}}
+ function cena(nm,a,camadas){var im=vpx(nm);if(!im)return;X.globalAlpha=a;camadas.forEach(function(L){if(L===2){var top=yf+VPXTOP[nm]*s,quer=(tr?gy+30:gy+50);vCamada(im,2,s,off,1.7,yf,Math.max(0,quer-top))}else{vCamada(im,L,s,off,[.12,.38][L],y0);if(L===1){X.fillStyle=vChao(im);X.fillRect(0,y0+144*s-1,VW,VH)}}});X.globalAlpha=1}
+ cena(c1,1,[0,1]);if(mx>0)cena(c2,mx,[0,1]);
+ /* tom do fim de tarde e da noite sobre a paisagem */
+ if(per==='tarde'){X.fillStyle='rgba(224,106,68,.16)';X.fillRect(0,0,VW,VH)}else if(noite){X.fillStyle='rgba(18,26,54,.45)';X.fillRect(0,0,VW,VH)}
+ var vim=xa(tr?'trem':'onibus'),apoio;
+ if(tr){X.fillStyle=rgb([150,130,110],.8*nk);X.fillRect(0,gy+2,VW,38);
+  for(var bx=-((off%6)+6)%6;bx<VW;bx+=6){X.fillStyle=rgb([120,108,96],nk);X.fillRect(bx,gy+6+((bx*7)&3),2,1);X.fillStyle=rgb([176,160,140],nk);X.fillRect(bx+3,gy+30+((bx*5)&3),2,1)}
+  for(var sx=-(((off%16)+16)%16);sx<VW+16;sx+=16){X.fillStyle=rgb([92,60,36],nk);X.fillRect(sx,gy+10,10,16);X.fillStyle=rgb([120,82,50],nk);X.fillRect(sx,gy+10,10,2)}
+  X.fillStyle=rgb([90,96,108],nk);X.fillRect(0,gy+12,VW,3);X.fillRect(0,gy+22,VW,4);X.fillStyle=rgb([214,220,230],nk);X.fillRect(0,gy+12,VW,1);X.fillRect(0,gy+22,VW,1);apoio=gy+22}
+ else{X.fillStyle=rgb([150,130,100],.85*nk);X.fillRect(0,gy-2,VW,4);X.fillStyle=rgb([70,70,78],nk);X.fillRect(0,gy+2,VW,52);
+  X.fillStyle=rgb([92,92,100],nk);for(var ax=-(((off%9)+9)%9);ax<VW;ax+=9){X.fillRect(ax,gy+8+((ax*3)&7),1,1);X.fillRect(ax+4,gy+38+((ax*5)&7),1,1)}
+  X.fillStyle=rgb([240,230,200],nk);X.fillRect(0,gy+4,VW,2);X.fillRect(0,gy+50,VW,2);X.fillStyle=rgb([246,214,90],nk);for(var dx=-(((off%46)+46)%46);dx<VW;dx+=46)X.fillRect(dx,gy+26,24,3);
+  X.fillStyle=rgb([150,130,100],.85*nk);X.fillRect(0,gy+54,VW,4);apoio=gy+44}
+ if(vim){var sc=tr?Math.min(1.4,VW*.9/vim.width):Math.min(2.2,VW*.62/vim.width),w=vim.width*sc,hb=vBase(vim)*sc,h=vim.height*sc,ent=Math.min(1,T/1.4),sai=T>D-1.4?(T-(D-1.4))/1.4:0,x=(VW-w)/2+dir*(sai*VW-(1-ent)*VW),bob=tr?(Math.sin(T*14)>.92?-1:0):Math.round(Math.sin(T*9)*1),yb=apoio-hb+bob;
+  X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(x+w/2,apoio+1,w*.48,4,0,0,7);X.fill();
+  X.save();X.translate(x+w/2,yb);if(dir<0)X.scale(-1,1);X.drawImage(vim,-w/2,0,w,h);X.restore();
+  if(noite){var jn=vJanelas(vim);if(jn){X.save();X.translate(x+w/2,yb);if(dir<0)X.scale(-1,1);X.drawImage(jn,-w/2,0,w,h);var fx_=w/2-2,g_=X.createLinearGradient(fx_,0,fx_+w*.45,0);g_.addColorStop(0,'rgba(255,236,170,.45)');g_.addColorStop(1,'rgba(255,236,170,0)');X.fillStyle=g_;X.beginPath();X.moveTo(fx_,h*.72);X.lineTo(fx_+w*.45,h*.55);X.lineTo(fx_+w*.45,h*.98);X.closePath();X.fill();X.restore()}}
+  if(tr){var chx=dir>0?x+w-26*sc:x+26*sc,chy=yb+8*sc;if(Math.random()<.6)VIAG.fx.push({x:chx,y:chy,r:3,a:.9,vx:dir*(-40-sp*.25),vy:-18-Math.random()*12})}else if(Math.random()<.3)VIAG.fx.push({x:dir>0?x+6:x+w-6,y:apoio-6,r:2,a:.5,vx:-dir*60,vy:-4})}
+ VIAG.fx=VIAG.fx.filter(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*9;p.a-=dt*.45;var r=Math.max(2,Math.round(p.r/2)*2);X.fillStyle='rgba(240,240,244,'+Math.max(0,p.a)+')';X.fillRect(Math.round(p.x-r/2),Math.round(p.y-r/2),r,r);return p.a>0});
+ /* primeiro plano passando rápido na frente */
+ cena(c1,1,[2]);if(mx>0)cena(c2,mx,[2]);if(noite){X.fillStyle='rgba(18,26,54,.4)';X.fillRect(0,apoio+6,VW,VH)}
+ X.fillStyle='rgba(46,26,16,.55)';X.fillRect(0,VH*.06|0,VW,32);X.fillStyle='#fff';X.font='16px FzPixel,monospace';X.textAlign='center';X.fillText(VIAG.volta?'De volta para casa':(VDEST[VIAG.dest]||'Viajando…'),VW/2,(VH*.06|0)+22);
+ if(T>1.5){X.font='12px FzPixel,monospace';X.fillStyle='rgba(46,26,16,.6)';X.fillRect(VW/2-70|0,VH-30,140,22);X.fillStyle='#fff';X.fillText('toque para pular',VW/2,VH-14)}
  var fa=T<.5?1-T/.5:T>D-.5?(T-(D-.5))/.5:0;if(fa>0){X.fillStyle='rgba(10,14,10,'+fa+')';X.fillRect(0,0,VW,VH)}
  if(T>=D){var d=VIAG.dest,vo=VIAG.volta;VIAG=null;root.classList.remove('fz-viag');if(vo)_xxVolta(true);else xEnter(d)}};
 
