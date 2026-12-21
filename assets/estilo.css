@@ -948,3 +948,35 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-nuvc small{display:block;font-family:VT323,monospace;font-size:17px;line-height:1.1;color:#5e2c0b;margin:2px 0 6px}
 #fzRoot .fz-nuvb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 #fzRoot .fz-nuvb .fz-btn{font-family:"Jersey 10",sans-serif!important;font-size:19px;font-weight:400}
+/* câmera e mural de fotos */
+#fzRoot .fz-cambt{position:absolute;right:10px;bottom:212px;z-index:24;width:54px;height:54px;padding:0;display:flex;align-items:center;justify-content:center;background:none;border-style:solid;border-width:8px;border-image:url(/assets/img/fz/ui/fr_menu.png) 8 fill/8px round;box-shadow:0 3px 0 rgba(61,26,5,.35);image-rendering:pixelated;font-size:24px;cursor:pointer}
+#fzRoot .fz-cambt img{width:36px;height:36px;image-rendering:pixelated}
+#fzRoot .fz-cambt:active{transform:translateY(2px)}
+#fzRoot.fz-ovon .fz-cambt,#fzRoot:has(.fz-ov.on) .fz-cambt,#fzRoot.fz-mundo .fz-cambt{display:none!important}
+.fz-camflash{position:absolute;inset:0;z-index:200;background:#fff;pointer-events:none;animation:fzFlash .45s ease-out forwards}
+@keyframes fzFlash{from{opacity:.95}to{opacity:0}}
+#fzRoot .fz-camc{max-width:330px;width:92%}
+#fzRoot .fz-camc>b{font-family:"Jersey 10",sans-serif;font-weight:400;font-size:24px}
+#fzRoot .fz-camimg{width:100%;max-width:240px;aspect-ratio:3/4;object-fit:cover;image-rendering:pixelated;border-style:solid;border-width:6px;border-image:url(/assets/img/fz/ui/fr_ins.png) 4 fill/6px round;margin:4px auto 6px;display:block}
+#fzRoot .fz-camc input{width:100%;box-sizing:border-box;font-family:VT323,monospace;font-size:19px;padding:4px 8px;border:2px solid #8a5a2b;background:#fff6dd;color:#3d1a05;margin-bottom:6px}
+#fzRoot .fz-camc small{display:block;font-family:VT323,monospace;font-size:17px;color:#5e2c0b;margin-top:6px;line-height:1.1}
+#fzRoot .fz-murv{display:flex;gap:10px;align-items:center;border-style:solid;border-width:8px;border-image:url(/assets/img/fz/ui/fr_bar.png) 4 fill/8px round;image-rendering:pixelated;margin:6px 0 8px;position:relative;color:#3d1a05}
+#fzRoot .fz-murv img{width:66px;height:88px;object-fit:cover;image-rendering:pixelated;border:2px solid #e7c46a;cursor:pointer}
+#fzRoot .fz-murv b{font-family:"Jersey 10",sans-serif;font-weight:400;font-size:21px;display:block}
+#fzRoot .fz-murv small{display:block;font-family:VT323,monospace;font-size:17px;line-height:1.05}
+#fzRoot .fz-murcoroa{position:absolute;left:-6px;top:-12px;font-size:22px}
+#fzRoot .fz-murg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+#fzRoot .fz-murc{display:flex;flex-direction:column;align-items:stretch;gap:2px;border-style:solid;border-width:8px;border-image:url(/assets/img/fz/ui/fr_bar.png) 4 fill/8px round;image-rendering:pixelated;color:#3d1a05}
+#fzRoot .fz-murc>img{width:100%;aspect-ratio:3/4;object-fit:cover;image-rendering:pixelated;cursor:pointer;border:2px solid #8a5a2b}
+#fzRoot .fz-murl{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+#fzRoot .fz-murl b{font-family:"Jersey 10",sans-serif;font-weight:400;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fzRoot .fz-murl em{font-style:normal;font-family:VT323,monospace;font-size:15px;color:#7a3a10}
+#fzRoot .fz-murc small{font-family:VT323,monospace;font-size:16px;line-height:1;color:#5e2c0b;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#fzRoot .fz-murb{display:flex;justify-content:space-between;align-items:center;margin-top:2px}
+#fzRoot .fz-murlike{display:flex;align-items:center;gap:4px;background:#fff1f3;border:2px solid #d99aa8;padding:1px 8px;font-family:"Jersey 10",sans-serif;font-size:18px;color:#7a2e3a;cursor:pointer}
+#fzRoot .fz-murlike img{width:18px;height:18px;image-rendering:pixelated;filter:grayscale(.85) brightness(1.1)}
+#fzRoot .fz-murlike.on{background:#ffd6de;border-color:#e4405a}
+#fzRoot .fz-murlike.on img{filter:none}
+#fzRoot .fz-murlike:disabled{opacity:.75;cursor:default}
+#fzRoot .fz-murdel{background:none;border:0;font-size:18px;cursor:pointer}
+#fzRoot #fzMurV{z-index:120}
