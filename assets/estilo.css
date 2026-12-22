@@ -1223,3 +1223,17 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-xbar.mar .fz-btn{white-space:nowrap}.fz-xbar.mar b{font-weight:400}
 /* contador de moedas do painel: o título quebra a linha, o número nunca é cortado */
 #fzRoot .fz-ph b{min-width:0}#fzRoot .fz-ph .fz-pc,#fzRoot .fz-ph .fz-x{flex:none}#fzPTitle small{display:block;font-family:FzPixel,monospace;font-size:16px;margin-top:4px}#fzRoot .fz-dlgn.longo{padding:3px 2px!important}
+/* ao vivo: lista de online, placa da visita e aviso de quem está vendo */
+#fzRoot .fz-vvb{display:inline-block;width:8px;height:8px;background:#e8343a;box-shadow:0 0 0 2px #4a1a0a;margin:0 6px 1px 3px;flex:none;animation:fzVvPisca 1.6s steps(1) infinite}
+@keyframes fzVvPisca{0%,60%{background:#e8343a}61%,100%{background:#8e1c1c}}
+@media(prefers-reduced-motion:reduce){#fzRoot .fz-vvb{animation:none}}
+#fzRoot .fz-vvon h4{font:16px/1.2 FzPixel,monospace;color:#4a2e14;margin:10px 0 6px;text-align:center}
+#fzRoot .fz-vvon li .fz-vvb{background:#4fae3a;animation:none;margin:0 2px 0 4px}
+#fzRoot .fz-vvon li>span{overflow:hidden}#fzRoot .fz-vvon li b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fzRoot .fz-list li>.fz-vvx{flex:none}#fzRoot .fz-vvx:empty{display:none}
+#fzRoot .fz-vvs{font-size:16px!important;line-height:1.2;color:#7a1f10!important}
+#fzRoot .fz-visit>#fzVvSeg{flex:1 1 0;min-width:0}
+#fzRoot .fz-vvp{position:absolute;right:8px;top:180px;z-index:3;border-style:solid;border-width:6px;border-image:url(/assets/img/fz/ui/fr_btnt.png) 4 fill/6px round;background:none;color:#3d1a05;font:16px/1 FzPixel,monospace;padding:4px 6px;min-height:32px;image-rendering:pixelated;cursor:pointer}
+.fz-visiting .fz-vvp{display:none!important}
+/* nome comprido não empurra o botão para fora */
+#fzRoot .fz-vvon .fz-list,#fzRoot #fzVL{grid-template-columns:minmax(0,1fr)}#fzRoot #fzVL b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

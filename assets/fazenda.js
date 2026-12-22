@@ -457,7 +457,7 @@ function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(
  for(k in S.crops){var ce_=CRE[k];if(!ce_){var p=kxy(k);ce_=CRE[k]={b:p[1]*TS+14,cr:null,tx:p[0],ty:p[1]}}var cx=ce_.tx,cy=ce_.ty;if(inField(cx,cy)&&inV(cx*TS,cy*TS-32,cx*TS+16,cy*TS+16)){ce_.cr=S.crops[k];objs.push(ce_)}}
  S.trees.forEach(function(tr){var sl=TREE_SLOTS[tr.s];if(!sl)return;objs.push({b:sl[1]*TS+16,tr:tr,wx:sl[0]*TS+8,wy:sl[1]*TS+16})});
  S.mach.forEach(function(m){var sl=MACH_SLOTS[m.s];if(!sl)return;objs.push({b:sl[1]*TS+16,m:m,wx:sl[0]*TS+8,wy:sl[1]*TS+16})});
- var night_=isNight();(S.place||[]).forEach(function(p,i){var fo=foot(p);if(!(MODE&&SEL===i)&&!inV(p.x*TS-40,p.y*TS-72,(p.x+fo.w)*TS+40,(p.y+1)*TS+16))return;objs.push({b:fo.flat?-1e5+p.y:(p.y+1)*TS-1,pl:p,pi:i,wx:(p.x+fo.w/2)*TS,wy:(p.y+1)*TS})});(S.pets||[]).forEach(function(p){objs.push({b:p.y+6,pet:p})});if(!VISIT){PEST.forEach(function(p){objs.push({b:p.y+6,pest:p})});for(var nk_ in NPCV)if(NPCV[nk_].on)objs.push({b:NPCV[nk_].y+6,npc:NPCV[nk_]});}for(var sk_ in (S.spr||{})){var sp_k=sk_.split(',');objs.push({b:(+sp_k[1])*TS+13,spr:sk_})}if(VISIT)objs.push({b:FZ_MAP.home[1]*TS+14,owner:1});if(MODE==='place'&&GHOST)objs.push({b:1e9,ghost:1});
+ var night_=isNight();(S.place||[]).forEach(function(p,i){var fo=foot(p);if(!(MODE&&SEL===i)&&!inV(p.x*TS-40,p.y*TS-72,(p.x+fo.w)*TS+40,(p.y+1)*TS+16))return;objs.push({b:fo.flat?-1e5+p.y:(p.y+1)*TS-1,pl:p,pi:i,wx:(p.x+fo.w/2)*TS,wy:(p.y+1)*TS})});(S.pets||[]).forEach(function(p){objs.push({b:p.y+6,pet:p})});if(!VISIT){PEST.forEach(function(p){objs.push({b:p.y+6,pest:p})});for(var nk_ in NPCV)if(NPCV[nk_].on)objs.push({b:NPCV[nk_].y+6,npc:NPCV[nk_]});}for(var sk_ in (S.spr||{})){var sp_k=sk_.split(',');objs.push({b:(+sp_k[1])*TS+13,spr:sk_})}if(VISIT&&!vvLigado())objs.push({b:FZ_MAP.home[1]*TS+14,owner:1});if(MODE==='place'&&GHOST)objs.push({b:1e9,ghost:1});
  S.animals.forEach(function(a){objs.push({b:a.y,an:a})});
  AMB.rabs.forEach(function(r){objs.push({b:r.y,rb:r})});
  objs.push({b:F.y,farmer:1});vidaObjs(objs);
@@ -1342,8 +1342,8 @@ function inOk(c){return INCAT[c.g]||/^dc(10|11|22|15|16|17|25|26|27|28|72|73|74|
 function drawInside(dt){var t=now();X.setTransform(1,0,0,1,0,0);X.imageSmoothingEnabled=false;X.fillStyle='#140c08';X.fillRect(0,0,cv.width,cv.height);var z=cam.z*DPR;X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));
  if(IN.bg)X.drawImage(IN.bg,0,0);
  function at(im,wx,wy,flip){if(!im)return{x:wx,y:wy,w:0,h:0};var x0=Math.round(wx-im.width/2),y0=Math.round(wy-im.height);if(flip){X.save();X.translate(Math.round(wx),0);X.scale(-1,1);X.drawImage(im,-Math.round(im.width/2),y0);X.restore()}else X.drawImage(im,x0,y0);return{x:x0,y:y0,w:im.width,h:im.height}}
- var objs=[];PL().forEach(function(p,i){var fo=foot(p);objs.push({b:fo.flat?-1e5+p.y:(p.y+1)*TS-1,pl:p,pi:i,wx:(p.x+fo.w/2)*TS,wy:(p.y+1)*TS})});objs.push({b:F.y,farmer:1});IPETS.forEach(function(o){objs.push({b:o.y+6,ipet:o})});if(MODE==='place'&&GHOST)objs.push({b:1e9,ghost:1});objs.sort(function(a,b){return a.b-b.b});
- objs.forEach(function(o){if(o.ipet){o.ipet.heart=o.ipet.src.heart;petDraw(o.ipet,t,at);return}if(o.pl){var im=decoSprite(o.pl,t,true);if(im){var r=at(im,o.wx,o.wy,o.pl.fl);o.pl._r=r;if(MODE==='edit'&&SEL===o.pi){X.strokeStyle='#ffd23a';X.strokeRect(r.x-.5,r.y-.5,r.w+1,r.h+1)}if(o.pl.t)signText(o.pl.t,o.wx,r.y-2)}return}
+ var objs=[];PL().forEach(function(p,i){var fo=foot(p);objs.push({b:fo.flat?-1e5+p.y:(p.y+1)*TS-1,pl:p,pi:i,wx:(p.x+fo.w/2)*TS,wy:(p.y+1)*TS})});objs.push({b:F.y,farmer:1});vvObjs(objs);IPETS.forEach(function(o){objs.push({b:o.y+6,ipet:o})});if(MODE==='place'&&GHOST)objs.push({b:1e9,ghost:1});objs.sort(function(a,b){return a.b-b.b});
+ objs.forEach(function(o){if(o.vida){o.vida(t,at);return}if(o.ipet){o.ipet.heart=o.ipet.src.heart;petDraw(o.ipet,t,at);return}if(o.pl){var im=decoSprite(o.pl,t,true);if(im){var r=at(im,o.wx,o.wy,o.pl.fl);o.pl._r=r;if(MODE==='edit'&&SEL===o.pi){X.strokeStyle='#ffd23a';X.strokeRect(r.x-.5,r.y-.5,r.w+1,r.h+1)}if(o.pl.t)signText(o.pl.t,o.wx,r.y-2)}return}
   if(o.ghost){var gc=CATK[GHOST.k],gfo=foot({k:GHOST.k,r:GHOST.r}),gw=gfo.w,gh=gfo.h,ok=canPlace(GHOST.k,GHOST.x,GHOST.y,GHOST.mv?GHOST.mv.i:-1),gi=decoSprite({k:GHOST.k,r:GHOST.r,tk:GHOST.tk},t,false);X.fillStyle=ok?'rgba(120,230,120,.35)':'rgba(240,80,60,.4)';X.fillRect(GHOST.x*TS,(GHOST.y-gh+1)*TS,gw*TS,gh*TS);if(gi){X.globalAlpha=.75;at(gi,(GHOST.x+gw/2)*TS,(GHOST.y+1)*TS,GHOST.fl);X.globalAlpha=1}return}
   if(o.farmer){var dd=F.dir==='down'?'s':F.dir==='up'?'n':'e',fs=fzBase(dd,t,false);if(DORME&&DORME.pp&&A[SKP+'fsl_s0']){var bim_=decoSprite(DORME.pp,t,true),bw_=(CATK[DORME.pp.k].fw||1)*TS,bcx_=DORME.pp.x*TS+bw_/2,bbot_=(DORME.pp.y+1)*TS,btop_=bbot_-(bim_?bim_.height:32),sf_=A[SKP+'fsl_s'+(Math.floor(t/900)%2)];X.drawImage(sf_,Math.round(bcx_-16),Math.round(btop_-3));if((t/600|0)%2){X.fillStyle='#fff';X.font='bold 6px sans-serif';X.fillText('z',bcx_+6,btop_+2);X.fillText('Z',bcx_+10,btop_-4)}}else if(DORME&&A[SKP+'fi_s0']){X.save();X.translate(DORME.x+10,DORME.y-4);X.rotate(-Math.PI/2);X.drawImage(A[SKP+'fi_s0'],-16,-24);X.restore();if((t/600|0)%2){X.fillStyle='#fff';X.font='bold 6px sans-serif';X.fillText('z',DORME.x+8,DORME.y-14);X.fillText('Z',DORME.x+12,DORME.y-20)}}else if(fs)at(fs,F.x,F.y+7,F.flip)}});dormeEscuro(t);
  parts=parts.filter(function(p){p.a-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=120*dt;X.globalAlpha=Math.max(0,p.a/.6);X.fillStyle=p.c;X.fillRect(p.x,p.y,1.5,1.5);return p.a>0});X.globalAlpha=1;X.setTransform(DPR,0,0,DPR,0,0)}
@@ -6370,6 +6370,154 @@ NOVS.unshift(['ilha','x_il_sucotrop','Ilha tropical','Vá de barco até uma ilha
 var _rpNv=renderPanel;renderPanel=function(){var r=_rpNv.apply(this,arguments),T=$('fzPTitle'),m=panel==='maquina'&&T&&/^(.*) · (nível \d+)$/.exec(T.textContent);if(m){T.textContent=m[1];var e=document.createElement('small');e.textContent=m[2];T.appendChild(e)}return r};
 /* plaquinha do nome: nome que quebra em duas linhas usa a letra menor e ganha folga, sem encostar na borda */
 var _dgNm=dlg;dlg=function(){var r=_dgNm.apply(this,arguments),n=$('fzDlg')&&$('fzDlg').querySelector('.fz-dlgn');if(n&&n.clientHeight>32)n.classList.add('longo');return r};
+/* ================= AO VIVO: quem está online e visita ao vivo =================
+   VIVO = o que este aparelho avisa e manda (dono). VV = o que ele assiste (visitante).
+   O dono só manda alguma coisa quando tem gente assistindo. O visitante mexe só na cópia da visita (S e VISIT.S), nunca no save dele nem no do dono.
+   S.vivo = {usuario: 0} quando a pessoa escolheu não aparecer. Não entra em PUBK. Sem o servidor novo, tudo isto fica quieto e a visita comum continua igual. */
+var VIVO={ve:[],env:0,n:0,ev:[],t0:0,ini:null,ult:null,pt:0,voo:0,cheio:0,sig:null,sigT:0,envT:0,off:0,tem:0,av:{},an:null,anId:0,pk:null},VV=null;
+var VVCENA={fora:'na fazenda',casa:'dentro de casa',cidade:'na vila',praia:'na praia',mina:'na mina',floresta:'na floresta',serra:'na serra',ilha:'na ilha',mar:'no mar',visita:'visitando alguém',viagem:'viajando'};
+function vvPode(){return!!(API&&AUTH&&!AUTH.local&&AUTH.u&&S&&Date.now()>VIVO.off&&!$('fzAuth').classList.contains('on'))}
+/* só aparece na tela depois que o servidor respondeu ao vivo pela primeira vez */
+function vvMostra(){return!!VIVO.tem&&vvPode()}
+function vvMeuS(){return VISIT?VISIT.own:S}
+function vvOculto(){var s=vvMeuS();return!!(s&&s.vivo&&AUTH&&s.vivo[AUTH.u]===0)}
+function vvCena(){if(VISIT)return'visita';try{if(viagemOn())return'viagem'}catch(e){}return/^[a-z]{1,12}$/.test(SCENE)?SCENE:'fora'}
+function vvApi(o,cb){o.usuario=AUTH.u;o.token=AUTH.tok;var fim=0,F_=function(j){if(fim)return;fim=1;clearTimeout(tm);
+  /* servidor ainda sem o ao vivo: para de perguntar por 10 minutos */
+  if(j&&j.ok===false&&/desconhecida/i.test(j.erro||''))VIVO.off=Date.now()+6e5;else if(j&&j.ok)vvTem();cb(j||{ok:false})},tm=setTimeout(function(){F_({ok:false})},15000);
+ api(o).then(F_).catch(function(){F_({ok:false})})}
+
+/* ---------- dono: avisar que está online ---------- */
+function vvPing(sai){if(!vvPode()||CASA_RO)return;
+ if(sai){try{fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'vivo_ping',usuario:AUTH.u,token:AUTH.tok,sai:1}),keepalive:true}).catch(function(){})}catch(e){}VIVO.pt=0;return}
+ VIVO.pt=Date.now();vvApi({act:'vivo_ping',nivel:vvMeuS().lv||1,cena:vvCena(),oculto:vvOculto()?1:0},function(j){if(j.ok)vvPlateia(j.ve,j.cheio)})}
+function vvPlateia(L,cheio){L=(Array.isArray(L)?L:[]).filter(function(u){return/^[a-z0-9._]{3,20}$/.test(u)});var n=Date.now();
+ L.forEach(function(u){if(VIVO.ve.indexOf(u)<0&&!(n-VIVO.av[u]<6e5))toast(u+' está vendo sua fazenda ao vivo.',3500);VIVO.av[u]=n});VIVO.ve=L;
+ if(L.length&&!VIVO.env){VIVO.env=1;VIVO.cheio=1;VIVO.voo=0;VIVO.envT=0;vvZera()}if(!L.length)VIVO.env=0;if(cheio&&VIVO.env){VIVO.cheio=1;VIVO.envT=0}vvSelo()}
+function vvSelo(){var e=$('fzVvP'),n=VIVO.env&&!VISIT?VIVO.ve.length:0;if(!n){if(e)e.style.display='none';return}if(!e){e=document.createElement('button');e.id='fzVvP';e.className='fz-vvp';root.appendChild(e);e.onclick=function(){toast('Vendo sua fazenda agora: '+VIVO.ve.join(', ')+'. Eles só olham.',4000)}}
+ var h='<i class="fz-vvb"></i>'+n+' vendo';if(e._h!==h){e._h=h;e.innerHTML=h}e.style.display='';
+ /* logo abaixo da energia, alinhado à direita dela */var en=$('fzEn'),q=en&&en.getBoundingClientRect(),r=root.getBoundingClientRect();if(q&&q.width){var dt=r.height<500;/* deitado: ao lado, para não cobrir os botões */e.style.top=Math.round((dt?q.top:q.bottom+6)-r.top-root.clientTop)+'px';e.style.right=Math.round(r.right-(dt?q.left-6:q.right)-root.clientLeft)+'px'}}
+
+/* ---------- dono: gravar o que faz ---------- */
+function vvMs(){return Math.round(performance.now()-VIVO.t0)}
+function vvPose(){var p={d:F.dir==='up'?'n':F.dir==='down'?'s':'e'};if(F.flip)p.f=1;if(F.moving)p.m=1;if(F.moving&&F.run)p.r=1;if(F.swim)p.w=1;if(MONT)p.o=MONT;
+ if(fzCarry())p.c=1;if(F.anim&&F.anim.t<F.anim.d){if(VIVO.an!==F.anim){VIVO.an=F.anim;VIVO.anId++}p.a=[F.anim.k,Math.round(F.anim.d),VIVO.anId]}
+ if(F.pick){if(VIVO.pk!==F.pick){VIVO.pk=F.pick;VIVO.anId++;F.pick._v=VIVO.anId}p.p=[F.pick.k,F.pick.m,F.pick._v]}
+ if(FISHING)p.h=[FISHING.st,FISHING.dir,FISHING.flip?1:0];if(USO&&USO.pp)p.u=[USO.k,USO.pp.k];if(DORME&&DORME.pp)p.z=[DORME.pp.k,DORME.pp.x,DORME.pp.y];return p}
+function vvZera(){VIVO.t0=performance.now();VIVO.ev=[];VIVO.ini=null;VIVO.ult=null;VIVO.sig=null;VIVO.sigT=0}
+function vvGrava(){if(!VIVO.env||document.hidden)return;var t=vvMs(),c=vvCena(),x=Math.round(F.x),y=Math.round(F.y),p=vvPose(),pj=JSON.stringify(p),u=VIVO.ult,E=VIVO.ev;
+ if(!VIVO.ini)VIVO.ini=[t,x,y,p,c];if(u){if(u.c!==c)E.push([t,'s',c]);if(u.x!==x||u.y!==y)E.push([t,'p',x,y]);if(u.pj!==pj)E.push([t,'e',p])}VIVO.ult={x:x,y:y,pj:pj,c:c};
+ if(!VISIT&&t-VIVO.sigT>900){VIVO.sigT=t;vvDif(t,E)}if(E.length>1500)VIVO.cheio=1}
+/* o que muda sozinho a toda hora (posição dos bichos, crescimento) não conta como mudança */
+var VVSOLTO={x:1,y:1,tx:1,ty:1,mv:1,fl:1,ph:1,g:1,d:1,w:0,heart:1};
+function vvJ(v,solto){return JSON.stringify(v,function(k,q){return k.charAt(0)==='_'||k==='heart'||k==='tx'||k==='ty'||k==='mv'||(solto&&VVSOLTO[k])?undefined:q})}
+function vvSigC(c){var q=CROPS[c.c]?cropState(c):{f:0};return[c.c,Math.round((c.w||0)*100),c.p?1:0,c.e?1:0,c.l||0,c.f||0,c.au,c.gi||0,c.rem?1:0,q.ready?5:q.f<.08?0:q.f<.25?1:q.f<.5?2:q.f<.75?3:4].join()}
+function vvDif(t,E){var g=VIVO.sig,pri=!g;if(pri)g=VIVO.sig={c:{},t:{},k:{}};var k,m={},n=0,c=S.crops||{},l=S.till||{};
+ for(k in c){var s=vvSigC(c[k]);if(g.c[k]!==s){g.c[k]=s;m[k]=JSON.parse(vvJ(c[k]));n++}}for(k in g.c)if(!c[k]){delete g.c[k];m[k]=0;n++}if(n&&!pri)E.push([t,'c',m]);
+ m={};n=0;for(k in l)if(l[k]&&!g.t[k]){g.t[k]=1;m[k]=1;n++}for(k in g.t)if(!l[k]){delete g.t[k];m[k]=0;n++}if(n&&!pri)E.push([t,'t',m]);
+ PUBK.forEach(function(q){if(q==='crops'||q==='till'||S[q]===undefined)return;var bicho=q==='animals'||q==='pets',s2=vvJ(S[q],bicho);if(g.k[q]!==s2){g.k[q]=s2;if(!pri)E.push([t,'k',q,JSON.parse(vvJ(S[q]))])}})}
+function vvManda(){if(!VIVO.env||VIVO.voo||!vvPode()||document.hidden)return;var n=Date.now(),esp=n-VIVO.envT;if(esp<3000||(!VIVO.ev.length&&!VIVO.cheio&&esp<8000)||!VIVO.ini)return;
+ var o={act:'vivo_manda',n:++VIVO.n,nivel:vvMeuS().lv||1,cena:vvCena(),oculto:vvOculto()?1:0};
+ if(VIVO.cheio){var st=vvMeuS(),pb={};PUBK.forEach(function(k){if(st[k]!==undefined)pb[k]=st[k]});o.cheio=vvJ(pb);if(!VISIT){VIVO.sig=null;vvDif(vvMs(),[])}}
+ o.ped={i:VIVO.ini,t:vvMs(),e:VIVO.ev.length>1500?[]:VIVO.ev};VIVO.ev=[];VIVO.ini=null;VIVO.envT=n;VIVO.voo=1;var ch=VIVO.cheio;VIVO.cheio=0;
+ vvApi(o,function(j){VIVO.voo=0;if(!j.ok){/* pedaço perdido: o próximo leva a fazenda inteira */VIVO.cheio=1;VIVO.falha=(VIVO.falha||0)+1;if(VIVO.falha>4){VIVO.env=0;VIVO.falha=0;vvSelo()}return}VIVO.falha=0;VIVO.pt=Date.now();vvPlateia(j.ve,j.cheio)})}
+
+/* ---------- visitante: assistir ---------- */
+function vvComeca(u){for(var k in USOIM)if(k.indexOf('s_vv_')===0)delete USOIM[k];VV={u:u,st:'busca',desde:0,q:[],pt:0,te:0,voo:0,prox:0,c:'fora',x:0,y:0,p:{d:'s'},F:{x:0,y:0,dir:'down',flip:false,moving:false,q:[],t:null,act:0},seg:1,vivoT:0,ini:Date.now()}}
+function vvPara(){if(!VV)return;var u=VV.u;VV=null;if(vvPode())vvApi({act:'vivo_ver',alvo:u,sai:1},function(){});vvSelo()}
+function vvLigado(){return!!(VISIT&&VV&&VV.st==='vivo')}
+function vvBusca(){var V=VV;if(!V||V.voo||V.pausa||document.hidden||Date.now()<V.prox)return;if(!vvPode()){V.st='off';vvTexto();return}V.voo=1;
+ vvApi({act:'vivo_ver',alvo:V.u,desde:V.desde},function(j){if(VV!==V)return;V.voo=0;var n=Date.now();V.prox=n+3000;
+  if(!j.ok){V.erros=(V.erros||0)+1;V.prox=n+6000;if(V.erros>3)vvCai(V,'off');vvTexto();return}V.erros=0;
+  if(!j.on||j.lotado){vvCai(V,j.lotado?'lotado':'off');V.prox=n+25000;vvTexto();return}
+  if(j.espera){if(V.st!=='vivo')V.st='espera';vvTexto();return}
+  try{vvRecebe(V,j)}catch(e){try{console.warn('ao vivo',e&&e.stack||e)}catch(_){}V.desde=0}
+  if(V.st==='vivo'&&V.c!=='fora'&&V.c!=='casa')V.prox=n+5000;vvTexto()})}
+function vvCai(V,st){V.st=st;V.desde=0;V.q=[]}
+function vvNum(v,a,b){v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):0}
+function vvRecebe(V,j){var novo=V.st!=='vivo';if(j.cheio){var st=sanSave(JSON.parse(j.cheio));if(st.era!=null&&st.era!==FZ_ERA){vvCai(V,'off');return}for(var k in st)if(k!=='crops'&&k!=='till')vvChave(k,st[k],true);['crops','till'].forEach(function(q){if(st[q])S[q]=VISIT.S[q]=st[q]});vvRefaz();novo=true;V.q=[]}
+ (Array.isArray(j.peds)?j.peds:[]).forEach(function(p){var n=+p.n,d=p.d||{};if(!(n>V.desde)&&!j.cheio)return;var i=d.i||[0,0,0,{},'fora'],t=vvNum(d.t,0,1e9);
+  /* o relógio do dono recomeçou (saiu e voltou): recomeça também */
+  if(novo||t<V.te-1000){V.q=[];V.pt=Math.max(vvNum(i[0],0,1e9),t-3200);V.te=t;vvEstado(V,i);novo=false}
+  (Array.isArray(d.e)?d.e:[]).slice(0,2000).forEach(function(e){if(Array.isArray(e))V.q.push(e)});V.te=Math.max(V.te,t);V.desde=Math.max(V.desde,n)});
+ if(V.desde&&V.st!=='vivo'){V.st='vivo';V.vivoT=Date.now();V.seg=1}}
+function vvEstado(V,i){V.x=V.ax=V.F.x=vvNum(i[1],0,4000);V.y=V.ay=V.F.y=vvNum(i[2],0,4000);V.at=vvNum(i[0],0,1e9);V.nt=0;vvCenaE(V,i[4]);V.F.anim=null;V.F.pick=null;V.aid=0;V.pid=0;vvPoseE(V,i[3],true)}
+function vvCenaE(V,c){V.c=/^[a-z]{1,12}$/.test(c)?c:'fora'}
+var VVDIR={n:'up',s:'down',e:'side'},VVK=/^[A-Za-z0-9_]{1,24}$/;
+function vvPoseE(V,p,mudo){p=p&&typeof p==='object'?p:{};var G=V.F;G.dir=VVDIR[p.d]||'down';G.flip=!!p.f;G.moving=!!p.m;G.run=!!p.r;G.swim=!!p.w;V.mont=p.o==='cavalo'||p.o==='bici'?p.o:null;V.carga=!!p.c;
+ if(Array.isArray(p.a)&&p.a[2]!==V.aid&&VVK.test(p.a[0])){V.aid=p.a[2];G.anim={k:p.a[0],t:0,d:vvNum(p.a[1],100,3000)||500};G.pick=null;if(!mudo)vvAcao(V,p.a[0])}
+ if(Array.isArray(p.p)&&p.p[2]!==V.pid&&VVK.test(p.p[0])){V.pid=p.p[2];G.pick={k:p.p[0],m:String(p.p[1]),t:now()}}
+ var h=Array.isArray(p.h)&&/^(cast|wait|bite|reel|got)$/.test(p.h[0])&&/^[nse]$/.test(p.h[1])?p.h:null;if(!h)V.fi=null;else if(!V.fi||V.fi.st!==h[0])V.fi={st:h[0],dir:h[1],flip:!!h[2],t:0};
+ V.uso=Array.isArray(p.u)&&VVK.test(p.u[1])&&CATK[p.u[1]]?{k:String(p.u[0]),pp:{k:p.u[1]}}:null;V.dor=Array.isArray(p.z)&&CATK[p.z[0]]?{k:p.z[0],x:vvNum(p.z[1],0,200),y:vvNum(p.z[2],0,200)}:null}
+/* respingo de água, terra e folha na frente da pessoa, igual ao que ela vê */
+function vvAcao(V,k){if(V.c!==SCENE)return;var G=V.F,dx=G.dir==='side'?(G.flip?-14:14):0,dy=G.dir==='up'?-12:G.dir==='down'?10:0;if(k==='fa')particles(G.x+dx,G.y+dy,C.waterL,9);else if(k==='fh')particles(G.x+dx,G.y+dy,C.soilD,9);else if(k==='fs')particles(G.x+dx,G.y+dy-4,'#6fbf3a',8);else if(k==='fx')particles(G.x+dx,G.y+dy-8,'#a0784a',6)}
+var VVSUJO={};
+function vvMescla(a,b){return b.map(function(n,i){var v=a&&a[i];if(v&&v.k===n.k&&v.t===n.t||v&&n.t===undefined&&v.k===n.k){n.x=v.x;n.y=v.y;n.tx=v.tx;n.ty=v.ty;n.mv=v.mv;n.fl=v.fl;if(v.ph!=null)n.ph=v.ph}return n})}
+function vvChave(k,v){if(PUBK.indexOf(k)<0||v==null)return;var at=S[k];if((k==='animals'||k==='pets')){if(!Array.isArray(v))return;v=vvMescla(at,v)}if(at!==undefined&&at!==null&&(Array.isArray(at)!==Array.isArray(v)||typeof at!==typeof v))return;
+ if((k==='av'||k==='skin')&&JSON.stringify(at)!==JSON.stringify(v))VVSUJO.av=1;if(k==='lv')v=Math.max(1,Math.min(99,Math.floor(+v||1)));S[k]=VISIT.S[k]=v;if(k==='place'||k==='casa')VVSUJO.occ=1;if(k==='pens')VVSUJO.pens=1;if(k==='cut'||k==='trees'||k==='size')VVSUJO.nat=1;if(k==='house'||k==='housePos'||k==='roof'||k==='siloLv')VVSUJO.casa=1}
+function vvRefaz(){var s=VVSUJO;VVSUJO={};if(s.casa&&SCENE!=='casa')rebuildHouse();if(s.occ||s.casa)rebuildOcc();if(s.pens)rebuildPens();if(s.nat)rebuildNat();if(s.av){for(var k in USOIM)if(k.indexOf('s_vv_')===0)delete USOIM[k];avBuild(S.av||avDefault(),S.skin||'','vv_',function(){})}}
+function vvEvento(V,e){var t=e[1];if(t==='p'){V.ax=V.x=vvNum(e[2],0,4000);V.ay=V.y=vvNum(e[3],0,4000);V.at=e[0]}else if(t==='e')vvPoseE(V,e[2]);
+ else if(t==='s'){vvCenaE(V,e[2]);vvTexto()}else if(t==='c'){var m=sanSave(e[2])||{};for(var k in m){if(!/^\d+,\d+$/.test(k))continue;var a=S.crops[k];if(!m[k]){if(a&&SCENE==='fora'&&CROPS[a.c]&&cropState(a).ready){var q=kxy(k);particles(q[0]*TS+8,q[1]*TS+6,'#ffd23a',8);var it=ITEMS[a.c];float(q[0]*TS+8,q[1]*TS-8,null,it?it.n:'')}delete S.crops[k]}else if(CROPS[m[k].c]){if(!a)m[k].sq=undefined;S.crops[k]=m[k]}}}
+ else if(t==='t'){var l=sanSave(e[2])||{};for(var j in l)if(/^\d+,\d+$/.test(j)){if(l[j])S.till[j]=1;else delete S.till[j]}}
+ else if(t==='k')vvChave(String(e[2]),sanSave(e[3]))}
+function vvToca(dt){var V=VV;if(!V||V.st!=='vivo'||!VISIT)return;var buf=V.te-V.pt,vel=buf>20000?0:buf>9000?1.6:1;if(!vel){V.pt=V.te-4000;buf=4000;vel=1}
+ var antes=V.pt;V.pt=Math.min(V.te,V.pt+dt*1000*vel);V.seco=V.pt>=V.te;var n=0;while(V.q.length&&V.q[0][0]<=V.pt&&n++<400){var e=V.q.shift();try{vvEvento(V,e)}catch(er){}}
+ if(VVSUJO.occ||VVSUJO.casa||VVSUJO.pens||VVSUJO.nat||VVSUJO.av)vvRefaz();
+ /* caminha de um ponto ao outro no tempo certo, sem pulos */
+ var nx=null;for(var i=0;i<V.q.length&&i<40;i++)if(V.q[i][1]==='p'){nx=V.q[i];break}
+ if(nx){var x1=vvNum(nx[2],0,4000),y1=vvNum(nx[3],0,4000),t0=Math.max(V.at||0,nx[0]-260),f=nx[0]>t0?(V.pt-t0)/(nx[0]-t0):1;f=Math.max(0,Math.min(1,f));if(Math.abs(x1-V.ax)+Math.abs(y1-V.ay)<48){V.x=V.ax+(x1-V.ax)*f;V.y=V.ay+(y1-V.ay)*f}}
+ V.F.x=V.x;V.F.y=V.y;var pm=V.F.moving;if(V.F.anim)V.F.anim.t+=dt*1000;if(V.fi)V.fi.t+=dt*1000;V.anda=pm&&!V.seco}
+function vvDesenha(t,at){var V=VV,G=V.F;if(!A.vv_fi_s0)return;var g=[F,SKP,MONT,USO,FISHING,DORME,S.carry,GPULL],mv=G.moving,topo=0;if(V.seco)G.moving=false;
+ F=G;SKP='vv_';MONT=V.mont;USO=null;FISHING=null;DORME=null;GPULL=null;try{var dd=G.dir==='down'?'s':G.dir==='up'?'n':'e',x=G.x,y=G.y,fs=null;
+  if(V.dor){var bi=decoSprite(V.dor,t,true),cx=(V.dor.x+(CATK[V.dor.k].fw||1)/2)*TS,by=(V.dor.y+1)*TS-(bi?bi.height:32),sl=A['vv_fsl_s'+(Math.floor(t/900)%2)];if(sl)X.drawImage(sl,Math.round(cx-16),Math.round(by-3));vvNome(cx,by-2);return}
+  X.fillStyle='rgba(30,50,20,.18)';
+  if(V.fi){var H=V.fi,fd=H.dir,fk=H.st==='cast'?'fc_'+fd+Math.min(14,Math.floor(H.t/80)):H.st==='wait'?'fwt_'+fd+(Math.floor(t/200)%4):(H.st==='bite'||H.st==='reel')?'fk_'+fd+(Math.floor(t/90)%8):'fg_'+fd+Math.min(3,Math.floor(H.t/220)),ff=A['vv_'+fk];X.fillRect(Math.round(x-5),Math.round(y-1),10,2);if(ff)at(ff,x,y+23,H.flip);vvNome(x,y-27);return}
+  if(V.uso){var im=V.uso.k==='senta'||V.uso.k==='rede'?usoSenta(V.uso.pp):V.uso.k==='banho'?A['vv_fsi_s'+(Math.floor(t/260)%4)]:V.uso.k==='cozinha'?A['vv_fcp_n'+(Math.floor(t/180)%4)]:null;if(im)at(im,x,y+(V.uso.k==='banho'?0:7),false);vvNome(x,y-26);return}
+  if(G.anim&&G.anim.t<G.anim.d){var N=G.anim.k==='fa'?8:G.anim.k==='fsw'?10:G.anim.k==='fsu'||G.anim.k==='fso'?3:6;fs=A['vv_'+G.anim.k+'_'+dd+Math.min(N-1,Math.floor(G.anim.t/G.anim.d*N))]}
+  if(!fs&&G.swim)fs=A['vv_'+(G.moving?'fsn_':'fsi_')+dd+(Math.floor(t/(G.moving?140:260))%4)];
+  if(!fs&&V.carga)fs=G.moving?A['vv_fcw_'+dd+(Math.floor(t/100)%6)]:A['vv_fci_'+dd+(Math.floor(t/250)%4)];
+  if(!fs){topo=V.c==='fora'&&gcChove()&&!MONT&&!G.pick?10:0;fs=topo?A['vv_'+(G.moving?G.run?'fur_':'fuw_':'fui_')+dd+(G.moving?Math.floor(t/(G.run?75:100))%(G.run?8:6):Math.floor(t/250)%4)]:fzBase(dd,t,false)}
+  if(!fs)return;if(G.swim){at(fs,x,y+9,G.flip);X.fillStyle='rgba(255,255,255,.7)';var o=5+Math.floor(t/200)%3;X.fillRect(Math.round(x-o),Math.round(y-1),3,1);X.fillRect(Math.round(x+o-3),Math.round(y-1),3,1)}
+  else{var sw=MONT?9:5;X.fillRect(Math.round(x-sw),Math.round(y-1),sw*2,2);var moy=montDraw(at,t,x,y,G.dir,G.flip,G.moving);montRider(at,fs,moy);if(G.pick)pickDraw();topo+=MONT==='cavalo'?14:0}
+  vvNome(x,y-26-topo)}finally{F=g[0];SKP=g[1];MONT=g[2];USO=g[3];FISHING=g[4];DORME=g[5];GPULL=g[7];G.moving=mv}}
+function vvNome(x,y){xNome(VV.u,Math.round(x),Math.round(y))}
+function vvObjs(objs){if(vvLigado()&&VV.c===SCENE)objs.push({b:VV.dor?(VV.dor.y+1)*TS:VV.F.y+.3,vida:vvDesenha})}
+var _voVv=vidaObjs;vidaObjs=function(objs){_voVv.apply(this,arguments);if(SCENE==='fora')vvObjs(objs)};
+var _sfVv=stepFarmer;stepFarmer=function(dt){_sfVv.apply(this,arguments);vvToca(dt)};
+var _fpVv=fpsAlvo;fpsAlvo=function(){var f=_fpVv.apply(this,arguments);return f===30&&vvLigado()&&VV.anda&&VV.c===SCENE?60:f};
+
+/* câmera: acompanha o dono até a pessoa arrastar ou andar */
+var _cfVv=camFollow;camFollow=function(dt){if(!vvLigado()||!VV.seg)return _cfVv.apply(this,arguments);if(pinch||(drag&&drag.moved)||F.moving){VV.seg=0;vvTexto();return _cfVv.apply(this,arguments)}if(VV.c!==SCENE)return;
+ /* centro da parte da tela que a placa de baixo não cobre */if(!(VV.placaT>Date.now()-1000)){VV.placaT=Date.now();var b=$('fzVisit');VV.placa=b?b.offsetHeight+14:0}
+ var k=Math.min(1,dt*4);cam.x+=(VV.F.x-VW/cam.z/2-cam.x)*k;cam.y+=(VV.F.y-10-(VH-VV.placa)/cam.z/2-cam.y)*k;clampCam()};
+
+/* ---------- placa da visita ---------- */
+function vvTexto(){var b=$('fzVisit');if(!b||!VISIT||!VV)return;var p=b.querySelector('.fz-vplaca');if(!p)return;var e=$('fzVvS');if(!e||e.parentNode!==p){if(e)e.remove();e=document.createElement('small');e.id='fzVvS';e.className='fz-vvs';p.appendChild(e)}
+ var V=VV,vivo=V.st==='vivo',h=V.pausa?'Pausado para poupar bateria e internet':vivo?'<i class="fz-vvb"></i>Ao vivo, '+(VVCENA[V.c]||'passeando'):V.st==='busca'?'Vendo se está online...':V.st==='espera'?'<i class="fz-vvb"></i>Online, conectando...':V.st==='lotado'?'Muita gente assistindo. Tentando de novo...':'Offline. Esta é a fazenda salva';
+ if(e._h!==h){e._h=h;e.innerHTML=h}var bt=$('fzVvSeg'),q=V.pausa||(vivo&&!V.seg&&V.c===SCENE);if(!q){if(bt)bt.remove();return}if(!bt){bt=document.createElement('button');bt.id='fzVvSeg';bt.className='fz-btn';b.insertBefore(bt,$('fzVisitBack'))}
+ bt.textContent=V.pausa?'Continuar':'Seguir';bt.onclick=function(){if(!VV)return;if(VV.pausa){VV.pausa=0;VV.prox=0;VV.desde=0;VV.st='busca';IDLE_T=0}VV.seg=1;F.q=[];F.t=null;F.moving=false;vvTexto()}}
+/* ---------- lista de quem está online ---------- */
+var VVL={l:null,t:0,voo:0};
+function vvLista(cb){if(VVL.voo||!vvPode())return;VVL.voo=1;vvApi({act:'vivo_lista'},function(j){VVL.voo=0;VVL.t=Date.now();if(j.ok&&Array.isArray(j.lista))VVL.l=j.lista.filter(function(v){return v&&/^[a-z0-9._]{3,20}$/.test(v.u)});else if(VIVO.off>Date.now())VVL.l=null;cb&&cb(j)})}
+function vvListaHtml(){var B=$('fzVOn');if(!B)return;if(!vvPode()){B.parentNode.style.display='none';return}var L=VVL.l,T=$('fzVOnT');if(!L){B.innerHTML='<li><span>Vendo quem está online...</span></li>';return}T.textContent='Online agora ('+L.length+')';
+ var h=!L.length?'<li><span>Ninguém mais está jogando agora.</span></li>':L.map(function(v){return'<li><i class="fz-vvb"></i><span><b>'+esc(v.u)+'</b><small>Nível '+(Math.floor(+v.lv)||1)+', '+(VVCENA[v.c]||'passeando')+'</small></span><span class="fz-vvx" data-u="'+esc(v.u)+'"></span><button class="fz-btn sm" data-v="'+esc(v.u)+'">Ver ao vivo</button></li>'}).join('');
+ if(B._h===h)return;B._h=h;B.innerHTML=h;B.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){startVisit(b.dataset.v)}})}
+var _rvVv=renderVisitPanel;renderVisitPanel=function(){_rvVv.apply(this,arguments);var ul=$('fzVL');if(!ul||!vvMostra()||$('fzVOn'))return;ul.insertAdjacentHTML('beforebegin','<div class="fz-vvon"><h4 id="fzVOnT">Online agora</h4><ul class="fz-list" id="fzVOn"></ul>'+(vvOculto()?'<p class="fz-p small">Você está escondido: ninguém vê que você está online. Mude no Perfil.</p>':'')+'<h4>Todas as fazendas</h4></div>');vvListaHtml();vvLista(vvListaHtml)};
+/* ---------- Perfil: aparecer ou não ---------- */
+var _rpfVv=renderPerfil;renderPerfil=function(){_rpfVv.apply(this,arguments);var B=$('fzBody'),p=B&&(B.querySelector('.fz-cid')||B.querySelector('.fz-pfh'));if(!p||VISIT||!vvMostra()||B.querySelector('.fz-vvc'))return;var o=vvOculto();
+ p.insertAdjacentHTML('afterend','<div class="fz-cid fz-vvc"><div class="fz-cidt"><div><b>Aparecer online</b><small>'+(o?'Você está escondido. Ninguém vê que você está jogando nem assiste ao vivo.':'Os outros jogadores veem que você está online e podem assistir sua fazenda ao vivo. Eles só olham.')+'</small></div><button class="fz-btn sm" id="fzVvO">'+(o?'Aparecer':'Esconder')+'</button></div></div>');
+ $('fzVvO').onclick=function(){S.vivo=S.vivo||{};if(vvOculto())delete S.vivo[AUTH.u];else S.vivo[AUTH.u]=0;save();if(vvOculto()){VIVO.env=0;VIVO.ve=[];vvSelo()}vvPing();toast(vvOculto()?'Pronto, você está escondido.':'Pronto, os outros já podem ver você online.',3000);renderPanel()}};
+
+/* ---------- relógio ---------- */
+setInterval(function(){try{if(VISIT&&!VCARR&&(!VV||VV.u!==VISIT.u)){vvPara();vvComeca(VISIT.u);vvTexto()}else if(!VISIT&&VV)vvPara();vvGrava()}catch(e){}},200);
+setInterval(function(){try{if(!vvPode()||document.hidden)return;var n=Date.now();vvManda();if(n-VIVO.pt>(IDLE_T>120?45000:20000))vvPing();
+ if(VV){/* 10 minutos sem tocar na tela: para de gastar bateria e internet */if(!VV.pausa&&IDLE_T>600){VV.pausa=1;VV.st='busca';VV.q=[]}vvBusca();vvTexto()}
+ vvSelo();if(panel==='visitar'&&$('fzPanel').classList.contains('on')&&$('fzVOn')&&n-VVL.t>15000)vvLista(vvListaHtml)}catch(e){}},500);
+document.addEventListener('visibilitychange',function(){if(document.hidden){VIVO.env=0;VIVO.ve=[];if(VV){vvCai(VV,'busca');VV.prox=0}}else VIVO.pt=0});addEventListener('pagehide',function(){vvPing(true)});
+/* a novidade e a ajuda só entram com o servidor pronto. NOVV não muda aqui: mudar depois de carregar faria a janela abrir de novo a cada entrada */
+function vvTem(){if(VIVO.tem)return;VIVO.tem=1;
+NOVS.unshift(['aovivo','','Veja quem está online','A lista de visitas mostra quem está jogando agora. Entre na fazenda e assista a pessoa plantando, regando e colhendo, com alguns segundos de atraso.','Menu → Visitar → Ver ao vivo']);
+TUTS.aovivo={t:'Veja quem está online',ic:'',p:[['🏡','Escolha quem está online','No menu Visitar, a lista de cima mostra quem está jogando agora. Toque em Ver ao vivo.'],['📷','A câmera acompanha','A tela segue a pessoa enquanto ela trabalha. Arraste para olhar em volta e toque em Seguir para voltar.'],['🔒','Você decide','No Perfil você pode deixar de aparecer online quando quiser.']]};}
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
