@@ -7533,5 +7533,36 @@ var RECSUB={};(function(){function pr(k){var it=ITEMS[k];return it?(it.p0!=null?
  function bom(v){return v<100?Math.ceil(v):v<1000?Math.ceil(v/5)*5:Math.ceil(v/50)*50}
  for(var volta=0,mudou=true;mudou&&volta<8;volta++){mudou=false;for(var m in MACH)MACH[m].r.forEach(function(r){var it=ITEMS[r.out],c=0;if(!it)return;for(var i in r.in){if(!ITEMS[i])return;c+=pr(i)*r.in[i]}
   if(pr(r.out)*(r.q||1)>=c)return;var v=bom(c*1.2/(r.q||1));if(RECSUB[r.out]==null)RECSUB[r.out]=pr(r.out);it.p=v;if(it.p0!=null)it.p0=v;mudou=true})}})();
+/* ================= CADERNO: menu único por assunto, tela principal enxuta e relógio do cantinho =================
+   Botão novo do jogo: basta criar um .fz-mb em .fz-menu (com img, span e, se quiser, em de contagem). Ele entra sozinho no menu, em "Vila e amigos". */
+(function(){var mn=document.querySelector('.fz-menu'),mb=$('fzMenuMain');if(!mn||!mb)return;var P=document.createElement('div');P.id='fzMn';P.className='fz-mn';root.appendChild(P);
+var SEC=[['Na fazenda',['fzShop','fzInv','fzCad','fzDecor']],['Tarefas',['fzOrders','fzMis','fzDia','fzGame']],['Vila e amigos',['fzVis','fzMural','fzNeg','fzHist']],['Você',['fzPf','fzFotoMb','fzHelp','fzAcct']]],
+ NOME={fzHelp:'Guia',fzAcct:'Conta',fzMaster:'Master',fzGoField:'Ir à horta'},IC={fzHelp:87,fzAcct:83},AJ=['fzSnd','__shk','fzSeason','fzFull'],AJIC={fzSnd:80,__shk:84,fzSeason:86,fzFull:82},DENTRO=['fzDecor','fzShop','fzInv'];
+function lista(){var usados={},r=SEC.map(function(s){return[s[0],s[1].slice()]});r.forEach(function(s){s[1].forEach(function(k){usados[k]=1})});
+ mn.querySelectorAll('.fz-mb').forEach(function(b){if(b!==mb&&b.id&&!usados[b.id])r[2][1].push(b.id)});if(AUTH&&AUTH.master)r[3][1].push('fzMaster');
+ if(root.classList.contains('fz-inside'))r=[['Na fazenda',DENTRO],r[3]];else if(root.classList.contains('fz-mundo'))r[0][1]=r[0][1].filter(function(k){return k!=='fzDecor'});return r}
+function item(k){var e=$(k);if(!e||e.dataset.fora)return'';var im=e.querySelector('img'),sp=e.querySelector('span'),em=e.querySelector('em'),n=em&&em.style.display!=='none'&&/^[1-9]\d*$/.test(em.textContent)&&k!=='fzInv'?+em.textContent:0;
+ return'<button type="button" data-p="'+k+'"'+(e.disabled?' disabled':'')+'><i>'+(IC[k]?pxiHTML(IC[k]):im&&im.src?'<img alt="" src="'+im.src+'">':'')+'</i><span>'+esc(NOME[k]||(sp?sp.textContent:e.title||''))+'</span>'+(n?'<em>'+(n>99?'99+':n)+'</em>':'')+'</button>'}
+function ajuste(k){var t=k==='fzSnd'?'Som: '+(S.sound?'sim':'não'):k==='__shk'?'Tremor: '+(S.noShake?'não':'sim'):k==='fzSeason'?'Estação':'Tela cheia',off=(k==='fzSnd'&&!S.sound)||(k==='__shk'&&S.noShake);return'<button type="button" data-p="'+k+'"'+(off?' class="off"':'')+'><i>'+pxiHTML(k==='fzSnd'&&!S.sound?81:AJIC[k])+'</i><span>'+t+'</span></button>'}
+function pinta(){var bd=P.querySelector('.fz-mnb'),st=bd?bd.scrollTop:0;P.innerHTML='<div class="fz-mnc" role="dialog" aria-label="Menu"><div class="fz-mnh"><b>Menu</b><button type="button" class="fz-x" data-x aria-label="Fechar">×</button></div><div class="fz-mnb">'+lista().map(function(s){var h=s[1].map(item).join('');return h?'<div class="fz-mnsec"><h4>'+s[0]+'</h4><div class="fz-mng">'+h+'</div></div>':''}).join('')+'<div class="fz-mnsec aj"><h4>Ajustes</h4><div class="fz-mng fz-mns">'+AJ.map(ajuste).join('')+'</div></div></div></div>';if(st)P.querySelector('.fz-mnb').scrollTop=st}
+menuAbre=function(on){on=!!on;if(on===P.classList.contains('on'))return;if(on){if(typeof irFecha==='function'&&$('fzGoP'))irFecha();var sb=$('fzSeedBar');if(sb)sb.classList.remove('aberto');pinta()}P.classList.toggle('on',on);mb.setAttribute('aria-expanded',on);try{beep(on?660:520,.03,'triangle',.03)}catch(e){}};
+mb.onclick=function(e){e.stopPropagation();menuAbre(!P.classList.contains('on'))};mb.insertAdjacentHTML('afterbegin','<img class="fz-mbic" alt="" src="/assets/img/fz/m_book.png?v=2">');
+P.addEventListener('click',function(e){var x=e.target.closest('[data-p]'),k=x&&x.dataset.p;if(k==='__shk'){S.noShake=!S.noShake;save();pinta();return}if(k==='fzSnd'){$(k).click();pinta();return}if(x||e.target===P||e.target.closest('[data-x]'))menuAbre(false);if(x&&$(k))$(k).click()});
+addEventListener('keydown',function(e){if(e.key==='Escape'&&P.classList.contains('on'))menuAbre(false)});
+/* dicas do jogo que apontam para um botão guardado: apontam para o Menu, ou para o item quando o menu está aberto */
+moreTarget=function(e){if(!e||e===mb||!e.closest||!(e.closest('.fz-menu')||e.hasAttribute('data-more')))return e;return(P.classList.contains('on')&&P.querySelector('[data-p="'+e.id+'"]'))||mb};
+/* ferramenta: só o desenho; o nome aparece numa etiqueta na escolhida */
+document.querySelectorAll('.fz-tool').forEach(function(b){if(!b.getAttribute('aria-label')){var s=b.querySelector('span');if(s)b.setAttribute('aria-label',s.textContent)}});
+/* relógio: 48 quadros, um a cada meia hora, em vez de girar a imagem */
+var hd=root.querySelector('.fz-hud'),R=document.createElement('i');R.className='fz-rel';R.setAttribute('aria-hidden','true');hd.insertBefore(R,hd.firstChild);
+var _hdRel=hudNow;hudNow=function(){_hdRel.apply(this,arguments);var q=Math.floor((((gHr()%24)+24)%24)*2)%48;if(R._q!==q){R._q=q;R.style.backgroundPosition=(-56*q)+'px 0'}};
+setTimeout(function(){try{irBtn();var g=$('fzGoB');if(g){g.title='Ir para';g.setAttribute('aria-label','Ir para')}hud()}catch(e){}},0)})();
+var _opMenu=openPanel;openPanel=function(){menuAbre(false);return _opMenu.apply(this,arguments)};
+/* reputação da banca: estrelas desenhadas (a fonte do jogo não tem esses sinais) */
+pnStars=function(v){var s='',n=v/20,c=Math.round(n*2)/2;for(var i=1;i<=5;i++)s+='<i class="fz-est e'+(n>=i-.25?2:n>=i-.75?1:0)+'"></i>';return'<span role="img" aria-label="'+String(c).replace('.',',')+' de 5 estrelas">'+s+'</span>'};
+/* jogador novo: as sementes só abrem sozinhas no passo da semente; antes cobriam a dica "Pegue a Enxada" */
+(function(){function f(){var sb=$('fzSeedBar');if(!sb)return;var on=!!(S&&S.lv<2&&(S.coach||0)===3&&tool!=='semente');if(sb.classList.contains('tut')!==on)sb.classList.toggle('tut',on)}
+var _sb=semBUpd;semBUpd=function(){_sb.apply(this,arguments);f()};var _co=coachUI;coachUI=function(){_co.apply(this,arguments);f()}})();
+COACH[7].t='Os pedidos das lojas ficam no Menu. Eles pagam bem!';COACH[8].t='Missões e prêmios do dia também ficam no Menu.';
 requestAnimationFrame(loop);
 })();
