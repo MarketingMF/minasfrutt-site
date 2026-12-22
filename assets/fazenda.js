@@ -4770,7 +4770,6 @@ var GCIMG=new Image();GCIMG.onload=function(){['i_goiaba','i_graocafe','i_cafeto
 (function(){var N={goiaba:['Goiaba',14,'i_goiaba'],graocafe:['Grão de café',10,'i_graocafe'],cafetorr:['Café torrado',55,'i_cafetorr'],xicara:['Xícara de café',90,'i_xicara'],sucogoiaba:['Suco de goiaba',70,ITEMS.suco?ITEMS.suco.ic:'i_suco'],compota:['Compota de maçã',90,ITEMS.geleia?ITEMS.geleia.ic:'i_geleia']};
  for(var k in N)if(!ITEMS[k])ITEMS[k]={n:N[k][0],p:N[k][1],ic:N[k][2]};
  if(!TREES.goiabeira)TREES.goiabeira={n:'Goiabeira',c:480,lv:5,t:9000,out:'goiaba',q:6,fr:'goiaba'};
- if(!TREES.cafeeiro)TREES.cafeeiro={n:'Pé de café',c:650,lv:7,t:14400,out:'graocafe',q:8,fr:'graocafe'};
  function R(m,out){return MACH[m]?MACH[m].r.filter(function(r){return r.out===out}):[]}
  function add_(m,r){if(MACH[m]&&!MACH[m].r.some(function(q){return q.out===r.out}))MACH[m].r.push(r)}
  /* goiabada volta a ser de goiaba; a compota de maçã fica como receita própria */
@@ -4783,15 +4782,19 @@ var GCIMG=new Image();GCIMG.onload=function(){['i_goiaba','i_graocafe','i_cafeto
  var ip=ING.indexOf('po_cafe');if(ip>=0)ING.splice(ip,1);delete ITEMS.po_cafe;
  if(typeof EAT==='object'){EAT.goiaba=7;EAT.sucogoiaba=20;EAT.xicara=60;EAT.compota=18}
  if(typeof BCOK!=='undefined')BCOK=null})();
-/* árvores: a goiabeira e o pé de café nascem das cores da laranjeira do pack */
+/* árvore: a goiabeira nasce das cores da laranjeira do pack */
 var GCTREE=0;function gcArvores(){if(GCTREE||!A.laranjeira_g||!A.laranjeira_r)return;GCTREE=1;
  function tinge(src,fruta,folha){var c=document.createElement('canvas');c.width=src.width;c.height=src.height;var x=c.getContext('2d');x.drawImage(src,0,0);var d=x.getImageData(0,0,c.width,c.height),p=d.data;
   for(var i=0;i<p.length;i+=4){if(p[i+3]<10)continue;var r=p[i],g=p[i+1],b=p[i+2],key=r+','+g+','+b;if(fruta[key]){var f=fruta[key];p[i]=f[0];p[i+1]=f[1];p[i+2]=f[2]}else if(folha&&g>r+20&&g>b){p[i]=Math.round(r*folha[0]);p[i+1]=Math.round(g*folha[1]);p[i+2]=Math.round(b*folha[2])}}x.putImageData(d,0,0);return c}
  var GO={'242,82,0':[150,186,30],'255,114,0':[206,232,70],'255,157,0':[246,252,170]},CF={'242,82,0':[150,22,30],'255,114,0':[208,44,46],'255,157,0':[244,108,92]};
  A.goiabeira_g=tinge(A.laranjeira_g,{},[1.05,1.02,.85]);A.goiabeira_r=tinge(A.laranjeira_r,GO,[1.05,1.02,.85]);
- A.cafeeiro_g=tinge(A.laranjeira_g,{},[.72,.78,.8]);A.cafeeiro_r=tinge(A.laranjeira_r,CF,[.72,.78,.8]);delete ICON.goiabeira_r;delete ICON.cafeeiro_r}
+ delete ICON.goiabeira_r}
 try{gcArvores()}catch(e){}setTimeout(function(){try{gcArvores()}catch(e){}},1500);
 var _btGc=boot;boot=function(){var r=_btGc.apply(this,arguments);try{gcArvores()}catch(e){}return r};
+/* ================= PÉ DE CAFÉ NA HORTA: um pezinho verde que enche de bolinhas vermelhas e dá muitos grãos ================= */
+if(!CROPS.graocafe){CROPS.graocafe={n:'Pé de café',seed:40,t:14400,p:10,xp:30,lv:7,leaf:'#3f8a35'};COLD.graocafe=7}
+var CAFEIMG=new Image();CAFEIMG.onload=function(){for(var i=0;i<7;i++){var c=document.createElement('canvas');c.width=16;c.height=16;var x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(CAFEIMG,i*16,0,16,16,0,0,16,16);if(i<6)A['c_graocafe'+i]=c;else{SP.r_graocafe=c;A.r_graocafe=c}}delete ICON.r_graocafe;try{if(typeof renderSeeds==='function')renderSeeds()}catch(e){}};CAFEIMG.src=asrc('/assets/img/fz/ui/cafe_pe.png?v=1');
+var CAFEQ=6;var _hvCafe=harvest;harvest=function(k,c,wx,wy){if(!c||c.c!=='graocafe')return _hvCafe.apply(this,arguments);var _cx=cxAdd,_fl=float;cxAdd=function(kk,q){return _cx(kk,q*CAFEQ)};float=function(x,y,ic,t){if(typeof t==='string')t=t.replace(/^\+(\d+) Pé de café/,function(m,n){return '+'+(n*CAFEQ)+' grãos de café'});return _fl.apply(this,[x,y,ic,t])};try{return _hvCafe.apply(this,arguments)}finally{cxAdd=_cx;float=_fl}};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
