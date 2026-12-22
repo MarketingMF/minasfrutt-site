@@ -544,7 +544,6 @@ main{position:relative}
 .fz-montl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px;padding:8px;background:#fbeccc;border-radius:8px}
 .fz-hist{display:flex;flex-direction:column;gap:8px}.fz-hc{padding:10px;border-radius:8px;border:2px dashed #c9a46a;background:#fbeccc;color:#7a5a3a}.fz-hc.ok{border-style:solid;border-color:#6b4220;background:#fff8e6;color:#4a2e14}.fz-hc b{display:block;font-size:16px}.fz-hc p{margin:4px 0 0;font-size:12px;line-height:1.4}
 .fz-root:has(#fzPanel.on) .fz-xbar,.fz-root:has(#fzPanel.on) #fzSeedBar,.fz-root.fz-inside #fzSeedBar,.fz-root:has(#fzDlg.on) .fz-xbar{display:none!important}
-.fz-guia{display:flex;flex-direction:column;gap:6px}.fz-guia details{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:10px 12px}.fz-guia summary{font-weight:400;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-size:16px}.fz-guia summary::-webkit-details-marker{display:none}.fz-guia summary::after{content:'+';margin-left:auto;font-size:16px;color:#8a6a3a}.fz-guia details[open] summary::after{content:'−'}.fz-guia p{margin:8px 0 2px;font-size:12px;line-height:1.5;color:#444}
 body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:#f9f9ea}.fz-root .fz-ov,.fz-root .fz-ov.on,.fz-root [class*="fz-"]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #fzRoot:has(.fz-ov.on) #fzSeedBar.fz-seedpick,#fzRoot:has(.fz-ov.on) .fz-montb,#fzRoot:has(.fz-ov.on) .fz-xbar,#fzRoot:has(.fz-ov.on) #fzCoach,#fzRoot:has(.fz-ov.on) #fzTip,#fzRoot:has(.fz-ov.on) .fz-dlg{display:none!important}
 #fzRoot.fz-ovon #fzSeedBar.fz-seedpick,#fzRoot.fz-ovon .fz-montb,#fzRoot.fz-ovon .fz-xbar,#fzRoot.fz-ovon #fzCoach,#fzRoot.fz-ovon #fzTip,#fzRoot.fz-ovon .fz-dlg{display:none!important}
@@ -1418,8 +1417,6 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-card .btn{justify-content:center}
 #fzRoot #fzSeedBar.fz-seedpick .fz-sd span{font-size:12px}
 @media(min-width:701px){#fzRoot #fzSeedBar.fz-seedpick{width:min(560px,calc(100% - 16px));grid-auto-flow:row!important;grid-template-columns:repeat(auto-fill,minmax(80px,1fr))!important;grid-auto-columns:auto}}
-#fzRoot .fz-guia details{border:8px solid;border-image:var(--ui-bar) 4 fill/8px round;background:none;padding:2px 4px;image-rendering:pixelated}
-#fzRoot .fz-guia summary{min-height:30px}
 #fzRoot .fz-avo button:not(.fz-sw),#fzRoot .fz-avp button{border:8px solid;border-image:var(--ui-bt) 4 fill/8px round;background:none;color:var(--ui-tx);box-shadow:none;outline:0;padding:0 4px;min-height:36px;image-rendering:pixelated}
 #fzRoot .fz-avo button:not(.fz-sw)[aria-pressed=true]{border-image-source:var(--ui-on);color:#fff}
 @media(max-height:500px){#fzRoot .fz-card h2{font-size:24px}#fzRoot .fz-card .fz-logo{height:32px;width:auto;margin:0}}
@@ -1502,3 +1499,39 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 .fz-fesl{display:flex;align-items:center;gap:8px;margin:6px 0;text-align:left}.fz-fesl>img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated;flex:none}.fz-fesl>div{flex:1;min-width:0}.fz-fesl b,.fz-fesl small{display:block}.fz-fesl .fz-btn{flex:none}
 .fz-fesb{display:block;height:8px;border:2px solid var(--ui-tx);margin:3px 0}.fz-fesb u{display:block;height:100%;background:#3f8a35}
 .fz-fesd{display:flex;align-items:center;gap:8px;text-align:left}.fz-fesd img{width:32px;height:32px;image-rendering:pixelated;flex:none}
+/* GUIA: lista de tudo o que dá para fazer */
+#fzRoot .fz-gui{width:32px;height:32px;flex:none;image-rendering:pixelated}
+#fzRoot .fz-gus{font-size:16px;font-weight:400;margin:14px 2px 6px;color:var(--ui-sec)}
+#fzRoot .fz-gup{height:12px;margin:8px 0 2px;padding:2px;background:#5a2a18;display:flex}
+#fzRoot .fz-gup i{display:block;height:8px;background:#5aa02c;box-shadow:inset 0 2px 0 #9ad04a}
+#fzRoot .fz-guls{display:flex;flex-direction:column;gap:6px}
+#fzRoot .fz-gul,#fzRoot .fz-guc{font:inherit;color:var(--ui-tx);text-align:left;background:none;border:8px solid;border-image:var(--ui-bar) 4 fill/8px round;image-rendering:pixelated;cursor:pointer;margin:0;padding:2px 4px;min-width:0;-webkit-tap-highlight-color:transparent}
+#fzRoot .fz-gul{display:flex;align-items:center;gap:8px;min-height:56px;width:100%}
+#fzRoot .fz-gul>span{flex:1;min-width:0}
+#fzRoot .fz-gul b,#fzRoot .fz-guc b{display:block;font-weight:400;font-size:16px;line-height:18px}
+#fzRoot .fz-gul small,#fzRoot .fz-guc small{display:block;font-size:12px;line-height:15px;margin-top:2px}
+#fzRoot .fz-guk{flex:none;font-style:normal;font-size:12px;line-height:16px}
+#fzRoot .fz-guk img{width:16px;height:16px;display:block;image-rendering:pixelated}
+#fzRoot .fz-gul.no .fz-gui{opacity:.5}
+#fzRoot .fz-gug{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#fzRoot .fz-guc{display:flex;flex-direction:column;align-items:flex-start;padding:4px}
+#fzRoot .fz-guc b{margin-top:4px}
+#fzRoot .fz-guc small{flex:1}
+#fzRoot .fz-guc i{font-style:normal;font-size:12px;line-height:16px;margin-top:6px}
+#fzRoot .fz-gul:focus-visible,#fzRoot .fz-guc:focus-visible{outline:2px solid #5a2a18;outline-offset:0}
+#fzRoot .fz-guv{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#fzRoot .fz-guv b{flex:1;font-weight:400;font-size:16px;line-height:18px;color:var(--ui-tx)}
+#fzRoot .fz-guv i{font-style:normal;font-size:12px;color:var(--ui-tx)}
+#fzRoot .fz-guf{border:8px solid;border-image:var(--ui-bar) 4 fill/8px round;image-rendering:pixelated;padding:4px 6px;color:var(--ui-tx)}
+#fzRoot .fz-gut{display:flex;align-items:center;gap:10px}
+#fzRoot .fz-gut h3{margin:0;font-weight:400;font-size:16px;line-height:18px;color:var(--ui-tx)}
+#fzRoot .fz-gut small{display:block;font-size:12px;line-height:15px;margin-top:2px}
+#fzRoot .fz-guf p{margin:10px 0 0;font-size:14px;line-height:20px;color:var(--ui-tx)}
+#fzRoot .fz-guf p b{font-weight:400;color:#8a2f14}
+#fzRoot .fz-guh{display:flex;flex-direction:column;gap:6px}
+#fzRoot .fz-guh span{display:flex;justify-content:space-between;gap:10px}
+#fzRoot .fz-guh i{font-style:normal;flex:none}
+#fzRoot .fz-gub{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#fzRoot .fz-gub .fz-btn{flex:1 1 auto;justify-content:center;min-height:44px}
+#fzRoot .fz-guv .fz-btn{min-height:44px;min-width:72px;justify-content:center}
+@media(min-width:701px){#fzRoot .fz-gug{grid-template-columns:repeat(4,1fr)}}
