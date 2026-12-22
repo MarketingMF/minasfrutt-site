@@ -9182,6 +9182,54 @@ var _mtMrg=musTema;musTema=function(){if(MRG){var n=0;for(var k in MRG.Q.p)n++;r
 TUTS.mergulho={t:'Mergulho',ic:'x_mg_mascara',p:[['x_mg_mascara','Nade livre',FZPC?'Clique onde quer ir, segure o botão para guiar ou use as setas do teclado.':'Toque onde quer ir ou segure o dedo para guiar.'],['x_mg_i_lotus','Plante e colha','Escolha a muda embaixo e toque num canteiro. Quando ficar pronta, aparece o balão com as estrelas. Passe por cima para colher.'],['x_mg_bolha','Olhe o fôlego','A barra do alto é o seu ar. As colunas de bolhas enchem de novo. Se acabar, você só sobe, sem perder nada.'],['x_mg_livro','Bichos e tesouros','Quanto mais você colhe, mais bichos chegam. Toque neles para anotar no caderno. Todo dia há três tesouros escondidos.'],['x_mg_cil1','Parte funda','O cilindro médio abre a gruta do lago e o grande abre o porão do navio, no mar. Lá crescem as plantas mais caras e há relíquias para juntar.']]};
 NOVS.unshift(['mergulho','x_mg_mascara','Mergulho no lago e no mar','Compre a máscara com o Seu Nelson, na praia, e cultive plantas no fundo do lago e do mar. Com os cilindros você entra na gruta do lago e no porão do navio.','Praia, com o Seu Nelson (nível 6)']);NOVV='2026-12-22merg';
 if(typeof guiaMais==='function')guiaMais({id:'mergulho',cap:'passeio',ic:'x_mg_mascara',n:'Mergulhar',r:'Plantas, bichos e tesouros no fundo',p:['Compre a <b>máscara</b> com o Seu Nelson, na praia. Depois entre no lago da fazenda e toque em Mergulhar, ou vá até a boia no píer da praia para o fundo do mar.','Plante no fundo, colha quando brilhar e toque nos bichos para anotar no caderno. A barra do alto é o seu fôlego. Se acabar, você só sobe, sem perder nada.','O <b>cilindro médio</b> abre a gruta do lago e o <b>grande</b> abre o porão do navio, com plantas caras e relíquias.'],lv:6,tut:'mergulho',fez:function(){return!!(S.merg&&S.merg.m)}});
+/* ================= LUZ DA VILA: noite quente, com os postes mandando na luz =================
+   A noite é um mapa de luz multiplicado sobre a cena: longe dos postes fica um lilás escuro, perto fica âmbar e depois creme.
+   VLM é o mapa inteiro da vila com as luzes fixas, calculado uma vez; por quadro só se copia o pedaço da tela, com 1 pixel do mapa = 1 pixel do desenho.
+   Luz nova: pôr [x, y, raio] em CID.luzes; o mapa se refaz sozinho. Poste novo: VLPN, [quadrado x, quadrado y, 1 = de uma lanterna só]. */
+var VLPN=[[49,23],[56,23],[63,23],[70,23],[77,23],[83,23],[8,19,1],[17,19],[2,13],[11,13,1],[16,13],[47,13,1],[57,13],[68,13],[75,13],[80,13],[21,34],[9,33],[44,38,1],[47,27],[85,19,1],[85,27,1],[50,35],[57,35],[64,35],[71,35],[85,34,1]];
+var VLA=[130,114,166],VLR=[[255,150,92,0],[255,158,92,.16],[255,168,98,.32],[255,180,108,.47],[255,192,120,.6],[255,204,134,.72],[255,216,150,.83],[255,228,176,.92],[255,240,204,1]];
+/* janelas do bairro leste e vitrais da capela (janelas.py) */
+var VLJ=[[260,482],[295,447],[329,482],[806,146],[806,290],[811,495],[812,145],[812,289],[822,124],[822,268],[824,472],[835,499],[867,139],[867,283],[891,139],[891,283],[950,498],[955,143],[955,287],[956,497],[966,476],[968,120],[968,264],[979,147],[979,291],[1011,491],[1035,491],[1111,454],[1112,130],[1112,274],[1121,150],[1121,294],[1121,479],[1127,149],[1127,293],[1157,143],[1157,287],[1157,469],[1177,469],[1181,143],[1181,287],[1238,146],[1244,145],[1254,124],[1256,264],[1256,482],[1265,502],[1266,288],[1266,309],[1271,501],[1299,139],[1301,495],[1302,273],[1323,139],[1323,273],[1325,495]],VLJI=new Image();VLJI.src=asrc('/assets/img/fz/cena/vila_janelas.png?v=1');
+var VLM=null,VLS='',VLT=0,VLC=null,VLF=null,VLG=null;
+function vlNovo(p){for(var i=0;i<VLPN.length;i++)if(VLPN[i][0]===p[0]&&VLPN[i][1]===p[1])return VLPN[i];return null}
+VLPN.forEach(function(p){if(!CID.postes.some(function(q){return q[0]===p[0]&&q[1]===p[1]}))CID.postes.push([p[0],p[1]])});
+function vlForca(){return Math.min(1,cidEscuro()/.74)}
+/* só refaz quando alguma luz entra ou sai (obra pronta, enfeite de festa) */
+function vlSinal(){var L=CID.luzes||[],n=0;for(var i=0;i<L.length;i++)n=(n*31+L[i][0]*7+L[i][1]*13+L[i][2])%1e9;return L.length+'.'+CID.postes.length+'.'+n}
+function vlMapa(){var W=WW,H=WH,F=new Float32Array(W*H);
+ function luz(cx,cy,rx,ry,f){var x0=Math.max(0,Math.floor(cx-rx)),x1=Math.min(W-1,Math.ceil(cx+rx)),y0=Math.max(0,Math.floor(cy-ry)),y1=Math.min(H-1,Math.ceil(cy+ry));for(var y=y0;y<=y1;y++){var b=(y-cy)/ry,o=y*W;b*=b;for(var x=x0;x<=x1;x++){var a=(x-cx)/rx,d=1-a*a-b;if(d>0)F[o+x]=1-(1-F[o+x])*(1-f*d*d)}}}
+ CID.postes.forEach(function(p){var x=p[0]*TS+8,y=(p[1]+1)*TS;luz(x,y-6,100,74,.92);luz(x,y-26,44,40,.55)});
+ (CID.luzes||[]).forEach(function(l){if(CID.postes.some(function(p){return p[0]*TS+8===l[0]&&p[1]*TS-14===l[1]}))return;if(l[2]<20)luz(l[0],l[1]+3,l[2]*1.8,l[2]*1.8,.6);else luz(l[0],l[1],l[2]*1.6,l[2]*1.45,.85)});
+ VLJ.forEach(function(l){luz(l[0],l[1]+3,28,28,.7)});VLE.forEach(function(l){luz(l[0],l[1]+14,84,48,.95)});
+ /* banca do Mercadinho 24h e fonte da praça */
+ luz(552,216,62,52,.92);luz(376,232,70,60,.8);
+ return mk(W,H,function(g){var q=g.createImageData(W,H),d=q.data;for(var y=0,i=0;y<H;y++)for(var x=0;x<W;x++,i++){if(F[i]<.02)continue;var c=VLR[Math.max(0,Math.min(8,Math.round(F[i]*8+((x+y)&1?.14:-.14))))],j=i*4;d[j]=c[0];d[j+1]=c[1];d[j+2]=c[2];d[j+3]=c[3]*255}g.putImageData(q,0,0)})}
+/* halo da lanterna, em degraus */
+function vlHalo(){return VLG||(VLG=fxLuz(72,'#ff9a3c',function(r){return(1-r)*(1-r)*.9}))}
+cidLuz=function(){var k=vlForca();if(k<=.01)return;var n=performance.now();if(!VLM||n>VLT){VLT=n+500;var s=vlSinal();if(!VLM||s!==VLS){VLS=s;VLM=vlMapa()}}
+ var z=cam.z*DPR,ox=Math.floor(cam.x),oy=Math.floor(cam.y),W=Math.ceil(VW/cam.z)+2,H=Math.ceil(VH/cam.z)+2;if(!VLC||VLC.width!==W||VLC.height!==H)VLC=mk(W,H,function(){});
+ var g=VLC.getContext('2d');g.globalAlpha=1;g.fillStyle='rgb('+VLA.map(function(v){return Math.round(255+(v-255)*k)})+')';g.fillRect(0,0,W,H);g.globalAlpha=k;
+ var sx=Math.max(0,ox),sy=Math.max(0,oy),sw=Math.min(VLM.width,ox+W)-sx,sh=Math.min(VLM.height,oy+H)-sy;if(sw>0&&sh>0)g.drawImage(VLM,sx,sy,sw,sh,sx-ox,sy-oy,sw,sh);
+ /* o jogador leva só uma luzinha: quem ilumina a rua é o poste */
+ if(!VLF)VLF=fxLuz(56,'#ffd49a',function(r){return(1-r*r)*.7});g.drawImage(VLF,Math.round(F.x)-28-ox,Math.round(F.y)-36-oy);g.globalAlpha=1;
+ X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));X.imageSmoothingEnabled=false;X.globalCompositeOperation='multiply';X.drawImage(VLC,ox,oy);
+ X.globalCompositeOperation='lighter';var h=vlHalo(),q=FXCALMO?0:Math.floor(n/125);CID.postes.forEach(function(p,i){var x=p[0]*TS+8,y=p[1]*TS-13;if(!azVe(x,y,38))return;X.globalAlpha=k*((q+i*5)%23===0?.62:.72);X.drawImage(h,x-36,y-36)});
+ X.globalAlpha=k*.6;VLE.forEach(function(l){if(azVe(l[0],l[1],26))X.drawImage(h,l[0]-24,l[1]-24,48,48)});
+ X.globalCompositeOperation='source-over';X.globalAlpha=1};
+/* lanternas penduradas no beiral da estação */
+var VLE=[[536,618],[632,618]];
+var _cdVl=cidDraw;cidDraw=function(objs,t,at){_cdVl.apply(this,arguments);if(MOR)return;var k=vlForca(),on=k>.05;
+ if(k>.01&&VLJI.complete&&VLJI.naturalWidth){X.globalAlpha=Math.min(1,k*1.85);X.drawImage(VLJI,240,60);X.globalAlpha=1}
+ VLPN.forEach(function(p){var x=p[0]*TS+8,y=(p[1]+1)*TS;if(!azVe(x,y-18,30))return;objs.push({b:y,f:function(){at(A[(p[2]?'lamp1_':'lamp2_')+(on?'on':'off')],x,y)}})});
+ VLE.forEach(function(l){if(azVe(l[0],l[1],20))objs.push({b:l[1]+8,f:function(){vlLanterna(l[0],l[1],on)}})})};
+/* dois vãos de grama entre casas ficaram atrás de um poste: contam como fechados, para ninguém aparecer preso ali */
+var _cmVl=cidMonta;cidMonta=function(){var r=_cmVl.apply(this,arguments);if(!MOR)['57,14','57,15','75,14','75,15'].forEach(function(k){XB[k]=1});return r};
+/* a cabeça do poste de uma lanterna, presa por uma corrente */
+function vlLanterna(x,y,on){var im=A[on?'lamp1_on':'lamp1_off'];if(!im)return;fxPx('#2e1a10',x,y-12,1,5);X.drawImage(im,0,0,im.width,15,x-6,y-8,im.width,15)}
+/* a cor da hora esfriava o âmbar: com os postes acesos quem dá a cor da vila é o mapa de luz */
+var _ccVl=ckCor;ckCor=function(l){var c=_ccVl.apply(this,arguments);if(l!=='cidade')return c;var k=vlForca(),h=ckHora(gHr());return c.map(function(v,i){return Math.min(255,Math.round(v/h[i]*(h[i]+(255-h[i])*k)))})};
+/* luar mais fraco no meio das luzes */
+var _anVl=azNoite;azNoite=function(k){if(k!=='vila')return _anVl.apply(this,arguments);var o=AZR.vila;AZR.vila=.32;try{return _anVl.apply(this,arguments)}finally{AZR.vila=o}};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
@@ -9258,16 +9306,9 @@ var LUZSP=mk(64,64,function(x){var g=x.createRadialGradient(32,32,0,32,32,32);g.
 var FFSP=mk(32,32,function(x){var g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(220,255,120,.7)');g.addColorStop(1,'rgba(180,255,80,0)');x.fillStyle=g;x.fillRect(0,0,32,32)});
 var GLOWSP=mk(64,64,function(x){var g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,200,110,.9)');g.addColorStop(.4,'rgba(255,160,70,.35)');g.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});
 LUZSP=fxLuz(96,'#000000',function(r){return r<.4?1:(1-r)/.6});GLOWSP=fxLuz(64,'#ffb45a',function(r){return(1-r)*(1-r)*.95});FFSP=fxLuz(10,'#d2ff78',function(r){return(1-r)*.9});
-var LB=null;
 function cidEscuro(){var h=gHr();if(h>=6.5&&h<17.5)return 0;if(h>=17.5&&h<19.5)return(h-17.5)/2*.74;if(h>=5&&h<6.5)return(6.5-h)/1.5*.74;return .74}
-function cidLuz(t){var a=cidEscuro();if(a<=0.01)return;var W=Math.ceil(cv.width/2),H=Math.ceil(cv.height/2);if(!LB||LB.width!==W||LB.height!==H)LB=mk(W,H,function(){});var L=LB.getContext('2d'),k=cam.z*DPR/2;
- L.globalCompositeOperation='source-over';L.clearRect(0,0,W,H);L.fillStyle='rgba(10,14,48,'+a+')';L.fillRect(0,0,W,H);L.globalCompositeOperation='destination-out';
- var lz=(CID.luzes||[]).concat([[34.5*TS,13.5*TS,44],[F.x,F.y-8,34]]),fl=1+Math.sin(t/160)*.03;
- lz.forEach(function(l){var r=l[2]*k*fl,sx=(l[0]-cam.x)*k,sy=(l[1]-cam.y)*k;if(sx<-r||sy<-r||sx>W+r||sy>H+r)return;L.drawImage(LUZSP,sx-r,sy-r,r*2,r*2)});
- X.setTransform(1,0,0,1,0,0);X.drawImage(LB,0,0,cv.width,cv.height);
- var z=cam.z*DPR;X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));
- X.globalCompositeOperation='lighter';X.globalAlpha=Math.min(1,a/.74)*.6;(CID.postes||[]).forEach(function(p){var gx=p[0]*TS+8,gy=p[1]*TS-18;if(gx<cam.x-40||gx>cam.x+VW/cam.z+40||gy<cam.y-40||gy>cam.y+VH/cam.z+40)return;X.drawImage(GLOWSP,gx-22,gy-22,44,44)});
- X.globalCompositeOperation='source-over';X.globalAlpha=1}
+/* cidLuz fica no bloco LUZ DA VILA */
+var cidLuz;
 
 /* desempenho: baixa a resolução se o aparelho estiver sofrendo, e sobe de novo se sobrar fôlego */
 function viagemOn(){return typeof VIAG!=='undefined'&&!!VIAG}
