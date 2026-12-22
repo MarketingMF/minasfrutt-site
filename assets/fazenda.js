@@ -8257,6 +8257,59 @@ var _fpOt=fpsAlvo;fpsAlvo=function(){var f=_fpOt.apply(this,arguments);return OT
 /* ================= FLIPERAMAS: tela que se mexe no mapa e música da máquina ================= */
 var _dsArc=decoSprite;decoSprite=function(p,t){var c=CATK[p.k],a=c&&c.arcade&&A['arcm_'+c.arcade+(FXCALMO?0:Math.floor((t||0)/380+(p.x||0)*1.7)%4)];return a||_dsArc.apply(this,arguments)};
 MUT.fliperama=60;var _mtArc=musTema;musTema=function(){return musVe('fzArc')?'fliperama':_mtArc.apply(this,arguments)};
+/* ================= CAPELA DA VILA POR DENTRO: igreja mineira, com altar dourado, imagens, vitrais e velas =================
+   Só andar e olhar: nada entra no save. Desenhos em capela.png, feitos no Pixelwright ("Capela: ..."). */
+var CPIMG=new Image(),CPOK=false,CPPC={},CPLUZ=null;
+/* peça: [x,y,largura,altura] na folha */
+var CPP={gracas:[0,0,24,46],jose:[24,0,24,46],chico:[48,0,24,46],antonio:[72,0,24,46],tere:[96,0,24,46],pedro:[120,0,24,46],coracao:[144,0,24,46],bene:[168,0,24,46],anjo0:[192,0,24,46],anjo1:[216,0,24,46],
+ retab:[0,46,120,100],mesa:[120,46,56,34],ambao:[178,46,20,32],cirio:[200,46,12,40],toch:[214,46,12,34],lamp:[228,46,12,30],orgao:[120,84,60,62],cruz:[184,86,14,46],
+ banco:[0,146,92,24],grade:[96,146,64,20],coluna:[164,146,16,62],pia:[184,146,26,32],benta:[212,146,14,24],velas:[0,174,40,34],flor0:[44,174,20,30],flor1:[66,174,20,30],nicho:[134,210,36,46]};
+for(var cpi=0;cpi<7;cpi++)CPP['via'+cpi]=[cpi*16,210,14,18];
+for(cpi=0;cpi<5;cpi++){CPP['vit'+cpi+'d']=[cpi*26,230,24,42];CPP['vit'+cpi+'n']=[cpi*26,274,24,42]}
+function cpCorta(x,y,w,h){return mk(w,h,function(g){g.drawImage(CPIMG,x,y,w,h,0,0,w,h)})}
+function cpPeca(n){if(!CPOK)return null;if(CPPC[n])return CPPC[n];var r=CPP[n],c=null;
+ if(r)c=cpCorta(r[0],r[1],r[2],r[3]);
+ else if(n==='degrau')c=mk(208,18,function(g){for(var x=0;x<208;x+=64)g.drawImage(CPIMG,0,366,64,18,x,0,64,18)});
+ else if(n==='tapete')c=mk(48,240,function(g){for(var y=0;y<240;y+=32)g.drawImage(CPIMG,64,366,48,Math.min(32,240-y),0,y,48,Math.min(32,240-y))});
+ /* coluna com um quadro da Via Sacra pendurado */
+ else if(n.slice(0,3)==='col')c=mk(16,62,function(g){g.drawImage(cpPeca('coluna'),0,0);g.drawImage(cpPeca('via'+n.slice(3)),1,20)});
+ if(c)CPPC[n]=c;return c}
+CPIMG.onload=function(){CPOK=true;A.floor_cpn=cpCorta(0,318,32,32);A.floor_cpa=cpCorta(32,318,32,32);[0,1,2].forEach(function(i){A['wall_cp'+i]=cpCorta(64+i*48,318,48,48)})};
+CPIMG.src=asrc('/assets/img/fz/ui/capela.png?v=1');
+var _mpCp=mPiece;mPiece=function(k){k=String(k);return k.slice(0,3)==='cp:'?cpPeca(k.slice(3)):_mpCp.apply(this,arguments)};
+/* x da esquerda e y da base, em pixels; "w" vai na parede e "r" no chão */
+function cpPlanta(no){var v=no?'n':'d',f=[['cp:degrau',96,192,'r'],['cp:tapete',176,432,'r'],
+ ['cp:vit0'+v,107,62,'w'],['cp:vit4'+v,269,62,'w'],['cp:lamp',134,36,'w'],['cp:lamp',254,36,'w'],['cp:vit1'+v,4,188,'w'],['cp:nicho',30,191,'w'],['cp:vit2'+v,68,188,'w'],['cp:vit3'+v,308,188,'w'],
+ ['cp:retab',140,104],['cp:anjo0',101,111],['cp:anjo1',275,111],['cp:toch',128,111],['cp:toch',260,111],['cp:mesa',172,150],['cp:flor0',148,158],['cp:flor0',232,158],['cp:ambao',118,160],['cp:cirio',258,158],['cp:cruz',276,158],
+ ['cp:grade',108,188],['cp:grade',228,188],['cp:gracas',36,202],['cp:flor1',10,206],['cp:flor1',66,206],['cp:orgao',335,206],
+ ['cp:jose',7,254],['altar',5,313],['cp:chico',9,360],['cp:antonio',7,408],['cp:pia',6,445],['cp:tere',370,256],['cp:velas',356,300],['cp:coracao',370,349],['cp:pedro',370,397],['cp:bene',370,445],
+ ['cp:benta',154,442],['cp:benta',232,442]];
+ [272,352,432].forEach(function(y,i){f.push(['cp:col'+i,48,y],['cp:col'+(i+4),336,y])});[272,320,368,416].forEach(function(y){f.push(['cp:banco',68,y],['cp:banco',240,y])});
+ return{W:25,H:28,fl:'cpa',wl:'cp0',door:[12,27],rooms:[[6,0,13,3,'cpa','cp1'],[6,3,13,8,'cpa','cp2'],[0,9,25,19,'cpn','cp0']],cor:[[6,9,13,3]],f:f}}
+/* nome das imagens: aparece de perto e, ao tocar, conta quem é */
+var CPNOME=[['Nossa Senhora Aparecida',200,104,40,90,'Padroeira do Brasil.'],['Nossa Senhora das Graças',48,202,12,46,'De braços abertos para a vila.'],['São José',19,254,12,46,'Padroeiro dos trabalhadores.'],['São Francisco',21,360,12,46,'Protetor dos animais.'],['Santo Antônio',19,408,12,46,'O santo casamenteiro.'],['Santa Teresinha',382,256,12,46,'A santa das rosas.'],['Sagrado Coração de Jesus',382,349,12,46,'Abençoa quem entra na capela.'],['São Pedro',382,397,12,46,'Padroeiro dos pescadores.'],['São Benedito',382,445,12,46,'Padroeiro dos cozinheiros.']];
+/* pontas das velas: [x, y do pavio] */
+var CPVELA=(function(){var v=[[176,121],[181,121],[218,121],[223,121],[264,121],[133,80],[265,80],[148,20],[251,20]];for(var r=0;r<3;r++)for(var i=0;i<7;i++)if((i+r)%4!==3)v.push([359+i*5+r%2,268+r*7]);return v})();
+var CPSANTO=CPVELA.length,CPCLARO=[[200,60,74],[200,120,70],[140,26,40],[260,26,40],[262,128,46],[376,276,62],[200,440,50],[366,186,34]];CPNOME.forEach(function(n){if(n[1]!==200){CPVELA.push([n[1]+9,n[2]-5]);CPCLARO.push([n[1],n[2]-16,n[1]===48?44:32])}});
+/* luz colorada dos vitrais no chão, em faixas de pixel */
+function cpChao(no){var g=MOR.B.c.getContext('2d'),ox=MOR.B.mx*TS,oy=MOR.B.my*TS;
+ if(!no)[[4,206],[68,206],[308,206]].forEach(function(p){['#f0645a','#f5cf3a','#58a8f0','#6cc04a'].forEach(function(c,i){g.fillStyle=c;for(var y=0;y<44;y++){g.globalAlpha=y<16?.3:y<30?.2:.1;g.fillRect(ox+p[0]+2+i*5+(y>>2),oy+p[1]+y-10,5,1)}})});g.globalAlpha=1;
+ g.fillStyle='rgba(46,26,16,.22)';MOR.objs.forEach(function(o){if(o.im.width>9)g.fillRect(Math.round(o.x)+2,o.b-1,o.im.width-1,3)})}
+/* penumbra da noite: mapa de luz em degraus, com clarões nas velas */
+function cpNoite(){if(CPLUZ)return CPLUZ;var T=['#837cab','#9c90ae','#bdabab','#e2cfb2','#ffffff'];return CPLUZ=mk(200,224,function(g){for(var y=0;y<224;y++)for(var x=0;x<200;x++){var m=0;CPCLARO.forEach(function(c){var d=Math.hypot(x*2-c[0],y*2-c[1])/c[2];if(d<1.5)m=Math.max(m,(1.5-d)/1.5)});g.fillStyle=T[Math.min(4,Math.floor(m*6))];g.fillRect(x,y,1,1)}})}
+var _meCp=mEnter;mEnter=function(id){if(id!=='templo'||MOR)return _meCp.apply(this,arguments);mPreload();
+ if(!CPOK){CPIMG.addEventListener('load',function(){setTimeout(function(){if(SCENE==='cidade'&&!MOR)mEnter(id)},0)},{once:true});if(CPIMG.complete&&!CPIMG.naturalWidth)CPIMG.src=asrc('/assets/img/fz/ui/capela.png?v=1');toast('Abrindo a porta...',900);return}
+ var h=gHr(),no=h<6||h>=18,tq=toast,an=MLAY.templo;if(MOIMG.complete&&MOIMG.naturalWidth){MLAY.templo=cpPlanta(no);toast=function(){}}
+ try{_meCp.call(this,id)}finally{toast=tq;MLAY.templo=an}if(!MOR)return;
+ MOR.cp={no:no};
+ /* o vão do altar conta como corredor e deixaria atravessar os móveis: aqui cada um ocupa o seu lugar */
+ MOR.objs.forEach(function(o){var y1=Math.floor((o.b-1)/TS),n=Math.max(1,Math.min(2,Math.ceil((o.im.height-6)/16)));if(o.im.width===64)n=1;for(var y=y1-n+1;y<=y1;y++)for(var x=Math.floor((o.x+3)/TS);x<=Math.floor((o.x+o.im.width-4)/TS);x++)MOR.blk[x+','+y]=1});
+ cpChao(no);cam.z=Math.max(cam.minZ,VW<700?2:3);centerOn(F.x,F.y-Math.min(96,Math.round(VH/cam.z*.22)));toast('Capela da vila',2000)};
+var _cdCp=cidDraw;cidDraw=function(objs,t,at){_cdCp.apply(this,arguments);if(!MOR||!MOR.cp)return;var ox=MOR.B.mx*TS,oy=MOR.B.my*TS,q=FXCALMO?0:Math.floor(t/1000*8);
+ objs.push({b:1e5,f:function(){if(MOR.cp.no){X.save();X.globalCompositeOperation='multiply';X.drawImage(cpNoite(),ox,oy,400,448);X.restore()}
+  CPVELA.forEach(function(v,i){var h=(q*7+i*13)%5,x=ox+v[0],y=oy+v[1];if(i>=CPSANTO){fxPx('#2e1a10',x-1,y,4,5);fxPx('#c8323c',x,y,2,4);fxPx('#ffaa9a',x,y+1,1,2)}if(MOR.cp.no&&i<9){X.globalAlpha=.25;fxPx('#f9c719',x-2,y-5,6,7);fxPx('#f9c719',x-3,y-4,8,5);X.globalAlpha=1}fxPx('#de5c01',x,y-1,2,1);fxPx('#f9c719',x,y-2,2,1);fxPx(h<3?'#fff2a0':'#f9c719',x+(h&1),y-3,1,1);if(h===2)fxPx('#fff2a0',x+1,y-4,1,1)})}});
+ objs.push({b:1e6,f:function(){var m=null,d=46;CPNOME.forEach(function(n){var e=Math.hypot(F.x-ox-n[1],F.y-oy-n[2]-(n[1]===200?44:6));if(e<d){d=e;m=n}});if(m)xNome(m[0],ox+m[1],oy+m[2]-(m[1]===200?4:m[4]+6))}})};
+var _xtCp=xTap;xTap=function(w){if(MOR&&MOR.cp){var x=w.x-MOR.B.mx*TS,y=w.y-MOR.B.my*TS;for(var i=CPNOME.length-1;i>=0;i--){var n=CPNOME[i];if(Math.abs(x-n[1])<=n[3]&&y<=n[2]&&y>=n[2]-n[4]){toast(n[0]+': '+n[5].charAt(0).toLowerCase()+n[5].slice(1),2600);return true}}}return _xtCp.apply(this,arguments)};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
