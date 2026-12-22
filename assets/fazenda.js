@@ -867,7 +867,7 @@ function renderPanel(){if(panel==='guia'){renderGuia();return}if(panel==='cidloj
   if(sub==='vila')h+='</div><ul class="fz-list">'+lojaVila()+'</ul><div class="fz-grid">';
   if(sub==='visual'){h+=card(avIcon(S.av||avDefault(),S.skin||''),'Seu fazendeiro','Mude pele, cabelo, olhos e roupa','<button class="fz-btn sm" data-a="avedit">Editar visual</button>');HATS.forEach(function(k){if(!k.p)return;var has=S.skins.indexOf(k.p)>=0,on=(S.skin||'')===k.p,l=k.lv>S.lv;h+=card(avIcon(S.av||avDefault(),k.p),k.n,has?(on?'Usando agora':'Seu'):l?'Libera no nível '+k.lv:'Chapéu para o seu fazendeiro',on?'<em>Usando</em>':has?'<button class="fz-btn sm" data-a="useskin" data-k="'+k.p+'">Usar</button>':l?'<em>Nível '+k.lv+'</em>':'<button class="fz-btn sm" data-a="buyskin" data-k="'+k.p+'" '+(S.coins<k.c?'disabled':'')+'>'+k.c+' moedas</button>')})}
   if(sub==='animais')Object.keys(ANIMALS).forEach(function(k){var a=ANIMALS[k],n=S.animals.filter(function(x){return x.k===k}).length,l=a.lv>S.lv,ps=penState(k);h+=card(animIcon(k,0),a.n+(ps==='ok'?' ('+n+'/'+penMax(k)+')':''),l?'Libera no nível '+a.lv:ps==='ok'?'Dá '+ITEMS[a.out].n.toLowerCase()+' a cada '+fmt(a.t)+' · ração '+a.feed:ps==='obra'?PENS[k].n+' em obra':'Precisa do '+PENS[k].n.toLowerCase()+' ('+PENC[k].c+' moedas)',l?'<em>Nível '+a.lv+'</em>':ps!=='ok'?'<button class="fz-btn sm ghost" data-a="animal" data-k="'+k+'">Ver cercado</button>':n>=penMax(k)?'<em>Cheio</em>':'<button class="fz-btn sm" data-a="animal" data-k="'+k+'" '+(S.coins<a.c?'disabled':'')+'>'+a.c+' moedas</button>')});
-  if(sub==='arvores')Object.keys(TREES).forEach(function(k){var a=TREES[k],l=a.lv>S.lv,full=S.trees.length>=ARVMAX;h+=card(ic(a.out),a.n,l?'Libera no nível '+a.lv:a.q+' '+ITEMS[a.out].n.toLowerCase()+'s a cada '+fmt(a.t),l?'<em>Nível '+a.lv+'</em>':full?'<em>Pomar cheio</em>':'<button class="fz-btn sm" data-a="tree" data-k="'+k+'" '+(S.coins<a.c?'disabled':'')+'>'+a.c+' moedas</button>')});
+  if(sub==='arvores')Object.keys(TREES).forEach(function(k){var a=TREES[k],l=a.lv>S.lv,full=S.trees.length>=ARVMAX;h+=card(ic(a.out),a.n,l?'Libera no nível '+a.lv:a.q+' × '+ITEMS[a.out].n.toLowerCase()+' a cada '+fmt(a.t),l?'<em>Nível '+a.lv+'</em>':full?'<em>Pomar cheio</em>':'<button class="fz-btn sm" data-a="tree" data-k="'+k+'" '+(S.coins<a.c?'disabled':'')+'>'+a.c+' moedas</button>')});
   if(sub==='maquinas')Object.keys(MACH).forEach(function(k){var a=MACH[k],l=a.lv>S.lv,has=S.mach.some(function(m){return m.k===k});h+=card(ic(a.r[0].out),a.n,l?'Libera no nível '+a.lv:rcpDesc(a.r),l?'<em>Nível '+a.lv+'</em>':has?'<em>Já tem</em>':'<button class="fz-btn sm" data-a="mach" data-k="'+k+'" '+(S.coins<a.c?'disabled':'')+'>'+a.c+' moedas</button>')});
   if(sub==='deco'){h=h.replace('<div class="fz-grid">',tiraIcones(CATG.map(function(g){return[g[0],g[1],catgIcon(g[0])]}),CATF,'catf','g','fz-lc')+'<p class="fz-p small fz-lhint">Compre e coloque onde quiser. Para mover ou guardar, use o botão Decorar.</p><div class="fz-grid">');CATL.filter(function(c){return c.g===CATF}).forEach(function(c){var l=c.lv>S.lv,inv=(S.dinv||{})[c.k]||0;h+=card(catIcon(c),c.n+(inv?' · '+inv+' guardado'+(inv>1?'s':''):''),l?'Libera no nível '+c.lv:(c.scare?'Protege 5×5 canteiros em volta dos passarinhos':c.light?'Ilumina a fazenda à noite':c.arcade?'Minijogo: '+ARC[c.arcade].n:'Tem '+decoCount(c.k)+' na fazenda'),l?'<em>Nível '+c.lv+'</em>':'<span class="fz-bb">'+(inv?'<button class="fz-btn sm" data-a="dplace" data-k="'+c.k+'">Colocar</button>':'')+'<button class="fz-btn sm'+(inv?' ghost':'')+'" data-a="dbuy" data-k="'+c.k+'" '+(S.coins<c.c?'disabled':'')+'>'+c.c+' moedas</button></span>')})}
   if(sub==='pets'){['dog','cat'].forEach(function(k){var pc=PETP[k],l=pc.lv>S.lv,n=(S.pets||[]).filter(function(p){return p.t===k}).length;h+=card(ic(PETV[k][0]+'s0'),PETS_N[k]+(n?' · tem '+n:''),l?'Libera no nível '+pc.lv:(k==='dog'?'Vigia a horta contra ladrões e espanta passarinhos.':'Caça os ratos do Armazém e entra em casa com você.'),l?'<em>Nível '+pc.lv+'</em>':(S.pets||[]).length>=HL[hLv()-1].pets?'<em>Melhore a casa para mais pets</em>':'<button class="fz-btn sm" data-a="adopt" data-k="'+k+'" '+(S.coins<pc.c?'disabled':'')+'>'+pc.c+' moedas</button>')})}
@@ -4765,6 +4765,33 @@ var _rpApR=renderPanel;renderPanel=function(){_rpApR.apply(this,arguments);if(pa
  /* mandioca: pão de queijo, farofa, bolo e escondidinho */
  if(CROPS.mandioquinha)CROPS.mandioquinha.n='Mandioca';nome('mandioquinha','Mandioca');nome('fd_parsnip_soup','Caldo de mandioca');
  ICON={}})();
+/* ================= GOIABEIRA E PÉ DE CAFÉ: grão → café torrado → xícara de café ================= */
+var GCIMG=new Image();GCIMG.onload=function(){['i_goiaba','i_graocafe','i_cafetorr','i_xicara'].forEach(function(k,i){var c=document.createElement('canvas');c.width=16;c.height=16;var x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(GCIMG,i*16,0,16,16,0,0,16,16);SP[k]=c;delete ICON[k];delete ICON[k.slice(2)]})};GCIMG.src=asrc('/assets/img/fz/ui/goicafe.png?v=1');
+(function(){var N={goiaba:['Goiaba',14,'i_goiaba'],graocafe:['Grão de café',10,'i_graocafe'],cafetorr:['Café torrado',55,'i_cafetorr'],xicara:['Xícara de café',90,'i_xicara'],sucogoiaba:['Suco de goiaba',70,ITEMS.suco?ITEMS.suco.ic:'i_suco'],compota:['Compota de maçã',90,ITEMS.geleia?ITEMS.geleia.ic:'i_geleia']};
+ for(var k in N)if(!ITEMS[k])ITEMS[k]={n:N[k][0],p:N[k][1],ic:N[k][2]};
+ if(!TREES.goiabeira)TREES.goiabeira={n:'Goiabeira',c:480,lv:5,t:9000,out:'goiaba',q:6,fr:'goiaba'};
+ if(!TREES.cafeeiro)TREES.cafeeiro={n:'Pé de café',c:650,lv:7,t:14400,out:'graocafe',q:8,fr:'graocafe'};
+ function R(m,out){return MACH[m]?MACH[m].r.filter(function(r){return r.out===out}):[]}
+ function add_(m,r){if(MACH[m]&&!MACH[m].r.some(function(q){return q.out===r.out}))MACH[m].r.push(r)}
+ /* goiabada volta a ser de goiaba; a compota de maçã fica como receita própria */
+ if(ITEMS.goiabada)ITEMS.goiabada.n='Goiabada';R('tacho','goiabada').forEach(function(r){r.in={goiaba:3,fd_sugar:1}});add_('tacho',{out:'compota',in:{maca:3,fd_sugar:1},t:2400});
+ add_('prensa',{out:'sucogoiaba',in:{goiaba:3},t:1350});
+ /* café: torra no forno ou no fogão, xícara na panela ou no fogão */
+ add_('forno',{out:'cafetorr',in:{graocafe:4},t:1800});add_('fogao',{out:'cafetorr',in:{graocafe:4},t:1800});
+ add_('panela',{out:'xicara',in:{cafetorr:1,leite:1},t:600});add_('fogao',{out:'xicara',in:{cafetorr:1,fd_sugar:1},t:600});
+ R('panela','fd_coffee').forEach(function(r){r.in={cafetorr:1,leite:1}});R('fogao','fd_coffee').forEach(function(r){r.in={cafetorr:1,fd_sugar:1}});R('fogao','fd_espresso').forEach(function(r){r.in={cafetorr:2}});
+ var ip=ING.indexOf('po_cafe');if(ip>=0)ING.splice(ip,1);delete ITEMS.po_cafe;
+ if(typeof EAT==='object'){EAT.goiaba=7;EAT.sucogoiaba=20;EAT.xicara=60;EAT.compota=18}
+ if(typeof BCOK!=='undefined')BCOK=null})();
+/* árvores: a goiabeira e o pé de café nascem das cores da laranjeira do pack */
+var GCTREE=0;function gcArvores(){if(GCTREE||!A.laranjeira_g||!A.laranjeira_r)return;GCTREE=1;
+ function tinge(src,fruta,folha){var c=document.createElement('canvas');c.width=src.width;c.height=src.height;var x=c.getContext('2d');x.drawImage(src,0,0);var d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(var i=0;i<p.length;i+=4){if(p[i+3]<10)continue;var r=p[i],g=p[i+1],b=p[i+2],key=r+','+g+','+b;if(fruta[key]){var f=fruta[key];p[i]=f[0];p[i+1]=f[1];p[i+2]=f[2]}else if(folha&&g>r+20&&g>b){p[i]=Math.round(r*folha[0]);p[i+1]=Math.round(g*folha[1]);p[i+2]=Math.round(b*folha[2])}}x.putImageData(d,0,0);return c}
+ var GO={'242,82,0':[150,186,30],'255,114,0':[206,232,70],'255,157,0':[246,252,170]},CF={'242,82,0':[150,22,30],'255,114,0':[208,44,46],'255,157,0':[244,108,92]};
+ A.goiabeira_g=tinge(A.laranjeira_g,{},[1.05,1.02,.85]);A.goiabeira_r=tinge(A.laranjeira_r,GO,[1.05,1.02,.85]);
+ A.cafeeiro_g=tinge(A.laranjeira_g,{},[.72,.78,.8]);A.cafeeiro_r=tinge(A.laranjeira_r,CF,[.72,.78,.8]);delete ICON.goiabeira_r;delete ICON.cafeeiro_r}
+try{gcArvores()}catch(e){}setTimeout(function(){try{gcArvores()}catch(e){}},1500);
+var _btGc=boot;boot=function(){var r=_btGc.apply(this,arguments);try{gcArvores()}catch(e){}return r};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
