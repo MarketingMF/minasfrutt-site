@@ -4746,6 +4746,25 @@ var _rpApR=renderPanel;renderPanel=function(){_rpApR.apply(this,arguments);if(pa
  add_('prensa',{out:'vitmel',in:{banana:2,leite:1,mel:1},t:1500});add_('tacho',{out:'docemel',in:{leite:3,mel:1},t:2700});
  add_('barrilf',{out:'hidromel',in:{mel:3},t:5400});add_('barrilf',{out:'hidrojat',in:{meljatai:3},t:7200});add_('barrilf',{out:'licorur',in:{melurucu:2},t:9000});
  if(typeof EAT==='object'){EAT.bolomel=40;EAT.paomel=36;EAT.biscmel=28;EAT.panqmel=34;EAT.chamel=18;EAT.granmel=26;EAT.vitmel=30;EAT.docemel=30}})();
+/* ================= RECEITAS COM INGREDIENTES QUE FAZEM SENTIDO ================= */
+(function(){function R(m,out){return MACH[m]?MACH[m].r.filter(function(r){return r.out===out}):[]}
+ function nome(k,n){if(ITEMS[k])ITEMS[k].n=n}
+ /* pó de café para vender no mercadinho */
+ if(!ITEMS.po_cafe){SP.i_pocafe=mk(16,16,function(x){rc(x,4,3,8,12,'#6b3a1c');rc(x,4,3,8,2,'#8a4f24');rc(x,3,2,1,13,C.o);rc(x,12,2,1,13,C.o);rc(x,4,15,8,1,C.o);rc(x,4,2,8,1,C.o);rc(x,6,7,4,4,'#f2e5db');rc(x,7,8,2,2,'#3b2412')});ITEMS.po_cafe={n:'Pó de café',p:18,ic:'i_pocafe'};if(ING.indexOf('po_cafe')<0)ING.push('po_cafe')}
+ /* goiabada sem goiaba não existe: vira compota de maçã */
+ nome('goiabada','Compota de maçã');R('tacho','goiabada').forEach(function(r){r.in={maca:3,fd_sugar:1}});
+ /* tacho de doces fazia sopa: agora é cocada */
+ nome('doce','Cocada');R('tacho','doce').forEach(function(r){r.in={fd_coconut:2,leite:1}});
+ R('forno','torta').forEach(function(r){r.in={maca:3,farinha:1,ovo:1}});
+ /* café precisa de pó de café */
+ R('panela','fd_coffee').forEach(function(r){r.in={po_cafe:1,leite:1}});R('fogao','fd_coffee').forEach(function(r){r.in={po_cafe:1,fd_sugar:1}});R('fogao','fd_espresso').forEach(function(r){r.in={po_cafe:2}});
+ /* peixe certo em cada prato e arroz no sushi */
+ nome('fd_fried_calamari','Iscas de peixe fritas');R('panela','fd_rice_bowl').forEach(function(r){r.in={m_albacore:1,fd_rice:1}});R('panela','fd_maki_sushi').forEach(function(r){r.in={m_tuna:1,fd_rice:1,pepino:1}});
+ R('panela','fd_tom_kha_soup').forEach(function(r){r.in={m_red_snapper:1,leite:1,pimentao:1}});
+ nome('fd_chamomile_tea','Chá de flores');nome('fd_adzuki_bean','Feijão');
+ /* mandioca: pão de queijo, farofa, bolo e escondidinho */
+ if(CROPS.mandioquinha)CROPS.mandioquinha.n='Mandioca';nome('mandioquinha','Mandioca');nome('fd_parsnip_soup','Caldo de mandioca');
+ ICON={}})();
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
