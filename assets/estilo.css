@@ -1498,3 +1498,7 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-arcb{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px}
 #fzRoot .fz-arcb .fz-btn{width:100%;margin:0;padding:0!important;font-size:16px;line-height:18px;white-space:nowrap}
 #fzRoot .fz-arcs{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;white-space:nowrap}
+/* FESTAS BRASILEIRAS: linhas do cartão da festa */
+.fz-fesl{display:flex;align-items:center;gap:8px;margin:6px 0;text-align:left}.fz-fesl>img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated;flex:none}.fz-fesl>div{flex:1;min-width:0}.fz-fesl b,.fz-fesl small{display:block}.fz-fesl .fz-btn{flex:none}
+.fz-fesb{display:block;height:8px;border:2px solid var(--ui-tx);margin:3px 0}.fz-fesb u{display:block;height:100%;background:#3f8a35}
+.fz-fesd{display:flex;align-items:center;gap:8px;text-align:left}.fz-fesd img{width:32px;height:32px;image-rendering:pixelated;flex:none}

@@ -8310,6 +8310,241 @@ var _cdCp=cidDraw;cidDraw=function(objs,t,at){_cdCp.apply(this,arguments);if(!MO
   CPVELA.forEach(function(v,i){var h=(q*7+i*13)%5,x=ox+v[0],y=oy+v[1];if(i>=CPSANTO){fxPx('#2e1a10',x-1,y,4,5);fxPx('#c8323c',x,y,2,4);fxPx('#ffaa9a',x,y+1,1,2)}if(MOR.cp.no&&i<9){X.globalAlpha=.25;fxPx('#f9c719',x-2,y-5,6,7);fxPx('#f9c719',x-3,y-4,8,5);X.globalAlpha=1}fxPx('#de5c01',x,y-1,2,1);fxPx('#f9c719',x,y-2,2,1);fxPx(h<3?'#fff2a0':'#f9c719',x+(h&1),y-3,1,1);if(h===2)fxPx('#fff2a0',x+1,y-4,1,1)})}});
  objs.push({b:1e6,f:function(){var m=null,d=46;CPNOME.forEach(function(n){var e=Math.hypot(F.x-ox-n[1],F.y-oy-n[2]-(n[1]===200?44:6));if(e<d){d=e;m=n}});if(m)xNome(m[0],ox+m[1],oy+m[2]-(m[1]===200?4:m[4]+6))}})};
 var _xtCp=xTap;xTap=function(w){if(MOR&&MOR.cp){var x=w.x-MOR.B.mx*TS,y=w.y-MOR.B.my*TS;for(var i=CPNOME.length-1;i>=0;i--){var n=CPNOME[i];if(Math.abs(x-n[1])<=n[3]&&y<=n[2]&&y>=n[2]-n[4]){toast(n[0]+': '+n[5].charAt(0).toLowerCase()+n[5].slice(1),2600);return true}}}return _xtCp.apply(this,arguments)};
+/* ================= FESTAS BRASILEIRAS: o ano inteiro, uma festa de cada vez, no lugar do varal e da barraca antigos =================
+   FES é a lista: datas, enfeites, caça e prenda de cada festa. Os enfeites só existem durante a festa e não ocupam lugar no mapa.
+   Save (só campos novos): S.fes {id, d, t, n, g} = caça da festa de agora; S.fesN {a, v, ab} = presentes do Papai Noel; S.fesL = lembranças já ganhas.
+   O código antigo (festaDraw, varalSeg, festaHit) fica sem uso acima; as âncoras dele ainda são lidas pelo pacote fazenda-layout. */
+/* noite em que o Papai Noel vem: 25 de dezembro às 19 h. Para a véspera, trocar dia para 24 */
+var NOEL_DIA=25,NOEL_H=19;
+function fesPascoa(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=b>>2,e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(y,Math.floor(n/31)-1,n%31+1)}
+function fesMais(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
+/* n-ésimo domingo do mês (m de 0 a 11) */
+function fesDom(y,m,n){var d=new Date(y,m,1);return new Date(y,m,1+(7-d.getDay())%7+(n-1)*7)}
+function fesFx(a,b,c,d){return function(y){return[new Date(y,a-1,b),new Date(c<a?y+1:y,c-1,d)]}}
+function fesPs(a,b){return function(y){var p=fesPascoa(y);return[fesMais(p,a),fesMais(p,b)]}}
+function fesDm(m,n){return function(y){var d=fesDom(y,m-1,n);return[fesMais(d,-2),d]}}
+/* it: ícone do item (número em itens.png) · pc: peça grande (número em pecas.png) · dia/tot: quantos por dia e quantos para a lembrança
+   lado: enfeites do pacote em volta [chave, dx, dy, virado] · cor: papel picado e brilhos · br: botão de brincar */
+var FES=[
+ {k:'pascoa',n:'Páscoa',cur:'Páscoa',q:fesPs(-2,1),ped:.15,premio:{m:120,it:'fd_chocolate',q:2},it:3,um:'ovo de Páscoa',vs:'ovos de Páscoa',dia:8,tot:12,pc:3,lem:'Cesta de Páscoa',
+  tx:'O coelho passou de madrugada e escondeu ovos coloridos pela fazenda inteira!',lado:[['rab0',-36,26],['rab0',34,20,1],['flower1',-24,34],['flower3',44,30]],cor:['#58a8f0','#ff9ac6','#f5cf3a','#6cc04a'],br:'Chamar o coelho',
+  fala:{cida:'Feliz Páscoa! Se achar ovo no pé de couve, foi o coelho. Os pedidos pagam 15% a mais.',ze:'Sexta-feira Santa é dia de peixe na mesa. Meu dia favorito do ano!'}},
+ {k:'carnaval',n:'Carnaval',cur:'Carnaval',q:fesPs(-50,-46),ped:.15,premio:{m:120,it:'fd_popcon',q:1},it:2,um:'máscara',vs:'máscaras',f:1,dia:5,tot:12,pc:2,lem:'Estandarte do bloco',
+  tx:'O bloco da roça está na rua! Os foliões perderam máscaras pela fazenda.',lado:[['dz_10',-40,30],['dc102',40,30]],cor:['#d8508a','#6a4ab0','#f5cf3a','#6cc04a','#58a8f0'],br:'Jogar confete',chuva:1,
+  fala:{cida:'Olha o bloco passando! No Carnaval as lojas vendem muita fruta: os pedidos pagam 15% a mais.',ze:'Minha fantasia de Carnaval é de pescador. Economizei bastante.'}},
+ {k:'corpus',n:'Corpus Christi',cur:'Corpus',q:fesPs(60,60),ped:.15,premio:{m:120,it:'fd_cake',q:1},it:9,um:'saquinho de serragem',vs:'saquinhos de serragem',dia:8,tot:8,pc:9,chao:1,lem:'Tapete de serragem',
+  tx:'Em Minas a rua vira tapete! Ache os saquinhos de serragem colorida para terminar o desenho.',lado:[['fl_w',-34,-6],['fl_y',32,-6],['fl_w',36,34],['fl_y',-38,34]],cor:['#f5cf3a','#c8323c','#2f6ed0','#ffffff'],br:'Espalhar pétalas',
+  fala:{cida:'Dia de tapete de serragem! Cuidado onde pisa, hein? Os pedidos pagam 15% a mais.',ze:'Acordei às quatro para ajudar no tapete. Fiz um peixe, claro.'}},
+ {k:'namorados',n:'Dia dos Namorados',cur:'Namorados',q:fesFx(6,11,6,12),ped:.15,premio:{m:120,it:'morango',q:6},it:10,um:'carta de amor',vs:'cartas de amor',f:1,dia:6,tot:8,pc:0,p2:1,lem:'Arco dos namorados',
+  tx:'O vento espalhou as cartas de amor da vila. Ajude a juntar todas!',lado:[['rose',-34,20],['rose',34,20],['fl_pk',-30,30],['fl_pk',30,32]],cor:['#d8508a','#ff9ac6','#c8323c','#ffffff'],br:'Soltar corações',cora:1,
+  fala:{cida:'Dia dos Namorados! Morango está saindo que é uma beleza: os pedidos pagam 15% a mais.',ze:'Escrevi uma carta de amor para o dourado do lago. Ele não respondeu.'}},
+ {k:'reis',n:'Folia de Reis',cur:'Reis',q:fesFx(1,3,1,6),ped:.15,premio:{m:120,it:'pao',q:1},it:1,um:'estrela-guia',vs:'estrelas-guia',f:1,dia:4,tot:10,pc:1,lem:'Bandeira da Folia',
+  tx:'A folia chegou cantando de casa em casa! Siga as estrelas-guia espalhadas pela fazenda.',lado:[['ci144',-34,22],['ci146',-20,30],['ci145',34,24]],cor:['#f5cf3a','#c8323c','#2f6ed0','#6cc04a'],br:'Cantar com a folia',
+  fala:{cida:'Ô de casa! A Folia de Reis chegou. Os pedidos pagam 15% a mais até o dia 6.',ze:'Toco pandeiro na folia desde menino. Quer dizer, seguro o pandeiro.'}},
+ {k:'anonovo',n:'Ano Novo',cur:'Ano Novo',q:fesFx(12,31,1,2),ped:.15,premio:{m:120,it:'uva',q:3},it:0,um:'rosa branca',vs:'rosas brancas',f:1,dia:5,tot:10,pc:0,lem:'Mesa da virada',
+  tx:'Feliz Ano Novo! Junte rosas brancas para dar sorte e olhe para o céu quando anoitecer.',lado:[['dz_12',-34,22],['dz_12',36,20],['fl_w',-24,34],['fl_w',28,34]],cor:['#ffffff','#f5cf3a','#fff2a0','#bfe6ff'],br:'Estourar o espumante',
+  fala:{cida:'Ano novo, horta nova! Dizem que uva na virada dá sorte. Os pedidos pagam 15% a mais.',ze:'Ano que vem eu pego o peixe dourado. Todo ano eu digo isso...'}},
+ {k:'indigenas',n:'Dia dos Povos Indígenas',cur:'19 de abril',q:fesFx(4,18,4,19),ped:.1,premio:{m:100,it:'fd_cassava_cake',q:1},it:4,um:'cestinho trançado',vs:'cestinhos trançados',dia:5,tot:6,pc:4,lem:'Pote de cerâmica',
+  tx:'Mandioca, milho, amendoim: muito do que a gente planta veio dos povos indígenas. Junte os cestinhos e conheça a festa.',lado:[['fern',-40,22],['bushT',-32,32],['dc25',36,26]],cor:['#e8b878','#c8323c','#f5cf3a','#3f8a35'],br:'Tocar o maracá',
+  fala:{cida:'Sabia que a mandioca e o milho já eram plantados aqui muito antes de existir Minas? Hoje os pedidos pagam 10% a mais.',ze:'Aprendi a fazer armadilha de peixe com um amigo Maxakali. Nunca vi trançado tão firme.'}},
+ {k:'tiradentes',n:'Tiradentes',cur:'Tiradentes',q:fesFx(4,20,4,21),ped:.1,premio:{m:100,it:'paodequeijo',q:1},it:5,um:'pergaminho',vs:'pergaminhos',dia:5,tot:6,pc:5,lem:'Bandeira de Minas',
+  tx:'Liberdade, ainda que tardia! Os inconfidentes esconderam pergaminhos pela fazenda.',lado:[['flower0',-24,22],['flower1',-36,28],['flower0',30,24],['flower1',40,30]],cor:['#ffffff','#c8323c'],br:'Dar um viva a Minas',
+  fala:{cida:'Dia de Tiradentes, orgulho de Minas! Hoje os pedidos pagam 10% a mais.',ze:'Se Tiradentes fosse pescador, a história tinha mais peixe e menos imposto.'}},
+ {k:'trabalho',n:'Dia do Trabalho',cur:'1º de maio',q:fesFx(4,30,5,1),ped:.15,premio:{m:120,it:'fd_bean_hotpot',q:1},it:7,um:'marmita',vs:'marmitas',f:1,dia:5,tot:6,pc:7,lem:'Carrinho de mão',
+  tx:'Hoje é dia de quem põe a mão na terra. O pessoal esqueceu as marmitas pela roça, ajude a juntar!',lado:[['dc118',-34,22],['hay1',-34,34],['dc256',38,26]],cor:['#c8323c','#f5cf3a','#ffffff'],br:'Bater palmas para a equipe',
+  fala:{cida:'Feliz Dia do Trabalho para quem acorda antes do galo! Os pedidos pagam 15% a mais.',ze:'Hoje eu descanso. Ontem eu também descansei, mas hoje é oficial.'}},
+ {k:'maes',n:'Dia das Mães',cur:'Mães',q:fesDm(5,2),ped:.15,premio:{m:120,it:'fd_cake',q:1},it:8,um:'rosa',vs:'rosas',f:1,dia:5,tot:8,pc:8,lem:'Mesa de café da mamãe',
+  tx:'Faça um buquê para quem cuida da gente: ache as rosas espalhadas pela fazenda.',lado:[['rose',-36,20],['fl_pk',-28,32],['rose',36,22],['fl_w',30,34]],cor:['#d8508a','#ff9ac6','#ffffff'],br:'Mandar um beijo',cora:1,
+  fala:{cida:'Já ligou para a sua mãe hoje? Então liga! Os pedidos pagam 15% a mais.',ze:'Minha mãe me ensinou a pescar. Ela pegava mais que eu até o fim.'}},
+ {k:'pais',n:'Dia dos Pais',cur:'Pais',q:fesDm(8,2),ped:.15,premio:{m:120,it:'fd_bean_hotpot',q:1},it:12,um:'gravata',vs:'gravatas',f:1,dia:5,tot:8,pc:2,p2:1,lem:'Churrasqueira do papai',
+  tx:'Tem churrasco no quintal! O pai perdeu a coleção de gravatas, veja se acha.',lado:[['dc256',-38,28],['x_b_cadeira1',-50,32],['dc118',36,24]],cor:['#2f6ed0','#58a8f0','#f5cf3a'],br:'Abanar a brasa',fogo:[0,-16],
+  fala:{cida:'Dia dos Pais! Tem pai que só quer sossego e um pudim. Os pedidos pagam 15% a mais.',ze:'Meu filho me deu uma vara nova. Chorei mais do que quando perdi a antiga.'}},
+ {k:'folclore',n:'Dia do Folclore',cur:'Folclore',q:fesFx(8,20,8,22),ped:.1,premio:{m:100,it:'fd_popcon',q:1},it:13,um:'gorro do Saci',vs:'gorros do Saci',dia:4,tot:8,pc:3,p2:1,lem:'Redemoinho na garrafa',foge:1,
+  tx:'O Saci anda aprontando! Quando você chega perto, o gorro foge num redemoinho. Insista que na segunda vez ele fica.',lado:[['stump',-32,22],['mush_r',-22,30],['mush_g',34,26],['fern',42,30]],cor:['#c8323c','#eed4a0','#b8e86c'],br:'Assobiar para o Saci',
+  fala:{cida:'Sumiu minha peneira, e aposto que foi o Saci! Os pedidos pagam 10% a mais.',ze:'Já vi a Iara duas vezes. Nas duas eu estava com sono.'}},
+ {k:'independencia',n:'Independência do Brasil',cur:'7 de setembro',q:fesFx(9,5,9,7),ped:.15,premio:{m:120,it:'fd_corn_on_the_cob',q:1},it:14,um:'pipa',vs:'pipas',f:1,dia:4,tot:10,pc:4,p2:1,lem:'Bandeira do Brasil',
+  tx:'A vila encheu o céu de pipas verdes e amarelas. Várias caíram aqui na fazenda!',lado:[['dz_12',-26,24],['fl_y',-36,30],['dz_12',30,24],['fl_y',40,30]],cor:['#3f8a35','#f5cf3a','#2f6ed0','#ffffff'],br:'Cantar o hino',
+  fala:{cida:'Sete de setembro é dia de desfile! Os pedidos pagam 15% a mais.',ze:'Dizem que foi às margens do Ipiranga. Será que dava peixe?'}},
+ {k:'criancas',n:'Dia das Crianças',cur:'Crianças',q:fesFx(10,10,10,12),ped:.15,premio:{m:120,it:'morango',q:6},it:16,um:'pião',vs:'piões',dia:4,tot:10,pc:6,p2:1,lem:'Cavalinho de balanço',
+  tx:'A criançada da vila brincou aqui e deixou piões por toda parte!',lado:[['dc102',-40,30],['dz_10',42,28]],cor:['#c8323c','#f5cf3a','#58a8f0','#6cc04a'],br:'Fazer bolhas',
+  fala:{cida:'Dia das Crianças! E dia 12 é também de Nossa Senhora Aparecida. Os pedidos pagam 15% a mais.',ze:'Quando eu era criança pescava lambari com vara de bambu. Bons tempos!'}},
+ {k:'bruxas',n:'Dia do Saci e das Bruxas',cur:'Bruxas',q:fesFx(10,29,10,31),ped:.15,premio:{m:120,it:'abobora',q:2},it:17,um:'bala',vs:'balas',f:1,dia:5,tot:12,pc:7,p2:1,lem:'Abóbora assombrada',luz:1,
+  tx:'Doces ou travessuras! Alguém derrubou um saco inteiro de balas pela fazenda.',lado:[['sc2',-34,24],['mush_r',-24,32],['lamp3',34,24],['mush_g',42,32]],cor:['#de5c01','#6a4ab0','#f9c719'],br:'Dar um susto',
+  fala:{cida:'Dia 31 é das Bruxas e também do Saci! Na dúvida, deixe um doce na janela. Os pedidos pagam 15% a mais.',ze:'O maior susto da minha vida foi o preço da isca.'}},
+ {k:'republica',n:'Proclamação da República',cur:'República',q:fesFx(11,14,11,15),ped:.1,premio:{m:100,it:'paodequeijo',q:1},it:18,um:'laço verde-amarelo',vs:'laços verde-amarelos',dia:5,tot:6,pc:8,p2:1,lem:'Coreto da praça',
+  tx:'A banda vai tocar no coreto! Junte os laços verde-amarelos para enfeitar a festa.',lado:[['fl_y',-34,24],['fl_w',-42,30],['flower2',34,24],['fl_y',42,30]],cor:['#3f8a35','#f5cf3a','#ffffff'],br:'Pedir uma música',
+  fala:{cida:'Quinze de novembro tem banda no coreto! Os pedidos pagam 10% a mais.',ze:'Eu toco tuba na banda. Peixe adora tuba, pode confiar.'}},
+ {k:'consciencia',n:'Dia da Consciência Negra',cur:'20 de nov.',q:fesFx(11,19,11,20),ped:.15,premio:{m:120,it:'fd_bean_hotpot',q:1},it:19,um:'tambor',vs:'tambores',dia:5,tot:6,pc:9,p2:1,lem:'Roda de atabaques',
+  tx:'Zumbi, Dandara e tanta gente que construiu este país. Junte os tambores para começar a roda!',lado:[['dc264',-40,28],['fl_or',36,22],['fl_y',30,32]],cor:['#3f8a35','#f5cf3a','#c8323c'],br:'Bater tambor',
+  fala:{cida:'Vinte de novembro é dia de lembrar e de celebrar! Tem feijoada na vila e os pedidos pagam 15% a mais.',ze:'Meu avô contava as histórias do quilombo na beira do rio. Conto as mesmas para os meus netos.'}},
+ {k:'colheita',n:'Festa da Colheita',cur:'Colheita',q:fesFx(4,22,4,29),ped:.2,premio:{m:150,it:'abobora',q:2},it:6,um:'espiga dourada',vs:'espigas douradas',f:1,dia:3,tot:12,pc:6,lem:'Carroça da colheita',
+  tx:'É a época mais farta do ano! Procure as espigas douradas que caíram da carroça.',lado:[['hay1',-34,24],['hay1',-24,34],['sc0',38,28]],cor:['#f5cf3a','#de5c01','#6cc04a'],br:'Jogar palha para o alto',
+  fala:{cida:'Festa da Colheita! É a época mais farta do ano: os pedidos pagam 20% a mais.',ze:'Na Festa da Colheita todo mundo traz alguma coisa. Eu trago peixe, claro.'}},
+ {k:'junina',n:'Festa Junina',cur:'São João',q:fesFx(6,1,6,30),ped:.15,premio:{m:120,it:'milho',q:2},it:11,um:'pamonha',vs:'pamonhas',f:1,dia:3,tot:20,pc:1,p2:1,lem:'Fogueira de São João',fogo:[0,-30],luz:1,band:1,
+  tx:'Olha a cobra! É mentira! O arraiá está montado e tem pamonha escondida pela fazenda.',lado:[['x_b_tenda2',-44,34],['hay1',34,24],['hay1',44,32],['dc102',62,36]],cor:['#c8323c','#f5cf3a','#3f8a35','#2f6ed0'],br:'Dançar quadrilha',
+  fala:{cida:'Arraiá na roça! Milho, pamonha e quentão: os pedidos pagam 15% a mais o mês todo.',ze:'Olha a fogueira! Peixe assado na brasa é a melhor comida junina, pode escrever.'}},
+ {k:'flores',n:'Festa da Primavera',cur:'Primavera',q:fesFx(9,20,9,30),ped:.15,premio:{m:120,it:'girassol',q:2},it:15,um:'muda de árvore',vs:'mudas de árvore',f:1,dia:3,tot:12,pc:5,p2:1,lem:'Carrinho de flores',
+  tx:'Chegou a primavera, e dia 21 é o Dia da Árvore! Recolha as mudas para o viveiro da vila.',lado:[['flower0',-36,22],['flower1',-28,32],['flower2',36,22],['flower3',30,32],['bluefl',44,30]],cor:['#ff9ac6','#ffffff','#f5cf3a','#a88ae8'],br:'Soltar pétalas',
+  fala:{cida:'Chegou a primavera! As lojas estão enfeitadas de flor e os pedidos pagam 15% a mais.',ze:'Primavera o peixe fica animado. Eu também.'}},
+ {k:'natal',n:'Natal na Roça',cur:'Natal',q:fesFx(12,15,12,30),ped:.2,premio:{m:150,it:'pao',q:2},it:-1,um:'bola da árvore',vs:'bolas da árvore',f:1,dia:4,tot:12,lem:'Presépio',luz:1,
+  tx:'Os enfeites da árvore rolaram pela fazenda! Cada bola que você achar vai para um galho.',cor:['#c8323c','#f5cf3a','#6cc04a','#ffffff'],br:'Cantar Noite Feliz',lado:[],
+  fala:{cida:'Feliz Natal! As lojas estão cheias de cesta de Natal: os pedidos pagam 20% a mais até o dia 30.',ze:'Natal é tempo de peixe na ceia! Se pegar um grande, guarda pra família.'}}
+];
+DADOS.festas=FES;
+var FESH={d:'',v:null};
+function fesNaData(d){var h=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();for(var i=0;i<FES.length;i++)for(var a=d.getFullYear()-1;a<=d.getFullYear();a++){var p=FES[i].q(a);if(h>=p[0].getTime()&&h<=p[1].getTime())return{f:FES[i],a:a,de:p[0],ate:p[1]}}return null}
+function fesAgora(){var t=today();if(FESH.d!==t){FESH.d=t;FESH.v=fesNaData(new Date())}return FESH.v}
+festaHoje=function(){var p=fesAgora();return p&&p.f};
+function fesDia(d){return(d.getDate()===1?'1º':d.getDate())+' de '+['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][d.getMonth()]}
+/* a próxima festa que começa depois de hoje */
+function fesProx(){var d=new Date(),ag=fesAgora();for(var i=1;i<400;i++){var p=fesNaData(fesMais(d,i));if(p&&(!ag||p.f!==ag.f))return{f:p.f,de:fesMais(d,i)}}return null}
+/* ---------- desenhos ---------- */
+var FESI={},FESPRONTO=false;
+/* pega uma célula da folha e recorta a sobra vazia de baixo e dos lados, para o pé encostar no chão */
+function fesCel(im,x,y,w,h){var c=mk(w,h,function(q){q.drawImage(im,-x,-y)});var d=c.getContext('2d').getImageData(0,0,w,h).data,x0=w,x1=-1,y0=h,y1=-1;for(var j=0;j<h;j++)for(var i=0;i<w;i++)if(d[(j*w+i)*4+3]){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}return x1<0?c:mk(x1-x0+1,y1-y0+1,function(q){q.drawImage(c,-x0,-y0)})}
+function fesCarrega(){if(fesCarrega.f)return;fesCarrega.f=1;var n=0;['natal','itens','pecas'].forEach(function(k){var i=new Image();i.onload=function(){FESI[k]=i;if(++n===3)fesMonta()};i.src=asrc('/assets/img/fz/ui/festas_'+k+'.png?v=1')})}
+function fesMonta(){var N=FESI.natal,I=FESI.itens,P=FESI.pecas;
+ FES.forEach(function(f){if(f.it>=0)A['x_fei_'+f.k]=mk(16,16,function(q){q.drawImage(I,-(f.it%10)*16,-Math.floor(f.it/10)*16)});if(f.pc!==undefined){var y=f.pc>=5?48:0;A['x_fe_'+f.k]=fesCel(P,(f.pc%5)*48,y+(f.p2?96:0),48,48)}});
+ A.x_fei_natal=fesCel(N,112,40,16,16);A.x_i_panetone=mk(16,16,function(q){q.drawImage(N,-128,-40)});A.x_fe_saco=fesCel(N,144,40,16,24);A.x_fe_arvore=fesCel(N,0,0,48,72);A.x_fe_treno=fesCel(N,48,0,60,32);A.x_fe_natal=fesCel(N,108,0,48,40);
+ for(var i=0;i<4;i++){A['x_fe_cx'+i]=mk(16,16,function(q){q.drawImage(N,-48-i*16,-40)});A['x_fe_ca'+i]=mk(16,16,function(q){q.drawImage(N,-48-i*16,-56)});A['x_fe_ct'+i]=mk(16,8,function(q){q.drawImage(N,-48-i*16,-72)})}
+ Object.keys(A).forEach(function(k){if(/^x_(fe_|fei_|i_panetone)/.test(k))delete ICON[k]});delete ICON.panetone;FESPRONTO=true}
+setTimeout(fesCarrega,1200);
+/* lembranças: enfeites que não estão à venda. A pessoa guarda, coloca e tira como qualquer outro */
+FES.forEach(function(f){CATK['x_fe_'+f.k]={k:'x_fe_'+f.k,n:f.lem,g:f.k==='natal'?'natal':'lazer',c:0,c0:0,lv:1,nv:1,fw:f.k==='tiradentes'||f.k==='independencia'?1:3,light:f.k==='bruxas'?26:0};if(f.chao)CATK['x_fe_'+f.k].flat=1,CATK['x_fe_'+f.k].fh=2});
+CATK.x_fe_treno={k:'x_fe_treno',n:'Trenó do Papai Noel',g:'natal',c:0,c0:0,lv:1,nv:1,fw:4};
+if(!ITEMS.panetone)ITEMS.panetone={n:'Panetone',p:90,ic:'x_i_panetone'};if(!EAT.panetone)EAT.panetone=30;
+PTK.noel=1;
+/* ---------- caça: itens espalhados pela fazenda, no mesmo lugar o dia todo ---------- */
+function fesEst(){var p=fesAgora();if(!p||!S)return null;var id=p.f.k+'-'+p.a,e=S.fes;if(!e||e.id!==id)e=S.fes={id:id,d:'',t:[],n:0,g:0};if(e.d!==today()){e.d=today();e.t=[]}if(!Array.isArray(e.t))e.t=[];return e}
+var FESP={k:'',L:[]};
+/* tudo o que dá para alcançar a pé saindo da porta de casa */
+function fesAlcance(){var h=nearFree(FZ_MAP.home[0],FZ_MAP.home[1]),v={},q=[h],i=0;v[h[0]+','+h[1]]=1;while(i<q.length){var a=q[i++];[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var x=a[0]+d[0],y=a[1]+d[1],k=x+','+y;if(!v[k]&&!blocked(x,y)){v[k]=1;q.push([x,y])}})}return q}
+function fesLivre(x,y){if(terr(x,y)!=='g'||x<2||y<6||x>MW-3||y>MH-4||blocked(x,y)||OCC[x+','+y]||inPen(x,y)||x>=FIELD.x-1&&x<=FIELD.x+FIELD.w&&y>=FIELD.y-1&&y<=FIELD.y+FIELD.h)return false;
+ var bx=BARRACA.x/TS,by=BARRACA.y/TS;if(Math.abs(x-bx)<6&&y>by-5&&y<by+5)return false;var px=x*TS+8,py=y*TS+14;
+ if(MACH_SLOTS.concat(TREE_SLOTS).some(function(s){return s&&Math.abs(s[0]-x)<2&&y<=s[1]+1&&y>s[1]-4}))return false;
+ if(NAT.some(function(n){return n[0]==='t'&&Math.abs(n[2]-x)<2&&n[3]>=y&&n[3]<y+4}))return false;
+ var c=HOUSE_R;if(c&&px>c.x-12&&px<c.x+c.w+12&&py>c.y-4&&py<c.y+c.h+10)return false;
+ return!STATIC.some(function(o){var w=o.w||32,g=o.h||32;return w>20&&px>o.x-8&&px<o.x+w+8&&py>o.y-2&&py<o.y+g+4})}
+function fesPontos(){var p=fesAgora(),e=fesEst();if(!p||!e)return[];var k=e.id+e.d+'|'+S.v+'|'+(S.place||[]).length+'|'+Object.keys(S.cut||{}).length+'|'+Object.keys(S.pens||{}).length+(S.housePos||'');if(FESP.k===k)return FESP.L;
+ /* quem já estava num lugar bom fica nele: enfeite novo no chão só desloca o que ficou embaixo */
+ var ve=FESP.id===e.id+e.d?FESP.L:[],r=cRng(hshS(e.id+e.d+((AUTH&&AUTH.u)||''))),al=fesAlcance(),ok={};al.forEach(function(q){ok[q[0]+','+q[1]]=1});var L=[],C=al.filter(function(q){return fesLivre(q[0],q[1])});
+ for(var i=0;i<p.f.dia;i++){var o=ve[i];if(o&&ok[o.x+','+o.y]&&fesLivre(o.x,o.y)){L.push(o);continue}var b=null,bd=-1;for(var j=0;j<26&&C.length;j++){var c=C[Math.floor(r()*C.length)],d=99;L.concat(ve).forEach(function(s){if(s)d=Math.min(d,Math.abs(s.x-c[0])+Math.abs(s.y-c[1]))});d=Math.min(d,14)+r();if(d>bd){bd=d;b=c}}if(b)L.push({x:b[0],y:b[1]})}
+ FESP={k:k,id:e.id+e.d,L:L};return L}
+function fesPega(i){var p=fesAgora(),e=fesEst();if(!p||!e||e.t.indexOf(i)>=0)return;var f=p.f,q=fesPontos()[i];if(!q)return;var x=q.x*TS+8,y=q.y*TS+12;
+ if(f.foge&&!q.fu){/* o Saci leva o gorro para outro lugar, uma vez só */q.fu=1;fesSopro(x,y);var al=fesAlcance().filter(function(c){var d=Math.abs(c[0]-q.x)+Math.abs(c[1]-q.y);return d>=3&&d<=7&&fesLivre(c[0],c[1])});if(al.length){var n=al[Math.floor(Math.random()*al.length)];q.x=n[0];q.y=n[1];fesSopro(q.x*TS+8,q.y*TS+12)}SFX.bad&&SFX.bad();toast('Hehe! O Saci fugiu com o gorro. Corra atrás!',2200);return}
+ e.t.push(i);e.n++;var m=25+4*Math.min(50,S.lv||1);S.coins+=m;SFX.coin();shake(.12);popItem('x_fei_'+f.k,x,y-6);float(x,y-16,null,'+'+m+' moedas');fesSolta(x,y-6,14,f.cor,1);
+ if(e.n>=f.tot&&!e.g)fesLemb(f,e);else toast((f.f?'Mais uma ':'Mais um ')+f.um+'! '+(e.g?'Faltam '+(f.dia-e.t.length)+' hoje.':e.n+' de '+f.tot+'.'),1800);hud();save()}
+function fesLemb(f,e){e.g=1;var k='x_fe_'+f.k;S.dinv=S.dinv||{};S.dinv[k]=(S.dinv[k]||0)+1;S.fesL=S.fesL||{};S.fesL[f.k]=(S.fesL[f.k]||0)+1;SFX.up();if(typeof confetti==='function')confetti();setTimeout(function(){fesCartao('Lembrança da festa',[[k,f.lem]],'Você juntou '+f.tot+' '+f.vs+' e ganhou uma lembrança que não se vende em loja nenhuma. Ela já está em Minhas decorações.',k)},900)}
+/* ---------- papel picado, pétalas, corações e brilhos ---------- */
+var FESQ=[],FESQT=0;
+function fesSolta(x,y,n,cor,f){for(var i=0;i<n&&FESQ.length<140;i++)FESQ.push({x:x,y:y,vx:(Math.random()-.5)*60*f,vy:-(20+Math.random()*55)*f,c:cor[i%cor.length],a:.9+Math.random()*.7*f,g:60,w:Math.random()<.5?2:1})}
+function fesChuva(cor,cora,n){var b=BARRACA;for(var i=0;i<n&&FESQ.length<140;i++)FESQ.push({x:b.x+(Math.random()-.5)*150,y:b.y-60-Math.random()*50,vx:8+Math.random()*8,vy:14+Math.random()*16,c:cor[i%cor.length],a:3+Math.random()*2.5,g:0,w:2,h:cora?1:0,s:Math.random()*6})}
+function fesSopro(x,y){for(var i=0;i<16;i++){var a=i/16*12.6;FESQ.push({x:x+Math.cos(a)*(i*.5),y:y-i,vx:-Math.sin(a)*26,vy:-10-i,c:i%3?'#eed4a0':'#ffffff',a:.7,g:0,w:2})}beep(300,.12,'sine',.04);setTimeout(function(){beep(520,.12,'sine',.04)},90)}
+function fesQDraw(){var n=performance.now(),dt=Math.min(.1,(n-FESQT)/1000);FESQT=n;if(!FESQ.length)return;FESQ=FESQ.filter(function(p){p.a-=dt;p.x+=(p.vx+(p.h||p.s?Math.sin(n/400+(p.s||0))*8:0))*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;if(p.a<=0)return false;if(p.a<.3&&Math.floor(p.a*15)%2)return true;var x=Math.round(p.x),y=Math.round(p.y);if(p.h){fxPx(p.c,x-2,y-1,2,2);fxPx(p.c,x+1,y-1,2,2);fxPx(p.c,x-1,y,3,2);fxPx(p.c,x,y+2,1,1)}else fxPx(p.c,x,y,p.s&&Math.floor(n/125+p.s)%2?1:p.w,1);return true})}
+/* ---------- cenário da festa ---------- */
+var FESCL=[];
+function fesClica(x,y,w,h,fn){FESCL.push({x:x,y:y,w:w,h:h,f:fn})}
+function fesPoe(objs,im,x,y,fl,fn,b){if(!im)return;objs.push({b:b===undefined?y:b,vida:function(t,at){fxPx('rgba(6,42,52,.22)',Math.round(x-im.width*.42),y-2,Math.round(im.width*.84),3);var r=at(im,x,y,fl);if(fn)fn(r,t)}})}
+/* bandeirinhas de São João: corda entre dois postes, só em junho */
+var FESB=null;function fesBand(){return FESB||(FESB=mk(152,52,function(x){[[2,1],[148,1]].forEach(function(p){rc(x,p[0]-1,p[1],4,50,'#2e1a10');rc(x,p[0],p[1]+1,2,48,'#8a4f24');rc(x,p[0],p[1]+1,1,48,'#c07c3c')});for(var j=0;j<2;j++)for(var i=0;i<145;i++){var u=(i%72)/72,y=Math.round(5+j*9+Math.sin(u*Math.PI)*6);rc(x,4+i,y,1,1,'#542a12');if(i%8===2&&i<142){var c=['#c8323c','#f5cf3a','#3f8a35','#2f6ed0','#d8508a','#ffffff'][(i/8+j*2|0)%6];for(var q=0;q<5;q++)rc(x,4+i+q,y+1,1,q===2?4:q===1||q===3?5:6,c)}}}))}
+function fesCena(objs,t){var p=fesAgora();FESCL=[];if(!p||!FESPRONTO)return;var f=p.f,bx=BARRACA.x,by=BARRACA.y,cl=!VISIT&&!MODE,ps=performance.now();
+ if(azVe(bx,by,130)){
+  if(f.band)objs.push({b:by-26,vida:function(){X.drawImage(fesBand(),bx-76,by-74)}});
+  f.lado.forEach(function(l){fesPoe(objs,aget(l[0]==='lamp3'&&isNight()&&A.lamp3_on?'lamp3_on':l[0])||decoSprite({k:l[0]},t,isNight()),bx+l[1],by+l[2],l[3])});
+  if(f.k==='natal')fesNatal(objs,t,bx,by,cl);
+  else{var im=xa('fe_'+f.k);if(f.chao)objs.push({b:-1e5+2,vida:function(t,at){at(im,bx,by+26)}});else fesPoe(objs,im,bx,by,0,f.fogo?function(r,t){fesFogo(f,bx,by,t)}:null)}
+  if(cl){var pi=f.k==='natal'?xa('fe_arvore'):xa('fe_'+f.k),fy=by+(f.chao?26:0);fesClica(bx-pi.width/2,fy-pi.height,pi.width,pi.height+4,function(){fesVai(bx,fy+10,festaAbrir)});
+   var e=fesEst();if(S.festaP!==today()||(f.k==='natal'&&fesNatAb()))objs.push({b:by+60,vida:function(t){var o=Math.round(Math.sin(t/200)*1.5),y=fy-pi.height-(f.k==='junina'?32:13)+o;fxPx('#2e1a10',bx-4,y-1,9,11);fxPx('#fff3d6',bx-3,y,7,9);fxPx('#b8401f',bx,y+1,1,5);fxPx('#b8401f',bx,y+7,1,1)}})}
+  if(!FXCALMO&&(f.chuva||f.cora||f.k==='flores')&&Math.random()<.05)fesChuva(f.cor,f.cora,1)}
+ if(!cl&&!VISIT||VISIT)return;
+ /* itens da caça */
+ var E_=fesEst(),L=fesPontos(),ii=xa('fei_'+f.k);if(ii&&(S.tut||0)>=6)L.forEach(function(q,i){if(E_.t.indexOf(i)>=0)return;var x=q.x*TS+8,y=q.y*TS+13;if(!azVe(x,y,24))return;objs.push({b:y,vida:function(t,at){var o=FXCALMO?0:[0,0,-1,-1,-2,-2,-1,-1][Math.floor(ps/125+i*3)%8];fxPx('rgba(6,42,52,.28)',x-5,y-1,10,2);at(ii,x,y+o);var s=Math.floor(ps/125+i*5)%16;if(s<4){var g=s===1||s===2?2:1;fxPx('#ffffff',x+5-g,y-13+o,g*2+1,1);fxPx('#ffffff',x+5,y-13-g+o,1,g*2+1)}}});fesClica(x-10,y-18,20,22,function(){fesVai(x,y,function(){fesPega(i)},q)})})}
+/* labareda da fogueira de São João: seis quadros, base de 26 de largura, três tons */
+var FESCH=null;function fesChama(){return FESCH||(FESCH=[0,1,2,3,4,5].map(function(q){return mk(28,34,function(x){[[13,31,'#de5c01'],[9.5,23,'#f9c719'],[6,14,'#fff2a0']].forEach(function(c){for(var i=0;i<28;i++){var u=(i-13.5)/c[0];if(Math.abs(u)>=1)continue;var h=Math.round(c[1]*(1-Math.pow(Math.abs(u),1.5))*(.74+.26*Math.sin(i*1.05+q*Math.PI/3)*Math.cos(i*.4-q*Math.PI/3)));if(h>0)rc(x,i,33-h,1,h,c[2])}});rc(x,8+(q*5)%13,(q*7)%9,1,1,'#f9c719')})}))}
+function fesFogo(f,bx,by,t){if(f.k==='junina')X.drawImage(fesChama()[FXCALMO?0:Math.floor(t/110)%6],bx-14,by-56);
+ else if(!FXCALMO){for(var i=0;i<3;i++){var u=(t/2600+i/3)%1;fxBolota(bx+Math.sin(u*5+i)*3,by-46-u*18,u)}}}
+function fesVai(x,y,fn,q){var tx=q?q.x:Math.floor(x/TS),ty=q?q.y:Math.floor(y/TS),s=nearFree(tx,ty);enqueue(s[0],s[1],fn,8,10)}
+/* ---------- Natal ---------- */
+var FESG=[[-8,12],[8,14],[25,12],[-2,26],[15,28],[32,26],[7,41],[24,41]],FESGA=[],FESLZ=(function(){var L=[],r=[[14,5],[24,9],[35,13],[46,17],[56,19]];r.forEach(function(a,j){for(var i=0;i<3+j;i++)L.push([Math.round((i/(2+j)-.5)*2*a[1]*.82),a[0],(i+j)%4])});return L})();
+/* ano do Natal que vale agora: os presentes esperam até 6 de janeiro */
+function noelAno(){var d=new Date(),m=d.getMonth(),j=d.getDate(),a=d.getFullYear();return m===11&&(j>NOEL_DIA||j===NOEL_DIA&&d.getHours()+d.getMinutes()/60>=NOEL_H)?a:m===0&&j<=6?a-1:0}
+function noelNoite(){var d=new Date(),h=d.getHours()+d.getMinutes()/60,j=d.getDate();return d.getMonth()===11&&(j===NOEL_DIA&&h>=NOEL_H||j===NOEL_DIA+1&&h<5.5)}
+function fesNat(){var a=noelAno();if(!a)return null;if(!S.fesN||S.fesN.a!==a)S.fesN={a:a,v:0,ab:[]};if(!Array.isArray(S.fesN.ab))S.fesN.ab=[];return S.fesN}
+function fesNatAb(){var n=fesNat();return n&&n.v?FESG.length-n.ab.length:0}
+/* o que tem em cada caixa: igual para todos, moedas e sementes conforme o nível */
+function fesCaixa(i){var lv=Math.min(50,S.lv||1),c='cenoura';for(var k in CROPS)if(CROPS[k].lv<=lv&&CROPS[k].p>CROPS[c].p&&ITEMS[k])c=k;
+ return[{m:400+50*lv},{sd:c,q:8},{it:'panetone',q:3},{ad:6},{it:'pocao_sorte',q:1},{m:600+70*lv},{h:'Santa hat'},{d:'x_fe_treno'}][i]}
+function fesDa(p){var t='',ic_='';if(p.h&&(S.skins||[]).indexOf(p.h)>=0)p={it:'fd_christmas_chocolate_cookies',q:4};
+ if(p.m){S.coins+=p.m;t=p.m.toLocaleString('pt-BR')+' moedas';ic_='i_coin'}if(p.sd){S.seeds[p.sd]=(S.seeds[p.sd]||0)+p.q;t=p.q+' sementes de '+CROPS[p.sd].n.toLowerCase();ic_=ITEMS[p.sd].ic}if(p.it){add(p.it,p.q);t=p.q+'x '+ITEMS[p.it].n.toLowerCase();ic_=ITEMS[p.it].ic}
+ if(p.ad){S.adubo=(S.adubo||0)+p.ad;adHud();adSp();t=p.ad+' adubos';ic_='adubo'}if(p.h){S.skins=S.skins||['','Farm'];S.skins.push(p.h);t='Gorro de Natal';ic_='x_nv_g1'}if(p.d){S.dinv=S.dinv||{};S.dinv[p.d]=(S.dinv[p.d]||0)+1;t=CATK[p.d].n;ic_=p.d}return[ic_,t]}
+function fesAbre(i){var n=fesNat();if(!n||!n.v||n.ab.indexOf(i)>=0||FESGA.some(function(g){return g.i===i}))return;FESGA.push({i:i,t:performance.now()});for(var q=0;q<4;q++)setTimeout(function(){beep(220+Math.random()*60,.04,'square',.02)},q*110);
+ setTimeout(function(){var n=fesNat();if(!n||!S||VISIT||n.ab.indexOf(i)>=0)return;n.ab.push(i);var r=fesDa(fesCaixa(i)),x=BARRACA.x+FESG[i][0],y=BARRACA.y+FESG[i][1];(n.r=n.r||[]).push(r);fesSolta(x,y-10,26,FES[FES.length-1].cor,1.3);popItem(r[0],x,y-12);float(x,y-22,null,r[1]);[660,880,1100].forEach(function(f,j){setTimeout(function(){beep(f,.09,'triangle',.05)},j*80)});shake(.15);hud();save();
+  if(n.ab.length>=FESG.length)setTimeout(function(){fesCartao('Presentes do Papai Noel',n.r,'Você abriu todos os presentes. O trenó está em Minhas decorações. Feliz Natal!','x_fe_treno');delete n.r;save()},1500)},520)}
+function fesNatal(objs,t,bx,by,cl){var n=!VISIT&&fesNat(),v=NOEL?NOEL.nc:n&&n.v?FESG.length:0,e=!VISIT&&fesEst(),ps=performance.now();
+ fesPoe(objs,xa('fe_natal'),bx-42,by+27);
+ objs.push({b:by,vida:function(t,at){var im=xa('fe_arvore');fxPx('rgba(6,42,52,.24)',bx-19,by-2,38,4);var r=at(im,bx,by),q=FXCALMO?0:Math.floor(ps/500),no=isNight();
+  FESLZ.forEach(function(l,j){var on=(j+q)%3!==0,c=['#f5cf3a','#f0645a','#bfe6ff','#b8e86c'][l[2]],x=bx+l[0],y=r.y+l[1];if(on){fxPx(c,x,y,2,2);fxPx('#ffffff',x,y,1,1);if(no){fxPx(c,x-1,y,1,1);fxPx(c,x+2,y+1,1,1)}}else fxPx('#1d4734',x,y,2,2)});
+  /* bolas achadas na caça, uma em cada galho */
+  if(e)for(var i=0;i<Math.min(12,e.n);i++){var g=[[0,20],[-6,25],[7,27],[-9,34],[2,35],[11,38],[-14,45],[-3,46],[9,48],[-12,56],[1,57],[14,58]][i],c=[['#7a1a26','#c8323c','#ffaa9a'],['#82520e','#f5cf3a','#fff2a0'],['#1e3c7c','#58a8f0','#bfe6ff']][i%3],x=bx+g[0],y=r.y+g[1];fxPx(c[0],x-2,y-2,5,5);fxPx(c[1],x-2,y-2,4,4);fxPx(c[2],x-1,y-2,1,2);fxPx('#d49a1c',x,y-3,1,1)}}});
+ FESG.forEach(function(g,i){if(i>=v)return;var x=bx+g[0],y=by+g[1],ab=n&&n.ab.indexOf(i)>=0,G=FESGA.filter(function(q){return q.i===i})[0],c=i%4;
+  objs.push({b:y,vida:function(t,at){var d=G?(ps-G.t)/1000:9,o=!ab&&d<.52?[0,1,0,-1][Math.floor(d*30)%4]:0;fxPx('rgba(6,42,52,.24)',x-7,y-2,14,3);at(xa((ab?'fe_ca':'fe_cx')+c),x+o,y);if(ab&&G&&d<1.3){var u=d-.52;at(xa('fe_ct'+c),x+u*26,y-8-u*60+u*u*110)}}});
+  if(cl&&!ab&&!NOEL)fesClica(x-8,y-16,16,18,function(){fesVai(x,y+6,function(){fesAbre(i)})})});
+ if(FESGA.length&&ps-FESGA[0].t>4000&&n&&n.ab.indexOf(FESGA[0].i)>=0)FESGA.shift()}
+/* ---------- a visita do Papai Noel: chega de trenó, põe os presentes na árvore, conversa e vai embora ---------- */
+var NOEL=null,NOELS=null,NOELT=0;
+/* só o parado e o andando do boneco; o resto das poses não é usado */
+function noelSp(){if(NOELS)return NOELS;var av={eyes:'m',skin:'Clara',hair:1,hc:'Grisalho',beard:1,ec:'Azul',cm:'Vermelho',cd:'Vermelho'},a=avStrip('fi',av,'Santa hat'),b=avStrip('fw',av,'Santa hat');if(!a||!b){avLoad(function(){});return null}
+ function q(st,i){return mk(32,32,function(x){x.drawImage(st,-i*32,0)})}NOELS={i:[0,1,2,3].map(function(i){return q(a,i)}),e:[0,1,2,3,4,5].map(function(i){return q(b,12+i)}),n:[0,1,2,3,4,5].map(function(i){return q(b,6+i)}),lado:q(a,8)};return NOELS}
+function noelLivre(){if(VISIT||SCENE!=='fora'||panel||MODE||FISHING||DORME||NOEL||!AOK||!FESPRONTO||(typeof VIAG!=='undefined'&&VIAG)||(typeof CENA!=='undefined'&&CENA)||(typeof USO!=='undefined'&&USO)||F.swim||TIPC||((S.tut||0)<6&&S.lv<2)||document.hidden)return false;return!root.querySelector('.fz-ov.on,.fz-dlg.on,.fz-tut')&&!$('fzSplash')}
+function noelVe(){if(Date.now()<NOELT)return;NOELT=Date.now()+1500;if(!S||VISIT)return;var n=fesNat();if(!n)return;var p=fesAgora(),na=p&&p.f.k==='natal';
+ if(!na){if(n.ab.length<FESG.length&&noelLivre()){var L=[];FESG.forEach(function(_,i){if(n.ab.indexOf(i)<0){n.ab.push(i);L.push(fesDa(fesCaixa(i)))}});n.v=1;SFX.up();hud();save();fesCartao('Presentes do Papai Noel',L,'O Papai Noel deixou estes presentes para você no Natal. A Dona Cida guardou tudo direitinho.')}return}
+ if(n.v||!noelLivre())return;if(noelNoite()){if(noelSp())noelVem()}
+ else{n.v=1;save();dlg('cida','Dona Cida','O Papai Noel passou aqui na noite de Natal e você não estava! Ele deixou '+FESG.length+' presentes embaixo da árvore.',[['Vou abrir!',function(){fesVai(BARRACA.x,BARRACA.y+44)}]])}}
+function noelVem(){NOEL={f:'chega',t:0,u:performance.now(),nc:0,cam:1,tr:[]};F.q=[];F.t=null;toast('Escute... são sinos no céu!',3200);noelSino()}
+function noelSino(){for(var i=0;i<14;i++)setTimeout(function(){beep(i%2?1760:2093,.05,'sine',.03);beep(2637,.03,'sine',.015)},i*170)}
+function noelFase(f){NOEL.f=f;NOEL.t=0}
+function noelPasso(){var N=NOEL,n=performance.now(),dt=Math.min(.1,(n-N.u)/1000);N.u=n;N.t+=dt;if(SCENE!=='fora'||VISIT){/* saiu no meio: os presentes já ficam na árvore */if(N.ok||N.nc){var q=(VISIT?VISIT.own:S).fesN;if(q)q.v=1}NOEL=null;return}
+ var bx=BARRACA.x,by=BARRACA.y,px=bx-84,py=by+66;N.px=px;N.py=py;
+ if(N.f==='chega'){var u=Math.min(1,N.t/4.6),k=1-Math.pow(1-u,2.2);N.x=px-(1-k)*330;N.y=py-(1-k)*170-Math.sin(u*9)*5*(1-u);N.al=(1-k)*170;if(u>=1){shake(.2);noelFase('desce')}}
+ else if(N.f==='desce'){N.x=px;N.y=py;N.al=0;var a=[px+4,py-14],b=[bx+14,by+56],w=Math.min(1,N.t/1.8);N.nx=a[0]+(b[0]-a[0])*w;N.ny=a[1]+(b[1]-a[1])*w;N.an='e';if(w>=1){fesNat().v=1;save();N.ok=1;noelFase('entrega')}}
+ else if(N.f==='entrega'){N.an='n';var m=Math.min(FESG.length,Math.floor(N.t/.45));if(m>N.nc){N.nc=m;beep(520+m*60,.08,'triangle',.05);fesSolta(bx+FESG[m-1][0],by+FESG[m-1][1]-8,8,['#f5cf3a','#ffffff'],.7)}if(N.t>FESG.length*.45+.5){noelFase('fala');dlg('noel','Papai Noel',noelTexto(),[['Obrigado, Papai Noel!',null],['Quer um cafezinho?',function(){dlg('noel','Papai Noel','Ho ho ho! Que bom! Mas ainda falta muita casa em Minas. Deixe um pão de queijo para o ano que vem!',[['Combinado!',null]])}]])}}
+ else if(N.f==='fala'){N.an='i';var o=$('fzDlg');if(N.t>.6&&!(o&&o.classList.contains('on')))noelFase('volta');else if(N.t>90){closeDlg();noelFase('volta')}}
+ else if(N.f==='volta'){var w2=Math.min(1,N.t/1.8);N.nx=bx+14+(px+4-bx-14)*w2;N.ny=by+56+(py-14-by-56)*w2;N.an='w';if(w2>=1){N.an='';noelSino();noelFase('parte')}}
+ else if(N.f==='parte'){var u2=Math.min(1,N.t/4.4),k2=Math.pow(u2,2.6);N.x=px+k2*420;N.al=Math.pow(u2,1.6)*230;N.y=py-N.al;if(N.t>3.6)N.cam=0;if(u2>=1){NOEL=null;toast('Feliz Natal! Toque nos presentes para abrir.',4500);return}}
+ if(N.al>4&&!FXCALMO)for(var i=0;i<2;i++)N.tr.push({x:N.x-28+Math.random()*8,y:N.y-8-Math.random()*10,a:1+Math.random()*.6});N.tr=N.tr.filter(function(p){p.a-=dt;p.y+=9*dt;return p.a>0});if(N.tr.length>90)N.tr.splice(0,N.tr.length-90)}
+function noelTexto(){var u=(AUTH&&!AUTH.local&&AUTH.u)||'';return'Ho ho ho! Feliz Natal'+(u?', '+u:'')+'! Vi o seu capricho com a fazenda o ano todo. Trouxe '+FESG.length+' presentes para você. Pode abrir!'}
+function noelDraw(){var N=NOEL;if(!N||N.x===undefined)return;var n=performance.now(),tr=xa('fe_treno'),ar=N.al>4,z=Math.round(N.al*.12),x=Math.round(N.x),y=Math.round(N.y);
+ N.tr.forEach(function(p,i){if(p.a<.4&&i%2)return;fxPx(i%3?'#f5cf3a':'#ffffff',Math.round(p.x),Math.round(p.y),i%4?1:2,1)});
+ fxPx('rgba(6,42,52,'+(ar?.14:.26)+')',x-26+z,Math.round(N.y+N.al)-2,Math.max(20,92-z*2),4);
+ [62,40].forEach(function(d,i){var im=xaf('cervo_w',ar?Math.floor(n/90+i*2)%4:0),o=ar?Math.round(Math.sin(n/110+i*1.7)*2):0,cx=x+d+8,cy=y+4+o-(ar?4:0);if(!im)return;fxPx('#82520e',x+26,y-14,d-20,1);X.save();X.translate(cx,0);X.scale(-1,1);X.drawImage(im,-16,cy-im.height);X.restore();if(!i&&Math.floor(n/400)%2===0)fxPx('#f0645a',cx+13,cy-15,2,2)});
+ /* sentado no trenó enquanto voa: só o busto aparece, a lateral do trenó cobre as pernas */
+ var P=NOELS,sen=N.f==='chega'||N.f==='parte',sc=xa('fe_saco');if(sc)X.drawImage(sc,x-25,y-37);if(sen&&P)X.drawImage(P.lado,x-14,y-42);if(tr)X.drawImage(tr,x-30,y-28)}
+function noelBoneco(at){var N=NOEL,P=NOELS,n=performance.now();if(!N||!P||!N.an||N.f==='chega'||N.f==='parte')return;var i=Math.floor(n/110)%6,x=Math.round(N.nx),y=Math.round(N.ny);fxPx('rgba(30,50,20,.2)',x-5,y-1,10,3);var im=N.an==='e'||N.an==='w'?P.e[i]:N.an==='n'?P.n[0]:P.i[Math.floor(n/260)%4];at(im,x,y+7,N.an==='w');
+ if(N.f==='entrega'){var u=(N.t/.45)%1,g=FESG[N.nc];if(g){var ax=x+(BARRACA.x+g[0]-x)*u,ay=y-10+(BARRACA.y+g[1]-y+10)*u-Math.sin(u*Math.PI)*16;at(xa('fe_cx'+N.nc%4),ax,ay)}}}
+/* ---------- cartões ---------- */
+function fesTela(h){var o=$('fzFesta');if(!o){o=document.createElement('div');o.id='fzFesta';o.className='fz-ov fz-npc';root.appendChild(o)}if(!o._fes){o._fes=1;o.addEventListener('click',function(e){var b=e.target.closest('[data-g]'),k=b&&b.dataset.g;if(k==='prenda')festaPrenda();else if(k==='brinca'){o.classList.remove('on');fesBrinca()}else if(k==='decos'){o.classList.remove('on');openPanel('decos')}else if(k==='x'||e.target===o)o.classList.remove('on')})}o.innerHTML='<div class="fz-card fz-fes">'+h+'</div>';o.classList.add('on')}
+function fesCartao(ti,L,tx,deco){if(VISIT)return;fesTela('<b class="fz-npct">'+ti+'</b><div class="fz-rws">'+L.map(function(r){return'<span class="fz-rw"><img src="'+ic(r[0])+'" alt="">'+esc(r[1])+'</span>'}).join('')+'</div><p class="fz-p">'+tx+'</p><div class="fz-bb">'+(deco?'<button class="fz-btn sm ghost" data-g="decos">Minhas decorações</button>':'')+'<button class="fz-btn sm" data-g="x">Que legal!</button></div>')}
+festaAbrir=function(){var p=fesAgora();if(!p||VISIT)return;var f=p.f,e=fesEst(),P=f.premio,it=ITEMS[P.it],pego=S.festaP===today(),falta=Math.max(0,f.dia-e.t.length),pr=fesProx(),ab=f.k==='natal'?fesNatAb():0,h='<b class="fz-npct">'+f.n+'</b><p class="fz-p">'+f.tx+'</p>';
+ if(f.k==='natal'){var n=fesNat();h+='<p class="fz-p fz-fesd"><img src="'+ic('x_fe_cx0')+'" alt="">'+(ab?'Tem '+ab+(ab>1?' presentes':' presente')+' do Papai Noel esperando você embaixo da árvore. Toque neles!':n&&n.v?'Você já abriu todos os presentes do Papai Noel. Feliz Natal!':'O Papai Noel vem na noite do dia '+NOEL_DIA+', depois das '+NOEL_H+' h. Deixe o jogo aberto na fazenda para ver ele chegar.')+'</p>'}
+ h+='<div class="fz-fesl"><img src="'+ic('x_fei_'+f.k)+'" alt=""><div><b>'+Math.min(e.n,f.tot)+' de '+f.tot+' '+f.vs+'</b><i class="fz-fesb"><u style="width:'+Math.min(100,Math.round(e.n/f.tot*100))+'%"></u></i><small>'+(falta?'Hoje ainda '+(falta>1?'há '+falta+' '+f.vs:'há 1 '+f.um)+' pela fazenda.':'Hoje você achou '+(f.f?'todas':'todos')+(fesMais(new Date(),0).getTime()<p.ate.getTime()?'. Amanhã tem mais!':'!'))+'</small></div></div>'
+  +'<div class="fz-fesl"><img src="'+ic('x_fe_'+f.k)+'" alt=""><div><b>'+f.lem+'</b><small>'+(e.g?'Lembrança ganha! Está em Minhas decorações.':'Lembrança para quem juntar '+f.tot+'.')+'</small></div></div>'
+  +'<div class="fz-fesl"><img src="'+ic(it?P.it:'i_coin')+'" alt=""><div><b>Prenda do dia</b><small>'+P.m+' moedas'+(it?' e '+P.q+'x '+it.n.toLowerCase():'')+'</small></div><button class="fz-btn sm" data-g="prenda"'+(pego?' disabled':'')+'>'+(pego?'Já pegou':'Pegar')+'</button></div>'
+  +'<p class="fz-p small">Os pedidos das lojas pagam '+Math.round(f.ped*100)+'% a mais até '+fesDia(p.ate)+'.'+(pr?' Depois vem: '+pr.f.n+', em '+fesDia(pr.de)+'.':'')+'</p><div class="fz-bb"><button class="fz-btn sm ghost" data-g="x">Fechar</button><button class="fz-btn sm" data-g="brinca">'+f.br+'</button></div>';
+ fesTela(h);beep(jit(700),.05,'sine',.04)};
+festaPrenda=function(){var f=festaHoje();if(!f||VISIT||S.festaP===today())return;var P=f.premio;S.festaP=today();S.coins+=P.m;if(ITEMS[P.it]){add(P.it,P.q);popItem(ITEMS[P.it].ic,BARRACA.x,BARRACA.y-30)}SFX.coin();shake(.2);float(BARRACA.x,BARRACA.y-40,null,'+'+P.m+' moedas');fesSolta(BARRACA.x,BARRACA.y-30,24,f.cor,1.2);hud();save();festaAbrir()};
+/* brincar: só som e efeito, quantas vezes quiser */
+var FESM={natal:[392,440,392,330,0,392,440,392,330],junina:[523,587,659,523,659,698,784,784],carnaval:[659,659,784,659,587,523,587,659],anonovo:[523,523,523,659,784,784,659],independencia:[466,440,466,523,587,523,440,392],padrao:[523,659,784,1046]};
+function fesBrinca(){var f=festaHoje();if(!f)return;var m=FESM[f.k]||FESM.padrao;m.forEach(function(q,i){if(q)setTimeout(function(){beep(q,.2,'triangle',.05)},i*230)});var n=0,w=function(){if(n++>7||SCENE!=='fora'||VISIT)return;if(f.k==='junina'||f.k==='pais'||f.k==='anonovo')fesSolta(BARRACA.x,BARRACA.y-(f.k==='anonovo'?44:34),9,f.k==='anonovo'?f.cor:['#f9c719','#de5c01','#fff2a0'],1.5);else fesChuva(f.cor,f.cora,9);if(!F.t&&n%2)F.dir=['down','side','up','side'][(n>>1)%4],F.flip=n%8>4;setTimeout(w,260)};w()}
+/* ---------- ligações com o jogo ---------- */
+festaHit=function(){return false};
+festaDraw=function(){fesQDraw()};
+festaAviso=function(){noelVe();var p=fesAgora();if(!p||S.festaAv===today()||S.lv<2||(S.tut||0)<6||SCENE!=='fora'||NOEL)return;S.festaAv=today();var f=p.f;setTimeout(function(){if(!VISIT)toast(f.n+'! '+(f.f?'Procure as ':'Procure os ')+f.vs+' pela fazenda e passe na festa para pegar a prenda do dia.',6000)},2500)};
+var _voFes=vidaObjs;vidaObjs=function(objs){var r=_voFes.apply(this,arguments);if(SCENE!=='fora'||!S)return r;if(NOEL)noelPasso();fesCena(objs,now());
+ if(NOEL&&NOEL.x!==undefined){var N=NOEL;objs.push({b:N.al>4?1e8:N.py,vida:function(){noelDraw()}});objs.push({b:N.ny||0,vida:function(t,at){noelBoneco(at)}})}return r};
+var _vtFes=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!VISIT&&!MODE){if(NOEL)return true;for(var i=FESCL.length-1;i>=0;i--){var c=FESCL[i];if(w.x>=c.x&&w.x<c.x+c.w&&w.y>=c.y&&w.y<c.y+c.h){c.f();return true}}}return _vtFes.apply(this,arguments)};
+var _cfFes=camFollow;camFollow=function(dt){if(!NOEL||!NOEL.cam||SCENE!=='fora')return _cfFes.apply(this,arguments);if(pinch||(drag&&drag.moved))return;var N=NOEL,k=Math.min(1,dt*2.5),tx=BARRACA.x-(VW/cam.z<260?30:10)-VW/cam.z/2,ty=BARRACA.y+(NOEL.f==='fala'?52:14)-VH/cam.z/2;cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;clampCam()};
+var _llFes=lightsList;lightsList=function(night){var L=_llFes.apply(this,arguments);if(night&&SCENE==='fora'&&FESPRONTO){var f=festaHoje();if(f)L.push({x:BARRACA.x,y:BARRACA.y-22,r:f.luz?64:46});if(f&&f.k==='natal')L.push({x:BARRACA.x-42,y:BARRACA.y+10,r:28});if(NOEL&&NOEL.x!==undefined)L.push({x:NOEL.x+16,y:NOEL.y-14,r:62});if(f&&!VISIT){var e=fesEst();fesPontos().forEach(function(q,i){if(e.t.indexOf(i)<0)L.push({x:q.x*TS+8,y:q.y*TS+6,r:14})})}}return L};
+NOVS.unshift(['festas','x_fe_cx0','Festas do ano inteiro','São 21 festas brasileiras, do Ano Novo ao Natal. Cada uma tem enfeites, itens para achar pela fazenda e uma lembrança que não se compra. Na noite do dia '+NOEL_DIA+' de dezembro o Papai Noel vem de trenó entregar presentes.','Toque na festa montada na fazenda']);NOVV='2026-12-22festas';
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
