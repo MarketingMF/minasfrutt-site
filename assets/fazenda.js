@@ -4801,7 +4801,7 @@ var CAFEIMG=new Image();CAFEIMG.onload=function(){for(var i=0;i<7;i++){var c=doc
 var CAFEQ=6;var _hvCafe=harvest;harvest=function(k,c,wx,wy){if(!c||c.c!=='graocafe')return _hvCafe.apply(this,arguments);var _cx=cxAdd,_fl=float;cxAdd=function(kk,q){return _cx(kk,q*CAFEQ)};float=function(x,y,ic,t){if(typeof t==='string')t=t.replace(/^\+(\d+) Pé de café/,function(m,n){return '+'+(n*CAFEQ)+' grãos de café'});return _fl.apply(this,[x,y,ic,t])};try{return _hvCafe.apply(this,arguments)}finally{cxAdd=_cx;float=_fl}};
 /* telescópio: dica ao vivo de enquadramento em cima do botão da câmera */
 setInterval(function(){try{var cvs=$('fzCeuC');if(!CV||!cvs||!cvs.offsetParent){var d0=$('fzCeuDica');if(d0)d0.style.display='none';return}var fb=document.querySelector('[data-b="foto"]');if(!fb)return;var d=$('fzCeuDica');if(!d){d=document.createElement('div');d.id='fzCeuDica';d.className='fz-ceudica';fb.parentNode.appendChild(d)}d.style.display='';
- var b=cMelhor(),t;if(!b)t='Mire na Lua, num planeta ou numa constelação';else{var st='★★★'.slice(0,b.st)+'☆☆☆'.slice(0,3-b.st);t=esc(b.n)+' · '+st+(b.st===3?' · pronto!':!b.cen?' · centralize':b.peq?' · aproxime (+)':' · afaste (−)')}if(d._t!==t){d._t=t;d.innerHTML=t}}catch(e){}},300);
+ var b=cMelhor(),t;if(!b)t='Mire na Lua, num planeta ou numa constelação';else{var st='';for(var si=0;si<3;si++)st+=pxiHTML(si<b.st?0:1);t=esc(b.n)+' · '+st+(b.st===3?' · pronto!':!b.cen?' · centralize':b.peq?' · aproxime (+)':' · afaste (−)')}if(d._t!==t){d._t=t;d.innerHTML=t}}catch(e){}},300);
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
