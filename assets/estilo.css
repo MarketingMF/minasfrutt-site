@@ -1482,3 +1482,5 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 @media(max-height:480px){#fzRoot .fz-petv{flex-direction:row}#fzRoot .fz-ptp{width:46%;max-height:none;justify-content:center;overflow-y:auto;padding-right:env(safe-area-inset-right)}#fzRoot .fz-petv.edit .fz-ptp{height:auto;overflow:hidden}#fzRoot .fz-ptb{min-height:38px}#fzRoot .fz-ptcel span{height:86px}}
 #fzRoot .fz-pttx{position:absolute;pointer-events:none;color:#fff;font:16px/1 FzPixel,monospace;text-shadow:2px 0 #2e1a10,-2px 0 #2e1a10,0 2px #2e1a10,0 -2px #2e1a10,2px 2px #2e1a10,-2px 2px #2e1a10,2px -2px #2e1a10,-2px -2px #2e1a10;white-space:nowrap}
 #fzRoot .fz-ptav{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);box-sizing:border-box;border:8px solid;border-image:var(--ui-bt) 4 fill/8px round;padding:2px 6px;color:var(--ui-tx);font:16px/1.15 FzPixel,monospace;text-align:center;image-rendering:pixelated;pointer-events:none}
+
+#fzRoot .fz-mns{grid-template-columns:repeat(5,1fr)}
