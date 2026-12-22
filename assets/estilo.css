@@ -1126,3 +1126,10 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-ceufoco input{-webkit-appearance:none;appearance:none;width:150px;height:10px;background:#5a3418;border:2px solid #2e1a10;outline:0;margin:0}
 #fzRoot .fz-ceufoco input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:22px;background:#de5c01;border:2px solid #2e1a10;box-shadow:inset -2px -2px 0 #8a3400,inset 2px 2px 0 #f9c719;cursor:pointer}
 #fzRoot .fz-ceufoco input::-moz-range-thumb{width:18px;height:22px;background:#de5c01;border:2px solid #2e1a10;border-radius:0;cursor:pointer}
+/* telescópio: fases da Lua no Diário */
+#fzRoot .fz-lfg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}
+#fzRoot .fz-lfi{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;background:rgba(10,16,40,.55);border:2px solid #2e3a66}
+#fzRoot .fz-lfi img{width:48px;height:48px;image-rendering:pixelated}
+#fzRoot .fz-lfi small{font-family:FzPixel,monospace;font-size:11px;color:#cfe0ff;text-align:center;line-height:1.1}
+#fzRoot .fz-lfi.no img{filter:brightness(.35) grayscale(.6)}
+#fzRoot .fz-lfi.hoje{border-color:#f9c719}
