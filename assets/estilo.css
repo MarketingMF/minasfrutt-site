@@ -1429,3 +1429,21 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 /* plaquinhas da mina: empilhadas à esquerda, acima da faixa do mapa */
 @media(max-width:700px){#fzRoot .fz-espchip,#fzRoot.fz-mundo .fz-espchip{--b:132px}}
 @media(max-height:560px){#fzRoot .fz-espchip,#fzRoot.fz-mundo .fz-espchip{--b:8px}}
+/* telescópio 3: canvas em pixel e controles fora da imagem */
+.fz-ceu canvas{image-rendering:pixelated}
+#fzRoot .fz-ceudica{bottom:auto;top:calc(100% + 45px);white-space:normal;width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;text-align:center}
+#fzRoot .fz-ceufoco{bottom:auto;top:calc(100% + 6px)}
+#fzRoot .fz-ceu.lado .fz-ceubot{right:auto;width:196px;gap:6px}
+#fzRoot .fz-ceu.lado .fz-ceudica{top:calc(100% + 6px);white-space:normal;width:190px;text-align:center}
+#fzRoot .fz-ceu.lado .fz-ceufoco{top:auto;bottom:calc(100% + 10px)}
+#fzRoot .fz-ceu.lado .fz-ceufoco input{width:110px}
+#fzRoot .fz-ceu.lado .fz-ceumsg{max-width:60%}
+#fzRoot .fz-telpv img{width:168px;height:156px}
+#fzRoot .fz-zvc em{color:#8a3f0c}
+/* Oficina: botão e preço legíveis sobre a madeira clara */
+#fzRoot .fz-cbuy{border-radius:0;border-style:solid;border-width:8px;border-image:url(/assets/img/fz/ui/fr_btnt.png?v=2) 4 fill/8px round;background:none;color:var(--ui-tx);max-width:116px;padding:3px 5px}
+#fzRoot .fz-cbuy:disabled{opacity:.7}
+#fzRoot .fz-cust{color:#8a3f0c}
+#fzRoot .fz-telpv,#fzRoot .fz-ceu [class*="fz-tel"] button,#fzRoot .fz-ceudia button,#fzRoot .fz-ceui img{border-radius:0}
+#fzRoot .fz-telsw button{border-radius:0}
+#fzRoot .fz-ceumis .fz-cmchip b{color:#8a3f0c!important}
