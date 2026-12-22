@@ -1218,3 +1218,6 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 /* guarda-chuva personalizado */
 #fzRoot .fz-gcl{font:16px/1.2 FzPixel,monospace;color:#4a2e14;margin:14px 0 8px;text-align:center}
 #fzRoot .fz-gc .fz-sw.pet img{display:block}
+/* alto-mar */
+.fz-mari{display:block;margin:0 auto;width:48px;height:48px;object-fit:contain;image-rendering:pixelated}
+#fzRoot .fz-xbar.mar .fz-btn{white-space:nowrap}.fz-xbar.mar b{font-weight:400}

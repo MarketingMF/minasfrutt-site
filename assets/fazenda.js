@@ -2049,8 +2049,8 @@ function xDraw(dt){var t=now();if(XSC[SCENE]&&XS){if(SCENE==='mina')minaStep(dt)
   var pl=SP.pv_madeira;for(var py=P[2];py<=P[2]+5;py++){X.drawImage(pl,31*TS,py*TS);X.drawImage(pl,32*TS,py*TS)}X.fillStyle='#4a2c14';X.fillRect(31*TS,(P[2]+6)*TS,32,2);
   XS.conchas.forEach(function(c){var im=xa(c.k);if(im){var b=Math.sin(t/500+c.i)*.5;X.drawImage(im,c.x*TS,c.y*TS+b)}});
   XS.deco.forEach(function(d){objs.push({b:/toalha/.test(d.sp)?d.y*TS-10:(d.y+1)*TS,f:function(){at(xa(d.sp),(d.x+d.w/2)*TS,(d.y+1)*TS+(d.sp==='b_canoa'?Math.round(Math.sin(performance.now()/600)):0))}})});
-  objs.push({b:XS.gus.y,f:function(){var im=xa('n_gus_i'+(Math.floor(t/260)%4));XS.gus._r=at(im,XS.gus.x,XS.gus.y+6);xNome('Seu Gus · peixaria',XS.gus.x,XS.gus._r.y-3)}});
-  XS.gaivotas.forEach(function(g){objs.push({b:g.y,f:function(){var im=g.st==='f'?xa('gaivota_f'+(Math.floor(t/90)%3)):xa('gaivota_w'+(g.mv?Math.floor(t/150)%4:0));g._r=at(im,g.x,g.y,g.fl)}})});
+  objs.push({b:XS.gus.y,f:function(){var im=xa('n_gus_i'+(Math.floor(t/260)%4));XS.gus._r=at(im,XS.gus.x,XS.gus.y+6);xNome('Seu Nelson · peixaria',XS.gus.x,XS.gus._r.y-3)}});
+  XS.gaivotas.forEach(function(g){objs.push({b:g.y,f:function(){var im=g.st==='f'?gvVoa(t,g.vx,false):xa('gaivota_w'+(g.mv?Math.floor(t/150)%4:0));g._r=at(im,g.x,g.y,g.fl)}})});
   if(XS.tart)objs.push({b:XS.tart.y,f:function(){var g=XS.tart;g._r=at(xa('tartaruga'+(Math.floor(t/200)%4)),g.x,g.y+6,false)}});
   if(XS.golf){var g=XS.golf,gf=Math.min(7,Math.floor(g.t/1.2*8));g._r=at(xa('golfinho'+gf),g.x,g.y,false)}
   if(isNight()&&XS.sereia.on){var se=XS.sereia;if(!se.av){se.av=true;toast('✨ Algo brilha no mar... é raro ver isso!',3500)}se._r=at(xa('n_sereia_i'+(Math.floor(t/300)%4)),se.x,se.y+Math.sin(t/600)*1.5);xNome('Nixie, a sereia',se.x,se._r.y-3)}}
@@ -2104,7 +2104,7 @@ function minaFogueira(){var n=S.mina.max,ops=[1];for(var i=5;i<=n;i+=5)ops.push(
 function goblinLoja(){var g=['ametista','esmeralda','safira','rubi','obsidiana','quartzo'],tem=g.filter(function(k){return(S.inv[k]||0)>0}),val=tem.reduce(function(a,k){return a+Math.round(ITEMS[k].p*1.3)*S.inv[k]},0);
  dlg('goblin','Goblin mercador','Hehe! Gosto de brilhos. Pago 30% a mais nas pedras preciosas. E vendo umas coisinhas úteis.',[['Vender pedras preciosas'+(val?' · '+val+' moedas':''),function(){if(!val){toast('Você não tem pedras preciosas.');return}tem.forEach(function(k){S.coins+=Math.round(ITEMS[k].p*1.3)*S.inv[k];S.inv[k]=0});SFX.harvest();hud();save();toast('Vendido por '+val+' moedas!')}],['Tônico de energia · 50 moedas',function(){if(S.coins<50){toast('Faltam moedas.');return}S.coins-=50;add('tonico',1);hud();save();toast('Tônico na mochila. Beba no Armazém (Comer).')}],['Espada melhor · '+((S.espada||0)+1)*400+' moedas',function(){var c=((S.espada||0)+1)*400;if((S.espada||0)>=4){toast('Sua espada já é a melhor!');return}if(S.coins<c){toast('Faltam moedas.');return}S.coins-=c;S.espada=(S.espada||0)+1;hud();save();toast(ESPN[espLv()]+'! Use na mina: toque num bicho para atacar.',3600)}],['Lanterna maior · 600 moedas',function(){if(S.lanterna){toast('Você já tem a lanterna.');return}if(S.coins<600){toast('Faltam moedas.');return}S.coins-=600;S.lanterna=1;hud();save();toast('Lanterna nova: enxerga mais longe na mina.')}]])}
 function gusLoja(){var peixes=Object.keys(S.inv).filter(function(k){return k.indexOf('m_')===0&&S.inv[k]>0}),val=peixes.reduce(function(a,k){return a+Math.round(ITEMS[k].p*1.2)*S.inv[k]},0),cs=Object.keys(S.inv).filter(function(k){return CONCHAS[k]&&k!=='c_garrafa'&&S.inv[k]>0}),vc=cs.reduce(function(a,k){return a+ITEMS[k].p*S.inv[k]},0);
- dlg('gus','Seu Gus, o peixeiro','Ô de casa! Aqui na praia é peixe fresco toda hora. Compro seu pescado do mar com 20% a mais e tenho isca boa.',[['Vender peixes do mar'+(val?' · '+val+' moedas':''),function(){if(!val){toast('Nenhum peixe do mar na mochila.');return}peixes.forEach(function(k){S.coins+=Math.round(ITEMS[k].p*1.2)*S.inv[k];S.inv[k]=0});SFX.harvest();hud();save();toast('Vendido por '+val+' moedas!')}],['Vender conchas e estrelas'+(vc?' · '+vc+' moedas':''),function(){if(!vc){toast('Sem conchas na mochila.');return}cs.forEach(function(k){S.coins+=ITEMS[k].p*S.inv[k];S.inv[k]=0});hud();save();toast('Vendido por '+vc+' moedas!')}],['5 iscas · 40 moedas',function(){if(S.coins<40){toast('Faltam moedas.');return}S.coins-=40;S.isca=(S.isca||0)+5;hud();save();toast('5 iscas! Com isca o peixe morde mais rápido.')}],['Decoração de praia (Loja)',function(){closeDlg();CATF='praia';openPanel('loja','deco')}]])}
+ dlg('gus','Seu Nelson','Ô de casa! Aqui na praia é peixe fresco toda hora. Compro seu pescado do mar com 20% a mais e tenho isca boa.',[['Vender peixes do mar'+(val?' · '+val+' moedas':''),function(){if(!val){toast('Nenhum peixe do mar na mochila.');return}peixes.forEach(function(k){S.coins+=Math.round(ITEMS[k].p*1.2)*S.inv[k];S.inv[k]=0});SFX.harvest();hud();save();toast('Vendido por '+val+' moedas!')}],['Vender conchas e estrelas'+(vc?' · '+vc+' moedas':''),function(){if(!vc){toast('Sem conchas na mochila.');return}cs.forEach(function(k){S.coins+=ITEMS[k].p*S.inv[k];S.inv[k]=0});hud();save();toast('Vendido por '+vc+' moedas!')}],['5 iscas · 40 moedas',function(){if(S.coins<40){toast('Faltam moedas.');return}S.coins-=40;S.isca=(S.isca||0)+5;hud();save();toast('5 iscas! Com isca o peixe morde mais rápido.')}],['Decoração de praia (Loja)',function(){closeDlg();CATF='praia';openPanel('loja','deco')}]])}
 function sereiaFala(){var td=today();if(S.sereiaD===td){dlg('sereia','Nixie, a sereia','Que bom te ver de novo! Não apareço sempre... mas quem sabe numa outra noite?',[['Até amanhã!',null]]);return}S.sereiaD=td;add('perola',1);gain(5,0);save();dlg('sereia','Nixie, a sereia','Psiu! Só apareço quando a lua brilha no mar. Tome esta pérola, é para dar sorte na sua fazenda.',[['Obrigado, Nixie!',null]])}
 function garrafa(){var M=['"Quem planta com carinho colhe com alegria." — um velho pescador','"Na mina, o andar 5 tem uma fogueira. Descanse lá." — um minerador','"Dizem que, em raras noites, uma sereia aparece na praia."','"O goblin da mina paga bem por pedras brilhantes."','"Golfinhos pulam longe da areia. Fique de olho no mar!"'];var m=M[Math.floor(Math.random()*M.length)];S.coins+=25;hud();setTimeout(function(){dlg('garrafa','Mensagem na garrafa',m+' (Dentro tinha também 25 moedas.)',[['Guardar',null]])},400)}
 /* ---------- caixa de conversa com retrato ---------- */
@@ -2135,7 +2135,7 @@ function vAbrir(V){var k=V.k,role=VROLE[k],nm=VNPC[k][0],s=npcSt(k);diaReg('visi
  if(role==='astrologa'){var am=new Date(Date.now()+864e5),td2=am.getFullYear()+'-'+(am.getMonth()+1)+'-'+am.getDate(),P=DADOS.clima[season()]||[50,25,15,10],r=hshS('fz'+td2)%100,ac=0,cl='sol',KK=['sol','chuva','neblina','tempestade'];for(var i=0;i<4;i++){ac+=P[i];if(r<ac){cl=KK[i];break}}
   dlg(k,nm+' · Marketing e TI','Vim tirar umas fotos da sua fazenda pro Instagram das lojas! E olhei a previsão: amanhã vai ter '+{sol:'sol forte',chuva:'chuva boa pra horta',neblina:'neblina pela manhã',tempestade:'tempestade, guarde os bichos'}[cl]+'.',[['Pode fotografar!',function(){S.coins+=30;gain(5,0);fim('A foto da sua fazenda bombou! +30 moedas.')}]]);return}
  if(role==='boticaria'){dlg(k,nm,'Faço tônicos de ervas que devolvem a energia. Troco 1 girassol por 1 tônico, ou vendo por 45 moedas.',[['Trocar 1 girassol',function(){if((S.inv.girassol||0)<1){toast('Você não tem girassol no Armazém.');return}S.inv.girassol--;add('tonico',1);fim('+1 tônico de energia!')}],['Comprar · 45',function(){if(S.coins<45){toast('Faltam moedas.');return}S.coins-=45;add('tonico',1);fim('+1 tônico de energia!')}],['Hoje não',function(){fim()}]]);return}
- if(role==='pescador'){var pe=Object.keys(S.inv).filter(function(i){return(i.indexOf('p_')===0||i.indexOf('m_')===0)&&S.inv[i]>0});if(pe.length){var pk=pe[0],pv=ITEMS[pk].p*3;dlg(k,nm+' · comprador','Estou comprando peixe pras lojas. Me vende um '+ITEMS[pk].n.toLowerCase()+'? Pago o triplo: '+pv+' moedas.',[['Vender',function(){S.inv[pk]--;S.coins+=pv;fim(nm+' pagou '+pv+' moedas!')}],['Não',function(){fim()}]])}else dlg(k,nm+' · comprador','Tá sem peixe? Toma 3 iscas. A praia tá cheia de peixe, vai de trem!',[['Valeu!',function(){S.isca=(S.isca||0)+3;fim('+3 iscas!')}]]);return}
+ if(role==='pescador'){var pe=Object.keys(S.inv).filter(function(i){return(i.indexOf('p_')===0||i.indexOf('m_')===0&&i.indexOf('m_o_')!==0)&&S.inv[i]>0});if(pe.length){var pk=pe[0],pv=ITEMS[pk].p*3;dlg(k,nm+' · comprador','Estou comprando peixe pras lojas. Me vende um '+ITEMS[pk].n.toLowerCase()+'? Pago o triplo: '+pv+' moedas.',[['Vender',function(){S.inv[pk]--;S.coins+=pv;fim(nm+' pagou '+pv+' moedas!')}],['Não',function(){fim()}]])}else dlg(k,nm+' · comprador','Tá sem peixe? Toma 3 iscas. A praia tá cheia de peixe, vai de trem!',[['Valeu!',function(){S.isca=(S.isca||0)+3;fim('+3 iscas!')}]]);return}
  if(role==='crianca'){dlg(k,nm,'Oiê! Meu pai é o Gustavo e minha mãe é a Ana! Trouxe uma florzinha pra sua fazenda!',[['Que fofa, obrigado!',function(){S.dinv=S.dinv||{};S.dinv.fl_p=(S.dinv.fl_p||0)+1;fim(nm+' te deu uma flor (Minhas decorações).',4)}]]);return}
  if(role==='prefeito'){var n=(S.place||[]).length;dlg(k,nm+' · presidente',n>=12?'Que capricho! Sua fazenda ganhou o prêmio de mais bonita da região este mês!':n>=5?'Está ficando bonita! Mais umas decorações e você concorre ao prêmio.':'Bom dia! Começamos numa fazenda também, em 1994. Que tal colocar umas flores e cercas?',[[n>=12?'Receber prêmio':'Obrigado, Herculano!',function(){var mes=today().slice(0,7);if(n>=12&&S.premioPref!==mes){S.premioPref=mes;S.coins+=150;fim('Prêmio da fazenda: +150 moedas!')}else if(n>=5){S.coins+=20;fim('+20 moedas de incentivo!')}else fim()}]]);return}
  if(role==='presidente'){dlg(k,nm+' · presidente','Crescer com trabalho honesto e dedicação: é isso que a gente acredita. Continue assim! Já leu os capítulos da nossa história no Museu?',[['Ver a história',function(){fim(null,3);historia()}],['Até mais, Luciano!',function(){S.coins+=40;fim('+40 moedas de incentivo do presidente!')}]]);return}
@@ -2145,7 +2145,7 @@ function vAbrir(V){var k=V.k,role=VROLE[k],nm=VNPC[k][0],s=npcSt(k);diaReg('visi
  if(role==='fazendeira'){V.req='troca';visitaAbrir();return}}
 /* ---------- diário: registros novos ---------- */
 [{k:'mina',n:'Primeira descida na mina',d:'Desça uma escada na mina',r:30,ic:'x_escada'},{k:'mina10',n:'Andar 10 da mina',d:'Chegue ao andar 10',r:80,ic:'x_bonf0'},{k:'slime',n:'Slime derrotado',d:'Vença um slime na mina',r:20,ic:'x_sl_verdes_w0'},{k:'slime_dourado',n:'Slime dourado',d:'Raríssimo! Vença um slime dourado',r:120,ic:'x_sl_douradog_w0'},{k:'myconid',n:'Cogumelo andante',d:'Vença um myconid (andar 6 em diante)',r:40,ic:'x_my_vermelho_w0'},
- {k:'concha',n:'Concha na areia',d:'Pegue uma concha na praia',r:15,ic:'x_c_concha_v'},{k:'estrela',n:'Estrela-do-mar',d:'Pegue uma estrela-do-mar',r:15,ic:'x_c_estrela_l'},{k:'garrafa',n:'Mensagem na garrafa',d:'Às vezes o mar traz uma garrafa',r:40,ic:'x_c_garrafa'},{k:'gaivota',n:'Gaivota',d:'Toque numa gaivota na praia',r:15,ic:'x_gaivota_w0'},{k:'golfinho',n:'Golfinho pulando',d:'Toque num golfinho no meio do pulo',r:60,ic:'x_golfinho3'},{k:'tartaruga',n:'Tartaruga marinha',d:'Ela passa de vez em quando pela praia',r:40,ic:'x_tartaruga0'},{k:'sereia',n:'A sereia Nixie',d:'Evento raro: em algumas noites ela aparece no mar',r:100,ic:'x_n_sereia_i0'},{k:'gus',n:'Seu Gus, o peixeiro',d:'Visite a peixaria da praia',r:15,ic:'x_n_gus_i0'},
+ {k:'concha',n:'Concha na areia',d:'Pegue uma concha na praia',r:15,ic:'x_c_concha_v'},{k:'estrela',n:'Estrela-do-mar',d:'Pegue uma estrela-do-mar',r:15,ic:'x_c_estrela_l'},{k:'garrafa',n:'Mensagem na garrafa',d:'Às vezes o mar traz uma garrafa',r:40,ic:'x_c_garrafa'},{k:'gaivota',n:'Gaivota',d:'Toque numa gaivota na praia',r:15,ic:'x_gaivota_w0'},{k:'golfinho',n:'Golfinho pulando',d:'Toque num golfinho no meio do pulo',r:60,ic:'x_golfinho3'},{k:'tartaruga',n:'Tartaruga marinha',d:'Ela passa de vez em quando pela praia',r:40,ic:'x_tartaruga0'},{k:'sereia',n:'A sereia Nixie',d:'Evento raro: em algumas noites ela aparece no mar',r:100,ic:'x_n_sereia_i0'},{k:'gus',n:'Seu Nelson, o peixeiro',d:'Visite a peixaria da praia',r:15,ic:'x_n_gus_i0'},
  {k:'raposa',n:'Raposa',d:'Encontre a raposa na mata da fazenda',r:30,ic:'x_raposa_w0'},{k:'raposa_dorme',n:'Raposa dormindo',d:'A raposa cochila à noite',r:50,ic:'x_raposa_z0'},{k:'cervo',n:'Cervo',d:'Um cervo passa pela fazenda',r:30,ic:'x_cervo_w0'},{k:'capivara',n:'Capivara',d:'Ela adora a beira do lago',r:30,ic:'x_capivara_w0'}].forEach(function(e){if(!DIAK[e.k]){DIA.push(e);DIAK[e.k]=e}});
 Object.keys(VNPC).forEach(function(k){var e={k:'v_'+k,n:'Visita: '+VNPC[k][0],d:'Receba '+VNPC[k][0]+', '+VNPC[k][1]+', na porta',r:20,ic:'x_p_'+k+'_i0'};DIA.push(e);DIAK[e.k]=e});
 /* ---------- bichos da mata na fazenda: raposa, cervo e capivara ---------- */
@@ -6008,6 +6008,168 @@ var VTCH={};function vtChao(s){var k=s.src?s.src.slice(-40):'c';if(VTCH.k===k)re
   for(i=626;i<655;i++)cp(446,625,20,1,446,i);cp(498,628,14,27,466,628);cp(498,655,32,3,448,655)});VTCH={k:k,c:c};return c}
 var _cdVt=cidDraw;cidDraw=function(objs,t,at){_cdVt.apply(this,arguments);if(MOR||!TREMC)return;var s=azImg('vila','chao')||XBG.cidade,tr=vtP('trem');if(!s||!s.width||!tr||!VTC.trem)return;
  objs.push({b:-2e5,f:function(){X.drawImage(vtChao(s),94,608)}});objs.push({b:(TREMC.ry+1)*TS,f:function(){var r=at(tr,TREMC.trx*TS+tr.width/2,690);vtFumo(r)}})};
+/* ================= ALTO-MAR: barco que balança com o clima e pesca de peixes raros =================
+   Para criar outro destino: BARCO_DEST.push({k:cena,n:nome,d:descrição,lv:nível,al:moedas com o Seu Nelson,cb:moedas de combustível do barco próprio,ir:function(){entra na cena}}).
+   barcoEmbarque() abre a escolha; barcoAtracado(x,y,t) desenha o barco parado (x = meio, y = linha da água); barcoTem() diz se o jogador já comprou. */
+var BARCO_C=60000,BARCO_LV=10,MAR_LANCES=10,BARCO_DEST=[{k:'mar',n:'Alto-mar',d:'peixes raros e tubarões',lv:8,al:300,cb:60,ir:function(){marChega()}}];
+/* chave, nome, preço, peso, nível, nome científico, tamanho, característica. Do mais comum ao mais raro */
+var OCEF=[
+ ['voador','Peixe-voador',50,34,6,'Exocoetus volitans','30 cm','Pula da água e plana com as nadadeiras abertas como asas.'],
+ ['bonito','Bonito-listrado',65,28,6,'Katsuwonus pelamis','1,1 m','Nada em cardumes enormes e tem listras escuras na barriga.'],
+ ['dourado','Dourado-do-mar',80,22,7,'Coryphaena hippurus','2,1 m','Verde, azul e ouro. As cores mudam quando sai da água.'],
+ ['barracuda','Barracuda',95,17,7,'Sphyraena barracuda','2 m','Dentes afiados e arrancada muito rápida para caçar.'],
+ ['wahoo','Cavala-wahoo',115,13,8,'Acanthocybium solandri','2,5 m','Corpo de torpedo com listras azuis. Um dos mais velozes.'],
+ ['vela','Agulhão-vela',180,8,8,'Istiophorus albicans','3,1 m','A nadadeira das costas abre como a vela de um barco.'],
+ ['lua','Peixe-lua',210,6,9,'Mola mola','3,3 m','Redondo e quase sem cauda. Toma sol deitado na superfície.'],
+ ['espadarte','Espadarte',270,5,10,'Xiphias gladius','4,5 m','O bico é achatado como uma espada. Usa para golpear a presa.'],
+ ['marlim','Marlim-azul',350,4,10,'Makaira nigricans','5 m','Gigante de bico comprido, famoso pelos saltos.'],
+ ['azul','Tubarão-azul',400,3.4,11,'Prionace glauca','4 m','Esguio, de focinho comprido. Cruza oceanos inteiros.'],
+ ['manta','Raia-manta',470,2.5,11,'Mobula birostris','7 m de largura','Voa embaixo da água e filtra plâncton. Não tem ferrão.'],
+ ['martelo','Tubarão-martelo',600,1.9,12,'Sphyrna mokarran','6,1 m','A cabeça larga ajuda a achar arraias escondidas na areia.'],
+ ['mako','Tubarão-mako',720,1.5,13,'Isurus oxyrinchus','4 m','O tubarão mais rápido do mundo.'],
+ ['tigre','Tubarão-tigre',860,1.1,14,'Galeocerdo cuvier','5,5 m','Listras de tigre nas costas. Come quase de tudo.'],
+ ['lula','Lula-gigante',1100,.8,14,'Architeuthis dux','12 m','Vive no fundo escuro. Só sobe de noite. Olho enorme.'],
+ ['remo','Peixe-remo',1400,.45,15,'Regalecus glesne','8 m','O peixe ósseo mais comprido. Inspirou a lenda da serpente.'],
+ ['branco','Tubarão-branco',2000,.3,16,'Carcharodon carcharias','6 m','Dentes em serra e barriga branca. O rei do mar.']];
+var FISH_OCE=OCEF.map(function(f){var k='m_o_'+f[0];ITEMS[k]={n:f[1],p:f[2],ic:'x_ps_o_'+f[0]};PXR[k]=[f[5],f[6],'oceano',f[7]];return[k,f[3],f[4]]}),FISH_DIA=FISH_OCE.filter(function(f){return f[0]!=='m_o_lula'});
+XSC.mar=1;
+[{k:'alto_mar',n:'Alto-mar',d:'Navegue de barco até o alto-mar',r:40,ic:'x_barco'},{k:'tubarao',n:'Tubarão!',d:'Pesque um tubarão no alto-mar',r:100,ic:'x_ps_o_azul'},{k:'mar_bravo',n:'Mar bravo',d:'Esteja no alto-mar durante uma tempestade',r:60,ic:'x_barco'}].forEach(function(e){if(!DIAK[e.k]){DIA.push(e);DIAK[e.k]=e}});
+/* ---------- imagens ---------- */
+var BARI=new Image(),MARI={},MAR_IT=new Image();
+MAR_IT.onload=function(){OCEF.forEach(function(f,i){A['x_ps_o_'+f[0]]=mk(16,16,function(x){x.drawImage(MAR_IT,i*16,0,16,16,0,0,16,16)});delete ICON['m_o_'+f[0]];delete ICON['x_ps_o_'+f[0]]});if(panel)try{renderPanel()}catch(e){}};
+BARI.onload=function(){[0,240].forEach(function(o,i){A[i?'x_barco_gus':'x_barco']=mk(120,88,function(x){x.drawImage(BARI,o,0,120,88,0,0,120,88);x.drawImage(BARI,o+120,0,120,88,0,0,120,88)})});delete ICON.x_barco};
+MAR_IT.src=asrc('/assets/img/fz/mar/icones.png?v=1');BARI.src=asrc('/assets/img/fz/mar/barco.png?v=3');
+/* gaivota voando: 0 asa em cima, 1 e 3 planando, 2 asa embaixo. A gaivota_f do pacote é ela bicando o chão, não serve para voo */
+var GVO=[],GVI=new Image();GVI.onload=function(){for(var i=0;i<4;i++)(function(i){GVO.push(mk(20,18,function(x){x.drawImage(GVI,-i*20,0)}))})(i)};GVI.src=asrc('/assets/img/fz/mar/gaivota.png?v=1');
+/* sempre batendo as asas; com plana, bate duas vezes e descansa planando */
+function gvVoa(t,p,plana){if(typeof FXCALMO!=='undefined'&&FXCALMO)return GVO[1]||null;var n=Math.floor(t/115+Math.abs(p||0)*7)%(plana?18:4);return GVO[n<8?n%4:1]||null}
+/* na travessia elas alcançam o barco por trás e voam junto dele; na pesca dão voltas largas; de noite e na tempestade vão embora */
+var GVL=[[4,-10],[96,14],[116,-14],[62,-32]];
+function marGaivotas(dt){var fora=isNight()||BAL.f>=6,V=XS.via;XS.go.forEach(function(g,i){var x,y,c=FXCALMO?0:1;if(V){x=GVL[i][0]+Math.sin(XS.t*.9+g.p)*7*c;y=GVL[i][1]+Math.sin(XS.t*1.7+g.p*2)*5*c}else{g.a+=dt*(.42+i*.05);x=60+Math.cos(g.a)*(104+i*12);y=-22-i*9+Math.sin(g.a)*24}if(fora)y-=320;
+  if(g.x===undefined){g.x=V?-70-i*26:x;g.y=y}var k=1-Math.exp(-dt*(V?2.2:1.3)),ox=g.x;g.x+=(x-g.x)*k;g.y+=(y-g.y)*k;if(V)g.dir=true;else if(Math.abs(g.x-ox)>.12)g.dir=g.x>ox})}
+function marImg(k){var i=MARI[k];if(!i){i=MARI[k]=new Image();i.src=asrc('/assets/img/fz/mar/mar_'+k+'.png?v=1')}return i.complete&&i.naturalWidth?i:null}
+DLGIC.barco=function(){return A[barcoTem()?'x_barco':'x_barco_gus']};
+/* ---------- clima: o alto-mar entra no desenho de clima e hora do dia dos outros mapas, com as regras da praia; aqui o piso é todo água ---------- */
+var _clMar=ckLocal;ckLocal=function(){return SCENE==='mar'?'praia':_clMar.apply(this,arguments)};
+var _cmMar=ckMapa;ckMapa=function(){if(SCENE!=='mar')return _cmMar.apply(this,arguments);if(CKM.id!=='mar')CKM={id:'mar',w:120,h:120,P:new Uint8Array(14400).fill(4),poca:[],racha:[]};return CKM};
+var _cpMar=ckPontos,MARPT=null;ckPontos=function(){if(SCENE!=='mar')return _cpMar.apply(this,arguments);if(!MARPT){MARPT=[];for(var y=12;y<960;y+=26)for(var x=12;x<960;x+=30){var h=hsh(x,y),a=x+h%19,b=y+(h>>>6)%17;if(a>MAR.x-16&&a<MAR.x+138&&b>MAR.y-14&&b<MAR.yl+22)continue;MARPT.push([a,b])}}return MARPT};
+/* em alto-mar o vento leva respingo, não folha */
+var _cvMar=ckVento,MARRE=[['#e4f6ff','#8fd0f0'],['#ffffff','#9fd8f0'],['#cfeaf6','#8fd0f0']];ckVento=function(){if(SCENE!=='mar')return _cvMar.apply(this,arguments);var o=CKFC[ASEA];CKFC[ASEA]=MARRE;try{return _cvMar.apply(this,arguments)}finally{CKFC[ASEA]=o}};
+var _cuMar=ckLuzes;ckLuzes=function(){if(SCENE!=='mar')return _cuMar.apply(this,arguments);var o=CKLU.praia;CKLU.praia=[[MAR.x+96,MAR.yl+30,1.1]];try{return _cuMar.apply(this,arguments)}finally{CKLU.praia=o}};
+/* força do mar = quantos pixels a ponta do barco sobe e desce: 1 no calmo, 3 com vento, 4 na chuva, 8 na tempestade */
+function marForca(c){return Math.min(8,1.2+c.vento*2+c.chuva*2.6+c.raio*3.5)}
+var BAL={f:1.2,a:0,b:0,s:0,y:0,u:0,ct:0,c:null};
+function barcoBal(){var t=performance.now(),d=BAL.u?Math.min(.1,(t-BAL.u)/1000):0;if(d<=0&&BAL.c)return BAL;BAL.u=t;if(!BAL.c||t-BAL.ct>500){BAL.ct=t;BAL.c=CKE;BAL.al=marForca(CKE);if(BAL.f1===undefined){BAL.f1=1;BAL.f=BAL.al}}
+ BAL.f+=(BAL.al-BAL.f)*Math.min(1,d*.6);BAL.a+=d*(1.5+BAL.f*.11);BAL.b+=d*(1.15+BAL.f*.1);
+ if(FXCALMO){BAL.s=0;BAL.y=0;return BAL}
+ BAL.s=BAL.f*(.78*Math.sin(BAL.a)+.22*Math.sin(BAL.a*1.63+1))/56;BAL.y=Math.round(BAL.f*.5*Math.sin(BAL.b*1.24+.9));return BAL}
+/* quanto a coluna x do barco (0 a 119) está deslocada agora */
+function barcoDy(x){return Math.round(BAL.s*(x-60))+BAL.y}
+function marOnda(x){return FXCALMO?0:Math.round(Math.sin(x/11+BAL.a*1.7)*(BAL.f>3?1.4:.8))}
+/* x0 = borda esquerda, yl = linha da água. parte 0 = atrás de quem está dentro, 1 = na frente. O casco inclina por colunas inteiras, sem borrar */
+function barcoPeca(gus,parte,x0,yl){if(!BARI.complete||!BARI.naturalWidth)return;var sx=(gus?240:0)+parte*120,c=0;x0=Math.round(x0);yl=Math.round(yl);
+ while(c<120){var o=barcoDy(c),v=marOnda(c),n=c+1;while(n<120&&barcoDy(n)===o&&marOnda(n)===v)n++;var h=Math.max(1,Math.min(88,74-o+v));
+  X.drawImage(BARI,sx+c,0,n-c,h,x0+c,yl-74+o,n-c,h);if(parte&&h<88){X.globalAlpha=.28;X.drawImage(BARI,sx+c,h,n-c,88-h,x0+c,yl-74+o+h,n-c,88-h);X.globalAlpha=1}c=n}}
+function barcoSombra(x0,yl){X.fillStyle='rgba(6,30,66,.35)';for(var j=0;j<11;j++){var w=[0,4,7,9,10,10,10,9,7,4,0][j];X.fillRect(Math.round(x0+14-w),Math.round(yl+j),86+w*2,1)}}
+function barcoEspuma(x0,yl,forte){var q=FXCALMO?0:Math.floor(performance.now()/125);for(var c=4;c<107;c++){var y=Math.round(yl)+marOnda(c),h=(c*7+(q>>1)*3)%13;if(h<7)fxPx('#e4f6ff',Math.round(x0)+c,y,1,1);if(h<3||forte&&h<6)fxPx('#9fd8f0',Math.round(x0)+c,y+1+(h&1),1,1)}
+ [[1,3],[107,4]].forEach(function(p){var g=(q>>1)%3;fxPx('#e4f6ff',Math.round(x0)+p[0]-g,Math.round(yl)+1,p[1],1);fxPx('#9fd8f0',Math.round(x0)+p[0]-g-1,Math.round(yl)+3,p[1]+1,1)})}
+function barcoLuz(x0,yl){if(!isNight())return;if(!BAL.lz)BAL.lz=fxLuz(56,'#ffd27a',function(r){return(1-r)*(1-r)*.8});[[36,31],[53,31]].forEach(function(p){X.globalAlpha=.85;fxPx('#e0a03a',Math.round(x0)+p[0]-4,Math.round(yl)-74+28+barcoDy(p[0]),8,7);fxPx('#ffe08a',Math.round(x0)+p[0]-4,Math.round(yl)-74+28+barcoDy(p[0]),8,3);X.globalCompositeOperation='lighter';X.globalAlpha=.55;X.drawImage(BAL.lz,Math.round(x0)+p[0]-28,Math.round(yl)-74+p[1]-28+barcoDy(p[0]));X.globalCompositeOperation='source-over'});X.globalAlpha=1}
+function barcoTem(){return!!(S.barco&&S.barco.ok)}
+function barcoAtracado(x,y,t){var g=!barcoTem();barcoBal();x-=60;barcoSombra(x,y);barcoPeca(g,0,x,y);if(g)marGus(x,y,t);barcoPeca(g,1,x,y);barcoEspuma(x,y)}
+/* o Seu Nelson fica na popa, com os pés no convés; se o jogador for pescar ali, ele anda até a proa e depois volta */
+function marGus(x0,yl,t,px,and){if(px===undefined)px=15;var im=xa(and?'n_gus_'+(and>0?'e':'w')+Math.floor(t/110)%6:'n_gus_i'+(Math.floor(t/260)%4));if(!im)return null;var y=Math.round(yl)-74+(px>70?53:54)+barcoDy(px);/* o desenho dele tem 6 linhas vazias embaixo: a bota fica na linha 25 */X.drawImage(im,Math.round(x0+px-im.width/2),y-25);return{x:x0+px-7,y:y-22,w:14,h:23}}
+function marNelson(dt){if(XS.nx===undefined)XS.nx=XS.nt=15;var a=(F.t?F.t.x:F.q.length?F.q[0].x:F.x)-MAR.x;if(a<36)XS.nt=86;else if(a>60)XS.nt=15;var d=XS.nt-XS.nx;XS.na=Math.abs(d)<1?0:d>0?1:-1;XS.nx=XS.na?XS.nx+XS.na*Math.min(Math.abs(d),46*dt):XS.nt}
+/* ---------- embarque: para onde ir e a compra do barco ---------- */
+function marGuard(){return S.mar&&S.mar.n>0?S.mar.n:0}
+function barcoEmbarque(){if(VISIT||!XSC[SCENE])return;var tem=barcoTem(),op=[],gd=marGuard(),lv0=BARCO_DEST[0].lv;
+ BARCO_DEST.forEach(function(d){if(d.k===SCENE)return;if(S.lv<d.lv){op.push([d.n+' · nível '+d.lv,function(){toast(d.n+' libera no nível '+d.lv+'.')}]);return}
+  var pr=tem?d.cb:d.k==='mar'&&gd?0:d.al,r=d.n+(tem?' · '+pr+' moedas de combustível':pr?' · '+pr+' moedas':' · '+gd+(gd>1?' lances guardados':' lance guardado'));
+  op.push([r,function(){if(S.coins<pr){toast('Faltam moedas para esta viagem.');return}S.coins-=pr;if(d.k==='mar'){if(!tem&&!gd){S.mar=S.mar||{};S.mar.n=MAR_LANCES}}else if(pr)S.vgPg=pr;SFX.coin();hud();save();barcoVai(d.k)}])});
+ if(SCENE!=='praia')op.push(['Voltar para a praia · grátis',function(){barcoVai('praia')}]);
+ else if(!tem)op.push(['Comprar um barco · '+BARCO_C.toLocaleString('pt-BR')+' moedas',barcoCompra]);
+ op.push(['Agora não',null]);
+ var tx=SCENE!=='praia'?'Para onde vamos agora?':tem?'O seu barco está pronto. No alto-mar a pesca é sem limite de lances, só cuide da energia.':S.lv<lv0?'O mar aberto é para gente experiente. Volte no nível '+lv0+' que eu levo você!':'Levo você no meu barco: são '+MAR_LANCES+' lances de pesca por saída. Lá tem marlim, raia, lula e tubarão! Com barco próprio não tem limite de lances.';
+ dlg(tem?'barco':'gus',tem?'Seu barco':'Seu Nelson',tx,op)}
+function barcoCompra(){if(S.lv<BARCO_LV){toast('O barco próprio libera no nível '+BARCO_LV+'.');return}if(S.coins<BARCO_C){toast('Faltam '+fmtMoeda(BARCO_C-S.coins)+' moedas para comprar o barco.');return}
+ setTimeout(function(){dlg('gus','Comprar o barco?','Um barco novinho, vermelho, com o nome Minas Frutt pintado no casco. Custa '+BARCO_C.toLocaleString('pt-BR')+' moedas e é seu para sempre.',[['Comprar',function(){if(barcoTem()||S.coins<BARCO_C)return;S.coins-=BARCO_C;S.barco={ok:1};SFX.up();try{confetti()}catch(e){}hud();save();toast('O barco é seu! Ele fica no píer da praia.',4000)}],['Ainda não',null]])},60)}
+var _glMar=gusLoja;gusLoja=function(){var d=dlg;dlg=function(k,n,t,b){b=b.slice();b.splice(2,0,['Passeio de barco e alto-mar',function(){setTimeout(barcoEmbarque,60)}]);return d(k,n,t,b)};try{return _glMar.apply(this,arguments)}finally{dlg=d}};
+/* ---------- travessia: o barco navega com o personagem dentro ---------- */
+function barcoVai(k){if(VISIT||MARV())return;var de=SCENE;S.tips=S.tips||{};if(de!=='mar')xEnter('mar',{via:k,de:de});else{FISHING=null;XS.via={de:'mar',para:k,t:0,d:k==='praia'?4:5};F.q=[];F.t=null;marPosto();XS.nx=XS.nt=15;XS.na=0;xHud()}sndMotor()}
+function MARV(){return SCENE==='mar'&&XS?XS.via:null}
+function sndMotor(){for(var i=0;i<9;i++)setTimeout(function(){beep(70+Math.random()*16,.09,'square',.03)},i*150);setTimeout(function(){beep(196,.5,'sawtooth',.02);beep(247,.5,'triangle',.03)},200)}
+function marChega(){var V=MARV();XS.via=null;S.tips=S.tips||{};S.tips.pesca2=1;setTool('vara');xHud();diaReg('alto_mar');save();setTimeout(function(){if(SCENE==='mar')tutAbrir('mar')},500)}
+TUTS.mar={t:'Pesca em alto-mar',ic:'x_barco',p:[['x_ps_o_vela','Toque na água','O personagem vai até a borda do barco e lança a linha. Fisgou? A rede funciona igual à do lago e à da praia.'],['x_ps_o_martelo','Peixes raros','Aqui moram marlim, raia, lula e tubarão. Os maiores são mais difíceis de puxar e aparecem mais com chuva.'],['x_barco','O mar muda com o tempo','Com vento, chuva ou tempestade o barco balança mais. Toque na cabine quando quiser voltar.']].map(function(p){return['<img class="fz-mari" alt="" src="" data-i="'+p[0]+'">',p[1],p[2]]})};
+var _tutMar=tutAbrir;tutAbrir=function(id){var r=_tutMar.apply(this,arguments);if(id==='mar'){var o=$('fzTut');if(o&&!o._mar){o._mar=1;new MutationObserver(marTutIc).observe(o,{childList:true})}marTutIc()}return r};
+function marTutIc(){var i=root.querySelector('.fz-mari[data-i]');if(i){var u=ic(i.dataset.i);if(u&&i.getAttribute('src')!==u)i.src=u}}
+/* ---------- a cena ---------- */
+var MAR={W:60,H:60,x:420,y:436};MAR.yl=MAR.y+74;
+function marPosto(){F.x=MAR.x+86;F.y=MAR.y+54;F.dir='side';F.flip=false;F.moving=false}
+var _xeMar=xEnter;xEnter=function(k,o){if(k==='praia'||k==='mar'){marImg('calmo');if(marForca(CKE)>2.4)marImg(marForca(CKE)>6?'tempestade':'agitado')}if(k!=='mar')return _xeMar.apply(this,arguments);
+ if(VISIT){toast('Volte para a sua fazenda para viajar.');return}if(SCENE==='casa')exitHouse();if(XSC[SCENE])xExit(true);closePanel();popClose();MODE=null;GHOST=null;decoBar();if(F.swim)F.swim=false;MONT=null;
+ XOUT={MW:MW,MH:MH,WW:WW,WH:WH,WALK0:WALK0,cz:cam.z,fx:F.x,fy:F.y};SCENE='mar';F.q=[];F.t=null;QEND=null;XB={};XPL=[];MW=MAR.W;MH=MAR.H;WW=MW*TS;WH=MH*TS;WALK0=walkGrid(MW,MH,function(x,y){return y!==30||x<27||x>32});FISH=FISH_OCE;
+ o=o||{};XS={t:0,via:{de:o.de||'praia',para:o.via||'mar',t:0,d:o.via&&o.via!=='mar'?5:4.4},ox:0,oy:0,go:[],mv:0,gs:!barcoTem(),lat:0};for(var i=0;i<GVL.length;i++)XS.go.push({a:i*1.7,p:i*2.3+.4,dir:true});XS.barb={a:Math.random()*6};XS.golfT=5;
+ marPosto();root.classList.add('fz-mundo');resize();cam.z=Math.max(cam.minZ,VH<430?2:3);centerOn(MAR.x+60,MAR.y+44);cam.y=MAR.y+44-marMeio()/cam.z;clampCam();hud();xHud()};
+var _xxMar=xExit;xExit=function(silent){if(SCENE==='mar'){var V=MARV();if(silent!==true&&!VIAG){if(!V)barcoVai('praia');return}if(S.vgPg>0&&V){S.coins+=S.vgPg;delete S.vgPg}if(REEL){REEL=null;var o=$('fzReel');if(o)o.classList.remove('on')}}return _xxMar.apply(this,arguments)};
+function marFim(){var V=XS.via,D=null;if(S.vgPg)delete S.vgPg;if(V.para==='praia'){xEnter('praia');F.x=32*TS;F.y=22*TS+6;F.dir='up';centerOn(F.x,F.y);save();return}
+ BARCO_DEST.forEach(function(d){if(d.k===V.para)D=d});if(!D){xEnter('praia');return}D.ir();save()}
+var _psMar=praiaStep;praiaStep=function(dt){if(SCENE!=='mar')return _psMar.apply(this,arguments);XS.t+=dt;var V=XS.via;marGaivotas(dt);
+ if(V){V.t+=dt;var u=Math.min(1,V.t/V.d),a=V.de==='mar'||V.de==='ilha'?Math.min(1,u*4):Math.min(1,u*2),b=V.para==='mar'?Math.min(1,(1-u)*3):V.para==='praia'?Math.min(1,(1-u)*2):1;XS.mv=150*Math.max(.04,Math.min(a,b))*(u>=1?0:1);XS.ox-=XS.mv*dt;V.x=(V.x||0)+XS.mv*dt;if(V.t>=V.d){XS.mv=0;marFim()}return}
+ XS.mv=0;marNelson(dt);FISH=isNight()?FISH_OCE:FISH_DIA;XS.barb.a+=dt*.35;if(CKE.raio>.5&&!XS.br){XS.br=1;diaReg('mar_bravo')}
+ XS.golfT-=dt;if(XS.golfT<0&&!XS.golf){XS.golf={x:MAR.x+(Math.random()<.5?-30-Math.random()*40:140+Math.random()*50),y:MAR.y+20+Math.random()*90,t:0};XS.golfT=9+Math.random()*14}if(XS.golf){XS.golf.t+=dt;if(XS.golf.t>1.2)XS.golf=null}};
+var _teMar=terr;terr=function(x,y){if(SCENE==='mar')return y===30&&x>=27&&x<=32?'d':'w';if(SCENE==='praia'&&x>=27&&x<=35&&y>=23)return'b';return _teMar.apply(this,arguments)};
+var _mmMar=musMode;musMode=function(){if(SCENE!=='mar')return _mmMar.apply(this,arguments);return CKE.chuva>.4?'chuva':'praia'};
+/* câmera olha o barco inteiro e pende um pouco para o lado de quem pesca */
+/* o meio do barco fica no meio do espaço livre entre o topo e os botões */
+function marMeio(){return VH<430?VH*.4:VH*.47}
+var _cfMar=camFollow;camFollow=function(dt){if(SCENE!=='mar'||!FOLLOW||pinch||(drag&&drag.moved&&!drag.paint))return _cfMar.apply(this,arguments);var fx=F.x-MAR.x-60,tx=MAR.x+60+fx*(VW/cam.z<170?.14:.2)-VW/cam.z/2,ty=MAR.y+44-marMeio()/cam.z,k=Math.min(1,dt*4);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;clampCam()};
+var _xhMar=xHud;xHud=function(){_xhMar.apply(this,arguments);var b=$('fzXBar');if(!b)return;b.classList.toggle('mar',SCENE==='mar');if(SCENE!=='mar'||!XS)return;if(XS.via){b.style.display='none';return}var n=marGuard();b.style.display='flex';b.innerHTML='<b>Alto-mar'+(barcoTem()?'':' · '+(n===1?'1 lance':n+' lances'))+'</b><button class="fz-btn sm" data-x="sair">Voltar à praia</button>'};
+/* ---------- desenho ---------- */
+function marAgua(t){var f=BAL.f,k=f>6?'tempestade':f>2.4?'agitado':'calmo',im=marImg(k),q=FXCALMO?0:Math.floor(performance.now()/1000*(k==='calmo'?5:FXP.cena));if(im&&XS.mk&&XS.mk!==k){XS.ma=XS.mk;XS.mt=performance.now()}if(im)XS.mk=k;
+ function poe(i,al){if(!i)return;var fr=q%16,sx=fr%4*192,sy=(fr>>2)*192,ox=Math.round(XS.ox),x0=Math.floor((cam.x-ox)/192)*192+ox,y0=Math.floor(cam.y/192)*192;X.globalAlpha=al;for(var y=y0;y<cam.y+VH/cam.z;y+=192)for(var x=x0;x<cam.x+VW/cam.z;x+=192)X.drawImage(i,sx,sy,192,192,x,y,192,192);X.globalAlpha=1}
+ var e=XS.ma?(performance.now()-XS.mt)/1500:1;if(e<1)poe(marImg(XS.ma),1);else XS.ma=null;poe(im||marImg('calmo'),e<1?Math.floor(e*6)/6:1)}
+/* a praia ficando para trás (ou chegando), com o píer no lugar certo */
+function marPraia(){var V=XS.via;if(!V||!XBG.praia||!XBG.praia.width)return;var b=azImg('praia','chao')||XBG.praia,sx=null;if(V.de==='praia')sx=-(V.x||0);if(V.para==='praia'){if(!V.tot){V.tot=0;for(var i=0,u;i<200;i++){u=(i+.5)/200;V.tot+=150*Math.max(.04,Math.min(Math.min(1,u*4),Math.min(1,(1-u)*2)))*V.d/200}}sx=Math.max(0,V.tot-(V.x||0))}if(sx===null)return;
+ var P=FZ_M.praia,px=Math.round(MAR.x-452+sx),py=MAR.yl-396,h=P[2]*TS+8;if(px>cam.x+VW/cam.z||px+P[0]*TS<cam.x)return;if(!XS.pr||XS.prb!==b){XS.prb=b;XS.pr=mk(P[0]*TS,h+40,function(x){x.drawImage(b,0,0,P[0]*TS,h+40,0,0,P[0]*TS,h+40);var d=x.getImageData(0,0,P[0]*TS,h+40),W=P[0]*TS;for(var yy=0;yy<h+40;yy++)for(var xx=0;xx<W;xx++){var lim=h+20*Math.sin(xx/W*3.14),ld=Math.min(xx,W-xx-1),a=1;if(yy>h-6)a=1-(yy-h+6)/44;a=Math.min(a,ld/90);if(a<1&&VCBAY[(yy&3)*4+(xx&3)]/16>=a)d.data[(yy*W+xx)*4+3]=0}x.putImageData(d,0,0)})}
+ if(py>cam.y){X.drawImage(XS.pr,0,0,P[0]*TS,8,px,Math.floor(cam.y),P[0]*TS,Math.ceil(py-cam.y)+1)}X.drawImage(XS.pr,px,py);var pl=SP.pv_madeira;if(pl)for(var y=P[2];y<=P[2]+5;y++){X.drawImage(pl,px+31*TS,py+y*TS);X.drawImage(pl,px+32*TS,py+y*TS)}X.fillStyle='#4a2c14';X.fillRect(px+31*TS,py+(P[2]+6)*TS,32,2);
+ [['b_coqueiro',4,5,5],['b_coqueiro',27,5,5],['casapescador',13,8,5]].forEach(function(d){var im=xa(d[0]);if(im)X.drawImage(im,Math.round(px+(d[1]+d[3]/2)*TS-im.width/2),py+(d[2]+1)*TS-im.height)})}
+/* sombra de um bicho embaixo da água: s = meio comprimento em pixels */
+function marVulto(x,y,s,fl,t){x=Math.round(x);y=Math.round(y);var w=FXCALMO?0:Math.sin(t/170);X.fillStyle='rgba(5,26,60,.55)';for(var c=-s;c<=s;c++){var u=c/s,h=u>.55?Math.max(1,Math.round(s*.34*(1-u)*1.6)):Math.max(1,Math.round(s*.3*Math.sqrt(Math.max(0,1-u*u*(u<0?.86:1)))));var o=Math.round(w*(u<0?-u*u*s*.22:0)),q=fl?-c:c;X.fillRect(x+q,y-h+o,1,h*2)}var o2=Math.round(w*s*.24),r=Math.max(2,Math.round(s*.32));for(var j=0;j<r;j++){X.fillRect(x+(fl?s+j:-s-j),y+o2-j-1,1,2);X.fillRect(x+(fl?s+j:-s-j),y+o2+j,1,2)}}
+function marEsteira(){var v=XS.mv;if(v<12)return;var q=FXCALMO?0:Math.floor(performance.now()/125),L=Math.round(v*.7);for(var i=0;i<L;i+=2){var a=1-i/L;if((i*5+q*3)%11>a*11)continue;var w=4+i*.14,x=MAR.x+2-i;fxPx('#e4f6ff',x,Math.round(MAR.yl+2-w*.5),2,1);fxPx('#e4f6ff',x,Math.round(MAR.yl+4+w*.7),2,1);if((i+q)%5<2)fxPx('#9fd8f0',x-1,Math.round(MAR.yl+3+Math.sin(i)*w*.4),3,1)}
+ for(i=0;i<3;i++){var g=(q+i*2)%6;fxPx('#ffffff',MAR.x+105+g-i,MAR.yl-2-((g*(5-g))>>1)-i,2,1);fxPx('#9fd8f0',MAR.x+103+g,MAR.yl+1+i,3,1)}}
+var _xoMar=xExtraObjs;xExtraObjs=function(objs,t,at){if(SCENE==='praia'&&XS&&!(typeof MOR!=='undefined'&&MOR)){var r=_xoMar.apply(this,arguments);objs.push({b:23*TS+4,f:function(){barcoAtracado(512,396,t);XS.barco={x:454,y:322,w:116,h:78}}});return r}
+ if(SCENE!=='mar')return _xoMar.apply(this,arguments);if(!XS)return;var tp=performance.now(),x0=MAR.x,yl=MAR.yl,G=FISHING;barcoBal();marAgua(t);marPraia();ckChao();
+ if(!XS.via){/* bichos em volta */
+  var B=XS.barb,bx=x0+60+Math.cos(B.a)*118,by=yl+4+Math.sin(B.a)*58;if(S.lv>=9&&!(by<yl&&by>yl-60&&bx>x0-10&&bx<x0+130)){var fl=Math.sin(B.a)>0;marVulto(bx,by+4,15,fl,tp);var b1=Math.round(bx),b2=Math.round(by);[1,2,3,5,6,7].forEach(function(w,j){fxPx(j<2?'#6f7f96':'#4a586e',b1+(fl?-j+3:j-3-w+1),b2-6+j,w,1)});fxPx('#e4f6ff',b1-6,b2,4,1);fxPx('#e4f6ff',b1+4,b2,5,1)}
+  if(XS.golf&&BAL.f<6){var g=XS.golf,gi=xa('golfinho'+Math.min(7,Math.floor(g.t/1.2*8)));if(gi)g._r=at(gi,g.x,g.y,false)}
+  if(G&&(G.st==='bite'||G.st==='reel')&&fxBoia){var p=fxBoia(G),i=0;FISH_OCE.forEach(function(f,n){if(f[0]===G.k)i=n});var s=G.st==='bite'?8:Math.round(7+i*1.1);marVulto(p[0]+Math.sin(tp/420)*7,p[1]+9+Math.cos(tp/330)*3,s,Math.cos(tp/420)<0,tp)}}
+ marEsteira();barcoSombra(x0,yl);barcoPeca(XS.gs,0,x0,yl);
+ if(XS.gs)objs.push({b:MAR.y+48,f:function(){XS.gusR=marGus(x0,yl,t,Math.round(XS.nx===undefined?15:XS.nx),XS.na)}});
+ objs.push({b:G&&G.dir!=='n'?F.y-.5:F.y+.5,f:function(){barcoPeca(XS.gs,1,x0,yl);barcoEspuma(x0,yl,BAL.f>3);marAnda(t)}});
+ objs.push({b:1e6,f:function(){if(!FXCALMO){var n=XS.mv>12?5:2,q=Math.floor(tp/1000*FXP.cena)/FXP.cena;for(var j=0;j<n;j++){var u=(q*(XS.mv>12?.7:.3)+j/n)%1;fxBolota(x0+31-u*(XS.mv>12?34:9)-Math.sin(u*6)*2,yl-74+4+barcoDy(31)-u*24,u)}}
+  XS.go.forEach(function(g){if(g.x!==undefined)at(gvVoa(tp,g.p,!XS.via),MAR.x+g.x,MAR.y+g.y,g.dir)})}})};
+function marAnda(){if(BAL.f<5||FXCALMO||XS.via)return;var d=barcoDy(104);if(d>5&&XS.lat<=5){fxAgua(MAR.x+106,MAR.yl-2);fxAgua(MAR.x+98,MAR.yl+3)}if(d<-5&&XS.lat>=-5)fxAgua(MAR.x+6,MAR.yl);XS.lat=d}
+/* o personagem sobe e desce junto com o pedaço do barco onde está */
+var _xfMar=xFarmer;xFarmer=function(){if(SCENE!=='mar')return _xfMar.apply(this,arguments);var y=F.y;F.y=y+barcoDy(F.x-MAR.x);try{return _xfMar.apply(this,arguments)}finally{F.y=y}};
+/* por cima da noite: janelas acesas e a cortina de início e fim da travessia */
+function marCeu(){var u=fxUn(),z=cam.z*DPR;X.save();X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));barcoLuz(MAR.x,MAR.yl);X.restore();X.setTransform(DPR,0,0,DPR,0,0);
+ var V=XS.via;if(V){var T=.55,g=V.de!=='praia'&&V.de!=='mar'&&V.t<T?1-V.t/T:0;if(V.para!=='mar'&&V.d-V.t<T)g=1-(V.d-V.t)/T;if(g>0){X.save();X.scale(u,u);X.fillStyle=vcTrama(Math.min(16,Math.ceil(g*16)),'#121a36');X.fillRect(0,0,VW/u+1,VH/u+1);X.restore()}}}
+var _xdMar=xDraw;xDraw=function(){var r=_xdMar.apply(this,arguments);if(SCENE==='mar'&&XS)marCeu();else if(SCENE==='praia'&&XS&&XS.barco&&isNight()){var z=cam.z*DPR;X.save();X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));barcoLuz(452,396);X.restore()}return r};
+/* ---------- toque ---------- */
+function marPescar(dir,x){if(!barcoTem()&&!marGuard()){marSemLance();return}if(tool!=='vara')setTool('vara');var y=dir==='n'?50:dir==='w'?55:dir==='e'?51:54;x=dir==='w'?14:dir==='e'?98:dir==='n'?clamp(x,80,92):clamp(x,14,94);
+ F.q=[{x:MAR.x+x,y:MAR.y+y,fn:function(){if(SCENE!=='mar'||XS.via||FISHING)return;startFish(dir);if(FISHING&&!barcoTem()){S.mar.n--;save();xHud()}}}];F.t=null;QEND=null}
+function marSemLance(){dlg('gus','Seu Nelson','Acabaram os '+MAR_LANCES+' lances desta saída. Quer pescar mais um pouco ou voltar?',[['Mais '+MAR_LANCES+' lances · '+BARCO_DEST[0].al+' moedas',function(){var p=BARCO_DEST[0].al;if(S.coins<p){toast('Faltam moedas.');return}S.coins-=p;S.mar=S.mar||{};S.mar.n=MAR_LANCES;SFX.coin();hud();save();xHud()}],['Voltar à praia',function(){barcoVai('praia')}],['Ficar olhando o mar',null]])}
+var _xtMar=xTap;xTap=function(w){if(SCENE==='praia'&&XS&&XS.barco&&xHit(XS.barco,w,2)&&!(typeof MOR!=='undefined'&&MOR)){enqueue(Math.floor(w.x/TS)<=31?31:32,22,barcoEmbarque,8,6);return true}
+ if(SCENE!=='mar')return _xtMar.apply(this,arguments);if(!XS||XS.via)return true;var x=w.x-MAR.x,y=w.y-MAR.y-barcoDy(clamp(w.x-MAR.x,0,119));
+ if(XS.golf&&XS.golf._r&&xHit(XS.golf._r,w,6)){diaReg('golfinho');return true}
+ if(x>22&&x<66&&y>-2&&y<42||XS.gs&&xHit(XS.gusR,w,2)){barcoEmbarque();return true}
+ if(x>4&&x<108&&y>=42&&y<=60){F.q=[{x:MAR.x+clamp(x,14,98),y:MAR.y+(x>95?52:54),fn:null}];F.t=null;QEND=null;return true}
+ marPescar(x<(y<44?40:12)?'w':x>104?'e':y<44?'n':'s',x);return true};
+var _fcMar=fishCatch;fishCatch=function(k){var r=_fcMar.apply(this,arguments);if(/^m_o_(azul|martelo|mako|tigre|branco)$/.test(k))setTimeout(function(){diaReg('tubarao')},2600);return r};
+var _fsMar=fishStep;fishStep=function(){var a=FISHING,r=_fsMar.apply(this,arguments);if(SCENE==='mar'&&a&&!FISHING&&!barcoTem()&&!marGuard()&&!XS.via)setTimeout(function q(){if(SCENE!=='mar'||XS.via||FISHING)return;if(PXRF.length||root.querySelector('.fz-ov.on')){setTimeout(q,500);return}marSemLance()},1200);return r};
+/* são 17 espécies: a dificuldade cresce aos poucos do voador ao tubarão-branco */
+var _rsMar=reelStart;reelStart=function(k){var r=_rsMar.apply(this,arguments),i=-1;FISH_OCE.forEach(function(f,n){if(f[0]===k)i=n});if(i>=0&&REEL){REEL.dif=.35+.65*i/16;REEL.nh=.44-REEL.dif*.12+(FISHING&&FISHING.isca?.06:0);reelDraw(false)}return r};
+NOVS.unshift(['mar','x_barco','Pesca em alto-mar','Pegue o barco no píer e pesque 17 peixes novos: marlim, raia, lula-gigante e 5 tubarões. O barco balança conforme o tempo.','Praia → barco no fim do píer (nível 8)']);NOVV='2026-12-22e';
+
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
