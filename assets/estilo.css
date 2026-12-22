@@ -1447,3 +1447,8 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-telpv,#fzRoot .fz-ceu [class*="fz-tel"] button,#fzRoot .fz-ceudia button,#fzRoot .fz-ceui img{border-radius:0}
 #fzRoot .fz-telsw button{border-radius:0}
 #fzRoot .fz-ceumis .fz-cmchip b{color:#8a3f0c!important}
+/* aspersor que evolui */
+.fz-asptq{height:12px;background:#5a3a1e;border:2px solid #3b2412;margin:6px 0;overflow:hidden}.fz-asptq i{display:block;height:100%;background:linear-gradient(#8fd0f0 50%,#4aa3d9 50%)}
+/* número da ferramenta e da semente dentro da borda, também com o botão marcado */
+#fzRoot .fz-tool .fz-adn,#fzRoot .fz-semb em{right:3px;bottom:3px;font-size:12px!important}
+#fzRoot .fz-tool[aria-pressed=true] .fz-adn,#fzRoot .fz-semb[aria-pressed=true] em{right:-4px;bottom:-4px}

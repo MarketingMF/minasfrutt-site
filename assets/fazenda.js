@@ -343,7 +343,7 @@ function act(tx,ty,free){
 function fmt(s){s=Math.max(0,Math.round(s));if(s>=3600){var hh=Math.floor(s/3600),mm=Math.floor(s%3600/60);return hh+'h'+(mm?' '+mm+'min':'')}return s>=60?Math.floor(s/60)+'min '+(s%60?s%60+'s':''):s+'s'}
 function tickWorld(dt){
  var ms=dt*1000,t=now();
- var SPC=sprCover();for(var k in S.crops){var c=S.crops[k],cr0=CROPS[c.c],dur=cr0.t*1000;if(c.p)continue;if((S.rain>t||SPC[k])&&c.w<1&&c.g/dur>=c.w-1e-4){c.w=nextW(c);c.d=0;if(SPC[k]&&!(S.rain>t))SPRT[SPC[k]]=t}
+ var SPC=sprCover();for(var k in S.crops){var c=S.crops[k],cr0=CROPS[c.c],dur=cr0.t*1000;if(c.p)continue;if((S.rain>t||SPC[k])&&c.w<1&&c.g/dur>=c.w-1e-4){c.w=nextW(c);c.d=0;if(SPC[k]&&!(S.rain>t)){SPRT[SPC[k]]=t;aspGasta(SPC[k],SPC)}}
   if(c.g<dur&&c.g/dur<c.w)c.g=Math.min(dur,c.g+ms*(c.e?.5:1)*(c.f?1.15:1)*(1+mLv(c.c)*.05)*(estacaoBonus(c.c)?1.2:1)*(buffOn('cresce')?1.2:1),c.w*dur);
   if(c.g<dur&&c.g/dur>=c.w-1e-4){c.d=(c.d||0)+ms;if(c.d>lateWin(cr0))c.l=1}
   if(c.g>=dur&&c.au===undefined)c.au=Math.random()<goldP(c)?1:0}
@@ -471,11 +471,10 @@ function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(
   if(o.st&&o.st.n==='house'){var hr_=houseRect();if(hr_&&MODE==='place'&&GHOST&&GHOST.k==='__casa'){X.globalAlpha=.3;X.drawImage(hr_.im,hr_.x,hr_.y);X.globalAlpha=1;return}if(hr_){X.drawImage(hr_.im,hr_.x,hr_.y);CLICK.push({r:{x:hr_.x,y:hr_.y,w:hr_.w,h:hr_.h},o:{st:'house'}});if(S.house&&S.house.up&&A.obra){var ob=A.obra;X.drawImage(ob,Math.round(hr_.x+hr_.w/2-ob.width/2),hr_.y+hr_.h-ob.height+4);var pr=1-houseUpLeft()/HL[S.house.up.lv-1].t;X.fillStyle='#3b2412';X.fillRect(hr_.x+hr_.w/2-20,hr_.y+hr_.h+6,40,4);X.fillStyle='#f6c445';X.fillRect(hr_.x+hr_.w/2-19,hr_.y+hr_.h+7,38*Math.max(0,Math.min(1,pr)),2)}}return}
   if(o.st){var s=o.st,im=aget(s.nn&&night_?s.nn:s.n);if(im&&s.sw){var bx_=s.x+im.width/2,by_=s.y+im.height,sh=Math.sin(t/900+s.x*.13+s.y*.07)*.12+Math.sin(t/430+s.x)*.04;X.setTransform(z,0,sh*z,z,Math.round((bx_-cam.x)*z),Math.round((by_-cam.y)*z));X.drawImage(im,-im.width/2,-im.height);X.setTransform(z,0,0,z,btx_,bty_);return}if(im){X.drawImage(im,s.x,s.y);if(s.c)CLICK.push({r:{x:s.x,y:s.y,w:s.w,h:s.h},o:{st:s.c}})}return}
   if(o.cr){var c=o.cr,st=cropState(c),wx=o.tx*TS+8,wy=o.ty*TS+16,stg=st.ready?5:st.f<.08?0:st.f<.25?1:st.f<.5?2:st.f<.75?3:4,im2=A['c_'+c.c+stg];
-   if(st.ready&&c.au){X.save();X.globalAlpha=.28+.18*Math.sin(t/180);X.fillStyle='#ffe066';X.fillRect(o.tx*TS+1,o.ty*TS-4,14,18);X.fillRect(o.tx*TS-1,o.ty*TS-1,18,12);X.restore()}
-   if(st.ready&&c.gi){gigDraw(c,o.tx,o.ty,t)}else if(im2){var q_=sqScale(c);if(q_){X.save();X.translate(o.tx*TS+8,o.ty*TS+13);X.scale(q_[0],q_[1]);X.drawImage(im2,-8,-im2.height);X.restore()}else X.drawImage(im2,o.tx*TS,o.ty*TS+13-im2.height)}
-   if(st.ready&&c.au){X.save();X.globalCompositeOperation='lighter';X.globalAlpha=.22+.14*Math.sin(t/180);X.drawImage(im2||SP.spark,o.tx*TS,o.ty*TS+13-(im2||SP.spark).height);X.restore();var sp_=(t/260|0)%4;X.fillStyle='#fff6b0';for(var qi_=0;qi_<4;qi_++){if(qi_!==sp_){var q=SPKQ[qi_];X.fillRect(o.tx*TS+q[0],o.ty*TS+q[1],1,3);X.fillRect(o.tx*TS+q[0]-1,o.ty*TS+q[1]+1,3,1)}}}
+   if(st.ready&&c.gi){gigDraw(c,o.tx,o.ty,t)}else if(im2)hrPlanta(c,o.tx,o.ty,im2,st,stg,t);
+   if(st.ready&&c.au){var sp_=(t/260|0)%4;X.fillStyle='#fff6b0';for(var qi_=0;qi_<4;qi_++){if(qi_!==sp_){var q=SPKQ[qi_];X.fillRect(o.tx*TS+q[0],o.ty*TS+q[1],1,3);X.fillRect(o.tx*TS+q[0]-1,o.ty*TS+q[1]+1,3,1)}}}
    if(c.f&&!st.ready){X.fillStyle='#4a2c12';X.fillRect(o.tx*TS+3,o.ty*TS+13,1,1);X.fillRect(o.tx*TS+11,o.ty*TS+12,1,1);X.fillRect(o.tx*TS+7,o.ty*TS+14,1,1);X.fillStyle='#9ad860';X.fillRect(o.tx*TS+12,o.ty*TS+13,1,1)}
-   if(c.e){var ws=Math.sin(t/300+o.tx)*.08;X.setTransform(z,0,ws*z,z,Math.round((o.tx*TS+8-cam.x)*z),Math.round((o.ty*TS+16-cam.y)*z));X.drawImage(weedSp(),-8,-16);X.setTransform(z,0,0,z,btx_,bty_);if(!c.p)alertBubble(wx,wy-12+Math.round(bob),'mato',t)}
+   if(c.e){hrMato(o.tx,o.ty);if(!c.p)alertBubble(wx,wy-12+Math.round(bob),'mato',t)}
    if(st.ready&&!c.p){var ns=stars(c);for(var si=0;si<ns;si++){var sx=wx-ns*2.5+si*5+.5,sy=wy-3;X.fillStyle='#3b2412';X.fillRect(sx-1,sy-1,5,4);X.fillStyle=c.au?'#fff6b0':'#ffd23a';X.fillRect(sx,sy,3,2);X.fillRect(sx+1,sy-1,1,4)}}
    if(c.p){var pk=Math.floor(t/180)%3===0?2:0,ci=A.crow;if(ci){X.drawImage(ci,Math.round(wx-16),Math.round(wy-30+pk))}var left=Math.max(0,35000-(t-(c.pt||t)))/35000;X.fillStyle='#3b2412';X.fillRect(wx-7,wy+1,14,3);X.fillStyle='#e04a2a';X.fillRect(wx-6,wy+2,12*left,1);alertBubble(wx,wy-25+Math.round(bob),'passaro',t);return}
    if(c.e){}else if(st.thirsty)gotinha(wx,wy-10+Math.round(bob));else if(st.ready&&(t/400|0)%2)X.drawImage(SP.spark,wx+3,wy-18);
@@ -2141,7 +2140,7 @@ function vAbrir(V){var k=V.k,role=VROLE[k],nm=VNPC[k][0],s=npcSt(k);diaReg('visi
  if(role==='presidente'){dlg(k,nm+' · presidente','Crescer com trabalho honesto e dedicação: é isso que a gente acredita. Continue assim! Já leu os capítulos da nossa história no Museu?',[['Ver a história',function(){fim(null,3);historia()}],['Até mais, Luciano!',function(){S.coins+=40;fim('+40 moedas de incentivo do presidente!')}]]);return}
  if(role==='diretor'){var raros=XCAT.filter(function(c){return c.g==='praia'||c.g==='mina'}),it=raros[hshS(today()+'m')%raros.length],pr=Math.round(it.c*.7);dlg(k,nm+' · diretor','Passei pra ver como anda a fazenda. Trouxe uma coisa que sobrou da decoração das lojas: '+it.n+', por '+pr+' moedas.',[['Comprar',function(){if(S.coins<pr){toast('Faltam moedas.');return}S.coins-=pr;S.dinv=S.dinv||{};S.dinv[it.k]=(S.dinv[it.k]||0)+1;fim(it.n+' guardado em Minhas decorações.')}],['Não, obrigado',function(){fim()}]]);return}
  if(role==='rh'){dlg(k,nm+' · RH','Pessoas são um dos nossos valores! Vim entregar seu reconhecimento pelo trabalho na fazenda.',[['Obrigado, Karla!',function(){S.coins+=10+S.lv*5;gain(10,0);fim('Reconhecimento do RH: +'+(10+S.lv*5)+' moedas e +10 de experiência.')}]]);return}
- if(role==='inventora'){dlg(k,nm,'Montei um aspersor que rega sozinho! Faço um pra você por 150 moedas.',[['Comprar aspersor',function(){if(S.coins<150){toast('Faltam moedas.');return}S.coins-=150;S.asp=(S.asp||0)+1;fim('+1 aspersor! Escolha a ferramenta Aspersor e toque num canteiro.')}],['Outro dia',function(){fim()}]]);return}
+ if(role==='inventora'){dlg(k,nm,'Montei um aspersor que rega sozinho! Faço um pra você por '+DADOS.aspersor.c+' moedas.',[['Comprar aspersor',function(){if(S.coins<DADOS.aspersor.c){toast('Faltam moedas.');return}S.coins-=DADOS.aspersor.c;S.asp=(S.asp||0)+1;fim('+1 aspersor! Escolha a ferramenta Aspersor e toque num canteiro.')}],['Outro dia',function(){fim()}]]);return}
  if(role==='fazendeira'){V.req='troca';visitaAbrir();return}}
 /* ---------- diário: registros novos ---------- */
 [{k:'mina',n:'Primeira descida na mina',d:'Desça uma escada na mina',r:30,ic:'x_escada'},{k:'mina10',n:'Andar 10 da mina',d:'Chegue ao andar 10',r:80,ic:'x_bonf0'},{k:'slime',n:'Slime derrotado',d:'Vença um slime na mina',r:20,ic:'x_sl_verdes_w0'},{k:'slime_dourado',n:'Slime dourado',d:'Raríssimo! Vença um slime dourado',r:120,ic:'x_sl_douradog_w0'},{k:'myconid',n:'Cogumelo andante',d:'Vença um myconid (andar 6 em diante)',r:40,ic:'x_my_vermelho_w0'},
@@ -2287,7 +2286,7 @@ function renderCidLoja(){var T=$('fzPTitle'),h='';
  else if(LOJA==='ferraria'){T.textContent='Ferraria do Gabriel';h='<p class="fz-p">Melhorias para o trabalho na roça e na mina. <b>Aberto '+LOJAH.ferraria+'.</b></p><ul class="fz-list">';
   ['enxada','regador'].forEach(function(tk){var l=tlv(tk),cur=DADOS.ferr[l],nx=DADOS.ferr[l+1],nm=tk==='enxada'?'Enxada':'Regador',ti_=document.querySelector('.fz-tool[data-t='+tk+'] img');h+=line(ti_?ti_.src:'',nm+' '+cur.n.toLowerCase(),nx?'Melhore para '+nx.n.toLowerCase()+': acerta '+nx.a+' de uma vez'+(nx.lv>S.lv?' · libera no nível '+nx.lv:''):'Nível máximo',nx?(nx.lv>S.lv?'<em>Nível '+nx.lv+'</em>':'<button class="fz-btn sm" data-a="tlup" data-k="'+tk+'" '+(S.coins<nx.c?'disabled':'')+'>'+nx.c+' moedas</button>'):'<em>Máximo</em>')});
   var ec=((S.espada||0)+1)*400;h+=line(xa('espic'+espLv())?xa('espic'+espLv()).toDataURL():ic('t_sword'),ESPN[espLv()],(S.espada||0)>=4?'A melhor espada. Use na mina: toque num bicho para atacar.':'Melhore para '+ESPN[espLv()+1].toLowerCase()+': golpes mais fortes na mina',(S.espada||0)>=4?'<em>Máximo</em>':'<button class="fz-btn sm" data-a="cesp" '+(S.coins<ec?'disabled':'')+'>'+ec+' moedas</button>');
-  h+=line(ic('i_lanterna'),'Lanterna de minerador','Enxerga mais longe na mina',S.lanterna?'<em>Tem</em>':'<button class="fz-btn sm" data-a="clant" '+(S.coins<600?'disabled':'')+'>600 moedas</button>');var AS=DADOS.aspersor,la=AS.lv>S.lv;h+=line(SP.aspIc.toDataURL(),'Aspersor'+(S.asp?' · tem '+S.asp:''),la?'Libera no nível '+AS.lv:'Rega sozinho as 8 casas em volta, até com o jogo fechado.',la?'<em>Nível '+AS.lv+'</em>':'<button class=\"fz-btn sm\" data-a=\"buyasp\" data-q=\"1\" '+(S.coins<AS.c?'disabled':'')+'>'+AS.c+' moedas</button>');Object.keys(DADOS.auto).forEach(function(ak){var D_=DADOS.auto[ak],tem=S.auto&&S.auto[ak],lk=D_.lv>S.lv;h+=line(ic(ak==='col'?'ovo':'milho'),D_.n+(tem?' · instalado':''),lk?'Libera no nível '+D_.lv:D_.d,tem?'<em>Ligado</em>':lk?'<em>Nível '+D_.lv+'</em>':'<button class=\"fz-btn sm\" data-a=\"buyauto\" data-k=\"'+ak+'\" '+(S.coins<D_.c?'disabled':'')+'>'+D_.c+' moedas</button>')});h+='</ul>'}
+  h+=line(ic('i_lanterna'),'Lanterna de minerador','Enxerga mais longe na mina',S.lanterna?'<em>Tem</em>':'<button class="fz-btn sm" data-a="clant" '+(S.coins<600?'disabled':'')+'>600 moedas</button>');var AS=DADOS.aspersor,la=AS.lv>S.lv;h+=line(SP.aspIc.toDataURL(),'Aspersor'+(S.asp?' · tem '+S.asp:''),la?'Libera no nível '+AS.lv:'Rega 8 canteiros em volta até o tanque esvaziar. Evolui até o nível 5: toque nele na horta.',la?'<em>Nível '+AS.lv+'</em>':'<button class=\"fz-btn sm\" data-a=\"buyasp\" data-q=\"1\" '+(S.coins<AS.c?'disabled':'')+'>'+AS.c+' moedas</button>');Object.keys(DADOS.auto).forEach(function(ak){var D_=DADOS.auto[ak],tem=S.auto&&S.auto[ak],lk=D_.lv>S.lv;h+=line(ic(ak==='col'?'ovo':'milho'),D_.n+(tem?' · instalado':''),lk?'Libera no nível '+D_.lv:D_.d,tem?'<em>Ligado</em>':lk?'<em>Nível '+D_.lv+'</em>':'<button class=\"fz-btn sm\" data-a=\"buyauto\" data-k=\"'+ak+'\" '+(S.coins<D_.c?'disabled':'')+'>'+D_.c+' moedas</button>')});h+='</ul>'}
  else if(LOJA==='feira'){T.textContent='Feira da praça · Rita';h='<p class="fz-p">Sementes básicas para quem perdeu o horário do Hortifruti. Um pouco mais caras, mas salvam o dia! <b>Rita fica na praça das 8h às 17h.</b></p><ul class="fz-list">';Object.keys(CROPS).filter(function(k){return CROPS[k].lv<=2}).forEach(function(k){var c=CROPS[k],pr=Math.ceil(c.seed*1.5),l=c.lv>S.lv;h+=line(ic('r_'+k),c.n+(S.seeds[k]?' · tem '+S.seeds[k]:''),l?'Libera no nível '+c.lv:'Semente: '+pr+' · cresce em '+fmt(c.t),l?'<em>Nível '+c.lv+'</em>':'<span class="fz-bb">'+buyBtn('data-a="fseed" data-k="'+k+'" data-q="1"',1,pr)+buyBtn('data-a="fseed" data-k="'+k+'" data-q="5"',5,pr*5)+'</span>')});h+='</ul>'}
  else{T.textContent='Estábulo e Bicicletaria';var M=S.mont||{};h='<p class="fz-p">Atendimento da Ingrid. Montarias ficam na sua mochila (Armazém). Monte e desmonte quando quiser, fora de casa. <b>Aberto '+LOJAH.estabulo+'.</b></p><ul class="fz-list">'+line(xa('cav_e0')?xa('cav_e0').toDataURL():'','Cavalo','Anda quase 2× mais rápido que a pé',M.cavalo?'<em>Tem</em>':'<button class="fz-btn sm" data-a="cmont" data-k="cavalo" '+(S.coins<3000||S.lv<6?'disabled':'')+'>'+(S.lv<6?'Nível 6':'3000 moedas')+'</button>')+line(xa('bic8')?xa('bic8').toDataURL():'','Bicicleta','Anda 50% mais rápido que a pé',M.bici?'<em>Tem</em>':'<button class="fz-btn sm" data-a="cmont" data-k="bici" '+(S.coins<900?'disabled':'')+'>900 moedas</button>')+'</ul>'}
  $('fzBody').innerHTML=h;$('fzPCoins').textContent=fmtMoeda(S.coins);$('fzBody').querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){doAction(b.dataset)}})}
@@ -3685,7 +3684,7 @@ function pfAct(d){var a=d.a;if(a==='pf_sub')PFSUB=d.s;else if(a==='pf_tit'){var 
 function dKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function climaDe(d){var m=d.getMonth(),sz=m===11||m<=1?'verao':m<=7?'outono':'primavera',P=DADOS.clima[sz]||[50,25,15,10],r=hshS('fz'+dKey(d))%100,ac=0,K=['sol','chuva','neblina','tempestade'];for(var i=0;i<4;i++){ac+=P[i];if(r<ac)return K[i]}return'sol'}
 var DESAF={geada:{n:'Geada',ic:'❄️',p:'Manta térmica',pc:60,h:6,txt:'De madrugada o frio queima as folhas. Sem manta, a horta perde parte do crescimento.',ok:'A manta térmica protegeu a horta da geada!',ruim:'A geada queimou as folhas: a horta perdeu parte do crescimento.'},
- calor:{n:'Onda de calor',ic:'🔥',p:'Sombrite',pc:50,h:12,txt:'O sol forte seca a terra ao meio-dia e às 15h. Sem sombrite, os canteiros fora do aspersor ficam com sede.',ok:'O sombrite segurou o calor e a terra continuou úmida!',ruim:'O calor secou a terra: os canteiros ficaram com sede.'},
+ calor:{n:'Onda de calor',ic:'🔥',p:'Sombrite',pc:50,h:12,txt:'O sol forte seca a terra ao meio-dia e às 15h. Sem sombrite, os canteiros sem aspersor com água ficam com sede.',ok:'O sombrite segurou o calor e a terra continuou úmida!',ruim:'O calor secou a terra: os canteiros ficaram com sede.'},
  vento:{n:'Ventania',ic:'🌬️',p:'Estacas de bambu',pc:40,h:10,txt:'O vento forte tomba as plantas. Sem estacas, a horta perde parte do crescimento.',ok:'As estacas seguraram as plantas na ventania!',ruim:'A ventania tombou as plantas: a horta perdeu parte do crescimento.'}};
 function desafioDe(d){var m=d.getMonth()+1,r=hshS('desafio'+dKey(d))%100,cl=climaDe(d);if(m>=6&&m<=8&&r<22&&cl!=='chuva'&&cl!=='tempestade')return'geada';if((m===11||m===12||m<=2)&&r<20&&cl==='sol')return'calor';if(r>=91&&cl!=='neblina')return'vento';return null}
 function clSt(){S.cl=S.cl||{pr:{},res:{},vi:{}};return S.cl}
@@ -3708,7 +3707,7 @@ function renderClima(){var C=clSt();$('fzPTitle').textContent='Clima e previsão
  h+='<p class="fz-p">Fique de olho na previsão: geada, calor forte e ventania podem atrasar a horta. Com a proteção certa comprada antes, a horta não sofre e você ganha moedas.</p><div class="fz-clg">';
  dias.forEach(function(o,i){var D=o.t&&DESAF[o.t],pr=D&&clProt(o.k,o.t),res=o.t&&C.res[o.k+'|'+o.t+DESAF[o.t].h],nm=i===0?'Hoje':i===1?'Amanhã':['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][o.d.getDay()]+' '+o.d.getDate();
   h+='<div class="fz-cld'+(D?' alerta':'')+'"><b>'+nm+'</b><span>'+CLNOME[o.cl]+'</span>'+(D?'<em>'+D.ic+' '+D.n+'</em><small>'+D.txt+'</small>'+(pr?'<span class="fz-clok">✓ '+D.p+' comprada</span>':res?'<span class="fz-clno">Já passou</span>':'<small><b>Proteção:</b> '+D.p+'</small><button class="fz-btn sm" data-a="cl_comp" data-k="'+o.k+'" data-t="'+o.t+'" '+(S.coins<D.pc?'disabled':'')+'>Comprar · '+D.pc+' moedas</button>'):'<small>Sem alerta para a horta.</small>')+'</div>'});
- h+='</div><p class="fz-p small">💡 No calor, canteiros cobertos por aspersor não secam. Na chuva o calor não vem, e a geada só aparece de junho a agosto.</p>';pnBind(h)}
+ h+='</div><p class="fz-p small">💡 No calor, canteiros cobertos por aspersor com água não secam. Na chuva o calor não vem, e a geada só aparece de junho a agosto.</p>';pnBind(h)}
 function clAct(d){if(d.a==='cl_comp'){var D=DESAF[d.t];if(!D||S.coins<D.pc)return;var C=clSt();if(C.pr[d.k]===d.t)return;S.coins-=D.pc;C.pr[d.k]=d.t;SFX.coin();toast('✓ '+D.p+' pronta para '+(d.k===today()?'hoje':'o dia '+d.k.split('-').reverse().slice(0,2).join('/'))+'!');save();hud();clChip();clFx(desafioDe(new Date()))}renderPanel()}
 setTimeout(function(){if(!VISIT&&bcPos()){bcSim();if(BCOFF&&BCOFF.v)toast('🧺 Sua banca vendeu '+BCOFF.v+' '+(BCOFF.v>1?'itens':'item')+' enquanto você estava fora! Recolha no caixa.',4500)}setInterval(function(){if(!VISIT&&bcPos())bcSim()},30000)},5000);
 
@@ -3891,7 +3890,7 @@ var TUTS={
  clima:{t:'Clima com desafios',ic:'',p:[
   ['⚠️','Previsão','Geada, onda de calor e ventania são avisadas na véspera. O selo no canto da tela mostra o alerta.'],
   ['🛡️','Proteja a horta','No painel do Clima, compre a manta, o sombrite ou as estacas. Com proteção a horta não sofre e você ganha moedas.'],
-  ['🪵','Dica','Na ventania, 3 estacas de bambu da Serraria valem como proteção. No calor, os canteiros com aspersor não secam.']]},
+  ['🪵','Dica','Na ventania, 3 estacas de bambu da Serraria valem como proteção. No calor, os canteiros com aspersor cheio não secam.']]},
  serra:{t:'Serra com neve',ic:'x_ping_d0',p:[
   ['🎣','Pesca no gelo','Toque num furo do lago e espere. Quando aparecer o "!", toque rápido para fisgar.'],
   ['⛄','Bonecos de neve','Toque nos montes de neve para montar um boneco por partes. Pronto, ele dá moedas.'],
@@ -7496,6 +7495,153 @@ var abV=ceuAbrir;ceuAbrir=function(){baixa();abV.apply(this,arguments);cBotUI()}
 var feV=ceuFechar;ceuFechar=function(){feV.apply(this,arguments);/* devolve a memória das telas grandes */Q={k:'',f:null,l:null,vivas:[]};FQ=null;GEO={};PLC={};CEL={};NCEL=0;LUZ={};OBC={}};
 NOVS.unshift(['ceu3','x_telescopio','Céu novo no telescópio','A Lua mostra as crateras na luz da fase de hoje, os planetas giram, e as 32 constelações têm as estrelas no lugar, no brilho e na cor de verdade. Quanto mais zoom, mais estrelas aparecem.','Telescópio na fazenda']);NOVV='2026-12-22ceu';
 })();
+/* ================= ASPERSOR QUE EVOLUI: 5 níveis, tanque de água e melhoria com moedas e minérios =================
+   S.spr['x,y'] = {n:nível, a:regas que restam no tanque}. S.asp = total na mochila; S.aspB[n] = quantos deles são de nível 2 a 5 (o resto é nível 1).
+   Save antigo guardava 1 no lugar do objeto e cobria a horta quase toda: vira nível 3 com tanque cheio (migrate, marca S.aspV).
+   Todos os números ficam em ASPN: w e h = área em canteiros, t = regas do tanque, c = moedas, m e q = minério, lv = nível do jogador. */
+var ASPN=[null,{n:'de madeira',w:3,h:3,t:24},{n:'de cobre',w:5,h:3,t:56,c:2000,m:'cobre',mn:'minérios de cobre',q:10,lv:7},{n:'de ferro',w:5,h:5,t:144,c:6000,m:'ferro',mn:'minérios de ferro',q:12,lv:10},{n:'de ouro',w:7,h:5,t:272,c:15000,m:'ouro',mn:'minérios de ouro',q:12,lv:13},{n:'de cristal',w:9,h:7,t:620,c:40000,m:'safira',mn:'safiras',q:6,lv:16}],ASPANT=3,ASPK=null,ASPTAP='',ASPDT=0;
+function aspNv(k){var v=S.spr&&S.spr[k];return v&&typeof v==='object'?Math.max(1,Math.min(5,v.n|0)):ASPANT}
+function aspAg(k){var v=S.spr&&S.spr[k];if(!v)return 0;if(typeof v!=='object')return ASPN[ASPANT].t;return Math.max(0,Math.min(ASPN[aspNv(k)].t,+v.a||0))}
+function aspArea(x,y,n){var L=ASPN[n],f=fieldSize(),a=(L.w-1)/2,b=(L.h-1)/2;return[Math.max(FIELD.x,x-a),Math.max(FIELD.y,y-b),Math.min(FIELD.x+f[0]-1,x+a),Math.min(FIELD.y+f[1]-1,y+b)]}
+function aspCant(n){return ASPN[n].w*ASPN[n].h-1}
+/* mochila */
+function aspMelhor(){for(var n=5;n>1;n--)if(S.aspB&&S.aspB[n]>0)return n;return S.asp>0?1:0}
+function aspGuarda(n){S.asp=(S.asp||0)+1;if(n>1){S.aspB=S.aspB||{};S.aspB[n]=(S.aspB[n]||0)+1}}
+function aspTira(){var n=aspMelhor();if(!n)return 0;S.asp--;if(n>1&&!--S.aspB[n])delete S.aspB[n];return n}
+/* quem rega cada canteiro: só aspersor com água */
+sprCover=function(){var m={};for(var k in(S.spr||{})){if(!aspAg(k))continue;var p=k.split(','),r=aspArea(+p[0],+p[1],aspNv(k));for(var y=r[1];y<=r[3];y++)for(var x=r[0];x<=r[2];x++){var q=key(x,y);if(q!==k)m[q]=k}}return m};
+/* cada planta regada gasta 1 do tanque. Se secar, o que ele cobria passa para outro aspersor com água */
+function aspGasta(k,SPC){var v=S.spr[k];if(VISIT||!v||typeof v!=='object')return;v.a=aspAg(k)-1;if(v.a>0)return;v.a=0;var M=sprCover();for(var q in SPC)if(!M[q])delete SPC[q];for(q in M)SPC[q]=M[q];if(ASPDT<5)toast('Um aspersor '+ASPN[aspNv(k)].n+' ficou sem água. Toque nele com o Regador para encher.',3600)}
+var _twAsp=tickWorld;tickWorld=function(dt){ASPDT=dt;
+ /* a chuva enche os tanques aos poucos: cheio em 1 minuto */
+ if(!VISIT&&S.rain>now())for(var k in(S.spr||{})){var v=S.spr[k],T=ASPN[aspNv(k)].t;if(typeof v==='object'&&v.a<T)v.a=Math.min(T,(+v.a||0)+T*dt/60)}
+ return _twAsp.apply(this,arguments)};
+function aspEnche(k){var v=S.spr&&S.spr[k];if(!v||VISIT)return false;var T=ASPN[aspNv(k)].t,p=k.split(','),x=p[0]*TS+8,y=p[1]*TS;if(aspAg(k)>=T){toast('O tanque já está cheio.');return false}v.a=T;SPRT[k]=now();SFX.water();fxAgua(x,y+6);float(x,y-12,null,'Tanque cheio!');save();return true}
+/* a ajuda do vizinho e a Caixa d'água regam a horta e também enchem os tanques */
+var _raAsp=ajRegaTudo;ajRegaTudo=function(){var r=_raAsp.apply(this,arguments);if(!VISIT)for(var k in(S.spr||{}))if(typeof S.spr[k]==='object')S.spr[k].a=ASPN[aspNv(k)].t;return r};
+function aspFalta(k){var n=aspNv(k)+1,L=ASPN[n];if(!L)return'max';if((S.lv||1)<L.lv)return'Libera no seu nível '+L.lv;if(!((S.inv[L.m]||0)>=L.q))return'Faltam '+L.mn+': ache na mina';if(S.coins<L.c)return'Faltam moedas';return''}
+function aspSobe(k){var v=S.spr&&S.spr[k];if(!v||VISIT||aspFalta(k))return false;var n=aspNv(k)+1,L=ASPN[n],p=k.split(','),x=p[0]*TS+8,y=p[1]*TS;S.coins-=L.c;S.inv[L.m]-=L.q;S.spr[k]={n:n,a:L.t};SPRT[k]=now();SFX.up();shake(.25);particles(x,y+6,'#f9c719',14);fxBrilho(x,y+2);toast('Aspersor '+L.n+'! Agora rega '+aspCant(n)+' canteiros e o tanque dura mais.',4200);save();hud();return true}
+/* instalar e guardar: o aspersor guardado mantém o nível */
+sprTool=function(tx,ty){var k=key(tx,ty),v=vagaEm(tx,ty);S.spr=S.spr||{};
+ if(S.spr[k]){aspGuarda(aspNv(k));delete S.spr[k];toast('Aspersor guardado na mochila.');beep(500,.06);adHud();save();return}
+ if(!v||v.t!=='a'){toast('O aspersor vai no espaço marcado com uma gota dentro da horta.',3000);return}
+ if(S.crops[k]){toast('Escolha um canteiro vazio para o aspersor.');return}
+ var n=aspTira();if(!n){toast('Você não tem aspersor. Compre na Ferraria do Gabriel, na vila.',3200);return}
+ S.spr[k]={n:n,a:ASPN[n].t};S.till[k]=1;SPRT[k]=now();shake(.12);SFX.plant();particles(tx*TS+8,ty*TS+12,'#9ec5e8',8);float(tx*TS+8,ty*TS-6,null,'Aspersor instalado!');
+ tip('aspniveis','Este aspersor rega '+aspCant(n)+' canteiros em volta, até o tanque esvaziar. Encha com o Regador. Toque nele para ver o tanque e melhorar.');adHud();save()};
+var _ahAsp=aspHud;aspHud=function(){_ahAsp.apply(this,arguments);hrIcone()};
+var _adAsp=adHud;adHud=function(){var r=_adAsp.apply(this,arguments);try{aspHud()}catch(e){}return r};
+/* horta que muda de tamanho: leva o aspersor com nível e água para o espaço novo */
+var _vmAsp=vagasMigra;vagasMigra=function(msg){var ruim=[],n=0,m=0;for(var k in(S.spr||{})){var p=k.split(','),v=vagaEm(+p[0],+p[1]);if(!v||v.t!=='a')ruim.push([k,S.spr[k]])}
+ if(ruim.length){ruim.forEach(function(r){delete S.spr[r[0]]});var L=vagas().filter(function(v){var k=v.x+','+v.y;return v.t==='a'&&!S.spr[k]&&!S.crops[k]});ruim.forEach(function(r){var v=L.shift(),nv=r[1]&&typeof r[1]==='object'?r[1]:{n:ASPANT,a:ASPN[ASPANT].t};if(v){S.spr[v.x+','+v.y]=nv;S.till[v.x+','+v.y]=1;m++}else{aspGuarda(nv.n);n++}});adHud();save();toast(n?'A horta mudou e alguns aspersores voltaram para a mochila, com o mesmo nível.':'A horta mudou! Seus aspersores foram para os novos espaços marcados.',4200)}
+ return _vmAsp.apply(this,arguments)};
+/* toque: Regador enche, ferramenta Aspersor guarda, o resto abre a janela dele. Arrastar por cima não abre nada */
+var _aqAsp=actQ;actQ=function(x,y,ox){ASPTAP=ox!=null?key(x,y):'';return _aqAsp.apply(this,arguments)};
+var _aaAsp=actArea;actArea=function(x,y){if(S.spr&&S.spr[key(x,y)]){act(x,y);return}return _aaAsp.apply(this,arguments)};
+var _acAsp=act;act=function(tx,ty,free){var k=key(tx,ty);if(SCENE!=='fora'||VISIT||!(S.spr&&S.spr[k]))return _acAsp.apply(this,arguments);
+ if(tool==='aspersor'){if(!free&&ASPTAP===k)sprTool(tx,ty);return}if(tool==='regador'){if(aspAg(k)<ASPN[aspNv(k)].t||ASPTAP===k)aspEnche(k);return}
+ if(!free&&ASPTAP===k){ASPTAP='';ASPK=k;openPanel('aspersor')}};
+/* janela do aspersor */
+var _rpAsp=renderPanel;renderPanel=function(){if(panel!=='aspersor')return _rpAsp.apply(this,arguments);var k=ASPK,B=$('fzBody');if(!k||!(S.spr&&S.spr[k])){closePanel();return}var n=aspNv(k),L=ASPN[n],a=Math.ceil(aspAg(k)),fr=a/L.t,h='';
+ $('fzPTitle').textContent='Aspersor '+L.n;
+ h+='<div class="fz-hc ok"><b>Nível '+n+' de 5</b><p>Rega '+aspCant(n)+' canteiros em volta ('+L.w+'×'+L.h+'), até com o jogo fechado.</p><div class="fz-asptq"><i style="width:'+Math.round(fr*100)+'%"></i></div><p class="fz-small">'+(a?'Tanque: '+a+' de '+L.t+' regas':'Tanque vazio: ele parou de regar')+'. Encher é grátis, e a chuva também enche.</p><button class="fz-btn sm" style="margin-top:8px" data-a="aspench" '+(a>=L.t?'disabled':'')+'>'+(a>=L.t?'Tanque cheio':'Encher o tanque')+'</button></div><p class="fz-p" style="margin-top:12px"><b>Evolução</b></p><ul class="fz-list fz-aspl">';
+ for(var i=1;i<6;i++){var N=ASPN[i],f=i===n+1?aspFalta(k):'',c=N.c?ngFmt(N.c)+' moedas + '+N.q+' '+N.mn+' (tem '+(S.inv[N.m]||0)+')':'';h+=line(hrIc(i).toDataURL(),i+'. Aspersor '+N.n,aspCant(i)+' canteiros · tanque de '+N.t+' regas'+(i>n?'<br>'+c+(f?'<br>'+f:''):''),i<n?'<em>Feito</em>':i===n?'<em>Atual</em>':i===n+1?'<button class="fz-btn sm" data-a="aspsobe" '+(f?'disabled':'')+'>Melhorar</button>':'<em>Nível '+N.lv+'</em>')}
+ h+='</ul><button class="fz-btn ghost wide" data-a="aspguarda">Guardar na mochila</button>';B.innerHTML=h;$('fzPCoins').textContent=fmtMoeda(S.coins);B.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){doAction(b.dataset)}})};
+var _daAsp=doAction;doAction=function(d){var a=d.a;if(a!=='aspench'&&a!=='aspsobe'&&a!=='aspguarda')return _daAsp.apply(this,arguments);var k=ASPK;if(!k||VISIT)return;if(a==='aspench')aspEnche(k);else if(a==='aspsobe')aspSobe(k);else{var p=k.split(',');closePanel();sprTool(+p[0],+p[1]);return}renderPanel()};
+/* área marcada no chão: a de verdade, do que está instalado e do que vai ser instalado */
+var _vaAsp=vagaArea;vagaArea=function(t){if(tool!=='aspersor'||MODE==='place')return _vaAsp.apply(this,arguments);var m=aspMelhor();vagas().forEach(function(v){if(v.t!=='a')return;var k=v.x+','+v.y,tem=S.spr&&S.spr[k];if(!tem&&!m)return;var r=aspArea(v.x,v.y,tem?aspNv(k):m),x=r[0]*TS,y=r[1]*TS,w=(r[2]-r[0]+1)*TS,h=(r[3]-r[1]+1)*TS;if(tem){X.fillStyle='rgba(90,170,255,.2)';X.fillRect(x,y,w,h)}X.fillStyle=tem?'#8fd0f0':'rgba(143,208,240,.45)';for(var i=0;i<w;i+=4){X.fillRect(x+i,y,2,1);X.fillRect(x+i,y+h-1,2,1)}for(i=0;i<h;i+=4){X.fillRect(x,y+i,1,2);X.fillRect(x+w-1,y+i,1,2)}})};
+/* save antigo: ninguém perde o que comprou. Cada aspersor antigo vira nível 3, com tanque cheio */
+var _mgAsp=migrate;migrate=function(){_mgAsp.apply(this,arguments);if(S.aspV)return;S.aspV=1;var n=0;for(var k in(S.spr||{}))if(typeof S.spr[k]!=='object'){S.spr[k]={n:ASPANT,a:ASPN[ASPANT].t};n++}if(S.asp>0){S.aspB={};S.aspB[ASPANT]=S.asp;n+=S.asp}
+ if(n&&!VISIT)setTimeout(function(){try{if(!VISIT)toast('Os aspersores agora evoluem e usam água! '+(n>1?'Os seus '+n+' viraram':'O seu virou')+' de ferro, nível 3 de 5. Toque neles para ver.',7000)}catch(e){}},6000)};
+NOVS.unshift(['aspersor','','Aspersores que evoluem','Agora são 5 níveis, da madeira ao cristal. Cada um tem um tanque: encha com o Regador e melhore com moedas e minérios da mina.','Toque no aspersor da horta']);NOVV='2026-12-22asp';
+/* ================= ASPERSOR E PLANTAS EM MOVIMENTO: aspersor giratório e plantas que se mexem =================
+   Só desenho: rega, crescimento, preço e save não mudam. Tudo segue o PADRÃO DOS EFEITOS (15 passos na ação, 8 no cenário, pixel inteiro, FXP).
+   hrPlanta desenha cada planta; a pose (inclinação e altura) é uma cópia pronta da arte, trocada linha a linha, sem esticar pixel. */
+var HRIMG=new Image(),HRASP=[],HRP=new WeakMap(),HRE=new WeakMap(),HRL=[],HRV={},HRT={},
+ HRPOSTE={pepino:1,uva:1},HRPESO={abobora5:1,pimentao4:1,pimentao5:1,repolho4:1,repolho5:1,couveflor5:1,melancia3:1,melancia4:1,melancia5:1};
+HRIMG.onload=function(){for(var n=0;n<5;n++){HRASP.push([]);for(var q=0;q<8;q++)HRASP[n].push((function(n,q){return mk(16,24,function(x){x.drawImage(HRIMG,q*16,n*24,16,24,0,0,16,24)})})(n,q))}hrIcone()};HRIMG.src=asrc('/assets/img/fz/ui/aspersores.png?v=1');
+/* o ícone de cada nível é o próprio aspersor; a barra mostra o melhor que está na mochila */
+function hrIc(n){var k='hric'+n;if(!SP[k]&&HRASP.length===5)SP[k]=mk(16,16,function(x){x.drawImage(HRASP[n-1][0],0,n===5?-6:-7)});return SP[k]||SP.aspIc}
+function hrIcone(){if(HRASP.length<5)return;SP.aspIc=hrIc(1);var b=document.querySelector('.fz-tool[data-t=aspersor] img');var n=S?aspMelhor()||1:1;if(b&&b._hr!==n){b._hr=n;b.src=hrIc(n).toDataURL()}delete ICON.aspIc}
+var _aiHr=aspIcAplica;aspIcAplica=function(){_aiHr.apply(this,arguments);hrIcone()};
+/* força do vento de -2 a 3: uma onda que atravessa a horta da esquerda para a direita */
+function hrVento(x,y){var s=Math.floor(performance.now()/1000*FXP.cena)/FXP.cena,v=CKE.vento||0;return Math.sin(x*.05+y*.021-s*(1.7+v*2.4))*(.72+v*.5)+Math.sin(x*.019-y*.013-s*(.8+v))*.55+v*1.1}
+/* mede a arte uma vez: topo, altura, folhas de cima (para as gotas) */
+function hrInfo(im,poste){var o=HRP.get(im);if(o)return o;var w=im.width,h=im.height,d=null,x,y,T=h,B=0,n=0,g=0,fo=[];
+ try{d=mk(w,h,function(c){c.drawImage(im,0,0)}).getContext('2d').getImageData(0,0,w,h).data}catch(e){}
+ function vd(i){return d[i+1]>=d[i]&&d[i+1]>d[i+2]*1.05}
+ if(d){for(y=0;y<h;y++)for(x=0;x<w;x++){var i=(y*w+x)*4;if(d[i+3]<40)continue;n++;if(y<T)T=y;B=y;if(vd(i)){g++;if(d[i+1]>100)fo.push([x,y])}}}
+ o={T:T,H:d?h-T:0,verde:n?g/n:0,fo:fo.filter(function(p,j){return(j*7)%5===0&&p[1]<h-4}),c:{},so:null};
+ if(poste&&d){o.so=mk(w,h,function(c){var q=c.createImageData(w,h);for(var i=0;i<d.length;i+=4)if(d[i+3]>=40&&vd(i)){q.data[i]=d[i];q.data[i+1]=d[i+1];q.data[i+2]=d[i+2];q.data[i+3]=d[i+3]}c.putImageData(q,0,0)})}
+ HRP.set(im,o);return o}
+/* a pose: l = pixels que o topo anda, v = linhas a mais ou a menos, s = com sede (folha amarelada), o = contorno dourado */
+function hrPose(im,I,l,v,s,ou){var k=l+'_'+v+(s?'s':'')+(ou?'o':'');if(I.c[k])return I.c[k];var w=im.width,h=im.height,H=I.H,L=[],y,j;
+ for(y=h-1;y>=I.T;y--)L.push(y);
+ if(v>0)for(j=0;j<v;j++)L.splice(Math.min(L.length-1,Math.round(H*(.45+.18*j))),0,L[Math.min(L.length-1,Math.round(H*(.45+.18*j)))]);
+ if(v<0)for(j=0;j<-v&&L.length>4;j++)L.splice(Math.round(L.length*.5),1);
+ var N=L.length,c=mk(w+8,N+3,function(x){if(I.sb&&!ou){x.fillStyle='rgba(58,26,28,.2)';x.fillRect(7,N-1,12,3);x.fillRect(9,N+2,9,1)}if(I.so)x.drawImage(im,4,N+1-h);for(var j=0;j<N;j++){var u=j/Math.max(1,N-1),d=Math.round(l*Math.pow(u,1.25));x.drawImage(I.so||im,0,L[j],w,1,4+d,N-j,w,1)}});
+ if(s){var x=c.getContext('2d'),q=x.getImageData(0,0,c.width,c.height),D=q.data;for(j=0;j<D.length;j+=4)if(D[j+3]&&D[j+1]>D[j]&&D[j+1]>D[j+2]){D[j]=Math.round(D[j]*.68+58);D[j+1]=Math.round(D[j+1]*.74+30);D[j+2]=Math.round(D[j+2]*.7+14)}x.putImageData(q,0,0)}
+ if(ou){var b=c;c=mk(b.width,b.height,function(x){[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(p){x.drawImage(b,p[0],p[1])});x.globalCompositeOperation='source-in';x.fillStyle=FXP.rampa.ouro[2];x.fillRect(0,0,b.width,b.height)})}
+ return I.c[k]=c}
+function hrPlanta(c,tx,ty,im,st,stg,t){var id=c.c+stg,I=hrInfo(im,HRPOSTE[c.c]),tp=performance.now(),x0=tx*TS,y1=ty*TS+13,wx=x0+8,q=sqScale(c),l=0,v=0,sem=stg<=1&&I.verde<.3||I.H<4,e=HRE.get(c);
+ if(!e){e={s:stg,w:c.w,ct:-1e9,rt:-1e9,pt:-1e9,pd:1,u:tp};HRE.set(c,e)}
+ var visto=tp-e.u<2500;e.u=tp;
+ if(e.s!==stg){if(visto&&stg>e.s){e.ct=tp;if(!FXCALMO)for(var n=0;n<5;n++)FXA.P.push({x:wx+(n-2)*2,y:y1-4,vx:(n-2)*9,vy:-22-n%2*10,c:FXP.rampa.folha[n%2],a:.34,_g:1})}e.s=stg}
+ if(e.w!==c.w){if(visto&&c.w>e.w)e.rt=tp;e.w=c.w}
+ if(!FXCALMO&&!sem){var am=st.thirsty?.45:1,f=hrVento(wx,ty*TS)*am,pe=HRPESO[id];
+  l=pe?(f>1.7?1:0):f>1.9?2:f>.62?1:f<-.62?-1:0;if(I.H<8)l=Math.max(-1,Math.min(1,l));
+  /* passar por dentro da horta abre caminho nas folhas, que depois voltam balançando */
+  if(!pe&&SCENE==='fora'&&F.moving&&!F.swim&&Math.abs(wx-F.x)<11&&Math.abs(ty*TS+13-F.y)<9){e.pt=tp;e.pd=wx<F.x?-1:1}
+  var z=Math.floor((tp-e.pt)/1000*FXP.acao);if(z<9){var k=[2,2,1,-1,-2,-1,1,1,0][z];l=(I.H<8?Math.sign(k):k)*e.pd}
+  /* gota pesada de chuva ou de rega: a folha abaixa e volta */
+  var g8=Math.floor(tp/1000*FXP.cena);if(CKE.chuva>.1&&hsh(tx*7+Math.floor(g8/2),ty*13)%9===0)v=-1}
+ if(st.thirsty&&I.H>=8)v=I.H>=18?-2:-1;
+ if(q&&!sem){var d=Math.round((q[1]-1)*I.H);v+=Math.max(-3,Math.min(3,d||(q[1]>1.04?1:q[1]<.96?-1:0)))}
+ var r=Math.floor((tp-e.ct)/1000*FXP.acao);if(r>=0&&r<8&&!FXCALMO&&!sem)v+=[-2,-1,1,2,2,1,-1,0][r];
+ if(I.H<8)v=Math.max(-1,Math.min(1,v));
+ if(!I.H){X.drawImage(im,x0,y1-im.height);return}
+ /* sombra em dois degraus, para o mesmo lado das árvores: já vai pronta na pose */
+ I.sb=!sem&&I.H>=9;
+ var P=hrPose(im,I,l,v,st.thirsty),px=x0-4,py=y1-P.height+2;
+ if(st.ready&&c.au){var a=FXCALMO?.7:[.45,.6,.8,1,.8,.6][Math.floor(tp/1000*FXP.cena)%6];X.globalAlpha=a;X.drawImage(hrPose(im,I,l,v,false,true),px,py);X.globalAlpha=1}
+ X.drawImage(P,px,py);
+ /* gotas nas folhas: depois da rega, na chuva, perto do aspersor ligado e no orvalho da manhã */
+ if(!sem&&I.fo.length){var h=gHr(),na=tp-e.rt<20000||CKE.chuva>.05||HRT[tx+','+ty]>tp,orv=h>=5.5&&h<8.5;if(na||orv){var G=FXP.rampa.agua;for(var i=0;i<(na?2:1);i++){var s=hsh(tx*31+i*7,ty*17),per=22+s%13,m=Math.floor(tp/1000*FXP.cena)+s%97,u=FXCALMO?3:m%per,p=I.fo[hsh(s,Math.floor(m/per))%I.fo.length];if(u>11)continue;
+   var gx=x0+p[0]+(p[1]<I.T+I.H/2?l:0),gy=y1-im.height+p[1];if(u<8){fxPx(u===3?G[0]:G[1],gx,gy,1,1);if(u===3&&!st.thirsty){fxPx(G[2],gx-1,gy,1,1);fxPx(G[2],gx+1,gy,1,1);fxPx(G[2],gx,gy-1,1,1)}}else{var yy=gy+(u-7)*3;if(yy<y1)fxPx(G[2],gx,yy,1,2)}}}}}
+/* mato: balança com o mesmo vento, em pixels inteiros */
+function hrMato(tx,ty){var im=weedSp(),I=hrInfo(im),f=FXCALMO?0:hrVento(tx*TS+8,ty*TS+5),l=f>1.9?2:f>.5?1:f<-.5?-1:0,P=hrPose(im,I,l,0);X.drawImage(P,tx*TS-4,ty*TS+18-P.height)}
+/* ---------- aspersor ---------- */
+/* liga quando rega de verdade e, de tempos em tempos, um de cada vez, para a horta ter vida. Na chuva fica desligado. */
+function hrLigado(k,t,x,y){if(FXCALMO||CKE.chuva>.05)return 0;if(!aspAg(k))return 0;var d=t-(SPRT[k]||0);if(d>=0&&d<4200)return Math.min(1,(d+120)/500,(4200-d)/700);var u=(t/1000+hsh(x*5,y*11)%36)%36;return u<7?Math.min(1,(u+.1)/.7,(7-u)/.9):0}
+function hrGiro(x,y){return Math.floor(performance.now()/1000*FXP.acao)+hsh(x,y)%64}
+var _sdHr=sprDraw;sprDraw=function(k,t){if(HRASP.length<5)return _sdHr.apply(this,arguments);var p=k.split(','),tx=+p[0],ty=+p[1],x=tx*TS,y=ty*TS,on=HRV[k]||0,g=hrGiro(tx,ty),n=aspNv(k),fr=aspAg(k)/ASPN[n].t,pos=on?(g>>2)%8:hsh(tx,ty)%3===0?1:hsh(tx,ty)%3===1?0:7;
+ X.fillStyle='rgba(58,26,28,.24)';X.fillRect(x+3,y+12,12,3);X.fillRect(x+5,y+15,9,1);X.drawImage(HRASP[n-1][pos],x,y-8);
+ /* o vidro do tanque mostra a água que resta; a barrinha azul vale para todos */
+ var J=[0,0,0,[6,3,2],[5,6,3],[5,6,3]][n];if(J)fxPx('#2a2233',x+J[0],y+9,J[1],J[2]-Math.ceil(fr*J[2]));
+ X.fillStyle='rgba(59,36,18,.75)';X.fillRect(x+2,y+17,12,2);if(fr>0)fxPx(fr>.25?FXP.rampa.agua[3]:FXP.rampa.outono[1],x+2,y+17,Math.max(1,Math.round(12*fr)),2);
+ if(!fr&&!VISIT)gotinha(x+8,y-13+Math.round(Math.sin(t/300)*1.5));
+ if(FXCALMO)return;var tp=performance.now(),G=FXP.rampa.agua;
+ if(!on&&fr>0){/* parado: junta uma gota no bico, que cai */var m=(Math.floor(tp/1000*FXP.cena)+hsh(tx,ty)%50)%50,a=pos*Math.PI/8,bx=x+Math.round(7.5+Math.cos(a)*5),by=y+Math.round(1+Math.sin(a)*2.5);if(m<5)fxPx(G[m<2?2:1],bx,by,1,1);else if(m<9)fxPx(G[2],bx,by+(m-4)*3,1,2);else if(m<11)fxAnel(bx,y+13,m-8,G[2])}
+ };
+/* ponto do jato: ângulo de quando a gota saiu, alcance (do nível) e altura. Devolve x, y na tela e y no chão, a partir do bico */
+function hrArco(nv,f,q,b,r,u){var L=ASPN[nv],rx=L.w*8-3,ry=L.h*8-4,a=q*Math.PI/32+b*Math.PI,d=5+(rx*(r?.55:1)-5)*f*u,s=Math.sin(a)*d*ry/rx,al=(r?12:16)+rx*.35;return[Math.round(Math.cos(a)*d),Math.round(s+11*u*u-al*u*(1-u)),Math.round(11+s)]}
+/* os dois jatos são iguais e dão a volta em 64 passos: 32 quadros prontos por nível bastam para todos os aspersores */
+var HRJ={};function hrCx(nv){var L=ASPN[nv];return[L.w*8+4,L.h*8+16,L.h*16+34]}
+function hrJato(nv,g,meio,chao){g=((g%32)+32)%32;var id=nv+'_'+g+(meio?'m':'')+(chao?'c':'');if(HRJ[id])return HRJ[id];var N=13,f=meio?.6:1,G=FXP.rampa.agua,cx=hrCx(nv),D=nv>3?4:2;
+ return HRJ[id]=mk(cx[0]*2,cx[2],function(x){function px(c,a,b,w,h){x.fillStyle=c;x.fillRect(a+cx[0],b+cx[1],w,h)}
+  for(var b=0;b<2;b++)for(var r=0;r<2;r++)for(var n=chao?N*D:0;n<(chao?N*D+4*D:N*D);n+=chao?D:1){var q=g-n/D,h=hsh(((Math.round(q*D)%(32*D))+32*D)%(32*D),7+r*5),u=n/N/D,P;
+   if(chao){if(h%(r?4:2))continue;P=hrArco(nv,f,q,b,r,1);var e=n/D-N;if(!e){px(G[0],P[0]-1,P[2]-2,1,1);px(G[1],P[0]+2,P[2]-1,1,1)}else for(var k=-e;k<=e;k++){if(e>2&&(k+e>>1)%4===3)continue;var v=Math.round(Math.max(1,Math.round(e*.5))*Math.sqrt(1-k*k/(e*e)));px(G[2],P[0]+k,P[2]+v,1,1);if(v)px(G[2],P[0]+k,P[2]-v,1,1)}continue}
+   /* fio contínuo perto do bico, que se abre em gotas */
+   if(r?u<.15||h%3:u>.4&&h%5>2+(u<.7?1:0))continue;P=hrArco(nv,f,q,b,r,u);var j=u>.55?(h>>>5)%3-1:0;px(G[u<.3?0:1],P[0]+j,P[1],u<.22&&!r?2:1,1);if(u>.3)px(G[2],P[0]+j,P[1]+1,1,1)}})}
+/* a água passa por cima das plantas; os respingos ficam no chão. Nada cai fora da horta. */
+function hrAgua(chao){var tp=performance.now(),f=fieldSize(),X0=FIELD.x*TS,Y0=FIELD.y*TS,X1=X0+f[0]*TS,Y1=Y0+f[1]*TS;
+ HRL.forEach(function(A){var g=hrGiro(A.x,A.y),cx=A.x*TS+8,cy=A.y*TS+1,B=hrCx(A.n),HRW=B[0]*2,HRH=B[2],ox=cx-B[0],oy=cy-B[1],x0=Math.max(X0,ox),x1=Math.min(X1,ox+HRW),y0=chao?Math.max(Y0,oy):oy,y1=Math.min(Y1,oy+HRH);if(x1>x0&&y1>y0)X.drawImage(hrJato(A.n,g,A.f<.7,chao),x0-ox,y0-oy,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);
+  if(chao)for(var b=0;b<2;b++){var P=hrArco(A.n,1,g-13,b,0,1);HRT[Math.floor((cx+P[0])/TS)+','+Math.floor((cy+P[2])/TS)]=tp+4000}})}
+var _voHr=vidaObjs;vidaObjs=function(objs){_voHr.apply(this,arguments);HRL=[];HRV={};if(SCENE!=='fora'||FXCALMO||HRASP.length<5)return;var t=now();for(var k in(S.spr||{})){var p=k.split(','),x=+p[0],y=+p[1];if(!azVe(x*TS+8,y*TS+8,80))continue;var f=hrLigado(k,t,x,y);if(f>0)HRL.push({x:x,y:y,f:f,n:aspNv(k),k:k})}
+ /* no máximo 4 jatos por vez: quando muitos regam juntos, a água passa pela horta em onda (fica leve no celular) */
+ HRV={};if(HRL.length>4){HRL.sort(function(a,b){return a.x-b.x||a.y-b.y});var gr=Math.ceil(HRL.length/4),z=performance.now()/1400,gi=Math.floor(z)%gr,fz=(z%1)*1400,rp=Math.min(1,(fz+120)/300,(1400-fz)/250);HRL=HRL.filter(function(A,i){A.f=Math.min(A.f,rp);return i%gr===gi})}
+ HRL.forEach(function(A){HRV[A.k]=A.f});
+ if(HRL.length){objs.push({b:-9e4,vida:function(){hrAgua(true)}});objs.push({b:9e7,vida:function(){hrAgua(false)}})}};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
