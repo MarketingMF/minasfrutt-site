@@ -1221,3 +1221,5 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 /* alto-mar */
 .fz-mari{display:block;margin:0 auto;width:48px;height:48px;object-fit:contain;image-rendering:pixelated}
 #fzRoot .fz-xbar.mar .fz-btn{white-space:nowrap}.fz-xbar.mar b{font-weight:400}
+/* contador de moedas do painel: o título quebra a linha, o número nunca é cortado */
+#fzRoot .fz-ph b{min-width:0}#fzRoot .fz-ph .fz-pc,#fzRoot .fz-ph .fz-x{flex:none}#fzPTitle small{display:block;font-family:FzPixel,monospace;font-size:16px;margin-top:4px}#fzRoot .fz-dlgn.longo{padding:3px 2px!important}
