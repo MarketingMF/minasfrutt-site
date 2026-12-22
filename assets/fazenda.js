@@ -6988,6 +6988,173 @@ setInterval(function(){try{if(AGUAD&&AGUAD!==today())aguaDia()}catch(e){}},30000
 /* tocar na barra: o que ainda dá para recuperar hoje */
 function enInfo(){var v=Math.floor(enNow()),M=enMax(),t=enResta('tonico');
  dlg('isabela','Energia','Você tem '+v+' de '+M+'. '+(v>=M?'Barra cheia! ':'Enche sozinha em '+fmt(enLeft())+'. ')+'Arar, regar e capinar são grátis. Hoje ainda dá para recuperar: '+Math.floor(enResta('comida'))+' comendo, '+Math.floor(enResta('descanso'))+' descansando, '+t+(t===1?' tônico':' tônicos')+(enResta('consulta')?' e a consulta da Clínica.':'. A consulta de hoje já foi.'),[['Entendi',null]])}
+/* ================= PEDIDO DE NAMORO E CASAMENTO: cenários, roupas e a vila toda =================
+   Roupa escolhida por cada um (vestido ou terno), guardada em S.av.cs: vai junto com o visual, então o par vê sem mudar o servidor. */
+var CSR={vestido:{n:'Vestido e véu',d:'Vestido branco, véu, coroa de flores e buquê'},terno:{n:'Terno',d:'Terno azul-noite, gravata-borboleta e flor na lapela'}};
+var CSC={o:'#1c0a18',w0:'#ffffff',w1:'#e6e9f8',w2:'#c3c9e6',w3:'#8f97c0',fx:'#f7a8c8',j0:'#2b2f4a',j1:'#434a70',j2:'#1b1d30',s0:'#12121c',s1:'#3b3e55',gr:'#c8323c',r1:'#ff9ac6',r2:'#d8508a',fo:'#3f8a35'};
+function csMix(c,D,i,f){return'rgb('+[0,1,2].map(function(q){return Math.round(parseInt(c.substr(1+q*2,2),16)*(1-f)+D[i+q]*f)}).join()+')'}
+/* veste um quadro 32x32: lê o corpo do próprio quadro (pescoço, mãos, pés), por isso acompanha qualquer pose, pele e cabelo */
+function csVeste(k,av,r,fi){var img=AVIMG[k],R=AVD.rows,n=AVD.meta[k].n,di=Math.floor(fi/n),ix=function(q){return R.indexOf(q)},
+ hm=zipMap(AVD.hair_src,AVD.hairs[av.hc]||AVD.hairs.Castanho);
+ function cam(row,map){return mk(32,32,function(x){x.drawImage(csLinha(k,img,row,map),-fi*32,0)})}
+ function px(c){return c.getContext('2d').getImageData(0,0,32,32).data}
+ var pele=cam(ix('skin'),zipMap(AVD.skin_src,AVSK[av.skin]||AVSK.Clara)),olho=cam(ix(av.eyes==='f'?'eyes_f':'eyes_m'),zipMap(AVD.eye_src,AVD.eyes[av.ec]||AVD.eyes.Castanho)),cab=cam(ix('hair_'+AVD.hairn[av.hair||0]),hm),barba=av.beard?cam(ix('barba'),hm):null,
+  P=px(pele),Q=px(cam(ix('roupa'),null)),H=px(cab),C=CSC,x,y,t0=0,bot=0,top=31,cx=16;
+ function lum(D,x,y){var i=(y*32+x)*4;return D[i+3]<40?-1:D[i]+D[i+1]+D[i+2]}
+ for(y=0;y<32;y++)for(x=0;x<32;x++){if(!t0&&lum(Q,x,y)>=0)t0=y;if(lum(P,x,y)>=0)bot=y;if(x>12&&x<20&&lum(H,x,y)>=0&&y<top)top=y}
+ if(top>t0)top=t0-10;
+ function corpo(x,y){return lum(P,x,y)>110}
+ return mk(32,32,function(g){function p(x,y,c){g.fillStyle=c;g.fillRect(x,y,1,1)}
+  var ve=r==='vestido',i,hw,w,sw=k==='fw'?[0,1,1,0,-1,-1][fi%n]:0;
+  function veu(y0,y1,a,b,xa,xb,em){for(var y=y0;y<=y1;y++){var f=(y-y0)/(y1-y0),h=Math.round(a+(b-a)*Math.sqrt(f)),s=f>.7?sw:0;for(var x=-h;x<=h;x++){var X=cx+x+s;if(X<xa||X>xb)continue;var co=Math.abs(x)===h||y===y1?C.w3:Math.abs(x)===h-1||(x+30)%4===1&&f>.35?C.w2:C.w1,hh=lum(H,X,y);if(em&&hh>=0&&co!==C.w3&&y<t0+1)co=csMix(co,H,(y*32+X)*4,.5);p(X,y,co)}}}
+  if(ve&&di===0)veu(top+3,t0+6,6,8,0,31);
+  g.drawImage(pele,0,0);if(di!==1)g.drawImage(olho,0,0);
+  if(ve){for(y=t0;y<t0+3;y++)for(x=0;x<32;x++)if(lum(Q,x,y)>=0&&Math.abs(x-cx)<=2)p(x,y,y===t0+2?C.fx:x>cx+1?C.w2:x>cx?C.w1:C.w0);
+   var ys=t0+3;for(y=ys;y<=bot;y++){hw=Math.round(3+(y-ys)/(bot-1-ys)*3);if(y===bot)hw=5;w=y>ys+1?sw:0;for(x=-hw;x<=hw;x++){var b=y===bot||Math.abs(x)===hw;p(cx+x+w,y,b?C.o:x>=hw-2?C.w2:x===-1&&y>ys+1||x===2?C.w1:C.w0)}}
+   for(y=t0+1;y<t0+5;y++)for(x=0;x<32;x++)if(corpo(x,y)&&Math.abs(x-cx)>2){i=(y*32+x)*4;p(x,y,'rgb('+P[i]+','+P[i+1]+','+P[i+2]+')')}}
+  else{for(y=t0;y<=bot;y++)for(x=0;x<32;x++){var q=lum(Q,x,y);if(q>=0)p(x,y,y>=t0+4?(q<100?C.o:C.j2):q<100?C.j2:x>cx+1?C.j0:q>300&&Math.abs(x-cx)>1?C.j1:C.j0);else if(corpo(x,y)){if(y>=bot-2)p(x,y,corpo(x,y-1)||x%2?C.s0:C.s1);else if(corpo(x,y+1)&&y<bot-3&&lum(Q,x,y+1)<0)p(x,y,x<cx?C.j1:C.j0)}}
+   if(di===0){p(15,t0,C.w0);p(17,t0,C.w0);p(16,t0,C.gr);p(16,t0+1,C.w0);p(16,t0+2,C.w2);p(18,t0+1,C.r1)}else if(di===2){p(17,t0,C.w0);p(18,t0,C.gr);p(18,t0+1,C.w0);p(17,t0+1,C.r1)}else{p(16,t0+2,C.j2);p(16,t0+3,C.j2)}}
+  g.drawImage(cab,0,0);if(barba&&di!==1)g.drawImage(barba,0,0);
+  if(ve){if(di===1)veu(top+4,t0+4,5,7,0,31,1);if(di===2){for(y=top+3;y<=t0+6;y++){var f=(y-top-3)/(t0+3-top),e=12-Math.round(f*2),a=Math.round(14-Math.sin(Math.min(1,f*1.3)*1.57)*0-f*1);for(x=e-2+(f>.7?-Math.abs(sw):0);x<=a-1;x++)p(x,y,x===e-2||y===t0+6?C.w3:x===a-1?C.w2:C.w1)}}
+   /* coroa de flores */
+   var q0=di===2?12:11,q1=di===2?20:21;for(x=q0;x<=q1;x++){y=top+3+(x===q0||x===q1?1:0);var j=(x-q0)%4;p(x,y,[C.r1,C.w0,C.r2,C.fo][j]);if(j<2)p(x,y-1,[C.r2,C.r1][j]);else p(x,y-1,C.w0)}
+   /* buquê nas mãos */
+   if(di!==1){var bx=di===2?19:14,by=t0+2;[[1,0,C.r1],[2,0,C.w0],[3,0,C.r1],[0,1,C.w0],[1,1,C.r2],[2,1,C.r1],[3,1,C.w0],[4,1,C.r2],[0,2,C.r1],[1,2,C.w0],[2,2,C.r2],[3,2,C.r1],[4,2,C.w0],[1,3,C.fo],[2,3,C.fo],[3,3,C.fo]].forEach(function(q){p(bx+q[0],by+q[1],q[2])})}}})}
+var CSL={};function csLinha(k,img,row,map){var c=k+row+JSON.stringify(map||0);return CSL[c]||(CSL[c]=avRow(img,row,map))}
+/* monta os quadros parado e andando. Sem escolha guardada, vale a roupa do dia a dia */
+function csMonta(av,hat,r,pre,cb){if(!CSR[r])return avBuild(av,hat||'',pre,cb);avLoad(function(){CSL={};['fi','fw'].forEach(function(k){var n=AVD.meta[k].n;['s','n','e'].forEach(function(d,di){for(var i=0;i<n;i++)A[pre+k+'_'+d+i]=csVeste(k,av,r,di*n+i)})});CSL={};cb&&cb()})}
+function csFig(av,r){var f=CSR[r]?csVeste('fi',av,r,0):null;CSL={};return mk(28,28,function(x){if(f)x.drawImage(f,-2,-1)}).toDataURL()}
+/* ---------- escolha da roupa ---------- */
+function csDono(){return VISIT?VISIT.own:S}
+function csAv(){var o=csDono();if(!o.av)o.av=avDefault();return o.av}
+function csSalva(cb){if(VISIT){CSPEND=true;cb&&cb();return}saveNow();if(!AUTH||AUTH.local||!API){cb&&cb();return}var f=false,fim=function(){if(!f){f=true;cb&&cb()}};setTimeout(fim,5000);nuvemEnviar(fim)}
+var CSPEND=false,_evCs=endVisit;endVisit=function(){var r=_evCs.apply(this,arguments);if(CSPEND&&!VISIT){CSPEND=false;csSalva()}return r};
+function csEscolhe(titulo,cb,sair){avLoad(function(){var a=csAv(),t=['vestido','terno'].map(function(r){return{t:CSR[r].n+(a.cs===r?' (atual)':''),img:csFig(a,r),r:r}});t.push({t:sair||'Agora não'});
+ ajPop(titulo,t,function(it){if(!it.r)return;csAv().cs=it.r;csSalva(function(){cb&&cb(it.r)})});var P=$('fzAjPop');if(P)P.querySelector('.fz-ajpc').classList.add('fz-csp')})}
+
+/* ---------- as duas cenas ---------- */
+var CSM={pedido:{src:'/assets/img/fz/cena/pedido',W:512,H:480,alvo:222,fr:.47,bg:'#0c302d'},casamento:{src:'/assets/img/fz/cena/casamento',W:512,H:480,alvo:268,fr:.52,bg:'#0c302d'}},CSI={};
+function csImg(p,cb){var i=CSI[p];if(i&&i.ok){cb();return}if(!i){i=CSI[p]=new Image();i.src=asrc(p)}i.addEventListener('load',function(){i.ok=1;cb()});i.addEventListener('error',function(){delete CSI[p];cb()})}
+/* música da cena: o tocador pergunta o nome do tema; '' quando não há cena */
+function cenaMus(){return CENA&&CENA.cs?(CENA.cs==='pedido'?'pedido':CENA.estado==='festa'?'festa':'casamento'):''}
+/* convidados: todo mundo da vila, menos quem celebra e a Olivia, que leva as pétalas */
+var CSV={};/* Dona Cida e Seu Zé vêm de chapéu */
+function csConvidados(){var L=Object.keys(CNPC).filter(function(k){return k!=='herculano'&&k!=='olivia'}).map(function(k){return{k:k,f:function(d,i){var q='p_'+k+'_';return d==='s'?xaf(q+'i',i%4):xa(q+d+'0')},fl:0}});
+ Object.keys(DADOS.npc).forEach(function(k){var D=DADOS.npc[k],st=avStrip('fi',D.av,D.hat||'Beret');if(st)CSV[k]=[0,1,2,3,4,5,6,7,8].map(function(i){return mk(32,32,function(x){x.drawImage(st,-i*32,0)})});L.push({k:k,f:function(d,i){return CSV[k]&&CSV[k][d==='s'?i%4:d==='n'?4:8]},fl:1})});
+ L.push({k:'nelson',f:function(d,i){return d==='s'?xaf('n_gus_i',i%4):xa('n_gus_'+d+'0')},fl:0});
+ /* oito fileiras de meio banco, a partir do altar: 3, 3, 3 e 4 (ou mais, se a vila crescer) */
+ var M=[];for(var i=0;i<8;i++)M.push([]);L.forEach(function(g,i){M[i%8].push(g)});M.sort(function(a,b){return a.length-b.length});
+ M.forEach(function(m,j){var fila=j>>1,lado=j%2,n=m.length,x0=lado?312:200,ps=n>4?76/n:n===4?20:23;m.forEach(function(g,i){g.lado=lado;g.y=[300,326,352,378][fila]-3;g.x=Math.round(x0+(i-(n-1)/2)*ps);g.i=i+j*3})});return L}
+function csCena(o){if(CENA)cenaFecha();var el=document.createElement('div');el.className='fz-cena fz-cs';el.innerHTML='<canvas></canvas><div class="fz-cenan"><span>'+esc(o.eu.u)+'</span><span>'+esc(o.ele.u)+'</span></div><div class="fz-cenab esc"><p></p><div class="fz-cenabt"></div></div>';root.appendChild(el);
+ var G=CSM[o.cs],C=CENA={cs:o.cs,el:el,cv:el.querySelector('canvas'),o:o,G:G,estado:'chega',p:[],bf:null,noite:isNight(),ev:{}};el.style.background=G.bg;
+ var n=5,ini=function(){if(CENA!==C||C.t0)return;if(o.cs==='casamento')C.conv=csConvidados();C.t0=performance.now();csLoop()},ok=function(){if(--n===0)ini()};
+ csImg(G.src+'_chao.png',ok);csImg(G.src+'_frente.png',ok);csImg('/assets/img/fz/ui/casamento.png',ok);
+ csMonta(o.eu.av,o.eu.skin,o.cs==='casamento'?o.eu.av.cs:'','cs1_',ok);csMonta(o.ele.av,o.ele.skin,o.cs==='casamento'?o.ele.av.cs:'','cs2_',ok);setTimeout(ini,7000)}
+function csPx(x,a,b,w,h,c){x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)}
+/* luz em degraus com trama: some aos poucos, sem anel marcado no chão */
+function csLuz(n,cor){var k='l'+n+cor;if(CSI[k])return CSI[k];var M=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];return CSI[k]=mk(n,n,function(x){x.fillStyle=cor;for(var j=0;j<n;j++)for(var i=0;i<n;i++){var q=1-Math.hypot(i+.5-n/2,j+.5-n/2)/(n/2);if(q<=0)continue;var a=Math.floor(q*q*(1.6-.6*q)*.9*9+(M[(j%4)*4+i%4]+.5)/16)/9;if(a>0){x.globalAlpha=Math.min(1,a);x.fillRect(i,j,1,1)}}})}
+/* cordão de luzes entre dois pontos */
+function csCordao(x,a,b,c,d,q,t,L){var n=Math.round(Math.abs(c-a)/9);for(var i=0;i<=Math.abs(c-a);i++){var f=i/Math.abs(c-a);csPx(x,a+(c-a)*f,b+(d-b)*f+Math.sin(f*Math.PI)*q,1,1,'#2e1a10')}
+ for(i=1;i<n;i++){f=i/n;var X=Math.round(a+(c-a)*f),Y=Math.round(b+(d-b)*f+Math.sin(f*Math.PI)*q)+1;L.push([X,Y,(Math.floor(t*2)+i)%5])}}
+function csGente(x,im,cx,pe,fl){if(!im)return;var b=vBase(im);if(fl){x.save();x.translate(Math.round(cx),0);x.scale(-1,1);x.drawImage(im,-(im.width>>1),Math.round(pe)-b);x.restore()}else x.drawImage(im,Math.round(cx)-(im.width>>1),Math.round(pe)-b)}
+function csSombra(x,cx,pe){x.fillStyle='rgba(9,34,44,.34)';x.fillRect(Math.round(cx)-6,Math.round(pe)-1,13,2);x.fillRect(Math.round(cx)-4,Math.round(pe)-2,9,4)}
+function csBalao(x,q,cx,pe,t0,T){var d=T-t0;if(d<0||!EMOI.complete)return;x.drawImage(EMOI,EMOK[q]*20,0,20,20,Math.round(cx)-10,Math.round(pe)-40-(d<.12?-3:d<.24?1:Math.round(Math.sin(d*3)*.8)),20,20)}
+var CSCO=['..11.11..','.1231231.','122333221','122332221','.1222221.','..12221..','...121...','....1....'];
+function csCoracao(x,cx,cy,z){var P=FXP.rampa.amor;CSCO.forEach(function(l,j){for(var i=0;i<9;i++){var q=l.charAt(i);if(q!=='.')csPx(x,cx+(i-4)*z-(z>>1),cy+(j-4)*z,z,z,q==='1'?P[3]:q==='2'?P[2]:P[0])}})}
+function csSolta(C,p){if(!FXCALMO&&C.p.length<220)C.p.push(p)}
+function csTexto(C){if(C.fim)return;C.fim=1;var b=C.el.querySelector('.fz-cenab');b.classList.remove('esc');cenaTexto(C.o.txt,C.o.botoes||[['Que lindo!',null]])}
+function csUma(C,k,f){if(!C.ev[k]){C.ev[k]=1;f()}}
+function csNota(f,q,d){setTimeout(function(){if(CENA)beep(f,d||.5,'sine',.05)},q)}
+function csSino(){[784,659,523,784,659,523].forEach(function(f,i){csNota(f,i*420,1.1)})}
+
+function csPedido(C,x,T,t,O,B){/* quem pediu chega pela trilha com as flores; quem foi pedido espera no deque, olhando o lago */
+ var q=C.o.quem==='eu'?['cs1_','cs2_']:['cs2_','cs1_'],cx=256,y0=424,yf=224,an=(y0-yf)/36,a={x:cx-12,y:yf},b={x:cx+12,y:yf},fw=Math.floor(t*9)%6,fi=Math.floor(t*4)%4,im,ib,fb=0;
+ if(T<an){a.y=y0-T*36;a.x=cx-(a.y<268?Math.min(12,(268-a.y)/3):0)+(a.y>345?Math.round(Math.sin((a.y-330)/26)*5):0);im=A[q[0]+'fw_n'+fw]}
+ else im=A[q[0]+'fi_e'+fi];
+ var aj=an+.9,ac=an+3.2,le=an+4;if(T>aj&&T<le)im=A[q[0]+'fcp_e0']||im;
+ if(T<an-.4)ib=A[q[1]+'fi_n'+fi];else if(T<an+.1)ib=A[q[1]+'fi_s'+fi];else{ib=A[q[1]+'fi_e'+fi];fb=1}
+ if(T>le){var ch=Math.min(2,Math.floor((T-le)*3));a.x+=ch;b.x-=ch}
+ O.push([a.y,function(){csSombra(x,a.x,a.y);csGente(x,im,a.x,a.y)}],[b.y,function(){csSombra(x,b.x,b.y);csGente(x,ib,b.x,b.y,fb)}]);
+ var P=CSI['/assets/img/fz/ui/casamento.png'];
+ if(P&&P.ok&&T>an-.1){var ent=T>ac,bx=ent?b.x-11:a.x+4,by=ent?b.y-14:a.y-(T>aj?16:13);O.push([a.y+.5,function(){x.drawImage(P,241,0,13,15,Math.round(bx),Math.round(by),13,15)}])}
+ if(T>an-.4&&T<an+1)B.push(['exclama',b.x,b.y,an-.4]);if(T>an+1.2&&T<ac)B.push(['coracao',a.x,a.y+4,an+1.2]);if(T>ac&&T<le+1.2)B.push(['coracao',b.x+2,b.y,ac]);
+ if(T>an)csUma(C,'c',function(){csNota(523,0);csNota(659,160);csNota(784,320)});
+ if(T>ac)C.fest=T-ac;if(T>ac)csUma(C,'s',function(){C.estado='festa';SFX.up();csNota(784,200);csNota(988,360);csNota(1175,520,.9);for(var i=0;i<26;i++)csSolta(C,{t:'c',x:cx+(Math.random()-.5)*20,y:yf-14,vx:(Math.random()-.5)*46,vy:-14-Math.random()*34,a:1.6+Math.random()*1.4,z:Math.random()<.3?2:1})});
+ if(T>le+.9)B.push(['grande',cx,yf-36,le+.9]);if(T>le+1.8)csTexto(C);
+ C.pos=[a,b];C.quais=C.o.quem==='eu'?[0,1]:[1,0];C.nomes=T>le+1;return a.y}
+
+function csCasa(C,x,T,t,O,B){/* os dois entram juntos pelo tapete, trocam as alianças no altar e a vila comemora */
+ var cx=256,y0=486,yf=254,v=34,an=(y0-yf)/v,fw=Math.floor(t*9)%6,fi=Math.floor(t*4)%4,s8=Math.floor(t*8),y=T<an?y0-T*v:yf,ju=an+5.4,vi=ju+1.7,fe=T>ju,dx=T<an?10:T<ju?13:9,d=T<an?'n':T<an+.35?'n':T<vi?'e':'s';
+ [['cs1_',-1],['cs2_',1]].forEach(function(q){var X=cx+q[1]*dx,im=T<an?A[q[0]+'fw_n'+fw]:A[q[0]+'fi_'+d+fi];O.push([y+q[1]*.1,function(){csSombra(x,X,y);csGente(x,im,X,y,d==='e'&&q[1]>0)}])});
+ /* celebrante e a menina das pétalas */
+ O.push([yf-9,function(){csSombra(x,cx,yf-9);csGente(x,xaf('p_herculano_i',fi),cx,yf-9)}]);
+ var oy=T<an-.9?Math.max(262,y-38):262,ox=cx,od='n';if(oy<=262){var f=Math.min(1,(T-(y0-38-262)/v)/1);ox=cx-Math.round(f*40);od=f<1?'w':T<vi?'e':'s'}
+ O.push([oy,function(){csSombra(x,ox,oy);csGente(x,od==='s'?xaf('p_olivia_i',Math.floor(t*3)%2):od==='e'?xa('p_olivia_e0'):xaf('p_olivia_'+od,fw),ox,oy-(fe?[0,2,3,2][(s8+1)%4]:0));var P=CSI['/assets/img/fz/ui/casamento.png'];if(P&&P.ok&&od!=='n')x.drawImage(P,130,24,10,10,Math.round(ox)-5+(od==='e'?4:0),Math.round(oy)-9,10,10)}]);
+ if(oy>262)csTempo(C,'pet',.09,function(){C.chao=C.chao||[];C.chao.push([cx+Math.round((Math.random()-.5)*19),Math.round(oy+2+Math.random()*4),FXP.rampa.amor[Math.random()*3|0]])});
+ /* convidados: olham quem entra, depois o altar; no beijo, ficam de pé, viram e pulam */
+ C.conv.forEach(function(g){var de=fe?'s':y>g.y+4?(T<.3?'n':g.lado?'w':'e'):'n',im=g.f(de,(g.i+Math.floor(t*4))%4),pu=fe&&!FXCALMO?[0,2,3,2,0,0][(s8+g.i*5)%6]:0;O.push([g.y,function(){csGente(x,im,g.x,g.y-pu,g.fl&&de==='w')}])});
+ if(T>an+.7&&T<an+2)B.push(['reticencias',cx,yf-9,an+.7]);if(T>an+2&&T<an+3.4)B.push(['coracao',cx-14,yf,an+2]);if(T>an+2.7&&T<an+3.9)B.push(['coracao',cx+14,yf,an+2.7]);
+ if(T>an+2)csUma(C,'a',function(){csNota(659,0);csNota(784,700)});
+ if(T>an+3.9&&T<ju){B.push(['anel',cx,yf-46,an+3.9]);csUma(C,'b',function(){csNota(1047,0);csNota(1319,180,.8)})}
+ if(fe){C.fest=T-ju;csUma(C,'f',function(){C.estado='festa';csSino();try{SFX.up()}catch(e){}});B.push(['grande',cx,yf-38,ju]);
+  if(T<ju+7||s8%3===0)csTempo(C,'jog',.035,function(){var g=C.conv[Math.random()*C.conv.length|0];csSolta(C,{t:'p',x:g.x,y:g.y-18,vx:(cx-g.x)*.35+(Math.random()-.5)*30,vy:-52-Math.random()*26,g:46,a:2.6,c:['#ffffff','#ffd9e4','#f7a8c8','#fff6b0'][Math.random()*4|0]})});
+  C.conv.forEach(function(g){var c=(g.i*7+Math.floor(T/1.6)*5)%13;if(c<2)B.push([c?'musica':'coracao',g.x,g.y,ju+Math.floor((T-ju)/1.6)*1.6])})}
+ if(T>vi+.9)csTexto(C);C.pos=[{x:cx-dx,y:y},{x:cx+dx,y:y}];C.quais=[0,1];C.nomes=T>vi;return y}
+function csTempo(C,k,s,f){var e=C['_'+k]||(C['_'+k]={t:C.T});var n=0;while(C.T-e.t>=s&&n++<3){e.t+=s;f()}if(n>=3)e.t=C.T}
+
+function csLoop(){var C=CENA;if(!C||!C.cs)return;requestAnimationFrame(csLoop);var cv=C.cv,r=C.el.getBoundingClientRect(),G=C.G,dpr=Math.min(3,window.devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(!w||!h)return;
+ /* pixel sempre inteiro: 2x no celular, 3x no computador, ou o que for preciso para cobrir a tela */
+ var k=Math.max(Math.round((r.width>=900?3:2)*dpr),Math.ceil(w/G.W),Math.ceil(h/G.H)),vw=Math.ceil(w/k),vh=Math.ceil(h/k);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ var F=C.bf||(C.bf=document.createElement('canvas')),L=C.lz||(C.lz=document.createElement('canvas'));if(F.width!==vw||F.height!==vh){F.width=L.width=vw;F.height=L.height=vh}
+ var x=F.getContext('2d'),t=(performance.now()-C.t0)/1000,T=t,dt=Math.min(.1,t-(C.T||0));C.T=t;x.imageSmoothingEnabled=false;
+ var O=[],B=[],yFim=C.cs==='pedido'?224:254,baixo=vh>=330,y=C.cs==='pedido'?csPedido(C,x,T,t,O,B):csCasa(C,x,T,t,O,B);
+ /* câmera: acompanha quem chega e para com o casal no lugar certo da tela */
+ var fr=baixo?G.fr-(C.cs==='pedido'?.05:.07+.12*Math.max(0,Math.min(1,(C.fest||0)/1.5))):0,cy=(FXCALMO?G.alvo:Math.max(G.alvo,y+(C.cs==='pedido'?0:14)))-vh*fr;/* tela larga: a janela fica em cima (ou do lado, com o celular deitado) e o casal logo abaixo dela */
+ var lado=!baixo&&r.height<460,pe=lado?vh*.46:Math.min(vh-24,195*dpr/k+58);if(!baixo){var p0=lado?pe:Math.max(pe,vh*.55),e=Math.min(1,(C.fest||0)/1.5);cy=(FXCALMO?yFim:Math.max(yFim,y))-Math.round(p0+(pe-p0)*e)}C.el.classList.toggle('lado',lado);cy=Math.round(Math.max(0,Math.min(G.H-vh,cy)));var cx=Math.round((G.W-vw)/2);C.el.classList.toggle('baixo',baixo);
+ var I=CSI[G.src+'_chao.png'],J=CSI[G.src+'_frente.png'];x.setTransform(1,0,0,1,0,0);x.fillStyle=G.bg;x.fillRect(0,0,vw,vh);x.setTransform(1,0,0,1,-cx,-cy);if(I&&I.ok)x.drawImage(I,0,0);
+ var s8=Math.floor(t*8),bulbos=[],LP=[],i,ped=C.cs==='pedido';
+ if(ped){/* brilhos do sol que piscam na água, e um casal de patos */
+  for(i=0;i<34&&!FXCALMO;i++){var hs=hshS('br'+i+'_'+(s8>>2))>>>0,by=88+hs%100,lg=14+(by-80)*.3;csPx(x,256+((hs>>>8)%200-100)/100*lg,by,3+(hs>>>16)%4,1,i%3?'#fff2c4':'#ffffff')}
+  [0,1].forEach(function(j){var a=t*.16,px=132+j*17+Math.sin(a)*30,py=208+j*4+Math.sin(a*1.7)*6,im=A['duckb'+(s8>>2)%4];if(im){csPx(x,px-4,py+6,im.width+6,1,'#93b4d2');csGente(x,im,px+8,py+8,Math.cos(a)>0)}});
+  LP=[[226,340],[287,340]];csCordao(x,210,171,302,171,9,t,bulbos)}
+ else{(C.chao||[]).forEach(function(q){csPx(x,q[0],q[1],2,1,q[2])});if(C.estado==='festa'&&!FXCALMO&&I&&I.ok){var sw=[0,1,2,1,0,-1,-2,-1][s8%8];csPx(x,251,93,11,11,'#0e0e0e');for(i=0;i<11;i++){var de=Math.round(sw*i/10),a0=Math.max(0,-de),a1=Math.max(0,de);x.drawImage(I,251+a0,93+i,11-a0-a1,1,251+a0+de,93+i,11-a0-a1,1)}}
+  LP=[[182,234],[331,234],[154,376],[359,376]]}
+ if(J&&J.ok){if(ped)O.push([246,function(){x.drawImage(J,200,150,112,110,200,150,112,110)}]);else[300,326,352,378].forEach(function(b){O.push([b,function(){x.drawImage(J,150,b-9,212,19,150,b-9,212,19)}])})}
+ O.sort(function(a,b){return a[0]-b[0]});O.forEach(function(o){o[1]()});
+ /* luz da hora: entardecer no lago; no casamento, dia claro ou noite de luzes */
+ if(ped||C.noite){var g=L.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';
+  if(ped)for(i=0;i<vh;i++){var f=Math.max(0,Math.min(1,(i+cy-60)/340));g.fillStyle='rgb('+Math.round(255-f*49)+','+Math.round(214-f*56)+','+Math.round(176+f*22)+')';g.fillRect(0,i,vw,1)}else{g.fillStyle='#6d78b4';g.fillRect(0,0,vw,vh)}
+  g.setTransform(1,0,0,1,-cx,-cy);g.globalCompositeOperation='lighter';LP.forEach(function(q){var l=csLuz(108,'#ffca78');g.drawImage(l,q[0]-54,q[1]-40)});g.drawImage(csLuz(150,ped?'#8a5a3c':'#d8a868'),256-75,(ped?214:240)-75);if(!ped)[[207,176],[291,176],[257,140]].forEach(function(q){g.drawImage(csLuz(40,'#ffca78'),q[0]-20,q[1]-20)});
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='multiply';x.drawImage(L,0,0);x.globalCompositeOperation='source-over';x.setTransform(1,0,0,1,-cx,-cy);
+  LP.forEach(function(q){csPx(x,q[0]-1,q[1]-4,3,4,'#fff6b0')})}
+ if(!ped&&C.noite){csCordao(x,154,368,182,226,10,t,bulbos);csCordao(x,331,226,359,368,10,t,bulbos)}
+ bulbos.forEach(function(q){csPx(x,q[0]-1,q[1],3,2,q[2]?'#f9c719':'#fff6b0');csPx(x,q[0],q[1],1,1,'#ffffff')});
+ if((ped||C.noite)&&!FXCALMO)for(i=0;i<16;i++){var a=t*.35+i*2.4,vx=70+(i*83)%372+Math.sin(a)*14,vy=(ped?300:210)+(i*47)%150+Math.cos(a*1.3)*8;if(Math.sin(t*1.8+i*1.9)>-.1){csPx(x,vx,vy,1,1,'#ffffff');csPx(x,vx-1,vy,1,1,'#f9c719');csPx(x,vx+1,vy,1,1,'#f9c719')}}
+ /* pétalas de cerejeira ao vento, corações e o que a vila joga */
+ csTempo(C,'ven',.22,function(){csSolta(C,{t:'p',x:cx-6+Math.random()*vw,y:cy-3,vx:9+Math.random()*9,vy:15+Math.random()*10,g:0,a:vh/14,c:['#ffd9e4','#f7a8c8','#ffffff'][Math.random()*3|0]})});
+ if(C.estado==='festa')csTempo(C,'cor',.28,function(){csSolta(C,{t:'c',x:256+(Math.random()-.5)*34,y:(ped?224:254)-22,vx:(Math.random()-.5)*8,vy:-10-Math.random()*8,a:2.4,z:1})});
+ C.p=C.p.filter(function(p){p.a-=dt;p.vy+=(p.g||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.a<=0)return false;var X=Math.round(p.x),Y=Math.round(p.y);if(p.t==='c'){var c=FXP.rampa.amor[p.z>1?2:1];csPx(x,X-1,Y,1,1,c);csPx(x,X+1,Y,1,1,c);csPx(x,X-1,Y+1,3,1,c);csPx(x,X,Y+2,1,1,c);if(p.z>1){csPx(x,X-2,Y,1,2,c);csPx(x,X+2,Y,1,2,c);csPx(x,X,Y+1,1,1,c)}}else csPx(x,X,Y,Math.floor(p.a*8)%4<2?2:1,1,p.c);return true});
+ B.forEach(function(b){if(b[0]==='grande'){var d=T-b[3],z=d<.13?1:2;csCoracao(x,b[1],b[2]-(z>1&&Math.floor(d*2)%2?1:0),z)}else if(b[0]==='anel'){var im=xa('i_alianca'),d=T-b[3];if(im){[-9,9].forEach(function(q){x.drawImage(im,b[1]+q-8,Math.round(b[2]-Math.min(4,d*20)),16,16)});for(var i=0;i<6;i++){var a=i/6*6.28+Math.floor(t*8)*.2,R=20;csPx(x,b[1]+Math.cos(a)*R,b[2]+5+Math.sin(a)*R*.6,1,1,i%2?'#ffffff':'#f9c719')}}}else csBalao(x,b[0],b[1],b[2],b[3],T)});
+ x.setTransform(1,0,0,1,0,0);var X=cv.getContext('2d');X.imageSmoothingEnabled=false;X.drawImage(F,0,0,vw*k,vh*k);
+ /* nomes embaixo dos pés, um para cada lado, sem se encostar; nome comprido no celular vai em duas linhas */
+ var nm=C.el.querySelector('.fz-cenan');if(C.nomes){nm.classList.add('on');var sp=nm.querySelectorAll('span');C.quais.forEach(function(q,i){var p=C.pos[i],e=sp[q],X=(p.x-cx+(i?-7:7))*k/dpr,W=e.offsetWidth,l=Math.round(i?X:X-W),m=Math.max(lado?212:6,Math.min(r.width-W-6,l));if(m!==l)C.nlin=1;e.style.top=Math.round((p.y+3-cy)*k/dpr+(i&&C.nlin?e.offsetHeight+3:0))+'px';e.style.left=m+'px';e.style.right='auto'})}}
+
+/* ---------- ligação com o pedido, a resposta e a aba Coração ---------- */
+var CSQ='';
+cenaJuntos=function(com,tipo,op){op=op||{};var cas=tipo==='casamento',own=csDono(),av=csAv(),quem=op.quem||(CSQ===com+tipo?'ele':'eu');CSQ='';
+ if(cas&&!CSR[av.cs]){csEscolhe('Com que roupa você quer casar?',function(){cenaJuntos(com,tipo,{quem:quem,rever:op.rever})},'Ver depois');return}
+ if(!op.rever&&!cas&&av.cq!==quem){av.cq=quem;csSalva()}
+ cenaDe(com,function(ele){csCena({cs:cas?'casamento':'pedido',quem:op.rever&&!cas?av.cq||'eu':quem,eu:{u:(AUTH&&AUTH.u)||'Você',av:av,skin:own.skin||''},ele:ele,
+  txt:cas?'Você e <b>'+esc(com)+'</b> se casaram!<small>'+(op.rever?'A vila inteira lembra desse dia.':'A vila toda veio ver. A aliança já aparece no perfil dos dois.')+'</small>':'Você e <b>'+esc(com)+'</b> estão namorando!<small>'+(op.rever?'Foi aqui que tudo começou.':'Isso aparece no perfil dos dois.')+'</small>'})})};
+/* quem aceita o casamento escolhe a roupa antes; quem pede escolhe ao pedir */
+var _rrCs=relResponde;relResponde=function(de,tipo,sim){if(!sim||(tipo!=='namoro'&&tipo!=='casamento'))return _rrCs(de,tipo,sim);var vai=function(){CSQ=de+tipo;_rrCs(de,tipo,sim)};if(tipo==='casamento')csEscolhe('Com que roupa você quer casar?',vai,'Responder depois');else vai()};
+var _rpCs=relPedir;relPedir=function(u,tipo){if(tipo!=='casamento')return _rpCs(u,tipo);csEscolhe('Com que roupa você quer casar?',function(){_rpCs(u,tipo)})};
+var _rhCs=relHtml;relHtml=function(){var h=_rhCs.apply(this,arguments),r=REL.rel;if(!r||!relOnline())return h;var cas=r.estado==='casado',a=csAv();
+ return h.replace('<div class="fz-relb">',function(m){return m+(cas?'<button class="fz-btn" data-r="cs_cas">Rever o casamento</button>':'')+'<button class="fz-btn ghost" data-r="cs_ped">Rever o pedido</button>'+(cas||CSR[a.cs]?'<button class="fz-btn ghost" data-r="cs_roupa">Roupa do casamento: '+(CSR[a.cs]?CSR[a.cs].n:'escolher')+'</button>':'')})};
+var _raCs=relAcao;relAcao=function(d){var r=REL.rel;if(!/^cs_/.test(d.r||''))return _raCs.apply(this,arguments);if(!r)return;if(d.r==='cs_roupa'){csEscolhe('Roupa do casamento',function(){if(panel==='perfil')renderPanel()});return}
+ closePanel();cenaJuntos(r.com,d.r==='cs_cas'?'casamento':'namoro',{rever:1,quem:'eu'})};
+TUTS.coracao.p.splice(2,0,['','A cerimônia','Cada um escolhe vestido ou terno. A vila inteira assiste no jardim da capela, e dá para rever quando quiser no Perfil, aba Coração.']);
+NOVS.unshift(['coracao','x_i_alianca','Namoro e casamento de cara nova','O pedido de namoro agora é num lago ao entardecer, só os dois. No casamento, a vila toda assiste no jardim da capela e cada um escolhe vestido ou terno.','Perfil → Coração']);NOVV='2026-12-22j';
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */

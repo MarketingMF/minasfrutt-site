@@ -1252,3 +1252,11 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-nvt .fz-lta{display:none}#fzRoot .fz-nvt .fz-ltw{justify-content:center}
 @media (max-height:500px){#fzRoot .fz-nvr .fz-card{max-width:560px;padding-top:6px;padding-bottom:6px;position:relative}#fzRoot .fz-nvr h2{font-size:24px;line-height:26px;margin:2px 0}#fzRoot .fz-nvb{position:absolute;left:28px;top:28px}#fzRoot .fz-nvr .fz-p,#fzRoot .fz-nvr .fz-small{margin:2px 0}#fzRoot .fz-nvr .fz-nvf{margin:2px 0}#fzRoot .fz-nvbt{flex-direction:row;margin-top:4px}#fzRoot .fz-nvbt .fz-btn{flex:1}}
 #fzRoot #fzPanel .fz-nvp~.fz-btn{padding-left:2px!important;padding-right:2px!important}
+/* pedido de namoro e casamento */
+#fzRoot .fz-cs.baixo .fz-cenab{top:auto;bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+#fzRoot .fz-cs .fz-cenan span{transform:none;white-space:nowrap}
+#fzRoot .fz-csp .fz-ajpl img{width:56px;height:56px;image-rendering:pixelated}
+#fzRoot .fz-cs.lado .fz-cenab{left:calc(8px + env(safe-area-inset-left,0px));right:auto;top:14px;width:190px;max-width:190px;margin:0}
+#fzRoot .fz-cs.lado .fz-cenab p{font-size:16px}#fzRoot .fz-cs.lado .fz-cenabt .fz-btn{font-size:16px;min-width:0}
+@media(max-height:460px){#fzRoot .fz-ajpc.fz-csp,#fzRoot .fz-csp .fz-ajpc{max-width:560px!important;max-height:94%!important}#fzRoot .fz-csp .fz-ajpl{grid-template-columns:1fr 1fr}#fzRoot .fz-csp .fz-ajpl button:nth-child(3){grid-column:1/3;justify-content:center}}
+#fzRoot .fz-cs .fz-cenab b{overflow-wrap:anywhere}
