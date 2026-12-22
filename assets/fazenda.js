@@ -8843,6 +8843,82 @@ var _rlAgc=renderCidLoja;renderCidLoja=function(){var r=_rlAgc.apply(this,argume
 NOVS.unshift(['agc1','',"Caixa d'água na fazenda",'Ela enche com a chuva e leva a água por canos até os aspersores. São 3 níveis, da madeira ao metal, e você escolhe o lugar perto da horta. A chuva direta agora enche só 20% do tanque dos aspersores.',"Toque num aspersor e veja Caixa d'água"]);NOVV='2026-12-22agc';
 /* ficha no Guia do que fazer */
 if(typeof guiaMais==='function')guiaMais({id:'agc1',cap:'faz',ic:18,n:"Usar a caixa d'água",r:'A chuva abastece os aspersores',p:["A <b>caixa d'água</b> enche com a chuva, conforme os milímetros, e leva a água por canos até os aspersores. Se ela secar, encha os aspersores à mão, de graça.",'São 3 níveis, da madeira ao metal, e você escolhe o lugar perto da horta.'],lv:6,ir:["Ver a caixa d'água",function(){openPanel('agc')}],fez:function(){return!!S.agc}});
+/* ================= CIDADE EM FESTA: a vila se enfeita em cada uma das festas de FES, com a mesma arte da fazenda =================
+   Tudo sai da lista FES: peça da festa no meio do largo, enfeites (lado) nas portas e nos cantos, laços nos postes com as cores (cor).
+   FCE guarda só o que é próprio de uma festa: c = cantos [[desenho, dx, dy, virado]...], p = enfeites de porta, x = peças a mais [desenho, x, y, virado].
+   Só desenho e o cartão da festa: não cria campo no save. Festa nova em FES já aparece aqui sem mexer neste bloco. */
+var FCM=[376,342];
+/* cantos livres [x, y do chão]. O segundo é a peça grande repetida, na rua da estação */
+var FCC=[[1040,236],[422,540],[726,232],[1122,640],[584,546],[150,242],[62,650],[438,150]];
+/* portas [x, y do chão]: comércio, casas antigas e casas do bairro novo */
+var FCP=[[118,175],[308,176],[520,175],[652,176],[71,320],[200,320],[663,320],[72,496],[120,496],[200,496],[295,512],[457,527],[622,512],[718,496],[834,164],[978,168],[1101,174],[1265,164],[834,308],[978,312],[1101,319],[1244,306],[834,520],[977,516],[1098,517],[1244,527]];
+var FCE={
+ natal:{c:[[['ci148',0,0],['ci144',-16,6],['ci146',15,7]],[['x_fe_treno',0,0],['x_fe_saco',-34,3]],[['ci148',0,0],['ci145',14,6]],[['ci148',-14,0],['ci175',12,4],['ci144',24,8]],[['ci148',0,0],['ci146',-15,6],['ci145',16,6]],[['ci148',0,0],['ci144',14,6]],[['ci148',0,0],['x_fe_saco',18,4]],[['ci148',0,0],['ci145',-14,8]]],
+  p:['ci175','ci144','ci175','ci145','ci175','ci146'],g:1,x:[['x_fe_natal',250,526]]},
+ junina:{c:[[['hay1',-14,2],['x_b_tenda2',14,0]],0,[['hay1',-8,0],['hay1',4,8],['sc0',20,2]],[['x_b_tenda',-10,0],['hay1',28,6]],[['dc102',-10,0],['hay1',20,4]]],p:['hay1','fl_y'],b:[[880,392],[1040,392],[1200,392]]},
+ carnaval:{c:[[['dz_10',0,0]],0,[['dz_11',-8,0],['dz_12',6,4]],[['dc103',-8,0],['dz_11',20,4]]],p:['dz_11','dz_12']},
+ pascoa:{c:[[['rab0',-10,2],['flower1',10,4]],0,[['flower3',-10,4],['rab0',8,2,1]],[['x_fe_pascoa',0,0]]],p:['flower1','flower3']},
+ bruxas:{c:[[['sc2',-10,0],['mush_r',8,4]],0,[['x_fe_bruxas',0,0],['mush_g',-24,4]],[['sc2',12,0],['lamp3',-10,2]]],p:['lamp3','mush_r']},
+ criancas:{c:[[['dz_10',0,0]],0,[['dz_12',-6,0],['dz_11',8,4]],[['dc102',-6,0],['dz_12',22,4]]],p:['dz_12','dz_11']},
+ anonovo:{p:['fl_w','dz_12']},pais:{p:['dc118','fl_b']},corpus:{p:['fl_w','fl_y']},trabalho:{p:['hay1','fl_y']},folclore:{p:['mush_r','fern']},indigenas:{p:['fern','bushT']},consciencia:{p:['fl_y','fl_or']},republica:{p:['fl_y','fl_w']},colheita:{p:['hay1','fl_y']},reis:{p:['ci144','ci146','ci145']}};
+/* planta em cima de rua ou praça só em vaso: no largo o vaso é o grande da praça, nas portas e na plataforma é o pequeno */
+var FCPL=/^(flower|fl_|rose|fern|bush|mush|bluefl|stump|tallgrass)/;
+function fcVaso(k,i){return FCPL.test(k)?i%2?'dc22':'dc11':k}
+function fcIm(k,t){if(k.slice(0,4)==='vaso')return vcant([2,0,0,'v'+k.charAt(4)],0);if(k==='lamp3'&&cidEscuro()>.2&&A.lamp3_on)return A.lamp3_on;return aget(k)||decoSprite({k:k},t,false)}
+/* canto sem lista própria: metade dos enfeites da festa em cada um, e a peça grande no segundo */
+function fcCanto(f,i){var e=FCE[f.k],c=e&&e.c&&e.c[i%e.c.length];if(i===1&&!(e&&e.c&&e.c[1]))return f.chao?[]:[['x_fe_'+f.k,0,0]];if(!c)c=e&&e.c&&e.c[0];if(c)return c;
+ var L=f.lado.filter(function(l){return i%4===3||(i%2?l[1]>0:l[1]<0)});return L.map(function(l){return[l[0],l[1]+(i%4===3?0:l[1]<0?34:-34),l[2]-26,l[3]]})}
+/* tudo o que a festa põe na vila: {k desenho, x, y, v virado, b bloqueia} */
+function fcLista(f){var e=FCE[f.k]||{},L=[];function poe(k,x,y,v,b){if(fcIm(k,0))L.push({k:k,x:x,y:y,v:v,b:b})}
+ var vs={};f.lado.forEach(function(l,i){if(FCPL.test(l[0])){var d=l[1]<0?-1:1;if(!vs[d]&&!f.chao){vs[d]=1;poe('vaso'+(i%4),FCM[0]+d*52,FCM[1]+20,0,1)}return}var im=fcIm(l[0],0);poe(l[0],FCM[0]+l[1],FCM[1]+l[2]*.7|0,l[3],im&&im.width>24)});
+ FCC.forEach(function(c,i){fcCanto(f,i).forEach(function(q){poe(i===6?fcVaso(q[0],i):q[0],c[0]+q[1],c[1]+q[2],q[3],1)})});
+ var p=e.p||f.lado.map(function(l){return l[0]}).filter(function(k,i,a){var im=fcIm(k,0);return im&&im.width<=18&&im.height<=26&&a.indexOf(k)===i});
+ if(p.length)FCP.forEach(function(q,i){var k=i<7?fcVaso(p[i%p.length],i):p[i%p.length];poe(k,q[0]-14,q[1]+2);poe(k,q[0]+14,q[1]+2,1)});
+ (e.x||[]).forEach(function(q){poe(q[0],q[1],q[2],q[3],1)});return L}
+var FCL={k:'',L:[]};
+function fcAgora(){var p=typeof fesAgora==='function'&&fesAgora();if(!p||!FESPRONTO)return null;var k=p.f.k+(PRACAIMG.naturalWidth?1:0);if(FCL.k!==k)FCL={k:k,L:fcLista(p.f)};return p.f}
+/* bloqueios e luzes: entram com a festa e saem com ela */
+function fcSincro(f){if(!XS||!XS.npc)return;var id=f?FCL.k:'';if((XS._fc||'')===id)return;XS._fc=id;(XS._fcb||[]).forEach(function(k){delete XB[k]});XS._fcb=[];var L=CID.luzes||(CID.luzes=[]);for(var i=L.length-1;i>=0;i--)if(L[i]._fc)L.splice(i,1);if(!f)return;
+ function bl(x,y,w){for(var i=Math.floor((x-w/2)/TS);i<=Math.floor((x+w/2-1)/TS);i++){var k=i+','+Math.floor((y-2)/TS);if(!XB[k]){XB[k]=1;XS._fcb.push(k)}}}
+ function lz(x,y,r){var q=[x,y,r];q._fc=q._ft=1;L.push(q)}
+ if(!f.chao)bl(FCM[0],FCM[1],f.k==='natal'?42:34);lz(FCM[0],FCM[1]-22,f.luz?50:44);
+ FCL.L.forEach(function(o){if(o.b&&!/^dz_1[0-2]$/.test(o.k)){/* balão não segura ninguém */var im=fcIm(o.k,0);bl(o.x,o.y,Math.max(8,im.width-8))}if(/^(ci148|x_fe_natal|lamp3|x_fe_junina|x_fe_bruxas)$/.test(o.k))lz(o.x,o.y-(o.k==='ci148'?22:12),o.k==='lamp3'?20:32)});
+ if(f.k==='natal')FCP.forEach(function(q){lz(q[0],q[1]-14,19)});
+ var px=Math.floor(F.x/TS),py=Math.floor((F.y-4)/TS);if(XB[px+','+py]&&!USO){var n=nearFree(px,py+1);if(n){F.x=n[0]*TS+8;F.y=n[1]*TS+12;F.q=[];F.t=null}}
+ XS.npc.forEach(function(n){if(!n.dentro&&XB[Math.floor(n.x/TS)+','+Math.floor((n.y-4)/TS)]){var p=cidPonto(n,n.alvo);n.x=n.tx=p[0]*TS+8;n.y=n.ty=p[1]*TS+12;n.path=[]}})}
+/* laço de fita nos postes */
+function fcLaco(x,y,c){fxPx('#2e1a10',x-5,y-1,11,5);fxPx('#2e1a10',x-3,y+4,7,3);fxPx(c,x-4,y,3,3);fxPx(c,x+2,y,3,3);fxPx(c,x-2,y+4,2,2);fxPx(c,x+1,y+4,2,2);fxPx(c,x-1,y+1,3,2);fxPx('#ffffff',x-4,y,1,1);fxPx('#ffffff',x+2,y,1,1)}
+/* guirlanda das portas, com laço */
+var FCGU=null;function fcGuirl(x,y){if(!FCGU)FCGU=mk(11,12,function(c){['...ooooo...','..oGgGgGo..','.oGgrGgGgo.','oGgooooogGo','oggo...oGro','oGgo...oggo','orGo...oGgo','oGgoo.oogGo','.oGRRoRRgo.','..oRRRRRo..','...RoRoR...','...R...R...'].forEach(function(l,j){for(var i=0;i<11;i++){var k={o:'#12301f',G:'#2f7a3a',g:'#5cb04a',r:'#f0645a',R:'#c8323c'}[l[i]];if(k)rc(c,i,j,1,1,k)}})});X.drawImage(FCGU,x-5,y-5)}
+/* luzinhas da árvore, com a mesma troca de cor da fazenda */
+function fcLuzinhas(L,x0,y0,t){var q=FXCALMO?0:Math.floor(t/500),no=cidEscuro()>.2;L.forEach(function(l,j){var on=(j+q)%3!==0,c=['#f5cf3a','#f0645a','#bfe6ff','#b8e86c'][l[2]],x=x0+l[0],y=y0+l[1];if(on){fxPx(c,x,y,2,2);fxPx('#ffffff',x,y,1,1);if(no){fxPx(c,x-1,y,1,1);fxPx(c,x+2,y+1,1,1)}}else fxPx('#1d4734',x,y,2,2)})}
+var _cdFc=cidDraw;cidDraw=function(objs,t,at){_cdFc.apply(this,arguments);if(MOR||!S||VISIT)return;var f=fcAgora();fcSincro(f);if(!f)return;
+ var X0=cam.x,Y0=cam.y,X1=X0+VW/cam.z,Y1=Y0+VH/cam.z,ps=performance.now(),mx=FCM[0],my=FCM[1];
+ function ve(x,y,r){return x>X0-r&&x<X1+r&&y>Y0-8&&y<Y1+r+30}
+ function som(im,x,y){fxPx('rgba(6,42,52,.22)',Math.round(x-im.width*.42),y-2,Math.round(im.width*.84),3)}
+ FCL.L.forEach(function(o){if(!ve(o.x,o.y,50))return;var im=fcIm(o.k,t);if(im)objs.push({b:o.y,f:function(){som(im,o.x,o.y);at(im,o.x,o.y,o.v)}})});
+ if((FCE[f.k]||{}).g)FCP.forEach(function(q){if(ve(q[0],q[1],20))objs.push({b:q[1]+1,f:function(){fcGuirl(q[0],q[1]-24)}})});
+ CID.postes.forEach(function(p,i){var x=p[0]*TS+8,y=p[1]*TS+15;if(ve(x,y,30))objs.push({b:y+1,f:function(){fcLaco(x,y-20,f.cor[i%f.cor.length])}})});
+ ((FCE[f.k]||{}).b||[]).forEach(function(q){if(ve(q[0],q[1],80))objs.push({b:q[1]-9,f:function(){X.drawImage(fesBand(),q[0]-76,q[1]-52)}})});
+ if(ve(mx,my,90)){
+  if(f.k==='natal'){var ar=xa('fe_arvore');objs.push({b:my,f:function(){som(ar,mx,my);at(ar,mx,my);fcLuzinhas(FESLZ,mx,my-ar.height,ps)}});
+   [[-24,6,0],[-11,11,1],[4,8,2],[18,12,3],[29,5,0]].forEach(function(c){objs.push({b:my+c[1],f:function(){var im=xa('fe_cx'+c[2]);som(im,mx+c[0],my+c[1]);at(im,mx+c[0],my+c[1])}})})}
+  else{var im=xa('fe_'+f.k);if(im){if(f.chao)objs.push({b:-8e4,f:function(){[-48,0,48].forEach(function(d){at(im,mx+d,my+18)})}});else objs.push({b:my,f:function(){som(im,mx,my);at(im,mx,my);if(f.fogo)fesFogo(f,mx,my,ps)}})}}
+  if(S.festaP!==today()&&(S.tut||0)>=6)objs.push({b:9e5,f:function(){var im=xa(f.k==='natal'?'fe_arvore':'fe_'+f.k),y=my-(f.chao?30:im.height)-(f.k==='junina'?32:13)+(FXCALMO?0:Math.round(Math.sin(t/200)*1.5));fxPx('#2e1a10',mx-4,y-1,9,11);fxPx('#fff3d6',mx-3,y,7,9);fxPx('#b8401f',mx,y+1,1,5);fxPx('#b8401f',mx,y+7,1,1)}})}
+ if(f.k==='junina')objs.push({b:FCC[1][1]+.5,f:function(){if(ve(FCC[1][0],FCC[1][1],60))fesFogo(f,FCC[1][0],FCC[1][1],ps)}});
+ if(f.k==='natal')FCL.L.forEach(function(o){if(o.k==='ci148'&&ve(o.x,o.y,30))objs.push({b:o.y+.2,f:function(){fcLuzinhas(FCLZ,o.x,o.y-46,ps)}})});
+ if(!FXCALMO&&(f.chuva||f.cora||f.k==='flores')&&ve(mx,my,120)&&Math.random()<.05)fcNoLargo(function(){fesChuva(f.cor,f.cora,1)});
+ objs.push({b:9e6,f:fesQDraw})};
+var FCLZ=[[-1,14,0],[-5,19,1],[4,20,2],[-7,26,3],[1,25,0],[7,28,1],[-8,33,2],[-1,32,3],[6,34,0]];
+/* os efeitos da festa nascem na posição da barraca: aqui eles nascem no largo */
+function fcNoLargo(fn){var x=BARRACA.x,y=BARRACA.y;BARRACA.x=FCM[0];BARRACA.y=FCM[1];try{return fn()}finally{BARRACA.x=x;BARRACA.y=y}}
+function fcCid(){return SCENE==='cidade'&&!MOR&&!VISIT}
+var _faFc=festaAbrir;festaAbrir=function(){var r=_faFc.apply(this,arguments),d=fcCid()&&$('fzFesta')&&$('fzFesta').querySelector('.fz-fesd');if(d)d.innerHTML=d.innerHTML.replace('embaixo da árvore. Toque neles!','embaixo da árvore da sua fazenda.');return r};
+var _fpFc=festaPrenda;festaPrenda=function(){return fcCid()?fcNoLargo(_fpFc):_fpFc.apply(this,arguments)};
+var _fbFc=fesBrinca;fesBrinca=function(){if(!fcCid())return _fbFc.apply(this,arguments);var f=festaHoje();if(!f)return;(FESM[f.k]||FESM.padrao).forEach(function(q,i){if(q)setTimeout(function(){beep(q,.2,'triangle',.05)},i*230)});var n=0;(function w(){if(n++>7||!fcCid())return;fcNoLargo(function(){fesChuva(f.cor,f.cora,9)});if(!F.t&&n%2)F.dir=['down','side','up','side'][(n>>1)%4],F.flip=n%8>4;setTimeout(w,260)})()};
+var _ctFc=cidTap;cidTap=function(w){var f=!MOR&&S&&!VISIT&&fcAgora();if(f){var im=xa(f.k==='natal'?'fe_arvore':'fe_'+f.k),h=f.chao?30:im?im.height:40;if(Math.abs(w.x-FCM[0])<=(f.chao?70:26)&&w.y>=FCM[1]-h&&w.y<=FCM[1]+(f.chao?18:6)&&!XS.npc.some(function(n){return n._r&&!n.dentro&&Math.hypot(w.x-n.x,w.y-(n.y-8))<13})){var s=nearFree(23,22);enqueue(s[0],s[1],festaAbrir,8,8);return true}}return _ctFc.apply(this,arguments)};
+TUTS.festacid={t:'A cidade em festa',ic:'',p:[['🎁','Enfeites em cada data','Nas 21 festas do ano, a vila também se enfeita: o largo, as portas, os postes e os jardins.'],['🔧','Toque na peça da festa','Ela fica no meio do largo, perto do chafariz. Ali também dá para pegar a prenda do dia, uma vez por dia.']]};
+NOVS.unshift(['festacid','x_fe_cx1','A cidade em festa','Agora a vila também se enfeita em cada festa. No Natal tem árvore no largo, presépio na capela, trenó e guirlanda nas portas.','Pegue o ônibus até a vila']);NOVV='2026-12-22cidade';
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
