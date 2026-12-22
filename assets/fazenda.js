@@ -810,7 +810,7 @@ addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;var 
 /* ================= HUD ================= */
 var HUDQ=false;function hud(){if(HUDQ)return;HUDQ=true;requestAnimationFrame(function(){HUDQ=false;try{hudNow()}catch(e){}})}
 function hudNow(){if(MST.inf)S.coins=Math.max(S.coins,999999);var hrs=gHr();if($('fzClock'))$('fzClock').style.transform='rotate('+((hrs-12)/24*360)+'deg)';
- if($('fzSea')){var chuva=S.rain>now(),noite=hrs>=19||hrs<5.5,SN={primavera:'Primavera',verao:'Verão',outono:'Outono'}[ASEA];var seaH_='<img src="'+(chuva?'/assets/img/fz/w_chuva.png':noite?'/assets/img/fz/w_lua.png':{primavera:'/assets/img/fz/s_primavera.png',verao:'/assets/img/fz/s_verao.png',outono:'/assets/img/fz/s_outono.png'}[ASEA])+'" alt="">'+(chuva?(climaHoje()==='tempestade'?'Tempestade':'Chuva'):climaHoje()==='neblina'?'Neblina':noite?'Noite':(festaHoje()?festaHoje().cur:SN));if($('fzSea')._h!==seaH_){$('fzSea').innerHTML=seaH_;$('fzSea')._h=seaH_};$('fzSea').title='Hoje: '+CLN[climaHoje()]+' · '+SN+(festaHoje()?' · '+festaHoje().n:'')}
+ if($('fzSea')){var chuva=S.rain>now(),noite=hrs>=19||hrs<5.5,SN={primavera:'Primavera',verao:'Verão',outono:'Outono'}[ASEA];var seaH_='<img src="'+(chuva?'/assets/img/fz/w_chuva.png':noite?'/assets/img/fz/w_lua.png':{primavera:'/assets/img/fz/s_primavera.png',verao:'/assets/img/fz/s_verao.png',outono:'/assets/img/fz/s_outono.png'}[ASEA])+'" alt="">'+(chuva?(climaHoje()==='tempestade'?'Temporal':'Chuva'):climaHoje()==='neblina'?'Neblina':noite?'Noite':(festaHoje()?festaHoje().cur:SN));if($('fzSea')._h!==seaH_){$('fzSea').innerHTML=seaH_;$('fzSea')._h=seaH_};$('fzSea').title='Hoje: '+CLN[climaHoje()]+' · '+SN+(festaHoje()?' · '+festaHoje().n:'')}
  if($('fzLvBar'))$('fzLvBar').style.width=Math.min(100,S.xp/xpNeed(S.lv)*100)+'%';if($('fzMisN')){var mb=msBadge();$('fzMisN').textContent=mb;$('fzMisN').style.display=mb?'':'none'}$('fzLv').textContent=S.lv;enHud();adHud();$('fzXp').style.height=Math.min(96,S.xp/xpNeed(S.lv)*96)+'px';$('fzXpT').textContent=S.xp+'/'+xpNeed(S.lv);$('fzCoins').textContent=MST.inf?'∞':fmtMoeda(S.coins);fzCabeTudo();acctUI();tipCheck();
  var n=Object.keys(S.inv).reduce(function(a,k){return a+S.inv[k]},0);$('fzInvN').textContent=n;$('fzInvN').style.display=n?'':'none';$('fzSnd').setAttribute('aria-pressed',S.sound);
  var ready=S.orders.filter(function(o){return canFill(o)}).length;$('fzOrdN').textContent=ready;$('fzOrdN').style.display=ready?'':'none';
@@ -3938,7 +3938,7 @@ var NOVS=[['telescopio','x_telescopio','Telescópio novo','Explore o céu com zo
  ['clima','','Clima com desafios','Geada, calor e ventania com aviso na véspera. Proteja a horta e ganhe moedas.','Selo de alerta no canto da tela'],
  ['perfil','x_ib_monarch','Conquistas e títulos','Medalhas de bronze, prata e ouro e um título para mostrar aos vizinhos.','Menu → Perfil'],
  ['visual','','Visual novo','Menus de madeira, letras em pixel, conversas com retrato, relógio novo e balões de emoção.','Em todo o jogo']];
-function renderNovidades(){$('fzPTitle').textContent='Novidades';var h='<div class="fz-novh"><b>📰 O que tem de novo</b><small>Atualização de '+NOVV.split('-').reverse().join('/')+'</small></div>';
+function renderNovidades(){$('fzPTitle').textContent='Novidades';var h='<div class="fz-novh"><b>📰 O que tem de novo</b><small>Atualização de '+NOVV.slice(0,10).split('-').reverse().join('/')+'</small></div>';
  NOVS.forEach(function(n){var im=n[1]?ic(n[1]):'';h+='<div class="fz-novi">'+(im?'<img src="'+im+'" alt="">':'<i>'+({clima:'⛅',visual:'🪵'}[n[0]]||'✨')+'</i>')+'<div><b>'+n[2]+'</b><p>'+n[3]+'</p><small>📍 '+n[4]+'</small></div><button class="fz-btn sm" data-a="nov_tut" data-k="'+n[0]+'">Como funciona</button></div>'});
  h+='<p class="fz-p small" style="text-align:center">Você pode rever esta lista em Perfil → Novidades.</p>';pnBind(h)}
 var _rpNov=renderPanel;renderPanel=function(){if(panel==='novidades'){renderNovidades();return}return _rpNov.apply(this,arguments)};
@@ -5638,6 +5638,69 @@ var _xdAz=xDraw;xDraw=function(){var s=SCENE,k=azK(),c=k&&azImg(k,'chao'),o,r;if
 var _pdAz=ponteDraw;ponteDraw=function(){var k=azK();if(SCENE==='fora'&&k&&azImg(k,'chao')){AZFEZ=true;azBaixo(k,performance.now())}return _pdAz.apply(this,arguments)};
 var _voAz=vidaObjs;vidaObjs=function(objs){var r=_voAz.apply(this,arguments),k=azK();if(SCENE==='fora'&&k&&azImg(k,'chao'))azCopas(objs,k,performance.now(),'vida');return r};
 var _drAz=draw;draw=function(){AZFEZ=false;var r=_drAz.apply(this,arguments);if(AZFEZ&&SCENE==='fora'&&isNight()){var k=azK();if(k)azNoite(k,performance.now())}return r};
+/* ================= CÉU DA CIDADE: o jogador escolhe no Perfil onde mora e o céu da fazenda fica igual ao de lá.
+   Só visual: rega, peixes, moradores e proteção da horta continuam com climaHoje() e S.rain.
+   Previsão: MET Norway (api.met.no, CC BY 4.0), pedida direto pelo aparelho e guardada até a hora que o serviço manda (Expires).
+   S.cid = {usuario: cidade}: na fazenda do casal cada um tem a sua. Não entra em PUBK: visitante não vê. ================= */
+var CEUC={bh:{n:'Belo Horizonte',la:-19.92,lo:-43.94},contagem:{n:'Contagem',la:-19.93,lo:-44.05},formiga:{n:'Formiga',la:-20.46,lo:-45.43},arcos:{n:'Arcos',la:-20.29,lo:-45.54},neves:{n:'Ribeirão das Neves',la:-19.77,lo:-44.09}};
+var CIDV='',CIDAB=false,CEUG=null,CEUB=0,CEUP=0,CEUE=0;
+var CEUN={sol:'Sol',nublado:'Nublado',chuva:'Chuva',tempestade:'Tempestade',neblina:'Neblina',vento:'Ventania',calor:'Calor forte'},CEUI={sol:'☀️',nublado:'☁️',chuva:'🌧️',tempestade:'⛈️',neblina:'🌫️',vento:'🌬️',calor:'🔥'};
+function cidMinha(){if(!VISIT&&S){var v=AUTH&&S.cid&&S.cid[AUTH.u];CIDV=v&&CEUC[v]?v:''}return CIDV}
+function ceuGuarda(){if(!CEUG){try{CEUG=JSON.parse(localStorage.getItem('fz-ceu')||'{}')||{}}catch(e){CEUG={}}}return CEUG}
+/* um horário da previsão vira [início, fim, clima, força, graus] */
+function ceuLe(p){var d=p&&p.data;if(!d)return null;var i=d.instant&&d.instant.details||{},n=d.next_1_hours||d.next_6_hours;if(!n||!n.summary)return null;
+ var a=Date.parse(p.time),h=d.next_1_hours?1:6,c=String(n.summary.symbol_code||'').replace(/_(day|night|polartwilight)$/,''),v=+i.wind_speed||0,g=+i.air_temperature,k='sol',f=1;if(!(a>0))return null;
+ if(/thunder/.test(c)){k='tempestade';f=/light/.test(c)?.6:1}else if(/rain|sleet|snow/.test(c)){k='chuva';f=/light/.test(c)?.4:/heavy/.test(c)?1:.7}
+ else if(c==='fog'){k='neblina'}else if(v>=8){k='vento';f=Math.min(1,v/12)}else if(c==='cloudy'){k='nublado'}else if(g>=33){k='calor'}
+ return[a,a+h*36e5,k,f,isFinite(g)?Math.round(g):null]}
+function ceuBusca(){var c=cidMinha(),t=Date.now();if(!c||CEUP||document.hidden||t<CEUB)return;var G=ceuGuarda()[c];if(G&&t<G.exp)return;
+ CEUP=1;var ab=window.AbortController?new AbortController():null,tm_=setTimeout(function(){if(ab)ab.abort()},12000);
+ fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+CEUC[c].la+'&lon='+CEUC[c].lo,{credentials:'omit',signal:ab?ab.signal:undefined}).then(function(r){if(!r.ok){var e=new Error('ceu');e.st=r.status;throw e}
+  return r.json().then(function(j){var L=[],n=Date.now(),ts=j.properties.timeseries;for(var i=0;i<ts.length;i++){var x=ceuLe(ts[i]);if(x&&x[1]>n&&x[0]<n+30*36e5)L.push(x)}if(!L.length)throw new Error('vazio');
+   var ex=Date.parse(r.headers.get('Expires')||'')||0;ceuGuarda()[c]={exp:Math.max(ex,n+18e5)+Math.floor(Math.random()*3e5),l:L};try{localStorage.setItem('fz-ceu',JSON.stringify(CEUG))}catch(e){}CEUE=0})})
+ .catch(function(e){CEUE++;CEUB=Date.now()+(e&&(e.st===403||e.st===429)?6*36e5:Math.min(4*36e5,9e5*Math.pow(2,CEUE-1)))})
+ .then(function(){clearTimeout(tm_);CEUP=0;CEUM.t=0;ceuTela()})}
+/* o céu de agora na cidade; null = sem cidade, sem internet ou previsão velha: vale o clima do jogo */
+var CEUM={t:0,v:null,c:''};
+function ceuAgora(t){var c=cidMinha();if(!c)return null;if(t)return ceuAcha(c,t);var n=Date.now();if(n-CEUM.t>1000||n<CEUM.t||CEUM.c!==c){CEUM.v=ceuAcha(c,n);CEUM.t=n;CEUM.c=c}return CEUM.v}
+function ceuAcha(c,t){var G=ceuGuarda()[c];if(!G||!G.l)return null;for(var i=G.l.length-1;i>=0;i--){var x=G.l[i];if(t>=x[0]&&t<x[1])return{k:x[2],f:x[3],g:x[4],c:c}}return null}
+function ceuTela(){if(panel==='perfil'||panel==='clima')renderPanel();if(S)hud()}
+function ceuFrase(){var n=ceuAgora();return n?CEUI[n.k]+' '+CEUN[n.k]+(n.g!=null?', '+n.g+'\u00a0graus':''):''}
+function cidEscolhe(k){if(VISIT||!AUTH)return;S.cid=S.cid||{};if(k&&CEUC[k])S.cid[AUTH.u]=k;else delete S.cid[AUTH.u];CIDAB=false;CEUB=0;CEUE=0;CEUM.t=0;cidMinha();save();SFX.coin();toast(k?'Você mora em '+CEUC[k].n+'. O céu da fazenda vai ficar igual ao de lá.':'O céu voltou a ser o do jogo.',3500);ceuBusca();ceuTela()}
+function cidHtml(){var c=cidMinha(),fr=ceuFrase(),h='<div class="fz-cid"><div class="fz-cidt"><div><b>Onde você mora</b><small>'+(c?CEUC[c].n+(fr?' · '+fr:CEUP?' · vendo o céu...':' · sem previsão agora, vale o céu do jogo'):'Escolha sua cidade para ver o céu dela na fazenda.')+'</small></div><button class="fz-btn sm" data-cid="abre">'+(CIDAB?'Fechar':c?'Trocar':'Escolher')+'</button></div>';
+ if(CIDAB){h+='<div class="fz-cidg">';for(var k in CEUC)h+='<button data-cid="'+k+'" class="'+(k===c?'on':'')+'">'+CEUC[k].n+'</button>';if(c)h+='<button data-cid="nada">Usar o céu do jogo</button>';
+  h+='</div><small>Muda só o céu. A horta segue o clima do jogo. Quem visita você não vê sua cidade.</small><small>Previsão: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, resumida pelo jogo.</small>'}
+ return h+'</div>'}
+var _rpfCid=renderPerfil;renderPerfil=function(){_rpfCid.apply(this,arguments);var B=$('fzBody'),p=B&&B.querySelector('.fz-pfh');if(!p||VISIT||!AUTH||B.querySelector('.fz-cid'))return;p.insertAdjacentHTML('afterend',cidHtml());
+ B.querySelectorAll('[data-cid]').forEach(function(b){b.onclick=function(){var k=b.dataset.cid;if(k==='abre'){CIDAB=!CIDAB;renderPanel()}else cidEscolhe(k==='nada'?'':k)}})};
+/* painel do clima: separa o céu (visual) do que vale para a horta */
+var _rcCid=renderClima;renderClima=function(){_rcCid.apply(this,arguments);var B=$('fzBody'),n=ceuAgora();if(!B||!n||B.querySelector('.fz-cid'))return;
+ B.insertAdjacentHTML('afterbegin','<div class="fz-cid"><div class="fz-cidt"><div><b>Céu de '+CEUC[n.c].n+': '+ceuFrase()+'</b><small>É só o visual. Para a horta vale a previsão abaixo.</small></div></div></div>')};
+/* avisos: a chuva do céu não rega; a chuva do jogo rega mesmo com o céu aberto */
+var CEUMOL={chuva:1,tempestade:1};
+var _toCid=toast;toast=function(t){var a=[].slice.call(arguments),n;if(typeof t==='string'&&/^(Chuva! A horta|Tempestade! Ela rega)/.test(t)&&(n=ceuAgora())&&!CEUMOL[n.k])a[0]='A chuva do jogo está regando a sua horta!';return _toCid.apply(this,a)};
+function ceuAviso(){var n=ceuAgora();if(!n||!CEUMOL[n.k]||VISIT||SCENE!=='fora'||panel||S.rain>now()||coachOn())return;var h=new Date().toDateString();try{if(localStorage.getItem('fz-ceuav')===h)return;localStorage.setItem('fz-ceuav',h)}catch(e){return}
+ toast('Está chovendo em '+CEUC[n.c].n+'! Essa chuva é só no céu: regue a horta.',5000)}
+setInterval(function(){if(S&&AUTH){ceuBusca();ceuAviso()}},20000);setTimeout(function(){if(S&&AUTH)ceuBusca()},3000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&S&&AUTH)ceuBusca()});
+NOVS.unshift(['cidade','','O céu da sua cidade','Diga onde você mora e o céu da fazenda fica igual ao de lá: sol, chuva, neblina e tempestade. A horta continua com o clima do jogo.','Menu → Perfil → Onde você mora']);NOVV='2026-12-22c';
+TUTS.cidade={t:'O céu da sua cidade',ic:'',p:[['🏡','Diga onde você mora','No Perfil, escolha sua cidade. Quem visita sua fazenda não vê essa escolha.'],['🌧️','Mesmo céu, outra horta','Se chover aí, chove no céu da fazenda. Essa chuva não rega: para a horta vale a previsão do painel Clima.']]};
+/* ligação com o desenho. Com o pacote de clima (climaVisual) basta trocar a origem (adiado: funciona em qualquer ordem); sem ele, os desenhos antigos recebem o céu da cidade */
+setTimeout(function(){if(typeof climaVisual==='function'){var CEUV={sol:{},nublado:{nuvem:.6},chuva:{chuva:1,nuvem:.75,vento:.15,molhado:1},tempestade:{chuva:1,nuvem:1,raio:1,vento:.8,molhado:1},neblina:{neblina:1,nuvem:.3},vento:{vento:1,nuvem:.12},calor:{calor:1}};
+ var ceuReal=function(){var n=ceuAgora();if(!n)return null;var v=CEUV[n.k],o={chuva:0,nuvem:0,raio:0,vento:0,calor:0,neblina:0,molhado:0};for(var q in v)o[q]=v[q]*(q==='nuvem'?1:n.f);if(n.k==='calor'&&isNight())o.calor=0;return o};
+ var _cvCid=climaVisual;climaVisual=function(){return ceuReal()||_cvCid.apply(this,arguments)};var _fuCid=fzUmb;fzUmb=function(o){var n=ceuAgora(),r=S.rain;if(!n)return _fuCid(o);S.rain=CEUMOL[n.k]?now()+6e4:0;try{return _fuCid(o)}finally{S.rain=r}}}
+else{
+ /* roda um desenho como se o clima do jogo fosse o do céu e devolve tudo como estava */
+ var ceuCom=function(fn){return function(){var n=ceuAgora();if(!n||!S)return fn.apply(this,arguments);var ch=climaHoje,r=S.rain,v={chuva:'chuva',tempestade:'tempestade',neblina:'neblina',nublado:'chuva'}[n.k]||'sol';climaHoje=function(){return v};S.rain=CEUMOL[n.k]?now()+6e4:0;try{return fn.apply(this,arguments)}finally{climaHoje=ch;S.rain=r}}};
+ var _ciCid=chuvaI;chuvaI=function(){var n=ceuAgora();return n?(CEUMOL[n.k]?n.f:0):_ciCid.apply(this,arguments)};
+ var _cnCid=chuvaNuvem;chuvaNuvem=function(){var n=ceuAgora();return n?(n.k==='nublado'?.8:0):_cnCid.apply(this,arguments)};
+ climaOverlay=ceuCom(climaOverlay);fxNuvens=ceuCom(fxNuvens);musMode=ceuCom(musMode);fzUmb=ceuCom(fzUmb)}},0);
+/* plaquinha do tempo na tela: mostra o mesmo céu que está desenhado */
+var _hnCid=hudNow;hudNow=function(){var r=_hnCid.apply(this,arguments),e=$('fzSea'),n=ceuAgora();if(!e)return r;
+ if(!n){if(e.querySelector('[data-ceu]')){e._h=null;hud()}return r}
+ var no=isNight(),fe=festaHoje(),lim=n.k==='sol'||n.k==='calor'&&no,im=CEUMOL[n.k]?'w_chuva':/nublado|neblina|vento/.test(n.k)?'w_nuvem':no?'w_lua':n.k==='calor'?'w_sol':{primavera:'s_primavera',verao:'s_verao',outono:'s_outono'}[ASEA],
+ h='<img data-ceu="1" src="/assets/img/fz/'+im+'.png" alt="">'+(lim?no?'Noite':fe?fe.cur:{primavera:'Primavera',verao:'Verão',outono:'Outono'}[ASEA]:n.k==='calor'?'Calor':n.k==='tempestade'?'Temporal':CEUN[n.k]);
+ if(e._m!==h||!e.querySelector('[data-ceu]')){e.innerHTML=h;e._m=h}e.title='Céu de '+CEUC[n.c].n+': '+CEUN[n.k]+' · Horta: '+CLN[climaHoje()];return r};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */

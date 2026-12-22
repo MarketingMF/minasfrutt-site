@@ -1207,3 +1207,11 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 @media(max-width:700px){#fzRoot .fz-pxr{padding:4px}#fzRoot .fz-pxr>.fz-card{padding:4px 0!important}}
 @media(max-width:373px){#fzRoot .fz-pxr>.fz-card{border-width:8px!important;border-image-width:8px!important}}
 @media(max-width:356px){#fzRoot .fz-pxr>.fz-card{--z:1.5}}
+/* onde você mora (Perfil) e céu da cidade (Clima) */
+#fzRoot .fz-cid{border-style:solid;border-width:8px;border-image:var(--ui-bar) 4 fill/8px round;image-rendering:pixelated;margin:0 0 8px;color:#3d1a05;padding:2px 4px}
+#fzRoot .fz-cidt{display:flex;gap:8px;align-items:center;justify-content:space-between}.fz-cidt>div{min-width:0}
+#fzRoot .fz-cid b{display:block;font-weight:400;font-size:16px;line-height:1.2}#fzRoot .fz-cid small{display:block;font-size:12px;line-height:1.35;color:#5a3414;margin-top:3px}
+#fzRoot .fz-cid a{color:#5a3414}#fzRoot .fz-cidt .fz-btn{flex:none}
+#fzRoot .fz-cidg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 4px}
+#fzRoot .fz-cidg button{border:6px solid;border-image:url(/assets/img/fz/ui/fr_btnt.png) 4 fill/6px round;background:none;color:#3d1a05;font:12px FzPixel,monospace;padding:4px 2px;min-height:44px;image-rendering:pixelated;cursor:pointer}
+#fzRoot .fz-cidg button.on{border-image-source:url(/assets/img/fz/ui/fr_btno.png);color:#2e1204}
