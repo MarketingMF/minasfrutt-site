@@ -1215,3 +1215,6 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-cidg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 4px}
 #fzRoot .fz-cidg button{border:6px solid;border-image:url(/assets/img/fz/ui/fr_btnt.png) 4 fill/6px round;background:none;color:#3d1a05;font:12px FzPixel,monospace;padding:4px 2px;min-height:44px;image-rendering:pixelated;cursor:pointer}
 #fzRoot .fz-cidg button.on{border-image-source:url(/assets/img/fz/ui/fr_btno.png);color:#2e1204}
+/* guarda-chuva personalizado */
+#fzRoot .fz-gcl{font:16px/1.2 FzPixel,monospace;color:#4a2e14;margin:14px 0 8px;text-align:center}
+#fzRoot .fz-gc .fz-sw.pet img{display:block}

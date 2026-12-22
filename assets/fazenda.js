@@ -488,7 +488,7 @@ function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(
    else if(MACH[m.k].r.some(function(r){for(var kk in r.in)if((S.inv[kk]||0)<r.in[kk])return false;return true}))bubble(o.wx,r4.y,'idle');return}
   if(o.pl){var im5=decoSprite(o.pl,t,night_);if(im5){var r5=at(im5,o.wx,o.wy,o.pl.fl);o.pl._r=r5;if(o.pl.t)signText(o.pl.t,o.wx,r5.y-2);if(MODE==='edit'&&SEL===o.pi){X.strokeStyle='#ffd23a';X.lineWidth=1;X.strokeRect(r5.x-.5,r5.y-.5,r5.w+1,r5.h+1)}}return}
   if(o.pet){var r7=petDraw(o.pet,t,at);if(r7)o.pet._r=r7;return}if(o.pest){pestDraw(o.pest,t,at);return}if(o.npc){npcDraw(o.npc,t,at);return}if(o.spr){sprDraw(o.spr,t);return}
-  if(o.owner){var ow=A['vv_fi_s'+(Math.floor(t/250)%4)];if(ow){at(ow,FZ_MAP.home[0]*TS+24,FZ_MAP.home[1]*TS+14);X.font='bold 5px Montserrat,sans-serif';X.textAlign='center';X.fillStyle='rgba(59,36,18,.8)';var on=VISIT.u,ow2=mtw(on)+4;X.fillRect(FZ_MAP.home[0]*TS+24-ow2/2,FZ_MAP.home[1]*TS-16,ow2,7);X.fillStyle='#fff';X.fillText(on,FZ_MAP.home[0]*TS+24,FZ_MAP.home[1]*TS-11)}return}
+  if(o.owner){var ow=gcDono(t)||A['vv_fi_s'+(Math.floor(t/250)%4)],gy=gcDono(t)?10:0;if(ow){at(ow,FZ_MAP.home[0]*TS+24,FZ_MAP.home[1]*TS+14);X.font='bold 5px Montserrat,sans-serif';X.textAlign='center';X.fillStyle='rgba(59,36,18,.8)';var on=VISIT.u,ow2=mtw(on)+4;X.fillRect(FZ_MAP.home[0]*TS+24-ow2/2,FZ_MAP.home[1]*TS-16-gy,ow2,7);X.fillStyle='#fff';X.fillText(on,FZ_MAP.home[0]*TS+24,FZ_MAP.home[1]*TS-11-gy)}return}
   if(o.ghost){var gc=CATK[GHOST.k],gi=decoSprite({k:GHOST.k,r:GHOST.r,tk:GHOST.tk},t,false),gfo=foot({k:GHOST.k,r:GHOST.r}),gw=gfo.w,gh=gfo.h,ok=canPlace(GHOST.k,GHOST.x,GHOST.y,GHOST.mv?GHOST.mv.i:-1);X.fillStyle=ok?'rgba(120,230,120,.35)':'rgba(240,80,60,.4)';X.fillRect(GHOST.x*TS,(GHOST.y-gh+1)*TS,gw*TS,gh*TS);if(gi){X.globalAlpha=.75;at(gi,(GHOST.x+gw/2)*TS,(GHOST.y+1)*TS,GHOST.fl);X.globalAlpha=1}return}
   if(o.an){var a=o.an,D=ANIMALS[a.k],ready=!a.bb&&a.r&&t>=a.r,hungry=!a.bb&&!a.r,fr=Math.floor(t/(a.mv?150:420)+a.ph*3)%4,im6=animIm(a,a.k==='pato'?Math.floor(t/220+a.ph*3)%4:fr,a.mv);
    if(!im6)return;var small=a.k==='galinha'||a.k==='pato',r6=at(im6,a.x,a.y+(small?1:4),a.fl);CLICK.push({r:r6,o:{an:a}});
@@ -5836,6 +5836,86 @@ var _drCk=draw;draw=function(){var l=ckLocal();if(!l)return _drCk.apply(this,arg
 /* painel master: ver cada clima em qualquer mapa, sem mexer na fazenda */
 var _reCk=renderExtra;renderExtra=function(){var r=_reCk.apply(this,arguments);if(panel==='master'&&$('fzBody')){var d=document.createElement('div');d.innerHTML='<p class="fz-p"><b>Ver o clima</b> · só o visual</p><div class="fz-mgrid">'+[['chuva','Chuva'],['tempestade','Tempestade'],['ventania','Ventania'],['sol','Sol extremo'],['neblina','Neblina'],['limpo','Céu limpo']].map(function(q){return'<button class="fz-btn" data-ck="'+q[0]+'">'+q[1]+'</button>'}).join('')+'<button class="fz-btn ghost" data-ck="">Voltar ao clima do dia</button></div>';$('fzBody').appendChild(d);d.addEventListener('click',function(e){var b=e.target.closest('[data-ck]');if(!b||!AUTH||!AUTH.master)return;CKV=CKP[b.dataset.ck]||null;closePanel();toast(CKV?'Prévia do clima: '+b.textContent:'Clima do dia de volta')})}return r};
 
+/* ================= GUARDA-CHUVA PERSONALIZADO: cor, estampa e cabo =================
+   A escolha fica em S.av.gc={m:estampa,a:cor 1,b:cor 2,c:cabo}. Como S.av já vai para as visitas e já é de cada pessoa do casal, o servidor não muda.
+   Sem S.av.gc o guarda-chuva é o verde de sempre. As estampas compradas ficam em S.skins como 'gc:nome'.
+   Tudo é pintado por cima do guarda-chuva do pacote: a copa tem 19x11 pixels, igual em todos os quadros, e cada desenho abaixo é uma máscara dela.
+   '.'=cor 1, b=cor 2 com sombra, B=cor 2 lisa, a=cor 1 lisa, r o Y g l m=cores com sombra, w k y p q=cores lisas, #=contorno; f=rosto, que não aparece de costas */
+var GCC={'Verde':['#2d594f','#347349','#3d993d','#87d64b'],'Vermelho':['#6b1a3a','#a02032','#d8343a','#ff7a5c'],'Laranja':['#8a3420','#c05420','#ec8428','#ffbe4e'],'Amarelo':['#a0601c','#d09020','#f6c832','#fff28a'],'Verde-água':['#14566a','#14807a','#28b49a','#8cf0d0'],'Azul':['#1e2a66','#2850a0','#3a80dc','#84c8ff'],'Roxo':['#3a1e62','#5c2e94','#8a50cc','#c496f6'],'Rosa':['#8a2464','#c43e80','#f070a4','#ffb8d0'],'Marrom':['#4a2a20','#6e4028','#9c6438','#d29c60'],'Preto':['#1e1a2a','#2e2a3e','#444258','#76789a'],'Branco':['#8088a8','#b0b8d0','#e0e6f0','#ffffff']};
+var GCB={Metal:['#7b7b7b','#b2b2b2'],Madeira:['#8a5a30','#c98d50'],Dourado:['#c48a1c','#ffe070']};
+var GCF={r:'Vermelho',o:'Laranja',Y:'Amarelo',g:'Verde',l:'Azul',m:'Roxo'},GCL={w:'#ffffff',k:'#1c0a18',y:'#ffe04a',p:'#ff8aa8',q:'#ff9ab8','#':'#1c0a18'};
+var GCE=[
+ {k:'lisa',n:'Liso',c:0,lv:1,d:['Verde','Branco'],nc:1,m:''},
+ {k:'gomos',n:'Gomos',c:0,lv:1,d:['Vermelho','Branco'],nc:2,m:'//........bb.b/.......bbb..bb/.......bb...bbb/......bbb....bbb/......bbb....bbbb/......bbb....bbbb/.....bbbb.....bbbb/......bb.......bbb'},
+ {k:'barra',n:'Barrado',c:1500,lv:2,d:['Azul','Amarelo'],nc:2,m:'///////..bbbbbbbbbbbbbbb/.bbbbbbbbbbbbbbbbb/.bbb..bb...bb..bbb'},
+ {k:'listras',n:'Listras',c:1800,lv:3,d:['Rosa','Branco'],nc:2,m:'//.......bbbbb//....bbbbbbbbbbb/...bbbbbbbbbbbbb//..bbbbbbbbbbbbbbb/.bbbbbbbbbbbbbbbbb'},
+ {k:'bolinhas',n:'Bolinhas',c:2200,lv:4,d:['Vermelho','Branco'],nc:2,m:'//.........B/......B.....B/.........BB/....BB...BB..BB/....BB.......BB/.......BB..BB/..BB...BB..BB..BB/..B.............B',calmo:1},
+ {k:'xadrez',n:'Xadrez',c:2600,lv:5,d:['Azul','Branco'],nc:2,m:'//.......bb..b/.....bb..bb/.....bb..bb..bb/...bb..bb..bb/...bb..bb..bb..b/..b..bb..bb..bb/.bb..bb..bb..bb'},
+ {k:'flores',n:'Margaridas',c:3400,lv:6,d:['Verde-água','Branco'],nc:1,m:'//.........w/......w.wyw/.....wyw.w...w/......w.....wyw/...w.....w...w/..wyw...wyw/...w..w..w..w..w/......y.....y.wyw',calmo:1},
+ {k:'coracoes',n:'Corações',c:3800,lv:7,d:['Branco','Vermelho'],nc:2,m:'////.....B.B...B.B/.....BBB...BBB/......B.B.B.B/..B.B...BBB...B.B/..BBB....B....BBB/...B...........B',calmo:1},
+ {k:'estrelas',n:'Estrelas',c:4200,lv:8,d:['Roxo','Branco'],nc:1,m:'//.........y/......y..y/.....yyy.....y/......y.....yyy/...y.....y...y/..yyy...yyy/...y..y..y..y..y/................y',calmo:1},
+ {k:'joaninha',n:'Joaninha',c:5500,lv:9,d:['Vermelho','Preto'],nc:0,m:'//.......kkkkk/.....rrrrkrrrr/....rrkrrkrrkrr/...rrkkrrkrrkkrr/..rrrrrrrkrrrrrrr/..rkkrrkrkrkrrkkr/.rrkkrrrrkrrrrkkrr/.rrr..rr...rr..rrr'},
+ {k:'melancia',n:'Melancia',c:6500,lv:10,d:['Verde','Preto'],nc:0,m:'//.......rrkrr/.....rrrrrrrrr/....rrkrrrrrkrr/...rrrrrrkrrrrrr/..rrkrrkrrrkrrkrr/..rrrrrrrrrrrrrrr/.wwwwwwwwwwwwwwwww/.ggg..gg...gg..ggg'},
+ {k:'gato',n:'Gatinho',c:7500,lv:11,d:['Laranja','Preto'],nc:1,m:'...##.........##/...#a#.......#a#/...#qa#.....#aq#/...#aaa.....aaa#',calmo:1,f:'/////......kk...kk/......kk...kk/....p....q....p/........k.k'},
+ {k:'sapo',n:'Sapinho',c:8500,lv:12,d:['Verde','Preto'],nc:1,m:'...###.......###/..#www#.....#www#/..#wkw#.....#wkw#/..#www#.....#www#',calmo:1,f:'//////......k.....k/...p...kkkkk...p'},
+ {k:'arcoiris',n:'Arco-íris',c:12000,lv:14,d:['Verde','Preto'],nc:0,m:'llggYYoooroooYYggll/llggYoorrrrrooYggll/llggYoorrrrrooYggll/llggYYoooroooYYggll/llgggYYoooooYYgggll/mllgggYYYYYYYgggllm/mmllgggggggggggllmm/mmmllllgggggllllmmm/mmmmmlllllllllmmmmm/mmmmmmmmmmmmmmmmmmm/mmmmmmmmmmmmmmmmmmm'}];
+var GCS={},GCIC={},GCAV=['fui','fuw','fur'];
+function gcTem(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
+function gcEst(k){return GCE.filter(function(e){return e.k===k})[0]||GCE[0]}
+/* aceita qualquer coisa que venha de um save, também do vizinho, e devolve uma escolha válida */
+function gcCerto(g){g=g&&typeof g==='object'?g:{};var e=gcEst(g.m);return{m:e.k,a:gcTem(GCC,g.a)?g.a:e.d[0],b:gcTem(GCC,g.b)?g.b:e.d[1],c:gcTem(GCB,g.c)?g.c:'Metal'}}
+function gcDe(av){return gcCerto(av&&av.gc||{m:'lisa',a:'Verde'})}
+function gcMeu(e){return !e.c||(S.skins||[]).indexOf('gc:'+e.k)>=0}
+/* pinta uma folha de quadros de 32x32 (3 ou 4 lados em fila) */
+function gcFolha(k,g){var im=AVIMG[k+'_w'];if(!im)return null;g=gcCerto(g);var id=k+JSON.stringify(g);if(GCS[id])return GCS[id];
+ var e=gcEst(g.m),M=e.m.split('/'),R=e.f?e.f.split('/'):null,A1=GCC[g.a],B1=GCC[g.b],cb=GCB[g.c],T={'2d594f':0,'347349':1,'3d993d':2,'87d64b':3},n=AVD.meta[k].n;
+ return GCS[id]=mk(im.width,32,function(x){x.drawImage(im,0,0);var D=x.getImageData(0,0,im.width,32),d=D.data,W=im.width;
+  function hx(i){return('00000'+((d[i]<<16)|(d[i+1]<<8)|d[i+2]).toString(16)).slice(-6)}
+  function pt(i,c){c=hex2(c);d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}
+  for(var q=0;q*32<W;q++){var x0=99,y0=99,tn=[],X1,Y1,i;
+   for(Y1=0;Y1<32;Y1++)for(X1=0;X1<32;X1++){i=(Y1*W+q*32+X1)*4;if(!d[i+3])continue;if(X1<x0)x0=X1;if(Y1<y0)y0=Y1;var h=hx(i),t=T[h];
+    if(t!==undefined){tn[Y1*32+X1]=t;pt(i,A1[e.calmo?Math.min(2,t):t])}else if(h==='7b7b7b')pt(i,cb[0]);else if(h==='b2b2b2')pt(i,cb[1])}
+   [M,Math.floor(q/n)===1?null:R].forEach(function(L){if(L)L.forEach(function(r,j){for(var c=0;c<r.length;c++){var s=r[c],px=x0+c,py=y0+j,t=tn[py*32+px];if(s==='.'||px>31||py>31)continue;i=(py*W+q*32+px)*4;
+     if(s==='#'||s==='a'||L===M&&e.f)pt(i,s==='a'?A1[2]:GCL[s]);else if(t===undefined)continue;else if(s==='b')pt(i,B1[t]);else if(s==='B')pt(i,B1[2]);else pt(i,GCF[s]?GCC[GCF[s]][t]:GCL[s])}})})}
+  x.putImageData(D,0,0)})}
+/* figura do guarda-chuva sozinho, para os botões (22 px) e a loja (28 px) */
+function gcFig(g,t){var k=JSON.stringify(g)+t;if(GCIC[k])return GCIC[k];var f=gcFolha('fui',g);if(!f)return'';return GCIC[k]=mk(t,t,function(x){var m=Math.floor((t-19)/2);x.drawImage(f,3,1,19,19,m,m,19,19)}).toDataURL()}
+/* o personagem é montado com o guarda-chuva escolhido no lugar do verde */
+var _abGc=avBuild;avBuild=function(av,hat,pre,cb){if(!av||!av.gc)return _abGc.apply(this,arguments);avLoad(function(){var o={};GCAV.forEach(function(k){var f=gcFolha(k,av.gc);if(f){o[k]=AVIMG[k+'_w'];AVIMG[k+'_w']=f}});try{_abGc(av,hat,pre,cb)}finally{for(var k in o)AVIMG[k+'_w']=o[k]}})};
+var _saGc=skinApply;skinApply=function(){GCS={};return _saGc.apply(this,arguments)};
+/* na visita, o dono abre o guarda-chuva dele quando chove */
+function gcChove(){if(typeof CKE==='object'&&CKE)return CKE.chuva>.1;var n=typeof ceuAgora==='function'&&ceuAgora();return n?!!CEUMOL[n.k]:S.rain>now()}
+function gcDono(t){return gcChove()&&A['vv_fui_s'+(Math.floor(t/250)%4)]}
+/* ---------- tela "Seu visual" ---------- */
+function gcTxt(g,e){return e.nc===2?g.a+' e '+g.b.toLowerCase():e.nc?g.a:'Cores próprias'}
+function gcSec(){var g=gcDe(AVE.av),e=gcEst(g.m),cor=function(gr,v){return Object.keys(GCC).map(function(k){return sw(gr,k,k,GCC[k][2],v===k)}).join('')};
+ var h='<div class="fz-gc"><p>Guarda-chuva</p><div class="fz-sws">'+GCE.filter(gcMeu).map(function(x){return'<button class="fz-sw pet'+(x===e?' on':'')+'" data-g="gcm" data-v="'+x.k+'" title="'+x.n+'"><img src="'+gcFig({m:x.k,a:x.nc?g.a:x.d[0],b:x.nc===2?g.b:x.d[1],c:g.c},22)+'" alt="'+x.n+'"></button>'}).join('')+'</div>';
+ if(e.nc)h+='<p>Cor do guarda-chuva</p><div class="fz-sws">'+cor('gca',g.a)+'</div>';if(e.nc===2)h+='<p>Cor da estampa</p><div class="fz-sws">'+cor('gcb',g.b)+'</div>';
+ return h+'<p>Cabo</p><div class="fz-sws">'+Object.keys(GCB).map(function(k){return sw('gcc',k,k,0,g.c===k)}).join('')+'</div><p class="fz-small">Mais estampas na Loja, aba Visual. O guarda-chuva abre sozinho quando chove.</p></div>'}
+var _arGc=avRender;avRender=function(){var o=$('fzAvatar'),v=o&&o.querySelector('.fz-avo'),st=v?v.scrollTop:0;_arGc.apply(this,arguments);v=o.querySelector('.fz-avo');if(!v)return;v.insertAdjacentHTML('beforeend',gcSec());
+ var b=o.querySelector('[data-g=rot]');if(b)b.insertAdjacentHTML('afterend',' <button class="fz-btn sm ghost" data-g="gcv">'+(AVE.gu?'Fechar':'Abrir')+' guarda-chuva</button>');
+ if(AVE.gcIr){AVE.gcIr=0;var q=v.querySelector('.fz-gc');v.scrollTop+=q.getBoundingClientRect().top-v.getBoundingClientRect().top}else v.scrollTop=st};
+var _acGc=avClick;avClick=function(e){var b=e.target.closest('[data-g]'),k=b&&b.dataset.g;if(!k||k.indexOf('gc')!==0)return _acGc.apply(this,arguments);if(k==='gcv'){AVE.gu=!AVE.gu;avRender();return}
+ var g=gcDe(AVE.av),v=b.dataset.v,x={gcm:'m',gca:'a',gcb:'b',gcc:'c'}[k],an=g[x];g[x]=v;
+ /* duas cores iguais esconderiam a estampa: a outra fica com a cor que saiu */
+ if(gcEst(g.m).nc===2&&g.a===g.b){if(x==='b')g.a=an;else if(x==='a')g.b=an;else g.b=g.a==='Branco'?'Azul':'Branco'}
+ AVE.av.gc=g;AVE.gu=true;avRender()};
+var _apGc=avPrev;avPrev=function(){var c=$('fzAvC');if(!AVE||!AVE.gu||!c||!$('fzAvatar').classList.contains('on'))return _apGc.apply(this,arguments);var hat=AVE.hat!==undefined?AVE.hat:S.skin,k=JSON.stringify(AVE.av)+'|'+hat;
+ if(avPrev._uk!==k){avPrev._uk=k;avPrev._us=avStrip('fuw',AVE.av,hat);avPrev._ug=gcFolha('fuw',gcDe(AVE.av))}
+ var x=c.getContext('2d'),f=([0,2,1,3][AVE.d%4]*6+Math.floor(Date.now()/120)%6)*32;x.imageSmoothingEnabled=false;x.clearRect(0,0,64,64);if(avPrev._us)x.drawImage(avPrev._us,f,0,32,32,0,0,64,64);if(avPrev._ug)x.drawImage(avPrev._ug,f,0,32,32,0,0,64,64);cancelAnimationFrame(avPT);avPT=requestAnimationFrame(avPrev)};
+function gcEditor(){avEditor();if(VISIT)return;avLoad(function(){if(!AVE)return;AVE.gu=true;AVE.gcIr=1;avRender()})}
+/* ---------- loja, aba Visual ---------- */
+var _rpGc=renderPanel;renderPanel=function(){var r=_rpGc.apply(this,arguments);if(panel!=='loja'||sub!=='visual'||!S||VISIT)return r;var B=$('fzBody'),G=B&&B.querySelector('.fz-grid');if(!G||B.querySelector('.fz-gcl')||!AVIMG.fui_w)return r;
+ var g=gcDe(S.av),h=card(gcFig(g,28),'Seu guarda-chuva',gcEst(g.m).n+'. Mude cor, estampa e cabo','<button class="fz-btn sm" data-a="gcedit">Mudar</button>');
+ GCE.forEach(function(e){if(!e.c)return;var tem=gcMeu(e),on=g.m===e.k,l=e.lv>S.lv;h+=card(gcFig(on?g:{m:e.k,a:e.d[0],b:e.d[1],c:'Metal'},28),e.n,tem?(on?'Usando agora':'Seu'):l?'Libera no nível '+e.lv:'',on&&tem?'<em>Usando</em>':tem?'<button class="fz-btn sm" data-a="gcuse" data-k="'+e.k+'">Usar</button>':l?'<em>Nível '+e.lv+'</em>':'<button class="fz-btn sm" data-a="gcbuy" data-k="'+e.k+'" '+(S.coins<e.c?'disabled':'')+'>'+e.c.toLocaleString('pt-BR')+' moedas</button>')});
+ G.insertAdjacentHTML('afterend','<h3 class="fz-gcl">Guarda-chuvas</h3><div class="fz-grid">'+h+'</div>');B.querySelectorAll('.fz-gcl+.fz-grid [data-a]').forEach(function(b){b.onclick=function(){doAction(b.dataset)}});return r};
+function gcUsa(e){if(!S.av)S.av=avDefault();S.av.gc={m:e.k,a:e.d[0],b:e.d[1],c:gcDe(S.av).c};skinApply();save()}
+var _daGc=doAction;doAction=function(d){if(d.a==='gcedit'){gcEditor();return}
+ if(d.a==='gcuse'||d.a==='gcbuy'){var e=gcEst(d.k);if(d.a==='gcbuy'){if(gcMeu(e)||S.lv<e.lv)return;if(S.coins<e.c){toast('Faltam moedas para essa estampa.');return}S.coins-=e.c;S.skins=S.skins||[''];S.skins.push('gc:'+e.k);SFX.up();toast('Guarda-chuva novo: '+e.n+'!')}else if(!gcMeu(e))return;
+  gcUsa(e);hud();setTimeout(renderPanel,300);return}
+ return _daGc.apply(this,arguments)};
+NOVS.unshift(['guardachuva','','Guarda-chuva do seu jeito','Escolha cor, estampa e cabo. São 14 estampas, de listras a sapinho. Quem visita você em dia de chuva também vê.','Loja → Visual → Guarda-chuvas']);NOVV='2026-12-22d';
+TUTS.guardachuva={t:'Guarda-chuva do seu jeito',ic:'',p:[['🎨','Escolha as cores','Na Loja, aba Visual, toque em Mudar no seu guarda-chuva. Cores, cabo e as estampas Liso e Gomos são de graça.'],['🌧️','Abre sozinho na chuva','As outras estampas são compradas uma vez só e ficam suas para sempre.']]};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
