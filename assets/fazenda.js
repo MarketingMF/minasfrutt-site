@@ -5278,6 +5278,66 @@ PROPIMG.onload=function(){propTenta(0)};PROPIMG.src=asrc('/assets/img/fz/ui/prop
 var OBVP={agua:{x:904,sp:function(){return A.vagua||A.dc173}},parque:{x:976},entrega:{x:1058},moinho:{x:1147,b:56,sp:function(t){return A['vmoinho'+(Math.floor(t/150)%6)]||A.mill0}},praca:{x:1214},coop:{x:1296,sp:function(){return A.vcoop||xa('estabulo')}}};
 OBV.forEach(function(o){var p=OBVP[o.k];if(!p)return;o.x=p.x;if(p.sp)o.sp=p.sp});
 var _olProp=obvLarg;obvLarg=function(o){var p=OBVP[o.k];return p&&p.b&&obvOk(o.k)?p.b:_olProp(o)};
+/* ================= RETRATO DO PEIXE PESCADO: cada espécie com o seu desenho e a sua característica real ================= */
+/* nome científico, tamanho máximo, fundo, característica */
+var PXR={p_carpa:['Cyprinus carpio','1,2 m','lago','Escamas grandes com brilho dourado e dois pares de barbilhões na boca.'],
+ p_perca:['Perca fluviatilis','60 cm','lago','De cinco a oito faixas escuras no corpo e nadadeiras vermelhas.'],
+ p_bagre:['Rhamdia quelen','61 cm','lago','Não tem escamas. Os barbilhões compridos ajudam a achar comida.'],
+ p_truta:['Oncorhynchus mykiss','1,2 m','lago','Faixa rosada do lado e pintas pretas até na cauda.'],
+ p_robalo:['Centropomus undecimalis','1,4 m','lago','Uma linha preta atravessa o corpo todo até a cauda.'],
+ p_lucio:['Esox lucius','1,5 m','lago','Focinho achatado e manchas claras no corpo verde.'],
+ p_dourado:['Salminus brasiliensis','1 m','lago','Corpo cor de ouro e uma faixa preta no meio da cauda.'],
+ p_esturjao:['Huso huso','7,2 m','lago','Fileiras de placas de osso nas costas e dos lados.'],
+ p_peixeouro:['Carassius auratus','48 cm','lago','Parente da carpa, mas sem barbilhões. Vive mais de 10 anos.'],
+ m_sardine:['Sardinella brasiliensis','27 cm','mar','Costas verde-azuladas e barriga prateada. Vive em cardume.'],
+ m_anchovy:['Engraulis encrasicolus','21 cm','mar','A boca é tão comprida que termina atrás do olho.'],
+ m_herring:['Clupea harengus','45 cm','mar','Costas azuis e escamas grandes, que soltam com facilidade.'],
+ m_goby:['Bathygobius soporator','15 cm','mar','Olhos e bochechas grandes, e cor de pedra para se esconder.'],
+ m_bream:['Diplodus sargus','45 cm','mar','Listras escuras no corpo e uma mancha preta antes da cauda.'],
+ m_flounder:['Paralichthys brasiliensis','1 m','mar','Peixe achatado: os dois olhos ficam do lado esquerdo.'],
+ m_red_mullet:['Mullus surmuletus','40 cm','mar','Dois barbilhões no queixo e a primeira nadadeira listrada.'],
+ m_clownfish:['Amphiprion ocellaris','11 cm','recife','Três faixas brancas com borda preta. Mora nas anêmonas.'],
+ m_halibut:['Hippoglossus hippoglossus','4,7 m','mar','Gigante achatado: os dois olhos ficam do lado direito.'],
+ m_albacore:['Thunnus alalunga','1,4 m','mar','A nadadeira do peito chega a quase um terço do corpo.'],
+ m_red_snapper:['Lutjanus purpureus','1 m','mar','Costas vermelhas, barriga rosada e olhos grandes.'],
+ m_crimson_snapper:['Pagrus pagrus','91 cm','mar','Rosa prateado, com pintinhas azuis nas costas.'],
+ m_lingcod:['Mycteroperca bonaci','1,5 m','mar','Manchas escuras nas costas e pintas cor de bronze na cabeça.'],
+ m_salmon:['Salmo salar','1,6 m','mar','Pintas pretas nas costas. Nasce no rio e cresce no mar.'],
+ m_lionfish:['Pterois volitans','47 cm','recife','Treze espinhos com veneno nas costas. Lindo, mas não encoste!'],
+ m_regal_blue_tang:['Paracanthurus hepatus','31 cm','recife','Azul vivo, cauda amarela e um espinho afiado de cada lado dela.'],
+ m_tuna:['Thunnus thynnus','4,6 m','mar','Corpo de torpedo e nadadeirinhas amarelas perto da cauda.'],
+ m_anglerfish:['Melanocetus johnsonii','15 cm','abismo','A isca na cabeça brilha no escuro para atrair a comida.'],
+ m_devil_fish:['Scorpaenopsis diabolus','30 cm','recife','Parece uma pedra. Tem doze espinhos com veneno nas costas.'],
+ m_blobfish:['Psychrolutes marcidus','30 cm','abismo','Corpo mole como gelatina. Vive no fundo, quase sem luz.'],
+ m_glacier_fish:['Chaenocephalus aceratus','72 cm','gelo','Sem escamas e com o sangue transparente. Vive no mar gelado.']};
+PXR.glacial=PXR.m_glacier_fish;
+function pxrUrl(n){return asrc('/assets/img/fz/peixes/'+n+'.png?v=1')}
+function pxrArq(k){return k==='glacial'?'m_glacier_fish':k}
+/* baixa só o peixe que mordeu, enquanto o jogador puxa a rede */
+function pxrPre(k){var d=PXR[k];if(!d)return;[pxrArq(k),'fundo_'+d[2]].forEach(function(n){var i=new Image();i.src=pxrUrl(n)})}
+var PXRF=[];
+function pxrEl(){var o=$('fzPeixe');if(o)return o;o=document.createElement('div');o.id='fzPeixe';o.className='fz-ov fz-pxr';
+ o.innerHTML='<div class="fz-card center"><h2></h2><div class="fz-pxf"><img class="fz-pxi" alt=""><i></i><i></i><i></i></div><div class="fz-pxt"><p class="fz-pxs"></p><p class="fz-pxc"></p><p class="fz-pxv"></p><button class="btn lar" type="button">Guardar</button></div></div>';root.appendChild(o);
+ /* o dedo ainda está na tela quando a rede enche: só fecha com um toque novo, depois de um instante */
+ o.addEventListener('click',function(){if(Date.now()-(o._t||0)>450)pxrFecha()});
+ addEventListener('keydown',function(e){if(o.classList.contains('on')&&!e.repeat&&(e.key==='Enter'||e.key==='Escape'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();if(Date.now()-o._t>450)pxrFecha()}},true);
+ return o}
+function pxrFecha(){var o=$('fzPeixe');if(o)o.classList.remove('on');if(PXRF.length)setTimeout(pxrTenta,250)}
+/* espera a animação do peixe saindo da água e qualquer outra janela (como a de subir de nível) */
+function pxrTenta(){if(!PXRF.length)return;if(Date.now()-PXRF[0].t>20000){PXRF.shift();return pxrTenta()}
+ if(REEL||VIAG||root.querySelector('.fz-ov.on')){setTimeout(pxrTenta,300);return}
+ var f=PXRF.shift(),d=PXR[f.k],it=ITEMS[f.k],o=pxrEl(),im=o.querySelector('.fz-pxi');
+ o.querySelector('h2').textContent=it.n;im.src=pxrUrl(pxrArq(f.k));im.alt=it.n;var q=o.querySelector('.fz-pxf');q.style.backgroundImage='url('+pxrUrl('fundo_'+d[2])+')';
+ o.querySelector('.fz-pxs').textContent=d[0]+' · até '+d[1];o.querySelector('.fz-pxc').textContent=d[3];
+ o.querySelector('.fz-pxv').textContent=(f.q>1?'Pesca perfeita: vieram '+f.q+'! ':'')+'Vale '+Math.round(it.p)+' moedas'+(f.q>1?' cada.':'.');
+ o._t=Date.now();o.classList.add('on')}
+function pxrMostra(k,q){if(!PXR[k]||!ITEMS[k])return;PXRF.push({k:k,q:q||1,t:Date.now()});setTimeout(pxrTenta,850)}
+/* o retrato já diz o nome: o aviso repetido não aparece */
+function pxrSemAviso(f){var t=toast;toast=function(m){if(typeof m==='string'&&/^(Você pescou:|🎣 Pegou uma|❄️ Uau! Um peixe)/.test(m))return;return t.apply(this,arguments)};try{return f()}finally{toast=t}}
+var _fcPxr=fishCatch;fishCatch=function(k,perf){var a=this,b=arguments;if(!PXR[k])return _fcPxr.apply(a,b);var r=pxrSemAviso(function(){return _fcPxr.apply(a,b)});pxrMostra(k,perf?2:1);return r};
+var _rsPxr=reelStart;reelStart=function(k){pxrPre(k);return _rsPxr.apply(this,arguments)};
+var _stPxr=serraTap;serraTap=function(){var a=this,b=arguments,P=XS&&XS.pesca;if(!P||P.st!=='fisgou')return _stPxr.apply(a,b);var n={},ks=['glacial','p_truta'];ks.forEach(function(k){n[k]=S.inv[k]||0});var r=pxrSemAviso(function(){return _stPxr.apply(a,b)});ks.forEach(function(k){if((S.inv[k]||0)>n[k]){pxrPre(k);pxrMostra(k,1)}});return r};
+
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
