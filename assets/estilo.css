@@ -460,7 +460,7 @@ html.fz-imm .fz-root{position:fixed;top:env(safe-area-inset-top);right:env(safe-
 .fz-sws{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.fz-sw{min-width:30px;height:30px;border:3px solid var(--wd);border-radius:6px;background:#fffaf0;font:inherit;font-size:12px;font-weight:400;color:#4a2e14;padding:0 8px;cursor:pointer}.fz-sw.on{outline:3px solid #6aa84f;outline-offset:1px}.fz-sw[style]{width:30px;padding:0}.fz-sw.pet{width:52px;height:52px;padding:2px}.fz-sw.pet img{width:44px;height:44px;image-rendering:pixelated}
 .fz-ave{max-width:720px}.fz-avg{display:grid;grid-template-columns:150px 1fr;gap:14px;text-align:left}.fz-avp{display:flex;flex-direction:column;align-items:center;gap:8px}.fz-avp canvas{width:140px;height:140px;image-rendering:pixelated;background:radial-gradient(circle,#bfe39a,#79bf56);border:3px solid var(--wd);border-radius:8px}.fz-avo{max-height:52vh;overflow:auto;padding-right:4px}.fz-avo p{margin:6px 0 2px;font-weight:400;font-size:12px}
 @media(max-width:700px){.fz-avg{grid-template-columns:1fr}.fz-avp canvas{width:110px;height:110px}.fz-avo{max-height:40vh}}
-.fz-arcc canvas{width:min(270px,70vw);height:auto;aspect-ratio:3/4;image-rendering:pixelated;border:4px solid #3b2412;border-radius:6px;background:#1d2a1a;touch-action:none}.fz-arcs{font-weight:400;margin:8px 0}.fz-arcpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-areas:". u ." "l d r";gap:4px;justify-content:center;margin-top:6px}.fz-arcpad button{height:40px;border:3px solid var(--wd);border-radius:6px;background:var(--pg);font-size:16px;cursor:pointer}.fz-arcpad [data-k=up]{grid-area:u}.fz-arcpad [data-k=left]{grid-area:l}.fz-arcpad [data-k=down]{grid-area:d}.fz-arcpad [data-k=right]{grid-area:r}
+
 .fz-visit{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:10px;padding:8px 12px;background:#3b2412;color:#fbeccc;border-radius:8px;font-size:12px;box-shadow:0 4px 0 rgba(0,0,0,.3)}
 .fz-visiting .fz-hot,.fz-visiting .fz-menu .fz-mb:not(.vis),.fz-visiting .fz-goal,.fz-visiting .fz-hud{display:none!important}
 .fz-rws{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px}.fz-rw{display:inline-flex;align-items:center;gap:4px;background:#fffaf0;border:2px solid var(--wd);border-radius:6px;padding:3px 8px 3px 4px;font-size:12px;font-weight:400}.fz-rw img{width:24px;height:24px;image-rendering:pixelated}
@@ -671,7 +671,7 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 .fz-zvc p{font-size:12px;line-height:1.45;margin:0 0 10px;opacity:.92}
 .fz-zvc button{border:2px solid #8cc8ff;background:transparent;color:#fff;border-radius:10px;padding:7px 18px;font:12px FzPixel,monospace}
 .fz-zoomv.campo .fz-zvc{background:#fff8e6;border-color:#6b4220;color:#4a2e14}
-.fz-zoomv.campo .fz-zvi{background:radial-gradient(circle,#d8f0b0,#8cc860);border:3px solid #6b4220}
+.fz-zoomv.campo .fz-zvi{background:#a8dc4c;border:3px solid #6b4220}
 .fz-zoomv.campo .fz-zvi img{width:62%;height:62%}
 .fz-zoomv.campo .fz-zvc em{color:#8a5c34}
 .fz-zoomv.campo .fz-zvc button{border-color:#6b4220;color:#4a2e14}
@@ -1484,3 +1484,17 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-ptav{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);box-sizing:border-box;border:8px solid;border-image:var(--ui-bt) 4 fill/8px round;padding:2px 6px;color:var(--ui-tx);font:16px/1.15 FzPixel,monospace;text-align:center;image-rendering:pixelated;pointer-events:none}
 
 #fzRoot .fz-mns{grid-template-columns:repeat(5,1fr)}
+/* REVISÃO GERAL: nome inteiro na placa da conversa, botões do fliperama sempre na tela, ícone desenhado no tutorial */
+#fzRoot .fz-dlgn{display:flex;justify-content:center;align-items:center}
+@media(max-width:480px){#fzRoot .fz-dlgp{width:120px}}
+.fz-tuti img{display:block;margin:0 auto;width:32px;height:32px;image-rendering:pixelated}
+#fzRoot .fz-tri{display:inline-block;width:8px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath fill='%23b8401f' d='M0 0h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1z'/%3E%3C/svg%3E") 0 0/8px 14px no-repeat;image-rendering:pixelated}
+#fzRoot .fz-dlg2.ready .fz-dlgnx{display:none}
+#fzRoot .fz-tri.b{width:14px;height:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%23b8401f' d='M0 0h7v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z'/%3E%3C/svg%3E") 0 0/14px 8px no-repeat}
+/* FLIPERAMAS: máquina vista de perto; o tamanho sai de arcLay(), em pixel inteiro */
+#fzRoot .fz-arcv{padding:0;overflow:hidden;background:rgba(12,24,20,.78)}
+#fzRoot .fz-arcm{position:relative;flex:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#fzRoot .fz-arcm canvas{position:absolute;display:block;max-width:none;margin:0;border:0;image-rendering:pixelated;touch-action:none}
+#fzRoot .fz-arcb{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px}
+#fzRoot .fz-arcb .fz-btn{width:100%;margin:0;padding:0!important;font-size:16px;line-height:18px;white-space:nowrap}
+#fzRoot .fz-arcs{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;white-space:nowrap}
