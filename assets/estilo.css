@@ -1153,3 +1153,35 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-ov .fz-card .btn.lar:active{transform:translateY(2px);box-shadow:none}
 @media (max-height:500px){#fzRoot #fzLevel .fz-card{padding:10px 16px}#fzRoot #fzLevel .fz-bigstar{width:50px;height:50px;background-size:50px 50px}#fzRoot #fzLevel .fz-bigstar b{font-size:16px;margin-top:4px}#fzRoot #fzLevel h2{font-size:24px;margin:2px 0}#fzRoot #fzLevel p{margin:4px 0}#fzRoot #fzLevel .fz-card>.fz-bigstar{position:absolute;left:22px;top:12px}#fzRoot #fzLevel .fz-rws{margin:4px 0}#fzRoot #fzLevel .fz-confete{top:0}}
 @media (max-width:700px){#fzRoot .fz-hud .fz-cn{height:28px;line-height:24px!important}#fzRoot .fz-hud #fzCoins{line-height:24px}}
+/* padrão dos efeitos da interface: entrada .18s em 4 passos, destaque 1.2s em 4 passos, saída .36s em 6 passos; anda em pixels inteiros e não estica */
+@keyframes fzCxP{0%,100%{transform:translateX(-50%)}50%{transform:translate(-50%,-4px)}}
+@keyframes fzMenuIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes fzMoreIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fzzin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fzdin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fzpulse2{50%{transform:translateY(-2px)}}
+@keyframes fzspin{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+@keyframes fzalvo{50%{filter:brightness(1.35)}}
+@keyframes fzcmb{0%{opacity:0;transform:translate(-50%,8px)}12%{opacity:1;transform:translate(-50%,0)}18%{transform:translate(-50%,-4px)}24%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-16px)}}
+@keyframes fzGastou{33%{transform:translateY(2px)}66%{transform:translateY(1px)}}
+#fzRoot #fzCoins.fz-gastou{animation:fzGastou .32s steps(4,end)}
+#fzRoot .fz-zvc,#fzRoot .fz-dlg2,#fzRoot .fz-tutc,#fzRoot .fz-morec,#fzRoot .fz-menu.ab .fz-mb:not(.fz-mbmain){animation-duration:.18s;animation-timing-function:steps(4,end)}
+#fzRoot .fz-bigstar{animation-duration:.36s;animation-timing-function:steps(6,end)}
+#fzRoot .fz-combo.on,#fzRoot .fz-cena,.fz-cena,.fz-cena.sai,#fzRoot .fz-camflash,.fz-camflash{animation-timing-function:steps(6,end)}
+#fzRoot .fz-coach .fz-arrow,#fzRoot .fz-tipalvo,#fzRoot .fz-cxchip.pulse,#fzRoot .fz-clchip:not(.ok),#fzRoot .fz-vcarrc i,#fzRoot .fz-vdots em,#fzRoot .fz-day.hoje,#fzRoot .fz-crec.gold,#fzRoot .fz-sb em{animation-duration:1.2s;animation-timing-function:steps(4,end)}
+#fzRoot .fz-spc img,#fzRoot .fz-spcv,.fz-spc img,.fz-spcv{animation-timing-function:steps(6,end)}
+.fz-spbar i{animation-timing-function:steps(12,end)}
+#fzRoot .fz-toast,#fzRoot .fz-ceumsg,#fzRoot .fz-cenan,#fzRoot .fz-cenab,.fz-splash{transition-timing-function:steps(4,end)}
+#fzRoot .fz-xpb span,#fzRoot .fz-vbar span,#fzRoot .fz-en i,#fzRoot .fz-l1 i{transition-timing-function:steps(6,end)}
+#fzRoot .fz-clfx.geada{background:none}
+#fzRoot .fz-clfx.calor{background:linear-gradient(180deg,rgba(255,200,80,.3) 0 12%,rgba(255,180,70,.22) 12% 26%,rgba(255,150,60,.15) 26% 45%,rgba(255,120,40,.1) 45% 78%,rgba(255,110,40,.15) 78% 90%,rgba(255,90,30,.2) 90%);animation-timing-function:steps(4,end)}
+/* textura das janelas: caixas que ainda tinham canto liso e fundo chapado usam a mesma madeira da loja. A largura da borda não muda, então nada sai do lugar */
+#fzRoot .fz-hc,#fzRoot .fz-espl,#fzRoot .fz-cq,#fzRoot .fz-day,#fzRoot #fzPanel li:not([class]){border-style:solid!important;border-image:url(/assets/img/fz/ui/fr_bar.png) 4 fill/8px round!important;border-radius:0!important;background:none!important;image-rendering:pixelated}
+#fzRoot .fz-day.hoje{border-image-source:url(/assets/img/fz/ui/fr_btno.png)!important}
+#fzRoot .fz-gob,#fzRoot .fz-morebtn,#fzRoot #fzPanel .fz-lta,#fzRoot #fzPanel input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]){border-style:solid!important;border-image:url(/assets/img/fz/ui/fr_btnt.png) 4 fill/8px round!important;border-radius:0!important;background:none!important;image-rendering:pixelated}
+#fzRoot .fz-sw,#fzRoot .fz-need,#fzRoot .fz-pb,#fzRoot .fz-pc,#fzRoot .fz-cqb,#fzRoot .fz-tool,#fzRoot .fz-sd,#fzRoot .fz-en{border-radius:0!important}
+#fzRoot #fzPanel .fz-oh small,#fzRoot #fzPanel .fz-hc .fz-small,#fzRoot #fzPanel .fz-espl small,#fzRoot #fzPanel .fz-cq small{color:#5e2c0b!important}
+#fzRoot #fzPanel .fz-hc .fz-small span{color:#8a1d10!important}
+#fzRoot #fzPanel .fz-day.hoje,#fzRoot #fzPanel .fz-day.hoje *{color:#2e1204!important}
+#fzRoot .fz-tabs button{border-style:solid!important;border-image:url(/assets/img/fz/ui/fr_btnt.png) 4 fill/6px round!important;border-radius:0!important;background:none!important;color:#3d1a05!important;image-rendering:pixelated}
+#fzRoot .fz-tabs button.on{border-image-source:url(/assets/img/fz/ui/fr_btno.png)!important;color:#2e1204!important}
