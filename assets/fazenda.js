@@ -5132,7 +5132,7 @@ var FXMO=null;var _hnFx=hudNow;hudNow=function(){var r=_hnFx.apply(this,argument
 /* ================= MECÂNICAS NOVAS: obras da vila, equipe da roça e casa com mais dois níveis ================= */
 /* ---------- preços e bônus: tudo fica aqui ---------- */
 var OBV=[
- {k:'agua',n:"Caixa d'água da vila",lv:4,c:15000,h:2,x:916,it:{batata:40,cebola:30,madeira:20},b:'Rega a horta toda na primeira vez que você abre o jogo no dia.',sp:function(){return A.dc173}},
+ {k:'agua',n:"Caixa d'água da vila",lv:4,c:15000,h:2,x:916,it:{batata:40,cebola:30,madeira:20},b:"Rega a horta toda na primeira vez que você abre o jogo no dia e manda um pouco de água para a caixa d'água da sua fazenda.",sp:function(){return A.dc173}},
  {k:'parque',n:'Parquinho das crianças',lv:7,c:50000,h:6,x:982,it:{milho:40,tomate:40,madeira:40},b:'+10% de experiência em tudo.',sp:function(){return A.dc97}},
  {k:'entrega',n:'Caminhão de entregas',lv:9,c:100000,h:12,x:1078,it:{beterraba:50,milho:60,ovo:40},b:'Pedidos das lojas pagam +10%.',sp:function(){return A.dc163}},
  {k:'moinho',n:'Moinho da cooperativa',lv:12,c:200000,h:24,x:1150,it:{trigo:120,brocolis:60,madeira:80},b:'Máquinas 10% mais rápidas.',sp:function(t){return A['mill'+(Math.floor(t/180)%4)]}},
@@ -7635,12 +7635,12 @@ sprCover=function(){var m={};for(var k in(S.spr||{})){if(!aspAg(k))continue;var 
 /* cada planta regada gasta 1 do tanque. Se secar, o que ele cobria passa para outro aspersor com água */
 function aspGasta(k,SPC){var v=S.spr[k];if(VISIT||!v||typeof v!=='object')return;v.a=aspAg(k)-1;if(v.a>0)return;v.a=0;var M=sprCover();for(var q in SPC)if(!M[q])delete SPC[q];for(q in M)SPC[q]=M[q];if(ASPDT<5)toast('Um aspersor '+ASPN[aspNv(k)].n+' ficou sem água. Toque nele com o Regador para encher.',3600)}
 var _twAsp=tickWorld;tickWorld=function(dt){ASPDT=dt;
- /* a chuva enche os tanques aos poucos: cheio em 1 minuto */
- if(!VISIT&&S.rain>now())for(var k in(S.spr||{})){var v=S.spr[k],T=ASPN[aspNv(k)].t;if(typeof v==='object'&&v.a<T)v.a=Math.min(T,(+v.a||0)+T*dt/60)}
+ /* cada chuva põe 20% no tanque, durante o primeiro minuto; o resto vem da caixa d'água */
+ if(!VISIT&&S.rain>now()&&now()-(S.rainIni||0)<60000)for(var k in(S.spr||{})){var v=S.spr[k],T=ASPN[aspNv(k)].t;if(typeof v==='object'&&v.a<T)v.a=Math.min(T,(+v.a||0)+T*.2*Math.min(dt,60)/60)}
  return _twAsp.apply(this,arguments)};
 function aspEnche(k){var v=S.spr&&S.spr[k];if(!v||VISIT)return false;var T=ASPN[aspNv(k)].t,p=k.split(','),x=p[0]*TS+8,y=p[1]*TS;if(aspAg(k)>=T){toast('O tanque já está cheio.');return false}v.a=T;SPRT[k]=now();SFX.water();fxAgua(x,y+6);float(x,y-12,null,'Tanque cheio!');save();return true}
-/* a ajuda do vizinho e a Caixa d'água regam a horta e também enchem os tanques */
-var _raAsp=ajRegaTudo;ajRegaTudo=function(){var r=_raAsp.apply(this,arguments);if(!VISIT)for(var k in(S.spr||{}))if(typeof S.spr[k]==='object')S.spr[k].a=ASPN[aspNv(k)].t;return r};
+/* a ajuda do vizinho rega a horta e também enche os tanques; a Caixa d'água da vila só rega (AGCVILA) */
+var _raAsp=ajRegaTudo;ajRegaTudo=function(){var r=_raAsp.apply(this,arguments);if(!VISIT&&!AGCVILA)for(var k in(S.spr||{}))if(typeof S.spr[k]==='object')S.spr[k].a=ASPN[aspNv(k)].t;return r};
 function aspFalta(k){var n=aspNv(k)+1,L=ASPN[n];if(!L)return'max';if((S.lv||1)<L.lv)return'Libera no seu nível '+L.lv;if(!((S.inv[L.m]||0)>=L.q))return'Faltam '+L.mn+': ache na mina';if(S.coins<L.c)return'Faltam moedas';return''}
 function aspSobe(k){var v=S.spr&&S.spr[k];if(!v||VISIT||aspFalta(k))return false;var n=aspNv(k)+1,L=ASPN[n],p=k.split(','),x=p[0]*TS+8,y=p[1]*TS;S.coins-=L.c;S.inv[L.m]-=L.q;S.spr[k]={n:n,a:L.t};SPRT[k]=now();SFX.up();shake(.25);particles(x,y+6,'#f9c719',14);fxBrilho(x,y+2);toast('Aspersor '+L.n+'! Agora rega '+aspCant(n)+' canteiros e o tanque dura mais.',4200);save();hud();return true}
 /* instalar e guardar: o aspersor guardado mantém o nível */
@@ -7666,7 +7666,7 @@ var _acAsp=act;act=function(tx,ty,free){var k=key(tx,ty);if(SCENE!=='fora'||VISI
 /* janela do aspersor */
 var _rpAsp=renderPanel;renderPanel=function(){if(panel!=='aspersor')return _rpAsp.apply(this,arguments);var k=ASPK,B=$('fzBody');if(!k||!(S.spr&&S.spr[k])){closePanel();return}var n=aspNv(k),L=ASPN[n],a=Math.ceil(aspAg(k)),fr=a/L.t,h='';
  $('fzPTitle').textContent='Aspersor '+L.n;
- h+='<div class="fz-hc ok"><b>Nível '+n+' de 5</b><p>Rega '+aspCant(n)+' canteiros em volta ('+L.w+'×'+L.h+'), até com o jogo fechado.</p><div class="fz-asptq"><i style="width:'+Math.round(fr*100)+'%"></i></div><p class="fz-small">'+(a?'Tanque: '+a+' de '+L.t+' regas':'Tanque vazio: ele parou de regar')+'. Encher é grátis, e a chuva também enche.</p><button class="fz-btn sm" style="margin-top:8px" data-a="aspench" '+(a>=L.t?'disabled':'')+'>'+(a>=L.t?'Tanque cheio':'Encher o tanque')+'</button></div><p class="fz-p" style="margin-top:12px"><b>Evolução</b></p><ul class="fz-list fz-aspl">';
+ h+='<div class="fz-hc ok"><b>Nível '+n+' de 5</b><p>Rega '+aspCant(n)+' canteiros em volta ('+L.w+'×'+L.h+'), até com o jogo fechado.</p><div class="fz-asptq"><i style="width:'+Math.round(fr*100)+'%"></i></div><p class="fz-small">'+(a?'Tanque: '+a+' de '+L.t+' regas':'Tanque vazio: ele parou de regar')+'. Encher é grátis. Cada chuva põe só um pouco.</p><button class="fz-btn sm" style="margin-top:8px" data-a="aspench" '+(a>=L.t?'disabled':'')+'>'+(a>=L.t?'Tanque cheio':'Encher o tanque')+'</button></div><p class="fz-p" style="margin-top:12px"><b>Evolução</b></p><ul class="fz-list fz-aspl">';
  for(var i=1;i<6;i++){var N=ASPN[i],f=i===n+1?aspFalta(k):'',c=N.c?ngFmt(N.c)+' moedas + '+N.q+' '+N.mn+' (tem '+(S.inv[N.m]||0)+')':'';h+=line(hrIc(i).toDataURL(),i+'. Aspersor '+N.n,aspCant(i)+' canteiros · tanque de '+N.t+' regas'+(i>n?'<br>'+c+(f?'<br>'+f:''):''),i<n?'<em>Feito</em>':i===n?'<em>Atual</em>':i===n+1?'<button class="fz-btn sm" data-a="aspsobe" '+(f?'disabled':'')+'>Melhorar</button>':'<em>Nível '+N.lv+'</em>')}
  h+='</ul><button class="fz-btn ghost wide" data-a="aspguarda">Guardar na mochila</button>';B.innerHTML=h;$('fzPCoins').textContent=fmtMoeda(S.coins);B.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){doAction(b.dataset)}})};
 var _daAsp=doAction;doAction=function(d){var a=d.a;if(a!=='aspench'&&a!=='aspsobe'&&a!=='aspguarda')return _daAsp.apply(this,arguments);var k=ASPK;if(!k||VISIT)return;if(a==='aspench')aspEnche(k);else if(a==='aspsobe')aspSobe(k);else{var p=k.split(',');closePanel();sprTool(+p[0],+p[1]);return}renderPanel()};
@@ -8744,6 +8744,105 @@ NOVS.unshift(['obras2','','Obras espalhadas pela vila','Cada obra agora tem o se
 
 TUTS.obras2={t:'Obras espalhadas pela vila',ic:'',p:[['🔧','Ache cada obra','Cada uma das seis obras tem o seu terreno na vila. A lista em Negócios, Obras, mostra o lugar de cada uma. Toque no terreno para abrir a obra.'],['🎁','Veja a obra crescer','Os materiais aparecem no terreno conforme você entrega. Depois sobe o andaime e, no fim, a obra pronta com o cantinho dela. O que você já entregou continua valendo.']]};
 try{guDe('obras').tut='obras2'}catch(e){}
+/* ================= CAIXA D'ÁGUA DA FAZENDA: a chuva do jogo enche, os canos levam aos aspersores =================
+   S.agc = {n:nível 1 a 3, a:regas guardadas, mm:última chuva, f:regas que ainda vão entrar desta chuva, r:chuva já sorteada (S.rainIni), d:dia em que a vila mandou água}.
+   O objeto no mapa é uma decoração comum (x_agc em S.place), então mudar de lugar, visita e fazenda nova já funcionam. Guardada, ela mantém nível e água, mas não enche nem abastece.
+   Todos os números ficam em AGCN: t = capacidade em regas, k = regas por milímetro de chuva, c = moedas, m e q = material, lv = nível do jogador. */
+var AGCN=[null,{n:'de madeira',t:120,k:3,c:8000,m:'madeira',mn:'madeiras',q:30,lv:6},{n:'de tijolo',t:400,k:4,c:25000,m:'ferro',mn:'minérios de ferro',q:15,lv:10},{n:'de metal',t:1000,k:5,c:60000,m:'ouro',mn:'minérios de ouro',q:15,lv:14}],
+ AGCP=6,AGCV=.2,AGCR=null,AGCU=0,AGCIM=new Image(),AGCVL=[null,[18,20,11],[18,19,8],[18,17,15]];
+CATK.x_agc={k:'x_agc',n:"Caixa d'água",g:'x',c:0,c0:0,lv:1,fw:2,fh:2};
+AGCIM.onload=function(){for(var n=1;n<4;n++)(function(n){SP['agc'+n]=mk(40,59,function(x){x.drawImage(AGCIM,(n-1)*40,0,40,59,0,0,40,59)})})(n);SP.x_agc=SP.agc1;delete ICON.x_agc};AGCIM.src=asrc('/assets/img/fz/ui/caixas_agua.png?v=1');
+PUBK.push('agc');
+function agcNv(){return S.agc?Math.max(1,Math.min(3,S.agc.n|0)):0}
+function agcT(){return S.agc?AGCN[agcNv()].t:0}
+function agcAg(){return S.agc?Math.max(0,Math.min(agcT(),+S.agc.a||0)):0}
+function agcObj(){var L=S.place||[];for(var i=0;i<L.length;i++)if(L[i].k==='x_agc')return L[i];return null}
+/* o vidro mostra a água guardada, de 1 em 1 pixel */
+var _dsAgc=decoSprite;decoSprite=function(p){if(p.k!=='x_agc')return _dsAgc.apply(this,arguments);var n=agcNv()||1,V=AGCVL[n],q=Math.ceil(agcAg()/AGCN[n].t*V[2]),k='agc'+n+'_'+q,b=SP['agc'+n];if(!b)return null;
+ return SP[k]||(SP[k]=mk(40,59,function(x){x.drawImage(b,0,0);if(q){x.fillStyle='#2f6ed0';x.fillRect(V[0],V[1]+V[2]-q,3,q);x.fillStyle='#58a8f0';x.fillRect(V[0],V[1]+V[2]-q,1,q);x.fillStyle='#bfe6ff';x.fillRect(V[0],V[1]+V[2]-q,3,1)}}))};
+/* ---------- canos ---------- */
+function agcAnel(){var f=fieldSize(),r=S.cercaH?2:1,o=S.cercaH?[14,20,17]:[6,6,6];/* lados, cima e baixo: com a cerca da horta, passa por fora dela */return{r:r,x0:FIELD.x*TS-o[0],y0:FIELD.y*TS-o[1],x1:(FIELD.x+f[0])*TS+o[0],y1:(FIELD.y+f[1])*TS+o[2],a:FIELD.x-r,b:FIELD.y-r,c:FIELD.x+f[0]-1+r,d:FIELD.y+f[1]-1+r}}
+function agcLivre(x,y,p){if(x>=p.x&&x<p.x+2&&y<=p.y&&y>p.y-2)return true;if(x<0||y<0||x>=MW||y>=MH||WALK0[y].charAt(x)==='#')return false;var k=x+','+y,o=OCC[k];if(PENB[k]||NATB[k]||HOUSEB[k]||SCENB[k])return false;return!o||o.flat||(S.place[o.i]&&S.place[o.i].k==='x_agc')}
+/* caminho da caixa até a volta da horta: desvia de casa, árvore e enfeite, com o mínimo de curvas */
+function agcCaminho(p){var A=agcAnel(),ini=[p.x+1,p.y],D={},Q=[[0,ini[0],ini[1],4,null]],V=[[0,1],[1,0],[-1,0],[0,-1]],it=0;
+ function volta(x,y){return(x===A.a||x===A.c)&&y>=A.b&&y<=A.d||(y===A.b||y===A.d)&&x>=A.a&&x<=A.c}
+ while(Q.length&&it++<3000){var bi=0;for(var i=1;i<Q.length;i++)if(Q[i][0]<Q[bi][0])bi=i;var c=Q.splice(bi,1)[0],k=c[1]+','+c[2]+','+c[3];if(D[k])continue;D[k]=1;
+  if(volta(c[1],c[2])){var P=[];for(var n=c;n;n=n[4])P.push([n[1],n[2]]);return P.reverse()}
+  for(var d=0;d<4;d++){var x=c[1]+V[d][0],y=c[2]+V[d][1];if(x>A.a&&x<A.c&&y>A.b&&y<A.d||!agcLivre(x,y,p))continue;var g=c[0]+1+(c[3]<4&&c[3]!==d?1.5:0);if(g<40)Q.push([g,x,y,d,c])}}
+ return null}
+/* desenho pronto dos canos; refeito só quando algo muda de lugar */
+function agcRede(){var p=agcObj();if(!p||SCENE!=='fora'){return null}var f=fieldSize(),sg=p.x+','+p.y+','+f+','+(S.cercaH?1:0)+','+Object.keys(S.spr||{}).join(';');if(AGCR&&AGCR.sg===sg&&AGCR.o===OCC&&AGCR.h===HOUSEB&&AGCR.t===NATB)return AGCR;
+ var A=agcAnel(),P=agcCaminho(p),L=[],W=[],J=[],R={sg:sg,o:OCC,h:HOUSEB,t:NATB,ok:!!P,W:W,J:J};AGCR=R;
+ if(P){var q=P.map(function(c){return[c[0]*TS+8,c[1]*TS+8]}),e=P[P.length-1],u=q[q.length-1];q[0]=[(p.x+1)*TS,(p.y+1)*TS-4];if(q.length>1){if(q[1][1]===q[0][1]+4||P[1][1]===P[0][1])q[1][1]=q[0][1];if(P[1][0]===P[0][0])q[1][0]=q[0][0];for(var i=2;i<q.length;i++){if(P[i][1]===P[i-1][1])q[i][1]=q[i-1][1];else q[i][0]=q[i-1][0]}}
+  u=q[q.length-1];if(e[0]===A.a||e[0]===A.c){var ax=e[0]===A.a?A.x0:A.x1,ay=Math.max(A.y0,Math.min(A.y1,u[1]));q.push([ax,u[1]]);if(ay!==u[1])q.push([ax,ay])}else{var by=e[1]===A.b?A.y0:A.y1,bx=Math.max(A.x0,Math.min(A.x1,u[0]));q.push([u[0],by]);if(bx!==u[0])q.push([bx,by])}
+  for(i=1;i<q.length;i++)L.push([q[i-1],q[i]])}
+ L.push([[A.x0,A.y0],[A.x1,A.y0]],[[A.x0,A.y1],[A.x1,A.y1]],[[A.x0,A.y0],[A.x0,A.y1]],[[A.x1,A.y0],[A.x1,A.y1]]);
+ L=L.filter(function(s){return s[0][0]!==s[1][0]||s[0][1]!==s[1][1]});
+ var X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;L.forEach(function(s){s.forEach(function(c){X0=Math.min(X0,c[0]);Y0=Math.min(Y0,c[1]);X1=Math.max(X1,c[0]);Y1=Math.max(Y1,c[1])})});X0-=8;Y0-=8;X1+=9;Y1+=9;R.x=X0;R.y=Y0;R.w=X1-X0;R.h2=Y1-Y0;
+ /* registro em frente a cada aspersor, no lado mais perto */
+ var jv={};Object.keys(S.spr||{}).forEach(function(k){var c=k.split(','),x=c[0]*TS+8,y=c[1]*TS+8,m=[[x-A.x0,A.x0,y,1,0],[A.x1-x,A.x1,y,-1,0],[y-A.y0,x,A.y0,0,1],[A.y1-y,x,A.y1,0,-1]].sort(function(a,b){return a[0]-b[0]})[0],z=m[1]+','+m[2];if(!jv[z]){jv[z]=1;J.push(m.slice(1))}});
+ R.im=mk(R.w,R.h2,function(x){function ret(c,a,b,w,h){x.fillStyle=c;x.fillRect(a-X0,b-Y0,w,h)}
+  function seg(s,m){var a=Math.min(s[0][0],s[1][0]),b=Math.min(s[0][1],s[1][1]),w=Math.abs(s[0][0]-s[1][0]),h=Math.abs(s[0][1]-s[1][1]),hz=h===0;
+   if(m===0)ret('rgba(58,26,28,.22)',a-1,b+2,w+5,h+3);else if(m===1)ret('#2e1a10',a-2,b-2,w+5,h+5);else if(hz){ret('#a5afbe',a-1,b-1,w+3,1);ret('#687284',a-1,b,w+3,2)}else{ret('#a5afbe',a-1,b-1,1,h+3);ret('#687284',a,b-1,2,h+3)}}
+  [0,1,2].forEach(function(m){L.forEach(function(s){seg(s,m)})});
+  L.forEach(function(s){/* luvas nas pontas e no meio; trechos de vidro onde se vê a água */var hz=s[0][1]===s[1][1],n=Math.abs(hz?s[1][0]-s[0][0]:s[1][1]-s[0][1]),a=hz?Math.min(s[0][0],s[1][0]):s[0][0],b=hz?s[0][1]:Math.min(s[0][1],s[1][1]);
+   [0,n].forEach(function(u){var px=hz?a+u:a,py=hz?b:b+u;ret('#2e1a10',px-3,py-3,7,7);ret('#687284',px-2,py-2,5,5);ret('#a5afbe',px-2,py-2,5,1);ret('#eef3f8',px-2,py-2,2,1);ret('#363b48',px-2,py+2,5,1)});
+   for(var u=24;u<n-20;u+=48){W.push([hz?a+u:a-1,hz?b-1:b+u,hz]);if(hz){ret('#2e1a10',a+u-2,b-3,2,7);ret('#2e1a10',a+u+10,b-3,2,7);ret('#a5afbe',a+u-2,b-2,1,4);ret('#a5afbe',a+u+11,b-2,1,4);ret('#24326a',a+u,b-1,10,3)}else{ret('#2e1a10',a-3,b+u-2,7,2);ret('#2e1a10',a-3,b+u+10,7,2);ret('#a5afbe',a-2,b+u-2,4,1);ret('#a5afbe',a-2,b+u+11,4,1);ret('#24326a',a-1,b+u,3,10)}}});
+  J.forEach(function(j){var a=j[0],b=j[1],e=j[2],g=j[3];/* bico virado para a horta e registro vermelho */if(e){ret('#2e1a10',e>0?a+2:a-6,b-2,5,5);ret('#687284',e>0?a+2:a-5,b-1,4,3);ret('#a5afbe',e>0?a+2:a-5,b-1,4,1)}else{ret('#2e1a10',a-2,g>0?b+2:b-6,5,5);ret('#687284',a-1,g>0?b+2:b-5,3,4);ret('#a5afbe',a-1,g>0?b+2:b-5,1,4)}
+   ret('#2e1a10',a-3,b-6,7,4);ret('#c8323c',a-2,b-5,5,2);ret('#f0645a',a-2,b-5,2,1);ret('#2e1a10',a-1,b-3,3,2)})});
+ return R}
+var _voAgc=vidaObjs;vidaObjs=function(objs){_voAgc.apply(this,arguments);if(SCENE!=='fora'||!S.agc)return;var R=agcRede();if(!R)return;
+ objs.push({b:-9.5e4,vida:function(){X.drawImage(R.im,R.x,R.y);var ag=agcAg()>0&&R.ok,tp=FXCALMO?0:performance.now(),q=Math.floor(tp/1000*FXP.acao),cor=now()-AGCU<4500;
+  if(ag)R.W.forEach(function(w,i){var x=w[0],y=w[1],hz=w[2];if(!azVe(x,y,20))return;hz?fxPx('#2f6ed0',x,y,10,3):fxPx('#2f6ed0',x,y,3,10);hz?fxPx('#58a8f0',x,y,10,1):fxPx('#58a8f0',x,y,1,10);var u=cor?q%10:(Math.floor(tp/1000*2)+i*3)%10;hz?fxPx('#bfe6ff',x+u,y+1,Math.min(cor?3:1,10-u),1):fxPx('#bfe6ff',x+1,y+u,1,Math.min(cor?3:1,10-u))});
+  if(ag&&cor&&!FXCALMO)R.J.forEach(function(j,i){var u=(q+i*2)%6;fxPx('#bfe6ff',j[0]+j[2]*(7+u)-(j[2]?0:0),j[1]+j[3]*(7+u)+(j[2]?Math.floor(u/2):0),j[2]?2:1,j[3]?2:1)})}})};
+/* ---------- água ---------- */
+function agcPoe(n){var v=S.agc,a=agcAg();v.a=Math.min(agcT(),a+n);return v.a-a}
+function agcMm(){var w=climaHoje();return w==='tempestade'?rnd(22,40):w==='chuva'?rnd(8,20):rnd(3,9)}
+var _twAgc=tickWorld;tickWorld=function(dt){if(!VISIT&&S.agc){var v=S.agc,p=agcObj(),t=now(),T=agcT();
+  if(p&&S.rain>t&&S.rainIni&&v.r!==S.rainIni){v.r=S.rainIni;v.mm=agcMm();v.f=v.mm*AGCN[agcNv()].k;if(SCENE==='fora')float((p.x+1)*TS,(p.y-2)*TS,null,'Chuva: '+v.mm+' mm')}
+  /* a chuva sorteada entra em 40 segundos; o que passar do tanque se perde */
+  if(p&&v.f>0){var e=Math.min(v.f,v.mm*AGCN[agcNv()].k*Math.min(dt,40)/40);v.f=e>=v.f?0:v.f-e;agcPoe(e)}
+  if(p&&agcAg()>0&&agcRedeOk(p))for(var k in(S.spr||{})){var s=S.spr[k];if(!s||typeof s!=='object')continue;var c=ASPN[aspNv(k)].t,f=c-aspAg(k);if(f<=0||agcAg()<=0)continue;var g=Math.min(f,c*dt/45,agcAg());s.a=aspAg(k)+g;v.a=agcAg()-g;if(g>0)AGCU=t}}
+ return _twAgc.apply(this,arguments)};
+/* longe da fazenda vale o último caminho conhecido: se ela está colocada, já foi conferido na hora de colocar */
+function agcRedeOk(p){if(SCENE!=='fora')return true;var R=agcRede();return!R||R.ok}
+/* planta regada: com água na caixa, a rega vem do cano e o tanque não desce */
+var _agAgc=aspGasta;aspGasta=function(k,SPC){if(!VISIT&&S.agc&&agcAg()>=1&&agcObj()&&agcRedeOk()){S.agc.a=agcAg()-1;AGCU=now();if(S.agc.a<1&&ASPDT<5)toast("A caixa d'água da fazenda secou. Encha os aspersores com o Regador até a próxima chuva.",4200);return}return _agAgc.apply(this,arguments)};
+/* vila: rega uma vez por dia, como sempre, e manda um pouco de água para a caixa da fazenda no lugar de encher os tanques */
+var AGCVILA=0,_adAgc=aguaDia;aguaDia=function(){AGCVILA=1;try{_adAgc.apply(this,arguments)}finally{AGCVILA=0}if(!S||VISIT||!S.agc||!obvOk('agua')||!agcObj())return;var d=today();if(S.agc.d===d)return;S.agc.d=d;var n=Math.round(agcPoe(agcT()*AGCV));if(n>0)setTimeout(function(){toast("A Caixa d'água da vila mandou "+n+' regas para a caixa da sua fazenda.',4000)},4700);save()};
+/* ---------- comprar, melhorar e escolher o lugar ---------- */
+function agcFalta(){var L=AGCN[agcNv()+1];if(!L)return'max';if((S.lv||1)<L.lv)return'Libera no seu nível '+L.lv;if(!((S.inv[L.m]||0)>=L.q))return'Faltam '+L.mn+(L.m==='madeira'?': corte árvores':': ache na mina');if(S.coins<L.c)return'Faltam moedas';return''}
+function agcSobe(){if(VISIT||agcFalta())return;var n=agcNv()+1,L=AGCN[n],p=agcObj();S.coins-=L.c;S.inv[L.m]-=L.q;if(S.agc)S.agc.n=n;else{S.agc={n:1,a:0,mm:0,f:0,r:S.rainIni||0,d:''};S.dinv=S.dinv||{};S.dinv.x_agc=1}SFX.up();shake(.25);if(p){particles((p.x+1)*TS,(p.y-1)*TS,'#f9c719',16);fxBrilho((p.x+1)*TS,(p.y-1)*TS)}
+ save();hud();if(n===1){toast("Caixa d'água comprada! Agora escolha o lugar dela, perto da horta.",4200);agcColoca()}else{toast("Caixa d'água "+L.n+'! Agora guarda '+L.t+' regas.',4200);renderPanel()}}
+function agcPerto(x,y){var f=fieldSize(),a=FIELD.x,b=FIELD.y,c=a+f[0]-1,d=b+f[1]-1;/* distância até a horta de agora ou até o terreno que ela ainda vai ocupar */c=Math.max(c,a+FIELD.w-1);d=Math.max(d,b+FIELD.h-1);return Math.max(a-(x+1),x-c,b-y,(y-1)-d)<=AGCP}
+var _cpAgc=canPlace;canPlace=function(k,x,y){var r=_cpAgc.apply(this,arguments);if(k!=='x_agc'||!r)return r;return SCENE==='fora'&&agcPerto(x,y)&&!agcTapa(x,y)&&!!agcCaminho({x:x,y:y})};
+/* logo abaixo da horta ela esconderia as plantas */
+function agcTapa(x,y){return x+2>FIELD.x&&x<FIELD.x+FIELD.w&&y>=FIELD.y+FIELD.h&&(y+1)*TS-59<(FIELD.y+FIELD.h)*TS}
+function agcColoca(){if(VISIT||SCENE!=='fora'){toast("Vá para a fazenda para colocar a caixa d'água.");return}var p=agcObj(),i=p?S.place.indexOf(p):-1;if(!p&&!((S.dinv||{}).x_agc>0)){if(!S.agc)return;S.dinv=S.dinv||{};S.dinv.x_agc=1}
+ startPlace('x_agc',p?{i:i,x:p.x,y:p.y,fl:p.fl}:null);
+ if(!p){var m=null,md=1e9,fx=F.x/TS,fy=F.y/TS;for(var y=FIELD.y-AGCP;y<=FIELD.y+FIELD.h+AGCP+1;y++)for(var x=FIELD.x-AGCP-1;x<=FIELD.x+FIELD.w+AGCP;x++){var d=Math.hypot(x-fx,y-fy);if(d>1.6&&d<md&&canPlace('x_agc',x,y,-1)){md=d;m=[x,y]}}if(m){GHOST.x=m[0];GHOST.y=m[1];FOLLOW=false;cam.x=(m[0]+1)*TS-VW/cam.z/2;cam.y=(m[1]-1)*TS-VH/cam.z/2;clampCam();decoBar()}}
+ toast('Toque num lugar livre perto da horta. Onde ficar verde, os canos chegam. Depois aperte Colocar.',4500)}
+var _daAgc=decoAct;decoAct=function(d){if(!GHOST||GHOST.k!=='x_agc'||d!=='ok')return _daAgc.apply(this,arguments);var mv=!!GHOST.mv,n0=S.place.length;if(!mv&&!((S.dinv||{}).x_agc>0)){MODE=null;GHOST=null;decoBar();return}
+ if(!canPlace('x_agc',GHOST.x,GHOST.y,mv?GHOST.mv.i:-1)){toast(agcTapa(GHOST.x,GHOST.y)?'Aqui ela esconderia as plantas. Coloque um pouco mais para baixo ou do lado.':agcPerto(GHOST.x,GHOST.y)?'Não dá para colocar aqui: o lugar está ocupado ou os canos não chegam.':"Longe demais: a caixa d'água fica perto da horta.",3200);return}
+ _daAgc.apply(this,arguments);if(mv||S.place.length>n0){MODE=null;SEL=null;GHOST=null;decoBar();AGCR=null;var p=agcObj();if(p){particles((p.x+1)*TS,(p.y+1)*TS,'#9ec5e8',12);SFX.water()}toast(mv?'Caixa no lugar novo. Os canos se ligaram sozinhos.':"Caixa d'água pronta! Ela enche quando chover e abastece os aspersores pelos canos.",4200)}};
+var _dbAgc=decoBar;decoBar=function(){_dbAgc.apply(this,arguments);if(MODE==='place'&&GHOST&&GHOST.k==='x_agc'){var b=$('fzDeco'),f=b&&b.querySelector('[data-d="flip"]');if(f)f.remove();GHOST.fl=0}else if(MODE==='edit'&&SEL!=null&&SEL!=='house'&&PL()[SEL]&&PL()[SEL].k==='x_agc'){b=$('fzDeco');f=b&&b.querySelector('[data-d="rot"]');if(f)f.remove()}};
+var _vtAgc=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!VISIT&&!MODE){var i=placedHit(w);if(i>=0&&S.place[i]&&S.place[i].k==='x_agc'){var p=S.place[i],a=pertoAlc(p.x,p.y)||[p.x,p.y+1];enqueue(a[0],a[1],function(){openPanel('agc')},8,6);return true}}return _vtAgc.apply(this,arguments)};
+/* ---------- janela ---------- */
+function agcBt(){return'<button class="fz-btn sm" data-a="agcver">Ver</button>'}
+function agcLinha(){var n=agcNv(),L=AGCN[1];return line(SP.agc1?SP['agc'+(n||1)].toDataURL():'',"Caixa d'água da fazenda",n?'Tem '+Math.floor(agcAg())+' de '+agcT()+' regas. Enche com a chuva e abastece os aspersores.':'A chuva enche, e os canos levam a água aos aspersores. '+ngFmt(L.c)+' moedas + '+L.q+' '+L.mn+'.',agcBt())}
+var _rpAgc=renderPanel;renderPanel=function(){if(panel!=='agc'){var r=_rpAgc.apply(this,arguments);if(panel==='aspersor'){var u=$('fzBody').querySelector('.fz-aspl');if(u){u.insertAdjacentHTML('beforebegin','<ul class="fz-list" style="margin-top:12px">'+agcLinha()+'</ul>');var pp=u.previousElementSibling.previousElementSibling;if(pp&&pp.classList.contains('fz-p'))u.before(pp);agcLiga()}}return r}
+ var B=$('fzBody'),n=agcNv(),L=AGCN[n||1],p=agcObj(),v=S.agc,h='';$('fzPTitle').textContent="Caixa d'água"+(n?' '+L.n:'');
+ if(!n)h+='<div class="fz-hc ok"><b>Guarde a chuva</b><p>Cada chuva enche a caixa conforme os milímetros. Os canos levam a água até a horta e repõem os aspersores sozinhos. Se ela secar, encha os aspersores à mão, de graça.</p></div>';
+ else{var a=Math.floor(agcAg());h+='<div class="fz-hc ok"><b>Nível '+n+' de 3</b><p>'+(a?a+' de '+L.t+' regas guardadas.':'Vazia: esperando a próxima chuva.')+'</p><div class="fz-asptq"><i style="width:'+Math.round(a/L.t*100)+'%"></i></div><p class="fz-small">'+(v.mm?'Última chuva: '+v.mm+' mm, '+v.mm*L.k+' regas. ':'')+'Cada milímetro rende '+L.k+' regas. '+(p?(agcRedeOk(p)?'':'Os canos não alcançam a horta: mude a caixa de lugar.'):'Ela está guardada: coloque perto da horta para funcionar.')+'</p><button class="fz-btn sm" style="margin-top:8px" data-a="agcpoe">'+(p?'Mudar de lugar':'Colocar na fazenda')+'</button></div>'}
+ h+='<p class="fz-p" style="margin-top:12px"><b>'+(n?'Evolução':'Níveis')+'</b></p><ul class="fz-list fz-aspl">';
+ for(var i=1;i<4;i++){var N=AGCN[i],f=i===n+1?agcFalta():'';h+=line(SP['agc'+i]?SP['agc'+i].toDataURL():'',i+". Caixa "+N.n,'Guarda '+N.t+' regas · '+N.k+' por milímetro'+(i>n?'<br>'+ngFmt(N.c)+' moedas + '+N.q+' '+N.mn+' (tem '+(S.inv[N.m]||0)+')'+(f?'<br>'+f:''):''),i<n?'<em>Feito</em>':i===n?'<em>Atual</em>':i===n+1?'<button class="fz-btn sm" data-a="agcsobe" '+(f?'disabled':'')+'>'+(i===1?'Comprar':'Melhorar')+'</button>':'<em>Nível '+N.lv+'</em>')}
+ B.innerHTML=h+'</ul>';$('fzPCoins').textContent=fmtMoeda(S.coins);agcLiga()};
+function agcLiga(){$('fzBody').querySelectorAll('[data-a^=agc]').forEach(function(b){b.onclick=function(){doAction(b.dataset)}})}
+var _dcAgc=doAction;doAction=function(d){var a=d.a;if(a==='agcver'){openPanel('agc');return}if(a==='agcsobe'){agcSobe();return}if(a==='agcpoe'){agcColoca();return}return _dcAgc.apply(this,arguments)};
+var _rlAgc=renderCidLoja;renderCidLoja=function(){var r=_rlAgc.apply(this,arguments);if(LOJA==='ferraria'){var u=$('fzBody').querySelector('.fz-list:last-of-type');if(u){u.insertAdjacentHTML('beforeend',agcLinha());agcLiga()}}return r};
+NOVS.unshift(['agc1','',"Caixa d'água na fazenda",'Ela enche com a chuva e leva a água por canos até os aspersores. São 3 níveis, da madeira ao metal, e você escolhe o lugar perto da horta. A chuva direta agora enche só 20% do tanque dos aspersores.',"Toque num aspersor e veja Caixa d'água"]);NOVV='2026-12-22agc';
+/* ficha no Guia do que fazer */
+if(typeof guiaMais==='function')guiaMais({id:'agc1',cap:'faz',ic:18,n:"Usar a caixa d'água",r:'A chuva abastece os aspersores',p:["A <b>caixa d'água</b> enche com a chuva, conforme os milímetros, e leva a água por canos até os aspersores. Se ela secar, encha os aspersores à mão, de graça.",'São 3 níveis, da madeira ao metal, e você escolhe o lugar perto da horta.'],lv:6,ir:["Ver a caixa d'água",function(){openPanel('agc')}],fez:function(){return!!S.agc}});
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
