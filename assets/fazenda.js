@@ -1066,7 +1066,7 @@ function lightsList(night){var L=[];if(!night||SCENE!=='fora')return L;var hr0=H
  ((VISIT?VISIT.S:S).place||[]).forEach(function(p){var c=CATK[p.k];if(c&&c.arcade&&p._r)L.push({x:p._r.x+9,y:p._r.y+13,r:18})});return L}
 var NC=null;
 function nightLayer(t){var hr=gHr(),na=hr>=19||hr<5.5?.55:hr>=17.5?(hr-17.5)/1.5*.55:hr<7?(7-hr)/1.5*.42:0,dk=hr>=16.5&&hr<19.5?Math.max(0,.16-Math.abs(hr-18)*.1):hr>=5&&hr<7.5?Math.max(0,.1-Math.abs(hr-6)*.07):0;
- X.setTransform(1,0,0,1,0,0);if(dk>0){X.fillStyle='rgba(255,130,50,'+dk+')';X.fillRect(0,0,cv.width,cv.height)}
+ X.setTransform(1,0,0,1,0,0);if(dk>0&&!CKD){X.fillStyle='rgba(255,130,50,'+dk+')';X.fillRect(0,0,cv.width,cv.height)}
  if(na<=0)return;var W2=Math.ceil(cv.width/2),H2=Math.ceil(cv.height/2);if(!NC||NC.width!==W2||NC.height!==H2){NC=document.createElement('canvas');NC.width=W2;NC.height=H2}var N=NC.getContext('2d');N.imageSmoothingEnabled=false;N.globalCompositeOperation='source-over';N.clearRect(0,0,W2,H2);N.fillStyle='rgba(16,22,70,'+na+')';N.fillRect(0,0,W2,H2);
  var z=cam.z*DPR,zh=z/2,Ls=lightsList(na>.2),vis=[];N.globalCompositeOperation='destination-out';
  for(var li=0;li<Ls.length;li++){var l=Ls[li],sx=(l.x-cam.x)*z,sy=(l.y-cam.y)*z,r=l.r*z*(1+.03*Math.sin(t/180+l.x));if(sx<-r||sy<-r||sx>cv.width+r||sy>cv.height+r)continue;vis.push([sx,sy,r]);N.drawImage(LUZSP,(sx-r)/2,(sy-r)/2,r,r)}
@@ -5701,6 +5701,141 @@ var _hnCid=hudNow;hudNow=function(){var r=_hnCid.apply(this,arguments),e=$('fzSe
  var no=isNight(),fe=festaHoje(),lim=n.k==='sol'||n.k==='calor'&&no,im=CEUMOL[n.k]?'w_chuva':/nublado|neblina|vento/.test(n.k)?'w_nuvem':no?'w_lua':n.k==='calor'?'w_sol':{primavera:'s_primavera',verao:'s_verao',outono:'s_outono'}[ASEA],
  h='<img data-ceu="1" src="/assets/img/fz/'+im+'.png" alt="">'+(lim?no?'Noite':fe?fe.cur:{primavera:'Primavera',verao:'Verão',outono:'Outono'}[ASEA]:n.k==='calor'?'Calor':n.k==='tempestade'?'Temporal':CEUN[n.k]);
  if(e._m!==h||!e.querySelector('[data-ceu]')){e.innerHTML=h;e._m=h}e.title='Céu de '+CEUC[n.c].n+': '+CEUN[n.k]+' · Horta: '+CLN[climaHoje()];return r};
+/* ================= CLIMA E HORA DO DIA: chuva, tempestade, ventania, sol extremo, fim da tarde e noite em todos os mapas =================
+   climaVisual() é o único lugar que diz QUAL clima mostrar; todo o resto só desenha o que ela devolve.
+   Só desenho: rega, crescimento, pesca, insetos, preços e chances continuam nas funções de antes (S.rain, climaHoje, desafioDe).
+   Cada mapa tem a sua cara: na serra a chuva é neve e a tempestade é nevasca; na praia o vento leva areia; na mina caem goteiras.
+   Nomes com ck/CK. Usa fxPx, fxLuz, flmAnel, FLP, azImg e AZTE. */
+var CKV=null,CKE={chuva:0,nuvem:0,raio:0,vento:0,calor:0,neblina:0,molhado:0},CKU=0,CKPR=['chuva','nuvem','raio','vento','calor','neblina','molhado'];
+/* prévias do painel master: só mudam o desenho */
+var CKP={chuva:{chuva:1,nuvem:.75,raio:0,vento:.15,calor:0,molhado:1},tempestade:{chuva:1,nuvem:1,raio:1,vento:.8,calor:0,molhado:1},ventania:{chuva:0,nuvem:.12,raio:0,vento:1,calor:0,molhado:0},sol:{chuva:0,nuvem:0,raio:0,vento:0,calor:1,molhado:0},neblina:{neblina:.8},limpo:{chuva:0,nuvem:0,raio:0,vento:0,calor:0,molhado:0}};
+function ckJanela(h,a,b){return Math.max(0,Math.min(1,(h-a)/.3+.2,(b-h)/.3))}
+var _ciCk=chuvaI,_cnCk=chuvaNuvem;
+/* QUAL clima: hoje vem do sorteio do dia e da chuva da fazenda. Para usar outra origem, trocar só esta função; valores de 0 a 1.
+   chuva, nuvem (céu fechado), raio (tempestade), vento, calor, neblina e molhado (poças). As transições suaves são feitas em ckAnda */
+function climaVisual(t){var w=climaHoje(),d=desafioDe(new Date()),h=gHr(),te=w==='tempestade',c=_ciCk(t),f=clProt(today(),d)?.6:1;
+ return{chuva:c,nuvem:Math.max(c*.75,_cnCk(t)*.6,te?.75+.25*c:w==='chuva'?.4+.35*c:0),raio:te?c:0,vento:Math.max(d==='vento'?ckJanela(h,8,18)*f:0,te?.45+.35*c:c*.15),calor:d==='calor'&&c<=0?ckJanela(h,10,17)*f:0,neblina:w==='neblina'?.8:0,molhado:molhado(t)}}
+function ckAnda(){var t=performance.now(),dt=CKU?Math.min(.2,(t-CKU)/1000):0;CKU=t;var a=CKV||climaVisual(now());CKPR.forEach(function(k){var d=(a[k]||0)-CKE[k],m=dt*(k==='molhado'?.12:.4);CKE[k]+=Math.max(-m,Math.min(m,d))})}
+function ckLocal(){if(typeof MOR!=='undefined'&&MOR)return null;return SCENE==='fora'||SCENE==='cidade'||SCENE==='praia'||SCENE==='serra'||SCENE==='mina'||SCENE==='floresta'?SCENE:null}
+/* ---------- o desenho antigo do clima sai de cena; insetos e pesca continuam com insChove de sempre ---------- */
+var CKD=0;chuvaI=function(t){return CKD?0:_ciCk(t)};chuvaNuvem=function(t){return CKD?0:_cnCk(t)};flmGotas=function(){};
+var _icCk=insChove;insChove=function(){return CKD>1?CKE.chuva>.05||CKE.nuvem>.35:_icCk()};
+function ckVe(fn){return function(){var a=CKD;CKD=2;try{return fn.apply(this,arguments)}finally{CKD=a}}}
+azCima=ckVe(azCima);azNoite=ckVe(azNoite);flmRaios=ckVe(flmRaios);flmVagas=ckVe(flmVagas);
+var _aaCk=azAgua;azAgua=function(){var a=CKD;CKD=CKE.chuva>.05?2:1;var o=insChove;if(CKE.chuva<=.05)insChove=function(){return false};try{return _aaCk.apply(this,arguments)}finally{insChove=o;CKD=a}};
+var _faCk=flmAgua;flmAgua=function(){var o=insChove;insChove=function(){return CKE.chuva>.05};try{return _faCk.apply(this,arguments)}finally{insChove=o}};
+var _cfCk=clFx;clFx=function(){var r=_cfCk.apply(this,arguments),e=$('fzClFx');if(e&&/ (vento|calor)/.test(e.className))e.className='fz-clfx';return r};
+/* o guarda-chuva abre com a chuva que aparece na tela */
+fzUmb=function(out){return !!out&&CKE.chuva>.1&&!fzCarry()&&!F.swim&&!FISHING&&!MONT&&!DORME&&!F.pick};
+/* nuvem de sol passando no chão some quando fecha o tempo */
+var _nvCk=fxNuvens;fxNuvens=function(){if(CKE.nuvem>.05||CKE.vento>.3)return;return _nvCk.apply(this,arguments)};
+/* ---------- que piso é: lido uma vez da imagem do mapa, a cada 8 px ---------- */
+var CKM={};
+function ckMapa(){var l=ckLocal();if(!l)return null;var k=l==='floresta'?l:azK(),im=l==='floresta'?flmPronta('chao'):k&&azImg(k,'chao');if(!im||!im.naturalWidth)return null;var id=k+(l==='mina'?XS.andar:'');if(CKM.id===id)return CKM;
+ var w=im.naturalWidth>>3,h=im.naturalHeight>>3,P=new Uint8Array(w*h),T={};AZTE.forEach(function(c){T[c]=1});
+ try{var q=mk(im.naturalWidth,im.naturalHeight,function(x){x.drawImage(im,0,0)}).getContext('2d').getImageData(0,0,im.naturalWidth,im.naturalHeight).data,W=im.naturalWidth;
+  for(var j=0;j<h;j++)for(var i=0;i<w;i++){var o=((j*8+4)*W+i*8+4)*4,r=q[o],g=q[o+1],b=q[o+2],c;if(q[o+3]<200)c=0;else if(l==='serra')c=5;else if(l==='mina')c=3;else if(T[r<<16|g<<8|b])c=1;else if(b>r+38&&b>=g-12)c=4;else if(l==='praia')c=r>g&&g>b?2:6;else if(Math.max(r,g,b)-Math.min(r,g,b)<46&&l==='cidade')c=3;else if(g>r+8||ASEA==='outono'&&l==='fora')c=6;else c=l==='cidade'?3:1;P[j*w+i]=c}}catch(e){return null}
+ CKM={id:id,w:w,h:h,P:P,poca:[],racha:[]};
+ /* poças e rachaduras: sempre nos mesmos lugares, fora da horta, das paredes e da água */
+ for(var y=0;y<h*8;y+=30)for(var x=0;x<w*8;x+=34){var s=hsh(x+3,y+7),px=x+s%30,py=y+(s>>>6)%24,tp=ckPiso(px,py);if(!(tp===1||tp===2||tp===3))continue;if(ckPiso(px-11,py)!==tp||ckPiso(px+11,py)!==tp||ckPiso(px,py-6)!==tp||ckPiso(px,py+6)!==tp)continue;var tx=px>>4,ty=py>>4;if(l==='fora'?inFieldAll(tx,ty)||inFieldAll(tx-1,ty)||inFieldAll(tx+1,ty)||inFieldAll(tx,ty+1)||inFieldAll(tx,ty-1):blocked(tx,ty)||blocked((px-9)>>4,ty)||blocked((px+9)>>4,ty))continue;
+  if((s>>>12)%10<(tp===2?3:l==='mina'?4:6))CKM.poca.push([px,py,(s>>>16)%5]);if(tp===1&&(s>>>20)%10<7)CKM.racha.push([px+((s>>>9)%9)-4,py+4,(s>>>18)%3])}
+ return CKM}
+function ckPiso(x,y){var i=x>>3,j=y>>3;return i<0||j<0||i>=CKM.w||j>=CKM.h?0:CKM.P[j*CKM.w+i]}
+/* poça em 5 formas e 3 tamanhos: beira escura, água da cor do céu e um reflexo claro */
+var CKPO={};function ckPoca(f,n){return CKPO[f+'_'+n]||(CKPO[f+'_'+n]=mk(28,16,function(x){var B=[[[13,8,9,4],[20,10,6,3],[8,6,5,2.6]],[[11,9,8,3.6],[19,7,7,3.4]],[[14,8,8,3.4],[8,10,5,2.4],[21,6,4,2]],[[14,8,6,3],[10,7,4,2]],[[17,9,8,4],[9,7,6,2.6],[14,5,4,2]]][f],e=[.5,.75,1][n];function d(j,i,m){return B.some(function(b){var u=(i+.5-14-(b[0]-14)*e)/(b[2]*e+m),v=(j+.5-8-(b[1]-8)*e)/(b[3]*e+m);return u*u+v*v<1})}
+ for(var j=0;j<16;j++)for(var i=0;i<28;i++){if(d(j,i,0)){x.fillStyle=!d(j-1,i,0)?'#35566f':!d(j+1,i,0)?'#8fb8cc':(i+j*3)%17<2?'#6a96ae':'#557f98';x.fillRect(i,j,1,1)}else if(d(j-1,i,0)||d(j+1,i,0)||d(j,i-1,0)||d(j,i+1,0)){x.fillStyle='rgba(42,26,30,.42)';x.fillRect(i,j,1,1)}}
+ x.fillStyle='#cfeaf6';x.fillRect(10,7,n+2,1);if(n)x.fillRect(12,8,n+1,1)}))}
+var CKRA=[['..#.......','..##...#..','...#..#...','...####...','..#...##..','.#.....#..','........#.'],['#.........','.##....#..','...##.#...','....##....','.....#....','.....##...','.......#..'],['.....#....','....#.....','.####.....','#...##..#.','......##..','......#...','.....#....']];
+/* ---------- embaixo dos objetos ---------- */
+function ckTela(){return{x:Math.floor(cam.x),y:Math.floor(cam.y),w:Math.ceil(VW/cam.z)+2,h:Math.ceil(VH/cam.z)+2}}
+function ckChao(){var l=ckLocal();if(!l||!(CKE.molhado>.05||CKE.calor>.05||CKE.vento>.2||CKE.chuva>.05)||!ckMapa())return;var t=performance.now(),V=ckTela(),g8=Math.floor(t/1000*8),mina=l==='mina',i,p;
+ if(CKE.molhado>.1&&l!=='serra'){var n=CKE.molhado<.35?0:CKE.molhado<.7?1:2;CKM.poca.forEach(function(p,i){if(!azVe(p[0],p[1],16))return;X.drawImage(ckPoca(p[2],n),p[0]-14,p[1]-8);if(FXCALMO)return;if(CKE.chuva>.05){var f=(g8+i*5)%11;if(f<4)flmAnel(p[0]-4+(i*7+(((g8+i*5)/11)|0)*5)%9,p[1],1+f)}})}
+ if(CKE.calor>.3&&(l==='fora'||l==='floresta')){X.globalAlpha=Math.min(1,CKE.calor)*.6;CKM.racha.forEach(function(p){if(!azVe(p[0],p[1],12))return;CKRA[p[2]].forEach(function(r,j){for(var c=0;c<10;c++)if(r[c]==='#'){fxPx('#7a4a30',p[0]-5+c,p[1]-3+j,1,1)}})});X.globalAlpha=1}
+ if(FXCALMO)return;
+ /* pingos batendo no chão e na água */
+ if(CKE.chuva>.05&&l!=='serra'&&!mina){var G=QDESC>0?44:CKE.raio>.4?22:28,x0=Math.floor(V.x/G),y0=Math.floor(V.y/G),x1=Math.floor((V.x+V.w)/G),y1=Math.floor((V.y+V.h)/G),tq=Math.floor(t/1000*15)/15;for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){var h0=hsh(x,y),u=tq/.6+(h0%97)/97,m=Math.floor(u),f=u-m;if(f>.55)continue;var h=hsh(x*31+m,y*17+m*7);if((h%100)/100>CKE.chuva)continue;var px=x*G+(h>>>7)%G,py=y*G+(h>>>15)%G;if(ckPiso(px,py)===4){flmAnel(px,py,1+Math.floor(f*8));continue}if(f<.16)fxPx('#ffffff',px,py-2,1,2);else if(f<.34){fxPx('#e4f6ff',px-2,py-1,1,1);fxPx('#e4f6ff',px+2,py-1,1,1);fxPx('#8fd0f0',px-1,py,3,1)}else{fxPx('#8fd0f0',px-3,py,2,1);fxPx('#8fd0f0',px+2,py,2,1)}}}
+ /* mina: goteiras do teto e, na tempestade, fios de terra */
+ if(mina&&CKE.chuva>.05)CKM.poca.forEach(function(p,i){if(!azVe(p[0],p[1],50))return;var c=26+i%5*5,f=(Math.floor(t/1000*15)+i*11)%c;if(f<6)fxPx('#8fd0f0',p[0],p[1]-54+f*9,1,3);else if(f<11)flmAnel(p[0],p[1],f-5)});
+ /* vento: onda clara correndo na grama, crista na água, areia e neve rentes ao chão */
+ if(l==='serra'&&CKE.calor>.2)for(i=0;i<70;i++){var hn=hsh(i+Math.floor((g8+i*3)/9)*71,i),fn=(g8+i*3)%9;if(fn>4)continue;var ax=V.x+hn%V.w,ay=V.y+(hn>>>10)%V.h;fxPx('#ffffff',ax,ay,1,1);if(fn>0&&fn<4){fxPx('#ffe08a',ax-1,ay,1,1);fxPx('#ffe08a',ax+1,ay,1,1);fxPx('#ffe08a',ax,ay-1,1,1);fxPx('#ffe08a',ax,ay+1,1,1)}}
+ if(CKE.vento>.3&&!mina){var W=16,gx=Math.floor(V.x/W),gy=Math.floor(V.y/W),nx=Math.ceil(V.w/W)+1,ny=Math.ceil(V.h/W)+1,s8=g8/8,ou=ASEA==='outono'&&l==='fora';for(var b=0;b<ny;b++)for(var a=0;a<nx;a++){var hh=hsh(gx+a+9,gy+b+5),wx=(gx+a)*W+hh%W,wy=(gy+b)*W+(hh>>>8)%W,o=Math.sin(wx*.045+wy*.018-s8*4.2)+Math.sin(wx*.017-wy*.03-s8*1.9)*.5;if(o<.45)continue;var c=ckPiso(wx,wy),f3=o>.9?2:1;if(c===6){fxPx(ou?'#f0b45c':'#a8dc4c',wx,wy,3+f3,1);fxPx(ou?'#d98a3a':'#7ec433',wx-2,wy+1,3,1);if(f3>1)fxPx(ou?'#ffd890':'#d6f08a',wx+3,wy-1,2,1)}else if(c===4){fxPx('#8fd0f0',wx,wy,6,1);fxPx('#e4f6ff',wx+2,wy-1,3,1)}}
+  if(l==='praia'||l==='serra'){var cor=l==='praia'?['#fff1c8','#e0b878']:['#ffffff','#b8d0ec'],N=Math.round(V.w*V.h/900*CKE.vento);for(i=0;i<N;i++){var k=(i*2654435761)>>>0,sx=ckVolta(k%997/997*(V.w+40)+g8*(9+k%6)-V.x,V.w+40)+V.x-20,sy=ckVolta((k>>>9)%991/991*V.h+Math.round(Math.sin(g8*.3+i)*2)-V.y,V.h)+V.y,pi=ckPiso(sx,sy);if(l==='praia'&&pi!==2)continue;X.globalAlpha=.75;fxPx(cor[1],sx-3,sy+1,5+k%4,1);fxPx(cor[0],sx,sy,4+k%5,1)}X.globalAlpha=1}}}
+function ckVolta(v,m){return Math.round(((v%m)+m)%m)}
+/* ---------- árvores que balançam: a mesma arte, com as linhas de cima empurradas pelo vento ---------- */
+var CKSET=null,CKSN=0,CKDI=CanvasRenderingContext2D.prototype.drawImage;
+function ckArvores(){var n=performance.now();if(CKSET&&n-CKSN<5000)return;CKSN=n;CKSET=CKSET||new Map();[A,SP].forEach(function(O){for(var k in O)if(/^(x_)?(tree|treem|cherry|tv\d)_|pinheiro|coqueiro|palme/.test(k)){var im=O[k];if(im&&im.width&&!CKSET.has(im))CKSET.set(im,{})}})}
+function ckTorta(im,c,n,f){var k=n*4+f;if(c[k])return c[k];var h=im.height,w=im.width,b=[.6,1.6][n],a=[.7,1.3][n];return c[k]=mk(w+8,h,function(x){for(var y=0;y<h;){var d=function(j){var u=Math.max(0,1-j/(h*.78));return Math.round(u*(b+a*Math.sin(f*Math.PI/2+j*.09))*1.25)},v=d(y),e=y+1;while(e<h&&d(e)===v)e++;x.drawImage(im,0,y,w,e-y,4+v,y,w,e-y);y=e}})}
+function ckLiga(){if(FXCALMO||CKE.vento<.3||!ckLocal())return false;ckArvores();var n=CKE.vento>.7?1:0,q=Math.floor(performance.now()/1000*(n?7:5));X.drawImage=function(im,x,y){if(arguments.length===3){var c=CKSET.get(im);if(c)return CKDI.call(X,ckTorta(im,c,n,(((q-Math.floor(x/37))%4)+4)%4),x-4,y)}return CKDI.apply(X,arguments)};return true}
+/* ---------- por cima dos objetos ---------- */
+/* mancha de nuvem ou névoa em 3 degraus, com a beira recortada em pixel */
+var CKN={};function ckMancha(cor,s){var k=cor+s;return CKN[k]||(CKN[k]=mk(200,96,function(x){x.fillStyle=cor;var B=[];for(var i=0;i<9;i++){var h=hsh(i+s*13,s+5);B.push([34+h%132,30+(h>>>8)%36,16+(h>>>14)%18])}for(var j=0;j<96;j++)for(i=0;i<200;i++){var m=0;B.forEach(function(b){var u=(i-b[0])/b[2]*.72,v=(j-b[1])/b[2];m+=Math.max(0,1-u*u-v*v)});m+=(((i>>1)+(j>>1))&1)*.07;var a=m>.95?1:m>.5?.66:m>.16?.33:0;if(a){x.globalAlpha=a;x.fillRect(i,j,1,1)}}}))}
+function ckManchas(cor,al,v,n,V,t){var L=V.w+420,H=V.h+200;X.globalAlpha=al;for(var i=0;i<n;i++){var h=hsh(i+31,77),x=ckVolta(h%1009/1009*L+t/1000*v*(1+i%3*.2)-V.x,L)+V.x-210,y=ckVolta((h>>>10)%997/997*H-V.y*1+i*61,H)+V.y-100;X.drawImage(ckMancha(cor,i%3),x,y)}X.globalAlpha=1}
+function ckRgb(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
+/* cor da hora: branco não muda nada. A noite azul continua nas camadas de cada mapa */
+var CKH=[[0,'#e2e6ff'],[5,'#e2e6ff'],[5.8,'#ffd6d8'],[6.8,'#ffe6c4'],[8,'#ffffff'],[16,'#ffffff'],[17,'#fff0cc'],[17.8,'#ffdcae'],[18.4,'#ffc4b0'],[19,'#dcb4d8'],[19.8,'#dfe0ff'],[24,'#e2e6ff']].map(function(q){return[q[0],ckRgb(q[1])]});
+function ckHora(h){for(var i=1;i<CKH.length;i++)if(h<=CKH[i][0]){var a=CKH[i-1],b=CKH[i],u=(h-a[0])/(b[0]-a[0]);return a[1].map(function(v,j){return v+(b[1][j]-v)*u})}return[255,255,255]}
+function ckTarde(){var h=gHr();return Math.max(0,Math.min(1,(h-16.3)/1,(19.1-h)/.7))}
+function ckCor(l){var c=l==='mina'?[255,255,255]:ckHora(gHr()),n=isNight(),f=n?.4:1;function x(h,a){var q=ckRgb(h);for(var i=0;i<3;i++)c[i]=c[i]*(1-a+a*q[i]/255)}if(l==='mina')f=.5;else if(l==='floresta')f*=.6;
+ if(CKE.nuvem>.01){x(l==='serra'?'#a9b9d8':'#94a9c0',Math.min(1,CKE.nuvem)*f);if(CKE.raio>.01)x(l==='serra'?'#d4dcee':'#cbd0e8',CKE.raio*f)}if(CKE.vento>.5&&CKE.nuvem<.3&&l!=='serra')x('#e8eedc',(CKE.vento-.5)*2*f);if(CKE.calor>.01)x(l==='serra'?'#fff4dc':l==='praia'?'#fff0cc':'#ffe9b4',CKE.calor*f);return c.map(function(v){return Math.round(v)})}
+/* faixas do sol baixo: largas, inclinadas e com a beira em pontinhos */
+var CKFX=null;function ckFaixas(V,a){if(!CKFX)CKFX=mk(420,320,function(x){x.fillStyle='#ff9a3c';for(var y=0;y<320;y++){var o=Math.floor(y*1.1);[[0,8,.33],[8,34,.66],[16,18,1],[42,8,.33],[62,14,.5]].forEach(function(f){x.globalAlpha=f[2];x.fillRect(o+f[0]+((y>>1)&1),y,f[1],1)})}});
+ X.globalCompositeOperation='lighter';X.globalAlpha=a;for(var i=0;i<Math.ceil((V.w+V.h*1.1)/170)+1;i++){var b=170,c=Math.floor((V.x-V.y*1.1-V.h*1.1)/b)*b+i*b;for(var y=V.y-((V.y%320)+320)%320;y<V.y+V.h;y+=320)X.drawImage(CKFX,Math.round(c+y*1.1),y)}X.globalAlpha=1;X.globalCompositeOperation='source-over'}
+/* bando voltando para casa no fim da tarde */
+function ckBando(V,t){var p=(t/24000)%1/.42;if(p>1)return;var n=Math.floor(t/24000),x0=V.x+V.w*1.15-p*(V.w*1.35+60),y0=V.y+V.h*(.18+n%3*.14)+p*18,as=Math.floor(t/1000*8);x0=Math.round(x0);y0=Math.round(y0);for(var i=0;i<7;i++){var l=i%2?1:-1,r=(i+1)>>1,x=x0+r*11,y=y0+l*r*6,a=(as+i*3)%4;X.globalAlpha=.16;fxPx('#1c1430',x+16,y+42,5,2);X.globalAlpha=1;var c='#3b2746';fxPx(c,x,y,4,1);fxPx(c,x-1,y+1,2,1);if(a===0){fxPx(c,x+1,y-3,1,3);fxPx(c,x+2,y-2,1,2)}else if(a===2){fxPx(c,x+1,y+1,1,3);fxPx(c,x+2,y+1,1,2)}else{fxPx(c,x+1,y-1,2,1);fxPx(c,x+1,y+1,2,1)}}}
+/* folhas levadas pelo vento, com a cor da estação */
+var CKFC={primavera:[['#a8cd38','#5fa83a'],['#f7a8c8','#c9608c'],['#d6f08a','#5fa83a']],verao:[['#a8cd38','#5fa83a'],['#d6f08a','#5fa83a'],['#f9c719','#c8541a']],outono:[['#f9c719','#c8541a'],['#f2952b','#7a2f12'],['#a8cd38','#5fa83a']]};
+function ckVento(V,t,l){var g=Math.floor(t/1000*15),a=CKE.vento,i,h,N=Math.round(V.w*V.h/(l==='floresta'?900:1000)*a*(QDESC>0?.5:1));N=Math.min(220,N);
+ if(l!=='mina'&&l!=='serra'){var C=CKFC[ASEA]||CKFC.verao;if(l==='praia')N=N>>1;for(i=0;i<N;i++){h=(i*2654435761)>>>0;var x=ckVolta(h%997/997*(V.w+30)+g*(5+h%4)-V.x,V.w+30)+V.x-15,y=ckVolta((h>>>9)%991/991*V.h+g*(.6+(h>>>4)%3*.4)+Math.sin(g*.16+i*1.7)*7-V.y,V.h)+V.y,M=FLP[(Math.floor(g/2)+i)%4],c=C[i%3];for(var j=0;j<M.length;j++)for(var k=0;k<M[j].length;k++){var q=M[j][k];if(q!=='.')fxPx(c[q-1],x+k,y+j,1,1)}}}
+ /* rajadas: risco claro que corre, dá uma volta e some */
+ var R=l==='mina'?2:Math.max(4,Math.min(16,Math.round(V.w*V.h/4500*a)));for(i=0;i<R;i++){var u=g/26+i*.618+i*.13,n=Math.floor(u),f=u-n;if(f>.72)continue;h=hsh(n+i*7,i+3);var bx=V.x+h%V.w-30,by=V.y+(h>>>10)%V.h,L=46,hd=Math.floor(f/.72*(L+34)),tl=Math.max(0,hd-30);X.globalAlpha=l==='mina'?.25:.62;X.fillStyle=l==='praia'?'#fff6dc':'#f2fbff';for(k=tl;k<=Math.min(hd,L+22);k++){var qx,qy;if(k<L){qx=k;qy=Math.round(Math.sin(k*.09+i)*3)}else{var an=(k-L)/22*5.2,ra=6-(k-L)*.16,cy=Math.round(Math.sin(L*.09+i)*3);qx=L+Math.sin(an)*ra;qy=cy-6+Math.cos(an)*ra}X.fillRect(Math.round(bx+qx),Math.round(by+qy),k%9===8?1:2,1)}}X.globalAlpha=1}
+function ckChuva(V,t,l){var g=Math.floor(t/1000*15),te=CKE.raio>.4,n=Math.min(420,Math.round(V.w*V.h/(te?150:190)*CKE.chuva*(QDESC>0?.5:1)*(l==='floresta'&&!te?.7:1))),W=V.w+40,H=V.h+16;
+ for(var p=0;p<2;p++){X.fillStyle=p?'#d8eefb':'#7fb0d4';X.globalAlpha=(p?.8:.6)*(isNight()?.7:1);for(var i=p;i<n;i+=2){var h=(i*2654435761)>>>0,vy=(p?24:17)+h%4,vx=te?vy>>1:vy>>3,x=ckVolta(h%997/997*W+g*vx-V.x,W)+V.x-20,y=ckVolta((h>>>7)%991/991*H+g*vy-V.y,H)+V.y-8;X.fillRect(x,y,1,4);if(te){X.fillRect(x-1,y-3,1,3);if(p)X.fillRect(x-2,y-5,1,2)}else X.fillRect(x,y-2-p,1,2+p)}}X.globalAlpha=1}
+function ckNeve(V,t){var g=Math.floor(t/1000*15),te=CKE.raio>.2?CKE.raio:0,n=Math.min(460,Math.round(V.w*V.h/(te?110:150)*CKE.chuva*(QDESC>0?.5:1))),W=V.w+30,H=V.h+10;if(te)ckManchas('#f4f9ff',.34*te*(isNight()?.5:1),120,Math.ceil(V.w*V.h/16000)+2,V,Math.floor(t/125)*125);
+ for(var i=0;i<n;i++){var h=(i*2654435761)>>>0,k=h%4,vy=te?3+k:1+k*.4,vx=te?9+k*3:.5,x=ckVolta(h%997/997*W+g*vx+(te?0:Math.sin(g*.09+i)*6)-V.x,W)+V.x-15,y=ckVolta((h>>>7)%991/991*H+g*vy-V.y,H)+V.y-5;if(k===3){fxPx('#6f8cc0',x,y+2,2,1);fxPx('#6f8cc0',x+2,y,1,2);fxPx('#ffffff',x,y,2,2);if(te)fxPx('#dfeafa',x-3,y,3,1)}else{{fxPx('#7f9cc8',x,y+1,te?2:1,1);fxPx('#ffffff',x,y,te?2:1,1)}}}}
+/* calor subindo do chão em fios que ondulam */
+function ckOndas(V,t,l){var g=Math.floor(t/1000*8),G=30;for(var y=Math.floor(V.y/G);y<=(V.y+V.h)/G;y++)for(var x=Math.floor(V.x/G);x<=(V.x+V.w)/G;x++){var h=hsh(x+91,y+17),f=((g+h%24)%24)/24;if(h%10>6||f>.75)continue;var px=x*G+(h>>>5)%G,py=y*G+(h>>>11)%G,pi=ckPiso(px,py);if(pi===4||pi===6&&h%3)continue;X.globalAlpha=(f<.15||f>.55?.28:.55)*CKE.calor;for(var c=0;c<3;c++)for(var j=0;j<9-(c===1?0:3);j++)fxPx(l==='serra'?'#ffe2a0':'#fff6d0',px+c*5+Math.round(Math.sin(j*.9+g*.8+c)*1),py-Math.round(f*16)-j*1-(c===1?0:1),1,1)}X.globalAlpha=1}
+/* véu, cor e partículas; roda antes do brilho da noite na fazenda e depois do desenho nos outros mapas */
+function ckAr(l){var t=performance.now(),V=ckTela(),z=cam.z*DPR,c=ckCor(l),h=gHr(),mina=l==='mina';X.save();
+ X.setTransform(1,0,0,1,0,0);if(l==='praia'||l==='serra'||l==='floresta'){var a=h>=17.5&&h<19?(h-17.5)/1.5*.45:h>=5.5&&h<7?(7-h)/1.5*.45:0;if(a>0){X.fillStyle='rgba(16,22,70,'+a.toFixed(3)+')';X.fillRect(0,0,cv.width,cv.height)}}
+ if(c[0]<254||c[1]<254||c[2]<254){X.globalCompositeOperation='multiply';X.fillStyle='rgb('+c+')';X.fillRect(0,0,cv.width,cv.height);X.globalCompositeOperation='source-over'}
+ if(CKE.calor>.05){X.globalCompositeOperation='lighter';X.fillStyle='rgba(255,170,50,'+(CKE.calor*(isNight()?0:l==='serra'?.0:l==='praia'?.02:mina?.04:.1)).toFixed(3)+')';X.fillRect(0,0,cv.width,cv.height);X.globalCompositeOperation='source-over'}
+ X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));X.imageSmoothingEnabled=false;var td=ckTarde()*(1-Math.min(1,CKE.nuvem*1.2));
+ if(!mina&&!isNight()&&!FXCALMO&&(CKE.nuvem>.2||CKE.vento>.5))ckManchas('#17263c',.16*Math.max(CKE.nuvem,CKE.vento*.8),CKE.vento>.4?46:10,Math.ceil(V.w*V.h/30000)+1,V,Math.floor(t/125)*125);
+ if(td>.02&&!mina){X.globalCompositeOperation='lighter';X.fillStyle='rgba(255,110,40,'+(.09*td).toFixed(3)+')';X.fillRect(V.x,V.y,V.w,V.h);X.globalCompositeOperation='source-over';ckFaixas(V,(l==='praia'||l==='serra'?.14:.24)*td)}
+ if(CKE.neblina>.02&&!mina){var nb=CKE.neblina*(isNight()?.45:1);X.fillStyle='rgba(226,234,242,'+(.2*nb).toFixed(3)+')';X.fillRect(V.x,V.y,V.w,V.h);ckManchas('#eef3f8',.42*nb,FXCALMO?0:7,Math.ceil(V.w*V.h/9000)+3,V,Math.floor(t/125)*125)}
+ if(!FXCALMO&&ckMapa()){if(CKE.vento>.3)ckVento(V,t,l);if(CKE.chuva>.03&&!mina)(l==='serra'?ckNeve:ckChuva)(V,t,l);if(CKE.calor>.1&&!isNight())ckOndas(V,t,l);
+  if(mina&&CKE.raio>.3)for(var i=0;i<5;i++){var g=Math.floor(t/1000*15),u=(g+i*37)%90,q=hsh(i,Math.floor((g+i*37)/90)),x=V.x+q%V.w,y=V.y+(q>>>9)%V.h;if(u<14)for(var j=0;j<5;j++){X.globalAlpha=.8;fxPx(j%2?'#96693a':'#bb8448',x+(q>>>j)%5,y+u*4-j*6,1,2)}X.globalAlpha=1}
+  if(td>.3&&!mina)ckBando(V,t)}
+ X.restore()}
+/* ---------- luzes, por cima de tudo: lua e estrelas na água, ouro do sol baixo, lampiões, sol forte e raio ---------- */
+var CKLU={fora:[[882,300,1]],praia:[[250,420,1.2]],serra:[]},CKF=null,CKFT=0;
+function ckPontos(l){if(l==='floresta')return null;var k=azK();return k&&AZD[k].agua&&AZD[k].agua.length?AZD[k].agua:null}
+function ckLuzes(l){var t=performance.now(),tq=FXCALMO?0:Math.floor(t/1000*8)/8,z=cam.z*DPR,h=gHr(),n=isNight(),td=ckTarde()*(1-Math.min(1,CKE.nuvem*1.2)),V=ckTela(),ceu=1-Math.min(1,CKE.nuvem*1.4),u=Math.max(1,Math.round(z)),i;X.save();X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));X.imageSmoothingEnabled=false;
+ var P=l==='mina'?null:ckPontos(l);if(P&&(td>.1||n&&ceu>.2||CKE.calor>.2))P.forEach(function(p,i){for(var j=0;j<3;j++){var q=hsh(p[0]+j*7,p[1]+3),x=p[0]+q%23-11,y=p[1]+(q>>>7)%15-7,f=Math.sin(tq*(1.2+j*.4)+q%31);if(f<(n?.2:-.1)||!azVe(x,y,6)||!CKM.P||ckPiso(x,y)!==4)continue;if(n){X.globalAlpha=ceu*(f>.7?.95:.5);fxPx('#dfe9ff',x,y,1,1);if(f>.85){fxPx('#8fb4e8',x-1,y,1,1);fxPx('#8fb4e8',x+1,y,1,1);fxPx('#8fb4e8',x,y-1,1,1);fxPx('#8fb4e8',x,y+1,1,1)}}else{X.globalAlpha=Math.max(td,CKE.calor)*(f>.5?.9:.55);fxPx(td>CKE.calor?'#ffb35a':'#fff6b0',x-2,y,f>.5?6:4,1);if(f>.6)fxPx('#fff6d8',x-1,y,3,1)}}});
+ if(n&&ceu>.2)(CKLU[l]||[]).forEach(function(m){if(!azVe(m[0],m[1],50))return;X.globalAlpha=ceu*.85;var R=Math.round(11*m[2]);for(var j=-R;j<=R;j++){if(j>0&&j%4===3||j>R*.55&&j%2)continue;var w=Math.round(Math.sqrt(R*R-j*j)*1.1),o=j<-R*.3?0:Math.round(Math.sin(tq*1.6+(j>>1)*.8)*(j+R)/R*.9),b=m[0]-w+o;fxPx('#b9cbef',b,m[1]+j,w*2,1);if(w>2)fxPx('#f4f7ff',b+1,m[1]+j,Math.max(1,Math.round(w*1.5)),1);if(j>-R*.5&&j<-R*.1)fxPx('#d3def6',b+Math.round(w*.5),m[1]+j,4,1);if(j>R*.1&&j<R*.4)fxPx('#d3def6',b+Math.round(w*.9),m[1]+j,3,1)}for(j=0;j<7;j++){w=8-j;if(Math.sin(tq*2+j*2)>-.2)fxPx('#8fb4e8',m[0]-w+Math.round(Math.sin(tq*1.3+j)*3),m[1]+R+4+j*4,w*2-2,1)}});
+ /* luz quente nos lugares que ficavam no escuro */
+ if((l==='praia'||l==='serra'||l==='floresta')&&(h>=18||h<6)){X.globalCompositeOperation='lighter';var k=h>=18&&h<19?h-18:h>=5&&h<6?6-h:1,L=[[F.x,F.y-8,46,.34]];if(l==='praia'&&XS.gus)L.push([XS.gus.x,XS.gus.y-10,56,.8]);if(l==='serra'&&SER.cab){var cs=cabSpr();if(cs)L.push([SER.cab[0]*TS+cs.width/2,SER.cab[1]*TS+cs.height*.72,64,.9])}if(l==='floresta'&&XS.bus)L.push([(XS.bus.x+3.5)*TS,XS.bus.y*TS,56,.7]);L.forEach(function(q,i){if(!azVe(q[0],q[1],q[2]))return;X.globalAlpha=k*q[3]*(FXCALMO?.9:.86+Math.floor((Math.sin(tq*5+i)+1)*2)*.05);X.drawImage(GLOWSP,Math.round(q[0]-q[2]/1.4),Math.round(q[1]-q[2]/1.4),Math.round(q[2]*1.43),Math.round(q[2]*1.43))});X.globalAlpha=1;X.globalCompositeOperation='source-over'}
+ X.setTransform(1,0,0,1,0,0);if(CKE.calor>.1&&!n&&l!=='mina')ckSol(u,tq,l==='serra'||l==='praia'?.5:l==='cidade'?.75:1);if(CKE.raio>.5&&l!=='mina'&&l!=='serra')ckRaio(t,u);X.restore()}
+/* sol forte: disco em degraus no canto de cima à esquerda, de onde vem a luz do jogo, com raios largos */
+var CKSO=null;function ckSol(u,tq,fo){if(!CKSO)CKSO=mk(150,150,function(x){for(var j=0;j<150;j++)for(var i=0;i<150;i++){var dx=i,dy=j,r=Math.hypot(dx,dy),an=Math.atan2(dy,dx),ra=(Math.floor(an/(Math.PI/2)*11)%2),a=r<20?.95:r<26?.7:r<36?.46:r<50?.3:r<(ra?148:70)?(r<84?.16:r<118?.11:.06):0;if(((i+j)&1)&&(r>24&&r<27||r>48&&r<52))a*=.7;if(a){x.globalAlpha=a;x.fillStyle=r<26?'#fffbe0':'#ffe08a';x.fillRect(i,j,1,1)}}});
+ X.globalCompositeOperation='lighter';X.globalAlpha=CKE.calor*fo*(.8+Math.round((Math.sin(tq*.9)+1)*2)*.05);X.drawImage(CKSO,0,0,150*u,150*u);
+ X.globalAlpha=1;X.globalCompositeOperation='source-over'}
+/* raio: um clarão fraco e único, com no mínimo 12 s até o próximo; desligado em "reduzir movimento" */
+function ckRaio(t,u){if(FXCALMO||S.noFlash){CKF=null;return}if(!CKFT)CKFT=t+2500;if(t>CKFT){CKFT=t+12000+Math.random()*14000;var x=Math.floor((.15+Math.random()*.7)*cv.width/u),y=0,q=[],H=cv.height/u*(.3+Math.random()*.16),d=0;while(y<H){var p=4+Math.floor(Math.random()*7);d=(Math.random()-.5)*2.4;for(var j=0;j<p&&y<H;j++){q.push([Math.round(x),y,y<H*.55?2:1]);x+=d;y++}if(Math.random()<.24){var bx=x,by=y,bd=(Math.random()<.5?-1:1)*(.8+Math.random());for(j=0;j<12+Math.random()*12;j++){q.push([Math.round(bx),by,1]);bx+=bd;by++}}}CKF={t:t,q:q};setTimeout(function(){beep(55,.7,'sawtooth',.05)},500+Math.random()*700)}
+ if(!CKF)return;var e=Math.floor((t-CKF.t)/1000*15);if(e>9){CKF=null;return}X.globalCompositeOperation='lighter';X.fillStyle='rgba(150,170,255,'+[.07,.14,.14,.11,.09,.07,.05,.03,.02,.01][e]+')';X.fillRect(0,0,cv.width,cv.height);X.globalCompositeOperation='source-over';if(e<7){X.globalAlpha=[1,1,1,.8,.55,.35,.18][e];CKF.q.forEach(function(p){if(e<3){X.fillStyle='#8f9cff';X.fillRect((p[0]-1)*u,p[1]*u,(p[2]+2)*u,u)}X.fillStyle=e<3?'#ffffff':'#c9d0ff';X.fillRect(p[0]*u,p[1]*u,p[2]*u,u)});X.globalAlpha=1}}
+/* vento de fundo no som, só quando a música está ligada */
+var CKVS=0;setInterval(function(){try{if(!MUS.on||!AC||!S.sound||CKE.vento<.45||!ckLocal()||document.hidden)return;var n=performance.now();if(n<CKVS)return;CKVS=n+7000;musVento(AC.currentTime)}catch(e){}},1500);
+/* o som de chuva da fazenda acompanha a chuva que aparece */
+var _mmCk=musMode;musMode=function(){var m=_mmCk.apply(this,arguments);return SCENE==='fora'?CKE.chuva>.1?'chuva':m==='chuva'?isNight()?'noite':'dia':m:m};
+/* ---------- ligação com o desenho ---------- */
+var _abCk=azBaixo;azBaixo=function(){var r=_abCk.apply(this,arguments);ckChao();return r};
+var _ffCk=flmFolhas;flmFolhas=function(chao){var r=_ffCk.apply(this,arguments);if(chao)ckChao();return r};
+var _coCk=climaOverlay;climaOverlay=function(t){if(!CKV&&/ geada/.test(($('fzClFx')||{}).className||'')){var ch_=climaHoje;climaHoje=function(){return'sol'};try{_coCk.apply(this,arguments)}finally{climaHoje=ch_}}if(ckLocal()==='fora'){ckAr('fora');X.setTransform(DPR,0,0,DPR,0,0)}};
+var _xdCk=xDraw;xDraw=function(){var r=_xdCk.apply(this,arguments),l=ckLocal();if(l&&l!=='fora'&&XS)ckAr(l);return r};
+var _drCk=draw;draw=function(){var l=ckLocal();if(!l)return _drCk.apply(this,arguments);ckAnda();CKD=1;var v=ckLiga(),r;try{r=_drCk.apply(this,arguments)}finally{CKD=0;if(v)delete X.drawImage}if(ckLocal()===l&&(l==='fora'||XS)){ckLuzes(l);X.setTransform(DPR,0,0,DPR,0,0)}return r};
+/* painel master: ver cada clima em qualquer mapa, sem mexer na fazenda */
+var _reCk=renderExtra;renderExtra=function(){var r=_reCk.apply(this,arguments);if(panel==='master'&&$('fzBody')){var d=document.createElement('div');d.innerHTML='<p class="fz-p"><b>Ver o clima</b> · só o visual</p><div class="fz-mgrid">'+[['chuva','Chuva'],['tempestade','Tempestade'],['ventania','Ventania'],['sol','Sol extremo'],['neblina','Neblina'],['limpo','Céu limpo']].map(function(q){return'<button class="fz-btn" data-ck="'+q[0]+'">'+q[1]+'</button>'}).join('')+'<button class="fz-btn ghost" data-ck="">Voltar ao clima do dia</button></div>';$('fzBody').appendChild(d);d.addEventListener('click',function(e){var b=e.target.closest('[data-ck]');if(!b||!AUTH||!AUTH.master)return;CKV=CKP[b.dataset.ck]||null;closePanel();toast(CKV?'Prévia do clima: '+b.textContent:'Clima do dia de volta')})}return r};
+
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
