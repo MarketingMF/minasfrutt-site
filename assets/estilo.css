@@ -1120,7 +1120,7 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 /* botão fechar: X pixelado centralizado (o × da fonte ficava torto) */
 #fzRoot .fz-x{position:relative;font-size:0!important;color:transparent!important;text-shadow:none!important}
 #fzRoot .fz-x::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'><path fill='%235e2c0b' d='M0 8h1v1h-1zM1 2h1v1h-1zM1 7h1v1h-1zM1 8h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 6h1v1h-1zM2 7h1v1h-1zM3 3h1v1h-1zM3 4h1v1h-1zM3 5h1v1h-1zM3 6h1v1h-1zM4 4h1v1h-1zM4 5h1v1h-1zM5 3h1v1h-1zM5 4h1v1h-1zM5 5h1v1h-1zM5 6h1v1h-1zM6 2h1v1h-1zM6 3h1v1h-1zM6 6h1v1h-1zM6 7h1v1h-1zM7 2h1v1h-1zM7 7h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1z'/><path fill='%23ffffff' d='M0 7h1v1h-1zM1 1h1v1h-1zM1 6h1v1h-1zM1 7h1v1h-1zM2 1h1v1h-1zM2 2h1v1h-1zM2 5h1v1h-1zM2 6h1v1h-1zM3 2h1v1h-1zM3 3h1v1h-1zM3 4h1v1h-1zM3 5h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM5 2h1v1h-1zM5 3h1v1h-1zM5 4h1v1h-1zM5 5h1v1h-1zM6 1h1v1h-1zM6 2h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM7 1h1v1h-1zM7 6h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1z'/></svg>") center/18px 18px no-repeat;image-rendering:pixelated;pointer-events:none}
-#fzRoot .fz-ceudica{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font-family:FzPixel,monospace;font-size:15px;color:#fff3d6;background:rgba(20,12,8,.78);border:2px solid #2e1a10;padding:3px 8px;pointer-events:none}
+#fzRoot .fz-ceudica{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font-family:FzPixel,monospace;font-size:16px;color:#fff3d6;background:rgba(20,12,8,.78);border:2px solid #2e1a10;padding:3px 8px;pointer-events:none}
 /* telescópio: controle de foco */
 #fzRoot .fz-ceufoco{position:absolute;left:50%;bottom:calc(100% + 40px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;font-family:FzPixel,monospace;font-size:15px;color:#fff3d6;background:rgba(20,12,8,.78);border:2px solid #2e1a10;padding:4px 10px;white-space:nowrap}
 #fzRoot .fz-ceufoco input{-webkit-appearance:none;appearance:none;width:150px;height:10px;background:#5a3418;border:2px solid #2e1a10;outline:0;margin:0}
@@ -1133,3 +1133,23 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-lfi small{font-family:FzPixel,monospace;font-size:11px;color:#cfe0ff;text-align:center;line-height:1.1}
 #fzRoot .fz-lfi.no img{filter:brightness(.35) grayscale(.6)}
 #fzRoot .fz-lfi.hoje{border-color:#f9c719}
+/* revisão: nome comprido do par cabe na etiqueta; letras do telescópio no tamanho certo da fonte */
+#fzRoot .fz-pfh .fz-bio b{white-space:normal;overflow-wrap:anywhere;min-width:0}
+#fzRoot .fz-ceufoco{font-size:16px}
+#fzRoot .fz-lfi small{font-size:12px}
+@media(max-height:480px){#fzRoot .fz-avo{max-height:calc(100dvh - 222px)}}
+/* efeitos: confete por cima das janelas, janelas abrindo e contador de moedas */
+#fzRoot .fz-confete{position:absolute;left:50%;bottom:22%;z-index:9000;display:none;pointer-events:none;image-rendering:pixelated}
+#fzRoot .fz-ov.on>.fz-card{animation:fzAbre .18s steps(4,end)}
+@keyframes fzAbre{from{transform:translateY(24px);opacity:.2}to{transform:none;opacity:1}}
+#fzRoot #fzCoins.fz-ganhou{animation:fzGanhou .32s steps(4,end)}
+@keyframes fzGanhou{25%{transform:translateY(-4px)}50%{transform:translateY(-2px)}75%{transform:translateY(1px)}}
+#fzRoot .fz-tool:active img{transform:translateY(2px)}
+#fzRoot .fz-confete.no-cartao{bottom:auto;top:8px;z-index:0}
+#fzRoot #fzLevel .fz-card{position:relative}
+#fzRoot #fzLevel .fz-card>:not(canvas){position:relative;z-index:1}
+#fzRoot .fz-bigstar{width:100px;height:100px;clip-path:none;background:url(/assets/img/fz/ui/fx_estrela.png?v=1) center/100px 100px no-repeat;image-rendering:pixelated}
+#fzRoot .fz-ov .fz-card .btn.lar{border-radius:0;border:6px solid;border-image:url(/assets/img/fz/ui/fr_btn.png) 4 fill/6px round;background:none;box-shadow:0 3px 0 rgba(31,61,12,.45);color:#fff;text-shadow:0 1px 0 #1f3d0c;image-rendering:pixelated;min-height:44px;padding:5px 18px}
+#fzRoot .fz-ov .fz-card .btn.lar:active{transform:translateY(2px);box-shadow:none}
+@media (max-height:500px){#fzRoot #fzLevel .fz-card{padding:10px 16px}#fzRoot #fzLevel .fz-bigstar{width:50px;height:50px;background-size:50px 50px}#fzRoot #fzLevel .fz-bigstar b{font-size:16px;margin-top:4px}#fzRoot #fzLevel h2{font-size:24px;margin:2px 0}#fzRoot #fzLevel p{margin:4px 0}#fzRoot #fzLevel .fz-card>.fz-bigstar{position:absolute;left:22px;top:12px}#fzRoot #fzLevel .fz-rws{margin:4px 0}#fzRoot #fzLevel .fz-confete{top:0}}
+@media (max-width:700px){#fzRoot .fz-hud .fz-cn{height:28px;line-height:24px!important}#fzRoot .fz-hud #fzCoins{line-height:24px}}
