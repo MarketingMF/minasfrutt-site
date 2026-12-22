@@ -1260,3 +1260,30 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-cs.lado .fz-cenab p{font-size:16px}#fzRoot .fz-cs.lado .fz-cenabt .fz-btn{font-size:16px;min-width:0}
 @media(max-height:460px){#fzRoot .fz-ajpc.fz-csp,#fzRoot .fz-csp .fz-ajpc{max-width:560px!important;max-height:94%!important}#fzRoot .fz-csp .fz-ajpl{grid-template-columns:1fr 1fr}#fzRoot .fz-csp .fz-ajpl button:nth-child(3){grid-column:1/3;justify-content:center}}
 #fzRoot .fz-cs .fz-cenab b{overflow-wrap:anywhere}
+/* ================= ELEVADOR DA MINA, BAÚS E RELÍQUIAS ================= */
+.fz-elev{position:absolute;inset:0;z-index:72;display:none;align-items:center;justify-content:center;padding:8px;background:rgba(12,7,10,.82)}.fz-elev.on{display:flex}
+#fzRoot .fz-elc{display:flex;flex-direction:column;gap:6px;width:min(100%,352px);max-height:100%;overflow:auto;border-style:solid;border-width:16px;border-image:url(/assets/img/fz/ui/fr_menu.png) 8 fill/16px round;image-rendering:pixelated;color:#3d1a05;font-family:FzPixel,monospace;font-size:16px;box-sizing:border-box}
+.fz-elh{display:flex;align-items:center;justify-content:space-between;gap:8px}.fz-elt{font-size:24px;font-weight:400;line-height:1}
+.fz-elv{position:relative;align-self:center;width:320px;max-width:100%;line-height:0}.fz-elv canvas{width:100%;image-rendering:pixelated;border:3px solid #2e1a10;box-sizing:border-box;background:#120c16}
+.fz-eln{position:absolute;left:9px;top:9px;padding:0 4px;line-height:20px;font-size:16px;font-weight:400;color:#fff2a0;background:#2e1a10;box-shadow:0 0 0 2px #d49a1c}
+.fz-elz{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;gap:6px}.fz-elz b,.fz-elz small{display:block;font-weight:400;line-height:1.1}.fz-elz b{font-size:16px}.fz-elz small{font-size:12px}
+#fzRoot .fz-elz .fz-btn{height:42px;display:flex;align-items:center;justify-content:center}#fzRoot .fz-elz .fz-btn:disabled{opacity:.35}
+.fz-els{width:3px;height:3px;color:#3d1a05;box-shadow:3px 0,0 -3px,3px -3px,0 3px,3px 3px,3px -6px,3px 6px,-3px 0}.fz-els.d{transform:scaleX(-1)}
+.fz-elg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}
+#fzRoot .fz-elg button{min-height:40px;padding:0;border-style:solid;border-width:6px;border-image:url(/assets/img/fz/ui/fr_btnt.png) 4 fill/6px round;border-radius:0;background:none;image-rendering:pixelated;color:#3d1a05;font-family:FzPixel,monospace;font-size:16px;line-height:1;cursor:pointer}
+#fzRoot .fz-elg button.aq{border-image-source:url(/assets/img/fz/ui/fr_btno.png);color:#fff}
+.fz-elp{display:flow-root}.fz-elp p,.fz-elc.rel p{margin:2px 0;font-size:12px;line-height:1.35;text-align:center}
+.fz-elev.vai .fz-elp{display:flex;align-items:center;justify-content:center}.fz-elr{text-align:center;font-size:12px;line-height:1.5}.fz-elr b{display:block;font-weight:400;font-size:16px}.fz-elev.vai .fz-x{visibility:hidden}
+.fz-elc.rel{align-items:center;text-align:center}.fz-elc.rel b{font-weight:400}.fz-relg{border-style:solid;border-width:8px;border-image:url(/assets/img/fz/ui/fr_bar.png) 4 fill/8px round;image-rendering:pixelated;padding:6px}.fz-relg img{display:block;width:96px;height:96px;object-fit:contain;image-rendering:pixelated}
+#fzRoot .fz-relb{margin-bottom:10px;border-style:solid;border-width:8px;border-image:url(/assets/img/fz/ui/fr_bar.png) 4 fill/8px round;image-rendering:pixelated;color:#3d1a05}.fz-relb b{font-weight:400;font-size:16px}.fz-relb p{margin:4px 0;font-size:12px;line-height:1.35}
+.fz-rell{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 4px}.fz-rell div{flex:0 0 calc(25% - 4px);display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-width:0}.fz-rell img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated;filter:brightness(0);opacity:.35}.fz-rell .ok img{filter:none;opacity:1}.fz-rell small{font-size:12px;line-height:1.05}
+@media(min-width:701px){.fz-rell div{flex-basis:calc(20% - 4px)}}
+.fz-picchip{bottom:calc(142px + env(safe-area-inset-bottom))}.fz-chvchip{bottom:calc(188px + env(safe-area-inset-bottom))}
+@media(max-width:700px),(max-height:560px){.fz-root.fz-mundo .fz-espchip:not(.fz-chvchip){padding:5px 7px}.fz-root.fz-mundo .fz-espchip:not(.fz-chvchip) span{display:none}.fz-root.fz-mundo .fz-picchip{left:62px}}
+.fz-elt{padding-left:4px}
+@media(max-width:700px){.fz-root.fz-mundo .fz-espchip{bottom:calc(196px + env(safe-area-inset-bottom))}.fz-root.fz-mundo .fz-chvchip{bottom:calc(242px + env(safe-area-inset-bottom))}}
+#fzRoot:has(.fz-menu.ab) .fz-espchip{display:none!important}
+#fzRoot:has(#fzPanel.on) .fz-espchip,#fzRoot:has(#fzDlg.on) .fz-espchip{display:none!important}
+@media(max-height:560px){.fz-root.fz-mundo .fz-espchip{bottom:calc(10px + env(safe-area-inset-bottom))}.fz-root.fz-mundo .fz-chvchip{bottom:calc(54px + env(safe-area-inset-bottom))}
+#fzRoot .fz-elc:not(.rel){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:4px 10px;width:min(100%,660px)}.fz-elc:not(.rel) .fz-elh{grid-column:1/3}.fz-elc:not(.rel) .fz-elv{align-self:start;width:100%;max-width:320px}#fzRoot .fz-elg{gap:3px;margin:4px 0}#fzRoot .fz-elg button{min-height:36px}#fzRoot .fz-elz .fz-btn{height:36px}}
+.fz-picl>span{flex:1;min-width:0}#fzRoot #fzPanel .fz-picl small{display:block;line-height:1.35!important}@media(max-width:700px){#fzPanel .fz-picl{flex-wrap:wrap}.fz-picl .fz-btn{width:100%}}.fz-picl em{flex:none;font-style:normal}.fz-picl .fz-btn{flex:none;margin-left:auto}.fz-pics{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px}.fz-picm{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:#a03020}.fz-picm.ok{color:#2f6a2a}#fzRoot .fz-picm img{width:16px;height:16px;image-rendering:pixelated}
