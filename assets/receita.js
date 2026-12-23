@@ -3,12 +3,21 @@
 'use strict';
 var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
 
-/* ---------- lista de receitas: o filtro fica no endereço (?tipo=Bebidas) ---------- */
+/* ---------- lista de receitas: tipo e busca ficam no endereço (?tipo=Bebidas, ?q=banana) ---------- */
 var L=$('#rLista');
-if(L){var B=$$('.chip[data-r]'),filtra=function(t,anda){var n=0;B.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.r===t)});L.classList.toggle('filtrada',!!t);
-  $$('.rp',L).forEach(function(c){var v=!t||c.dataset.cat===t;c.hidden=!v;if(v){if(anda)MFA.sobe(c,n);n++}});if(anda)$('#rN').textContent=n+(n>1?' receitas':' receita')};
- B.forEach(function(b){b.addEventListener('click',function(){filtra(b.dataset.r,true);history.replaceState(null,'',b.dataset.r?'?tipo='+encodeURIComponent(b.dataset.r):location.pathname)})});
- var t0=new URLSearchParams(location.search).get('tipo');if(t0&&B.some(function(b){return b.dataset.r===t0}))filtra(t0);return}
+if(L){var B=$$('.chip[data-r]'),Q=$('#rBusca'),tipo='',esp=0,nr=function(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()},
+ CS=$$('.rp',L).map(function(c){return{c:c,t:nr(c.textContent+' '+(c.dataset.i||''))}}),
+ /* "bananas" acha banana; cada palavra precisa existir na receita, e a palavra pequena é ignorada */
+ pal=function(s){return nr(s).split(/[^a-z0-9]+/).filter(function(p){return p.length>2||/\d/.test(p)}).filter(function(p){return !/^(com|sem|para|dos|das|receitas?)$/.test(p)}).map(function(p){return p.length>4?p.replace(/(oes|aes|s)$/,''):p})},
+ filtra=function(anda){var n=0,P=pal(Q.value);B.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.r===tipo)});L.classList.toggle('filtrada',!!(tipo||P.length));
+  CS.forEach(function(x){var v=(!tipo||x.c.dataset.cat===tipo)&&P.every(function(p){return(' '+x.t).search(new RegExp('[^a-z0-9]'+p))>=0});x.c.hidden=!v;if(v){if(anda)MFA.sobe(x.c,n);n++}});
+  $('#rN').textContent=tipo||P.length?(n?n+(n>1?' receitas':' receita'):''):'';$('#rNada').hidden=!!n;
+  var u=new URLSearchParams();if(tipo)u.set('tipo',tipo);if(Q.value.trim())u.set('q',Q.value.trim());history.replaceState(null,'',location.pathname+(String(u)?'?'+u:''))};
+ B.forEach(function(b){b.addEventListener('click',function(){tipo=b.dataset.r;filtra(true)})});
+ Q.addEventListener('input',function(){clearTimeout(esp);esp=setTimeout(filtra,140)});
+ Q.form.addEventListener('submit',function(e){e.preventDefault();clearTimeout(esp);filtra(true);Q.blur();if(window.MF_EV&&Q.value.trim())MF_EV('busca_rec',Q.value.trim().slice(0,40))});
+ $('#rTodas').addEventListener('click',function(){tipo='';Q.value='';filtra(true);Q.focus()});
+ var u0=new URLSearchParams(location.search),t0=u0.get('tipo');if(B.some(function(b){return b.dataset.r===t0}))tipo=t0;Q.value=u0.get('q')||Q.value;if(tipo||Q.value)filtra();return}
 
 var R=$('.rc');if(!R)return;
 var nome=R.dataset.nome,esc=MFP.esc,brl=MFP.brl;
@@ -31,14 +40,17 @@ function linhas(){I.forEach(function(li){var p=item(li),v=p&&C.preco(p),h=$('.in
 function quadro(){var tem=I.filter(function(li){var p=item(li);return p&&C.preco(p)}),fal=tem.filter(function(li){return!C.st.cart[li.dataset.p]}),s=0;F.hidden=false;
  fal.forEach(function(li){s+=C.preco(item(li))*li.dataset.q});
  var sel='<select id="qual"><option value="">Escolha sua loja</option>'+LJ.map(function(l){return '<option value="'+l[0]+'"'+(l[0]===C.st.loja?' selected':'')+'>'+l[1]+'</option>'}).join('')+'</select>';
+ /* quem só quer a receita não precisa escolher loja: a compra fica recolhida até a pessoa pedir */
+ if(!C.st.loja&&!quer1){F.classList.add('leve');F.innerHTML='<button type="button" id="verPreco">Ver o preço dos ingredientes nas nossas lojas</button>';return}F.classList.remove('leve');
  F.innerHTML=(MFP.fixa?'<h3>Comprar os ingredientes</h3>':'<label for="qual">'+(C.st.loja?'Comprar na loja':'Escolha a loja para ver o preço dos ingredientes')+'</label>'+sel)+
   (!C.st.loja?'':!tem.length?'<p>Essa loja não tem os ingredientes desta receita no catálogo agora.</p>':!fal.length?'<p id="pronto" tabindex="-1"><b>Já está tudo no carrinho.</b></p>':
   '<button type="button" class="btn" id="todos">'+(fal.length>1?'Colocar os '+fal.length+' no carrinho':'Colocar no carrinho')+'<span>'+brl(Math.round(s*100)/100)+'</span></button><p class="nota">Quantidade aproximada. Você ajusta no carrinho e a loja confere o peso.</p>')}
+var quer1=false;
 var LJ=[['rosario','Carinho da Terra - Arcos'],['barreiro','Carinho da Terra - Barreiro'],['betania','Carinho da Terra - Betânia'],['grajau','Carinho da Terra - Grajaú'],['centro','Minas Frutt - Centro'],['sagrado-coracao','Minas Frutt - Sagrado Coração'],['ribeirao-das-neves','ABC San Marino - Ribeirão das Neves']];
 function pinta(){linhas();quadro();C.barra(bar,P)}
 function voa(li){MFA.voa($('.ing-c img',li),bar.firstChild)}
 F.addEventListener('change',function(e){if(e.target.id!=='qual')return;C.st.loja=e.target.value||null;C.save();if(window.MF_EV)MF_EV('loja_cat',e.target.value);if(C.st.loja&&MFP.escolhe)MFP.escolhe(C.st.loja);pinta();busca();var q=$('#qual');if(q)q.focus()});
-F.addEventListener('click',function(e){if(!e.target.closest('#todos'))return;var n=0;I.forEach(function(li){var p=item(li);if(p&&C.preco(p)&&!C.st.cart[p.id]){C.poe(p,+li.dataset.q);setTimeout(voa,n++*110,li)}});pinta();var b=$('#pronto');if(b)b.focus({preventScroll:true})});
+F.addEventListener('click',function(e){if(e.target.id==='verPreco'){quer1=true;quadro();$('#qual').focus();return}if(!e.target.closest('#todos'))return;var n=0;I.forEach(function(li){var p=item(li);if(p&&C.preco(p)&&!C.st.cart[p.id]){C.poe(p,+li.dataset.q);setTimeout(voa,n++*110,li)}});pinta();var b=$('#pronto');if(b)b.focus({preventScroll:true})});
 $('.ing').addEventListener('click',function(e){var b=e.target.closest('[data-a]'),li=b&&b.closest('li[data-p]');if(!li)return;var p=item(li),m=b.dataset.a==='+',tinha=C.st.cart[p.id];C.poe(p,m?(tinha?C.passo(p):+li.dataset.q):-C.passo(p));pinta();if(m)voa(li);var f=$('[data-a="'+b.dataset.a+'"]',li)||$('[data-a]',li);if(f)f.focus({preventScroll:true})});
 function busca(){var l=C.st.loja;MFP.carrega().then(function(T){if(l!==C.st.loja)return;P={};T.forEach(function(p){P[p.id]=p});var f=document.activeElement&&document.activeElement.id==='qual';pinta();if(f&&$('#qual'))$('#qual').focus()}).catch(function(){})}
 if(I.length)busca();

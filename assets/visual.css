@@ -182,3 +182,12 @@ a.naloja,.naloja:disabled{grid-template-columns:minmax(0,auto)}
  .mais-p{text-align:left}.roda{gap:12px;justify-content:flex-start}.roda button{flex-basis:56px;height:54px;padding:2px 2px 7px}}
 /* sem isto o app do Google no tema escuro troca as cores sozinho */
 :root{color-scheme:only light}
+/* receitas: muitas na lista */
+.rbus{max-width:620px;margin-top:24px}.rbus input{height:56px;font-size:19px}.rbus svg{top:17px}.rbus+.chips{margin-top:16px}
+#rN{min-height:1.4em;margin-top:14px;font-weight:700}#rN:empty{display:none}
+.rnada{padding:clamp(40px,7vw,90px) 0;font-size:20px}.rnada .btn{margin-top:18px}
+.feira.leve{background:none;padding:0}.feira.leve button{min-height:48px;padding:8px 0;text-align:left;font-weight:700;font-size:18px;text-decoration:underline;text-underline-offset:4px;color:var(--pre)}
+@media(max-width:640px){#receitas .rgrid,.rgrid#rLista,.rc-mais .rgrid{grid-template-columns:1fr 1fr}
+ .rgrid .rp{padding:18px 14px 14px}.rgrid .rp .cartaz{font-size:clamp(25px,15.5cqw,46px);overflow-wrap:break-word}.rgrid .rp .prato{width:100%;margin:12px auto 14px}.rp-pe{font-size:15.5px;line-height:1.25;flex-direction:column}
+ #rLista:not(.filtrada) .rp:last-child,.rc-mais .rp:last-child{grid-column:span 2}.rgrid .rp:last-child:nth-child(odd) .prato{width:min(70%,260px)}}
+@media(max-width:640px){.rhero .chips{gap:7px}.rhero .chip{padding:6px 13px;min-height:46px;font-size:16.5px}}
