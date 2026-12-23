@@ -11851,6 +11851,80 @@ function chvI(on,mini){return'<i class="fz-chv'+(mini?' mini':'')+(on?' on':'')+
 function chvB(on,nome,at,o){o=o||{};on=!!on;var p=o.p||['Ligado','Desligado'];return'<button type="button" role="switch" aria-checked="'+on+'" aria-label="'+nome+'" class="fz-chvb'+(on?' lig':'')+(o.cls?' '+o.cls:'')+'" '+(at||'')+'>'+(o.ic||'')+(o.so?'':'<span>'+nome+'</span>')+'<span class="st">'+p[on?0:1]+'</span>'+chvI(on)+'</button>'}
 /* tela cheia de verdade: vale o que o navegador diz, e não o último toque (sair com Esc ou gesto também desliga a chave) */
 function chvTela(){return FSE&&!isStandalone()?!!fsOn():!!IMM}
+/* ================= MICOS-ESTRELA: bando solto na fazenda =================
+   Passeiam, sobem nas árvores, comem, dormem de noite no galho e ficam quietos na chuva. Não são praga: no máximo MCN frutas por dia (1 por árvore em cada safra, com pelo menos
+   MCP minutos entre uma e outra), só com o jogo aberto e nunca com o fazendeiro ao lado da árvore. Na árvore fica tr.mc=1 e a colheita vem com 1 fruta a menos. S.mico={d:dia,n:frutas de hoje}.
+   Cada mico tem pé no chão (x,y), altura (z) e, na árvore, a ordem de desenho dela. Folha: assets/img/fz/ui/mico.png (14 quadros 26x20 e frutas 6x6). */
+var MCL=[],MCQ=[],MCF=[],MCIM=new Image(),MCN=2,MCP=25,MCU=0,MCSG='',MCT=0,MCA=[],MCAT=0,MCFR={banana:0,laranja:1,maca:2,goiaba:3};
+MCIM.onload=function(){function q(i,v){return mk(26,20,function(x){if(v){x.translate(26,0);x.scale(-1,1)}x.drawImage(MCIM,(i>13?11:i)*26,0,26,20,0,0,26,20);/* 14: dormindo no galho */if(i>13){x.fillStyle='#8a4f24';x.fillRect(12,5,1,1);x.fillRect(14,5,1,1)}})}
+ for(var i=0;i<30;i++)MCQ.push(q(i%15,i>14));for(i=0;i<5;i++)MCF.push((function(i){return mk(6,6,function(x){x.drawImage(MCIM,i*6,20,6,6,0,0,6,6)})})(i));
+ A.x_mico=mk(18,18,function(x){x.drawImage(MCIM,4*26+9,6,9,7,0,2,18,14)});delete ICON.x_mico};MCIM.src=asrc('/assets/img/fz/ui/mico.png?v=1');
+function mcAlt(im,p){return im?Math.round(im.height*p):22}
+/* árvores onde dá para subir: as do pomar e as do mato que ainda estão de pé */
+function mcArvs(){var r=[];(S.trees||[]).forEach(function(t){var s=TREE_SLOTS[t.s];if(s)r.push({id:s[0]+','+s[1],tx:s[0],ty:s[1],tr:t,h:mcAlt(A[t.k+'_g'],.46)})});
+ NAT.forEach(function(n){if(n[0]==='t'&&!natCut(n)&&n[3]>3&&n[2]>1&&n[2]<MW-2&&n[3]<MH-2)r.push({id:n[2]+','+n[3],tx:n[2],ty:n[3],h:mcAlt(aget(n[1]),.42)})});return r}
+/* chão livre encostado na árvore: dos lados ou na frente */
+function mcPe(a,m){var c=m&&m.x>a.tx*TS+8?[[1,0],[-1,0],[0,1]]:[[-1,0],[1,0],[0,1]];for(var i=0;i<3;i++){var x=a.tx+c[i][0],y=a.ty+c[i][1];if(!blocked(x,y)&&!inFieldAll(x,y)&&!inPen(x,y))return[x,y]}return null}
+function mcTem(a){return MCA.some(function(b){return b.id===a.id&&(!a.tr||b.tr===a.tr)})}
+function mcLivre(a,m){return!MCL.some(function(o){return o!==m&&o.a&&o.a.id===a.id})}
+function mcConta(){var q=S.mico;return q&&q.d===today()?q.n:0}
+/* ainda pode pegar uma fruta hoje? */
+function mcPode(){return!VISIT&&!MODE&&now()>MCT&&mcConta()<MCN}
+function mcMadura(a){return!!a.tr&&now()>=a.tr.r&&!a.tr.mc&&TREES[a.tr.k]&&Math.hypot(F.x-(a.tx*TS+8),F.y-(a.ty*TS+16))>44}
+function mcCam(x,y,t){var p=findPath(Math.floor(x/TS),Math.floor((y-4)/TS),t[0],t[1]);if(!p||p.length>48)return null;for(var i=0;i<p.length;i++)if(inFieldAll(p[i][0],p[i][1])||inPen(p[i][0],p[i][1]))return null;return p.map(function(q){return[q[0]*TS+8,q[1]*TS+10]})}
+/* escolhe a próxima árvore: perto do bando; metade das vezes perto da pessoa, para ela ver */
+function mcEscolhe(m,foge){var g=MCL[0],quer=!foge&&mcPode()&&Math.random()<.6,L=MCA.filter(function(a){return(!m.a||a.id!==m.a.id)&&mcLivre(a,m)}),q=Math.random()<.5;
+ if(quer){var R=L.filter(mcMadura);if(R.length)L=R}
+ L.forEach(function(a){var x=a.tx*TS,y=a.ty*TS;a._d=Math.hypot(x-m.x,y-m.y)+(foge?0:(g!==m?Math.hypot(x-g.x,y-g.y)*.6:0)+(q?Math.hypot(x-F.x,y-F.y)*.5:0)+(a.tr?0:60)+Math.random()*180)});L.sort(function(a,b){return a._d-b._d});
+ for(var i=0;i<Math.min(3,L.length);i++){var p=mcPe(L[i],m),c=p&&mcCam(m.x,m.y,p);if(c){m.a=L[i];m.q=c;return true}}return false}
+function mcSt(m,s,d){m.st=s;m.t=0;m.d=d||0}
+function mcTronco(m){m.x=m.a.tx*TS+8-(m.fl?-5:5);m.y=m.a.ty*TS+16}
+function mcVai(m,foge){if(mcEscolhe(m,foge)){m.run=!!foge;mcSt(m,'anda')}else mcSt(m,'senta',4+Math.random()*4)}
+function mcNovo(){var P=MCA.filter(function(a){return mcLivre(a)&&mcPe(a)});if(!P.length)return;var g=MCL[0]||{x:F.x,y:F.y};P.forEach(function(a){a._d=Math.hypot(a.tx*TS-g.x,a.ty*TS-g.y)+(a.tr?0:80)+Math.random()*160});P.sort(function(a,b){return a._d-b._d});
+ var m={a:P[0],fl:Math.random()<.5,s:Math.random()*9,q:[],x:0,y:0,z:P[0].h,fr:-1};mcTronco(m);mcSt(m,'galho',3+Math.random()*9);MCL.push(m)}
+function mcFolhas(m,n){if(FXCALMO||!azVe(m.x,m.y-m.z,20))return;for(var i=0;i<n;i++)parts.push({x:m.x+(Math.random()-.5)*14,y:m.y-m.z-8,vx:(Math.random()-.5)*30,vy:-Math.random()*20,c:i%2?'#5fa83a':'#8fd14f',a:.8})}
+function mcPega(m){var a=m.a,k=TREES[a.tr.k].out;a.tr.mc=1;S.mico={d:today(),n:mcConta()+1};MCT=now()+MCP*6e4;m.fr=MCFR[k]===undefined?4:MCFR[k];save()}
+/* assobio curto do mico, só quando dá para ver */
+function mcFiu(m){if(azVe(m.x,m.y-m.z,30)){beep(2300,.05,'sine',.03);setTimeout(function(){beep(2750,.07,'sine',.03)},90)}}
+function mcPasso(m,dt,noite,chuva){m.t+=dt;var dx,dy,d,v;
+ if(m.a&&m.st!=='senta'&&m.st!=='come'&&!mcTem(m.a)){/* a árvore foi cortada ou mudou de lugar */m.z=0;m.a=null;mcSt(m,'senta',1);var n=nearFree(Math.floor(m.x/TS),Math.floor((m.y-4)/TS));m.x=n[0]*TS+8;m.y=n[1]*TS+10;return}
+ d=Math.hypot(F.x-m.x,F.y-m.y);
+ if((m.st==='anda'&&!m.run||m.st==='senta'||m.st==='come'&&!m.z)&&!VISIT&&d<24&&!(performance.now()<m.fg)){/* chegou gente: corre para a árvore mais perto */m.fg=performance.now()+1500;mcVai(m,true);if(m.st!=='anda'){m.st='senta';m.fl=F.x<m.x}return}
+ if(m.st==='anda'){v=(m.run?84:34)*dt;while(v>0&&m.q.length){dx=m.q[0][0]-m.x;dy=m.q[0][1]-m.y;d=Math.hypot(dx,dy);if(Math.abs(dx)>1)m.fl=dx<0;if(d<=v){m.x=m.q[0][0];m.y=m.q[0][1];m.q.shift();v-=d}else{m.x+=dx/d*v;m.y+=dy/d*v;v=0}}
+  if(!m.q.length){if(Math.abs(m.x-(m.a.tx*TS+8))>3)m.fl=m.a.tx*TS+8<m.x;m.x0=m.x;m.y0=m.y;mcSt(m,'pula',.22)}return}
+ if(m.st==='pula'){/* salto do chão para o tronco, ou do tronco para o chão */var u=Math.min(1,m.t/m.d),x=m.x0,y=m.y0;if(m.desce){m.x=x+(m.x1-x)*u;m.y=y+(m.y1-y)*u}else{mcTronco(m);m.x=x+(m.x-x)*u;m.y=y+(m.y-y)*u}m.z=Math.sin(u*Math.PI)*5;if(u<1)return;m.z=0;if(m.desce){m.desce=0;if(m.fr>=0)mcSt(m,'come',7);else if(noite||chuva||Math.random()<.6)mcVai(m);else mcSt(m,'senta',3+Math.random()*5)}else mcSt(m,'sobe');return}
+ if(m.st==='sobe'){m.z=Math.min(m.a.h,m.z+(m.run?46:24)*dt);if(m.z>=m.a.h){m.run=false;mcFolhas(m,3);mcSt(m,'galho',9+Math.random()*14)}return}
+ if(m.st==='desce'){m.z=Math.max(0,m.z-26*dt);if(m.z>0)return;var p=mcPe(m.a,m);if(!p){mcSt(m,'sobe');return}m.x0=m.x;m.y0=m.y;m.x1=p[0]*TS+8;m.y1=p[1]*TS+10;if(Math.abs(m.x1-m.x)>1)m.fl=m.x1<m.x;m.desce=1;mcSt(m,'pula',.22);return}
+ if(m.st==='galho'){if(noite||chuva){m.t=Math.min(m.t,m.d*.5);return}
+  if(m.t>2.5&&mcMadura(m.a)&&mcPode()){mcSt(m,'colhe',1.3);return}
+  if(m.t<m.d)return;mcSt(m,'desce');return}
+ if(m.st==='colhe'){if(!mcMadura(m.a)||!mcPode()){mcSt(m,'galho',4);return}if(m.t<m.d)return;mcPega(m);mcFolhas(m,6);mcFiu(m);if(Math.random()<.5)mcSt(m,'come',7);else mcSt(m,'desce');return}
+ if(m.st==='come'){if(m.t<m.d)return;m.fr=-1;mcSt(m,m.z?'galho':'senta',3+Math.random()*3);return}
+ if(m.st==='senta'&&(m.t>m.d||noite||chuva)&&m.t>.6)mcVai(m)}
+function mcPinta(m,t){var s=m.st,I,k=m.t+m.s,q,x=Math.round(m.x)-13,g=Math.round(m.y),y,fx=-1,fy=0;
+ if(s==='anda'){q=Math.floor(k*(m.run?14:8))%4;fx=17;fy=9-q%2}
+ else if(s==='pula')q=10;
+ else if(s==='sobe'||s==='desce'){q=8+Math.floor(k*(m.run?12:7))%2;fx=15;fy=7+q%2}
+ else if(s==='colhe')q=8+Math.floor(k*5)%2;
+ else if(s==='come'){q=6+Math.floor(k*4)%2;fx=14;fy=10+q%2}
+ else if(s==='galho')q=isNight()?14:FXCALMO?11:11+Math.floor(k*1.6)%2;
+ else q=FXCALMO?4:k%3.4<.16?13:4+Math.floor(k*1.4)%2;
+ I=MCQ[q+(m.fl?15:0)];if(!I)return;y=g-Math.round(m.z)-(q===11||q===12||q===14?12:19);
+ /* na árvore ele senta na ponta de um galho, para fora da copa: aparece bem e o rabo cai livre */
+ var gx=m.z&&(s==='galho'||s==='come')?Math.round(5*Math.min(1,(s==='come'?9:m.t)/.4)):0,by=g-Math.round(m.z);if(gx){x+=m.fl?gx:-gx;if(!(m.a&&m.a.tr&&m.a.tr.k==='bananeira')){var gv=m.fl?-1:1,g0=m.fl?x+19:x+6,ga=function(c,a,b,n){fxPx(c,gv>0?g0+a:g0-a-n+1,by+b,n,1)};/* fino na ponta, com uma folha, e entra na copa */ga('#2e1a10',0,1,5);ga('#2e1a10',4,2,10);ga('#7c2a1e',0,0,14);ga('#7c2a1e',5,1,9);ga('#b8442c',2,0,6);ga('#22482a',-3,-1,3);ga('#6cc04a',-3,0,3);ga('#22482a',-2,1,2)}}
+ if(m.z<8)fxPx('rgba(30,50,20,.2)',x+(m.fl?7:6),g-1,13,2);
+ X.drawImage(I,x,y);if(m.fr>=0&&fx>=0&&(s!=='come'||m.t<m.d-1.2))X.drawImage(MCF[m.fr],x+(m.fl?20-fx:fx),y+fy)}
+var _voMc=vidaObjs;vidaObjs=function(objs){var r=_voMc.apply(this,arguments);if(SCENE!=='fora'||!S||!MCQ.length)return r;var t=performance.now(),dt=Math.min(.1,(t-(MCU||t))/1000),sg=(AUTH?AUTH.u:'')+'|'+(VISIT?VISIT.u:''),no=isNight(),ch=CKE.chuva>.15||S.rain>now();MCU=t;
+ if(t>MCAT){MCAT=t+1500;MCA=mcArvs()}
+ if(sg!==MCSG){MCSG=sg;MCL=[];MCA=mcArvs();if(!VISIT&&!MCT)MCT=now()+(4+Math.random()*4)*6e4}
+ if(MCL.length<3&&MCA.length>4)mcNovo();
+ MCL.forEach(function(m){if(!FXCALMO)mcPasso(m,dt,no,ch);if(!azVe(m.x,m.y-m.z,24))return;var ar=m.a&&(m.z>0||m.st==='sobe');objs.push({b:ar?m.a.ty*TS+16.4:m.y,vida:function(){mcPinta(m,t)}});
+  if(S.lv>=3&&!VISIT&&!MODE&&m.st==='galho'&&m.t>3&&!no&&azVe(m.x,m.y-m.z,-30)&&(m.y-m.z-cam.y)*cam.z>VH*.5)tip('mico','São micos-estrela, moradores da mata. Não fazem mal nenhum: só passeiam e pegam uma ou duas frutas do pomar por dia.',{an:{get x(){return m.x},get y(){return m.y-m.z-6}}})});return r};
+/* toque no mico do chão: ele assobia e corre para a árvore. No alto de uma árvore com fruta, o toque continua sendo da colheita */
+var _vtMc=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!VISIT&&!MODE&&tool==='mao')for(var i=0;i<MCL.length;i++){var m=MCL[i];if(Math.abs(w.x-m.x)>10||Math.abs(w.y-(m.y-m.z-6))>9||m.z&&m.a&&m.a.tr&&now()>=m.a.tr.r)continue;mcFiu(m);float(m.x,m.y-m.z-18,null,'Fiu, fiu!');if(!m.z&&m.st!=='pula'){mcVai(m,true)}else if(m.st==='galho')m.fl=F.x<m.x;return true}return _vtMc.apply(this,arguments)};
+/* árvore que o mico visitou rende 1 fruta a menos nessa colheita */
+var _ttMc=treeTap;treeTap=function(tr){var D=TREES[tr.k],r=tr.r,q=D.q;if(!tr.mc||now()<r)return _ttMc.apply(this,arguments);D.q=Math.max(1,q-1);try{return _ttMc.apply(this,arguments)}finally{D.q=q;if(tr.r!==r){delete tr.mc;toast('Um miquinho já tinha comido 1 '+ITEMS[D.out].n.toLowerCase()+' desta árvore.')}}};
+if(typeof guiaMais==='function')guiaMais({id:'micos',cap:'faz',ic:'x_mico',n:'Ver os miquinhos',r:'Micos-estrela soltos pela fazenda',p:['Um bando de <b>micos-estrela</b> vive nas árvores da fazenda. Eles passeiam de dia, dormem no galho de noite e correm para a árvore quando você chega perto.','De vez em quando um deles pega uma fruta do pomar: no máximo <b>2 por dia</b>, e só 1 de cada árvore por colheita. Se você estiver ao lado da árvore, ele não mexe.'],lv:3,fez:function(){return!!(S.tips&&S.tips.mico)}});
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
