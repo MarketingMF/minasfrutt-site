@@ -1620,3 +1620,13 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 /* celular deitado: morador e desenho à esquerda, texto à direita */
 @media(max-height:480px){#fzRoot .fz-tutm{max-width:600px;display:grid;grid-template-columns:200px 1fr;grid-template-rows:auto auto 1fr auto auto;column-gap:16px}#fzRoot .fz-tutm .fz-tuth,#fzRoot .fz-tutm .fz-tutb{grid-column:1/-1}#fzRoot .fz-tutm .fz-tutr{grid-column:1;grid-row:2/5;margin:0;align-self:center;gap:8px}#fzRoot .fz-tutm h4,#fzRoot .fz-tutm>p,#fzRoot .fz-tutm .fz-tutd{grid-column:2}#fzRoot .fz-tutm .fz-tuti img{max-width:80px}}
 #fzRoot.fz-tutfz .fz-clchip{visibility:hidden}
+/* SEGREDOS: janela do achado cabe no celular deitado (vale para insetos, céu e fotos também) */
+#fzRoot .fz-zvi{max-width:100%}
+@media (max-height:500px) and (orientation:landscape){
+#fzRoot .fz-zvc{max-width:560px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto auto auto 1fr;column-gap:16px;align-items:center;padding:6px}
+#fzRoot .fz-zvi{width:min(52vh,200px);margin:0;grid-row:1/6}
+#fzRoot .fz-zvc b{grid-column:2;grid-row:1;align-self:end}
+#fzRoot .fz-zvc em{grid-column:2;grid-row:2}
+#fzRoot .fz-zvc p{grid-column:2;grid-row:3}
+#fzRoot .fz-zvc button{grid-column:2;grid-row:4;justify-self:center}
+}

@@ -10511,6 +10511,157 @@ var _ehTf=enterHouse;enterHouse=function(){var r=_ehTf.apply(this,arguments);if(
 var _xeTf=xEnter;xEnter=function(k){if(k==='ilha'&&S&&!VISIT&&!(S.tips&&S.tips.tut_ilha)){S.tips=S.tips||{};S.tips.x_ilha=1}var r=_xeTf.apply(this,arguments);if(VISIT||!S)return r;
  if(k==='ilha'&&SCENE==='ilha')tutEspera('ilha',900);
  if(k==='cidade'&&SCENE==='cidade'&&!MOR)setTimeout(function(){if(!fcCid())return;if(fcAgora()&&!(S.tutp&&S.tutp.festacid))tutEspera('festacid',100);else if(S.lv>=4&&OBV.some(function(o){return obFase(o.k)!==2}))tutEspera('obras2',100)},1200);return r};
+/* ================= SEGREDOS: 12 aparições raras espalhadas pelos mapas =================
+   Cada linha de EGS é um segredo. m = em média, 1 aparição a cada m minutos jogados no lugar e na hora certos (c = cenas, h = dia ou noite).
+   O sorteio é 1 por minuto de jogo ativo: recarregar a página ou deixar o jogo parado não ajuda. Só um aparece de cada vez.
+   Save, campo novo: S.egg = {f:{id:[vezes, quando]}, m:segundos do minuto atual, s:dia da sorte (trevo), v:1 depois do prêmio final}.
+   Arte: ui/segredos.png (Pixelwright "Segredos raros"); Curupira e capivara saem dos sprites do jogo. */
+var EGP=[null,{n:'Raro',a:1500,b:300,xp:20},{n:'Muito raro',a:4000,b:800,xp:50},{n:'Lendário',a:10000,b:2000,xp:120}],EGFIM=25000;
+var EGS=[{id:'trevo',n:'Trevo de quatro folhas',r:1,c:['fora'],m:90,vida:60,d:'Achar um já é sorte. Até o fim do dia, os outros segredos aparecem com o dobro da chance.',o:'No meio do capim da fazenda'},
+ {id:'capivara',n:'Capivara de chapéu',r:1,c:['cidade'],h:'dia',m:40,vida:45,d:'Foi passear na vila de chapéu de palha. Ninguém teve coragem de perguntar nada.',o:'Passeando pela vila, de dia'},
+ {id:'grande',n:'Pé-grande da serra',r:1,c:['serra'],m:45,vida:40,d:'Peludo, gigante e muito tímido. Só queria ver a neve cair.',o:'Onde faz frio'},
+ {id:'saci',n:'Saci-pererê',r:2,c:['fora'],h:'dia',m:200,vida:24,d:'Veio num redemoinho de vento. Se a sua peneira sumiu, foi ele.',o:'Na fazenda, quando venta'},
+ {id:'curupira',n:'Curupira',r:2,c:['floresta'],h:'dia',m:60,vida:32,d:'Protege a mata e anda com os pés virados para trás. Quem segue as pegadas vai para o lado errado.',o:'Pegadas estranhas na floresta'},
+ {id:'boto',n:'Boto de chapéu',r:2,c:['praia'],h:'noite',m:60,vida:34,d:'De noite ele põe o chapéu e vai à festa. Hoje parou para dar um oi.',o:'Na água, à noite'},
+ {id:'pote',n:'Pote no fim do arco-íris',r:2,c:['fora'],h:'dia',m:0,vida:80,d:'O fim do arco-íris existe, e fica na sua fazenda.',o:'Logo depois da chuva'},
+ {id:'ovo',n:'Ovo de ouro',r:2,c:[],m:0,vida:0,d:'A galinha botou, olhou, e também não entendeu.',o:'As galinhas sabem'},
+ {id:'ouro',n:'Mãe-do-ouro',r:3,c:['mina'],m:90,vida:32,d:'A bola de fogo que guarda o ouro de Minas. Quem vê uma está perto de uma veia rica.',o:'Um brilho no fundo da mina'},
+ {id:'boitata',n:'Boitatá',r:3,c:['floresta'],h:'noite',m:90,vida:30,d:'A cobra de fogo que assusta quem quer queimar a mata. Com você, ela foi com a cara.',o:'Fogo que anda, à noite'},
+ {id:'et',n:'ET de Varginha',r:3,c:['cidade','floresta','ilha'],h:'noite',m:120,vida:32,d:'Olhos vermelhos, três calombos na cabeça e muita educação. Perguntou o caminho para Varginha.',o:'Visitante perdido, à noite'},
+ {id:'disco',n:'Disco voador',r:3,c:['fora'],h:'noite',m:300,vida:30,d:'Levantou uma vaca, achou pesada e devolveu. Ninguém vai acreditar em você.',o:'No céu da fazenda, à noite'}];
+var EGK={};EGS.forEach(function(e){EGK[e.id]=e;CATK['x_eg_'+e.id]={k:'x_eg_'+e.id,n:'Miniatura: '+e.n,g:'lazer',c:0,c0:0,lv:1,nv:1,fw:1,light:{ouro:30,boitata:30,disco:26}[e.id]||0}});
+CATK.x_eg_final={k:'x_eg_final',n:'Trevo de ouro',g:'luz',c:0,c0:0,lv:1,nv:1,fw:1,light:44};
+/* ---------- arte ---------- */
+var EGR={saci:[0,0,14,21],et0:[16,0,14,19],et1:[32,0,14,19],pg0:[48,0,22,23],pg1:[72,0,22,23],boto:[96,0,18,14],pote:[116,0,16,14],trevo:[134,0,11,13],ovo:[148,0,10,11],palha:[162,0,12,6],bo0:[0,28,18,13],bo1:[20,28,18,13],ou0:[48,24,17,21],ou1:[68,24,17,21],di0:[96,26,46,28],di1:[144,26,46,28]},EGI={},EGPRONTO=false,EGIM=new Image();
+function egTroca(im,m){var c=mk(im.width,im.height,function(x){x.drawImage(im,0,0)}),x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),q=d.data;for(var i=0;i<q.length;i+=4){if(!q[i+3])continue;var h=((1<<24)+(q[i]<<16)+(q[i+1]<<8)+q[i+2]).toString(16).slice(1),n=m[h];if(n){n=parseInt(n,16);q[i]=n>>16;q[i+1]=n>>8&255;q[i+2]=n&255}}x.putImageData(d,0,0);return c}
+function egMonta(){if(EGPRONTO||!EGIM.complete||!EGIM.naturalWidth||!XOK||!xa('n_crianca_e0')||!xa('capivaral_w0'))return;for(var k in EGR)(function(r){EGI[k]=mk(r[2],r[3],function(x){x.drawImage(EGIM,-r[0],-r[1])})})(EGR[k]);
+ /* curupira: a criança da vila com cabelo de fogo e roupa de folha */
+ var cu={ae4924:'e06a44',c46120:'f9c719','8a3625':'b8442c','32131e':'7a1a26',f9e6cf:'c07c3c',fc9e82:'8a4f24',eea841:'6cc04a',e0682b:'3f8a35'},i;
+ for(i=0;i<4;i++){EGI['cu'+i]=fesCel(egTroca(xa('n_crianca_e'+i),cu),0,0,32,32);
+  EGI['ca'+i]=mk(32,32,function(x){var c=xa('capivara_w'+i),d=x;d.drawImage(c,0,0);var b=egTopo(c);d.clearRect(0,0,32,b[1]);d.drawImage(EGI.palha,b[0]-6,b[1]-5)})}
+ var F_={trevo:'trevo',capivara:'ca0',grande:'pg0',saci:'saci',curupira:'cu0',boto:'boto',pote:'pote',ovo:'ovo',ouro:'ou0',boitata:'bo0',et:'et0',disco:'di0'};
+ EGS.forEach(function(e){var s=fesCel(EGI[F_[e.id]],0,0,48,32);e.im=s;var w=Math.max(16,s.width+2),h=s.height+5;
+  A['x_eg_'+e.id]=mk(w,h,function(x){egBase(x,w,h,'#8a4f24','#c07c3c','#542a12');x.drawImage(s,(w-s.width)>>1,0)});delete ICON['x_eg_'+e.id];
+  A['x_egi_'+e.id]=s;A['x_egs_'+e.id]=mk(s.width,s.height,function(x){x.drawImage(s,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#b8925c';x.fillRect(0,0,s.width,s.height)});delete ICON['x_egi_'+e.id];delete ICON['x_egs_'+e.id]});
+ A.x_eg_final=mk(18,24,function(x){egBase(x,18,24,'#d49a1c','#fff2a0','#82520e');x.drawImage(egTroca(EGI.trevo,{'22482a':'82520e','3f8a35':'d49a1c','6cc04a':'f5cf3a','b8e86c':'fff2a0'}),3,6)});delete ICON.x_eg_final;EGPRONTO=true}
+function egBase(x,w,h,a,b,c){x.fillStyle='#2e1a10';x.fillRect(0,h-6,w,6);x.fillStyle=a;x.fillRect(1,h-5,w-2,4);x.fillStyle=b;x.fillRect(1,h-5,w-2,1);x.fillStyle=c;x.fillRect(1,h-2,w-2,1);x.fillStyle='#f5cf3a';x.fillRect((w>>1)-2,h-4,4,2)}
+/* a capivara do jogo leva um raminho na cabeça: o chapéu entra no lugar dele. Devolve o meio e a linha do alto da cabeça */
+function egTopo(c){var d=c.getContext('2d').getImageData(0,0,32,32).data,y,x,n,a;for(y=0;y<32;y++){n=0;a=0;for(x=0;x<32;x++){var i=(y*32+x)*4;if(d[i+3]&&d[i]>d[i+1]+30){n++;a+=x}}if(n>=5)return[Math.round(a/n),y]}return[10,18]}
+EGIM.onload=function(){try{egMonta()}catch(e){}};EGIM.src=asrc('/assets/img/fz/ui/segredos.png?v=1');
+/* ---------- sorteio ---------- */
+var EG=null,EGPEND=null,EGPEG=[],EGF=[],EGCHU=false,EGTOQ=0;
+function egS(){var e=S.egg;if(!e||typeof e!=='object')e=S.egg={};e.f=e.f||{};e.m=+e.m||0;return e}
+function egN(st){var f=st&&st.egg&&st.egg.f;return f?EGS.filter(function(e){return f[e.id]}).length:0}
+function egSorte(){return egS().s===today()?2:1}
+function egDica(){return!!(typeof BVS!=='undefined'&&BVS||document.querySelector('.fz-tip.on,.fz-tut.on,.fz-dlg.on')||$('fzTip')&&$('fzTip').style.display==='block')}
+function egDia(){var h=gHr();return h>=6&&h<18}
+function egLivre(){return !(typeof RLX!=='undefined'&&RLX)&&!(typeof TUTF!=='undefined'&&TUTF&&TUTF.f)&&S&&AUTH&&!VISIT&&EGPRONTO&&S.lv>=2&&!panel&&!MODE&&!DORME&&!FISHING&&!F.swim&&!(typeof VIAG!=='undefined'&&VIAG)&&!(typeof MOR!=='undefined'&&MOR)&&!(typeof MRG!=='undefined'&&MRG)&&!coachOn()&&!egDica()}
+function egPode(e){return e.c.indexOf(SCENE)>=0&&(!e.h||(e.h==='dia'?egDia():isNight()))&&(SCENE!=='mina'||(XS&&XS.en))}
+function egChance(e){var v=e.id==='saci'&&CKE.vento>.4?3:1;return e.m?egSorte()*v/e.m:0}
+function egMinuto(){for(var L=EGS.filter(function(e){return e.m&&egPode(e)}),i=0;i<L.length;i++)if(Math.random()<egChance(L[i])){EGPEND={id:L[i].id,ate:performance.now()+45000,c:SCENE};return L[i].id}return null}
+addEventListener('pointerdown',function(){EGTOQ=Date.now()},true);addEventListener('keydown',function(){EGTOQ=Date.now()},true);
+setInterval(function(){try{if(!S||!AUTH||document.hidden)return;if(!EGPRONTO){egMonta();return}if(!egLivre()||Date.now()-EGTOQ>60000)return;
+ if(SCENE==='fora'){var ch=S.rain>now();if(EGCHU&&!ch&&egDia()&&!EG&&!EGPEND&&Math.random()<egSorte()/25)EGPEND={id:'pote',ate:performance.now()+45000,c:'fora'};EGCHU=ch}
+ var e=egS();e.m+=5;if(e.m>=60){e.m=0;if(!EG&&!EGPEND)egMinuto()}}catch(x){}},5000);
+/* ---------- lugar: dentro da tela, em chão livre, longe das barras ---------- */
+function egVista(){var b=VH<500;return{x:cam.x+22,y:cam.y+(b?92:172)/cam.z,w:(b?VW-185:VW)/cam.z-44,h:(b?VH-172:VH-(SCENE==='fora'?292:392))/cam.z}}
+function egAgua(tx,ty){return SCENE==='praia'?terr(tx,ty)==='w'&&!PIER(tx,ty):insAgua(tx*TS+8,ty*TS+8)}
+function egChao(x,y){var tx=Math.floor(x/TS),ty=Math.floor((y-2)/TS);if(tx<1||ty<1||tx>MW-2||ty>MH-2||blocked(tx,ty)||egAgua(tx,ty))return false;return SCENE!=='fora'||!inPen(tx,ty)&&!inFieldAll(tx,ty)}
+/* os 3 quadrados abaixo livres: nada alto na frente tapando */
+function egAberto(x,y,l){for(var k=1,n=SCENE==='serra'||l?6:4;k<n;k++)if(blocked(Math.floor(x/TS),Math.floor(y/TS)+k))return false;return true}
+function egLugar(id){var v=egVista(),i,x,y;for(i=0;i<70;i++){x=v.x+Math.random()*v.w;y=v.y+Math.random()*v.h;var tx=Math.floor(x/TS),ty=Math.floor(y/TS);x=tx*TS+8;y=ty*TS+12;
+ if(id==='disco')return[cam.x+VW/cam.z/2,cam.y+VH/cam.z*(VH<500?.8:.55)];
+ if((x-cam.x)*cam.z>VW-185&&(y-cam.y)*cam.z<235)continue; /* embaixo do relógio e dos avisos */
+ if(id==='boto'){if(egAgua(tx,ty)&&egAgua(tx-1,ty)&&egAgua(tx+1,ty)&&egAgua(tx,ty-1))return[x,y];continue}
+ if(id==='boitata'&&Math.hypot(x-F.x,y-F.y)>40)return[x,y];
+ if(!egChao(x,y)||!egAberto(x,y,SCENE==='cidade'&&i<45)||Math.hypot(x-F.x,y-F.y)<44)continue;
+ if(id==='boitata'||id==='ouro')return[x,y];
+ if(id==='trevo'&&terr(tx,ty)!=='g')continue;
+ if(id==='pote'&&y<v.y+Math.min(56,v.h*.35))continue;
+ if(id==='trevo'||id==='pote'){var p=findPath(Math.floor(F.x/TS),Math.floor((F.y-4)/TS),tx,ty);if(!p||!p.length)continue}
+ return[x,y]}return null}
+function egNasce(id){var p=egLugar(id);if(!p)return false;var e=EGK[id];EG={id:id,e:e,x:p[0],y:p[1],x0:p[0],y0:p[1],t:0,life:e.vida,c:SCENE,fl:Math.random()<.5,w:0,a:Math.random()*6,n:0};
+ if(id==='boitata'){EG.r=[];for(var i=0;i<60;i++)EG.r.push([p[0],p[1]])}
+ /* um aviso discreto, só no som: quem presta atenção olha em volta */
+ egSom();return true}
+/* tutorial de chegada e boas-vindas da noite esperam o segredo ir embora */
+if(typeof tutLivre==='function'){var _tlEg=tutLivre;tutLivre=function(){return!EG&&_tlEg.apply(this,arguments)}}
+if(typeof bvPode==='function'){var _bvEg=bvPode;bvPode=function(){return!EG&&_bvEg.apply(this,arguments)}}
+function egSom(){[[659,0],[880,140],[1319,300]].forEach(function(n){setTimeout(function(){beep(n[0],.22,'sine',.03)},n[1])})}
+function egSome(){if(EG)egPoeira(EG.x,EG.y-8,10,['#ffffff','#fff2a0','#c9c4c0']);EG=null}
+function egPoeira(x,y,n,c){for(var i=0;i<n;i++)EGF.push({x:x,y:y,vx:(Math.random()-.5)*50,vy:-10-Math.random()*40,a:.5+Math.random()*.5,c:c[i%c.length]});if(EGF.length>90)EGF.splice(0,EGF.length-90)}
+/* andar no chão, virando quando encontra algo */
+function egAnda(v,dt){var s=(EG.fl?-1:1)*v*dt,nx=EG.x+s,ny=EG.y+(EG.vy||0)*dt,V=egVista();if(nx<V.x)EG.fl=false;else if(nx>V.x+V.w)EG.fl=true;else if(egChao(nx+(EG.fl?-7:7),EG.y)&&egAberto(nx+(EG.fl?-7:7),EG.y))EG.x=nx;else EG.fl=!EG.fl;if(EG.vy&&ny>V.y&&ny<V.y+V.h&&egChao(EG.x,ny)&&egAberto(EG.x,ny))EG.y=ny;else EG.vy=0;EG.w-=dt;if(EG.w<0){EG.w=1+Math.random()*2;EG.vy=(Math.random()-.5)*v}}
+var EGT=0;
+function egPasso(){var n=performance.now(),dt=EGT?Math.min(.1,(n-EGT)/1000):0;EGT=n;EGF=EGF.filter(function(p){p.a-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=70*dt;return p.a>0});
+ if(EGPEND&&!EG){if(EGPEND.c!==SCENE||n>EGPEND.ate)EGPEND=null;else if(egLivre()&&(!EGPEND.q||n>EGPEND.q)){EGPEND.q=n+2500;if(!egPode(EGK[EGPEND.id])||egNasce(EGPEND.id))EGPEND=null}}
+ if(!EG)return;if(EG.c!==SCENE||VISIT||typeof MOR!=='undefined'&&MOR){EG=null;EGPEG=[];return}
+ if(panel||egDica())return;EG.t+=dt;EG.life-=dt;var id=EG.id;
+ if(id==='capivara')egAnda(11,dt);else if(id==='grande')egAnda(9,dt);
+ else if(id==='curupira'){egAnda(24,dt);if(Math.abs(EG.x-(EG.px||-99))+Math.abs(EG.y-(EG.py||0))>7){EG.px=EG.x;EG.py=EG.y;EG.n++;EGPEG.push({x:EG.x,y:EG.y+(EG.n%2?-1:1),f:EG.fl,a:12})}}
+ else if(id==='saci'){EG.a+=dt*1.3;var s=46;var nx=EG.x+Math.cos(EG.a)*s*dt*1.5,ny=EG.y+Math.sin(EG.a*.7)*s*dt*.8,v=egVista();EG.x=clamp(nx,v.x,v.x+v.w);EG.y=clamp(ny,v.y,v.y+v.h);if(Math.random()<dt*12)EGF.push({x:EG.x+(Math.random()-.5)*16,y:EG.y,vx:(Math.random()-.5)*50,vy:-14-Math.random()*20,a:.6,c:['#eed4a0','#d8b47a','#6cc04a'][Math.floor(Math.random()*3)]})}
+ else if(id==='boitata'){EG.a+=(Math.sin(EG.t*1.7)*1.6+.25)*dt;var vb=egVista(),cx=vb.x+vb.w/2-EG.x,cy=vb.y+vb.h/2-EG.y;EG.x+=(Math.cos(EG.a)*30+cx*.16)*dt;EG.y+=(Math.sin(EG.a)*20+cy*.16)*dt;EG.x=clamp(EG.x,vb.x,vb.x+vb.w);EG.y=clamp(EG.y,vb.y,vb.y+vb.h);var u=EG.r[0];if(Math.hypot(u[0]-EG.x,u[1]-EG.y)>1){if(Math.abs(EG.x-u[0])>.1)EG.fl=EG.x>u[0];EG.r.unshift([EG.x,EG.y]);EG.r.length=60}}
+ else if(id==='ouro'){EG.x=EG.x0+Math.round(Math.sin(EG.t*.7)*14);EG.y=EG.y0+Math.round(Math.sin(EG.t*1.3)*5);if(Math.random()<dt*9)EGF.push({x:EG.x+(Math.random()-.5)*10,y:EG.y-10,vx:(Math.random()-.5)*12,vy:-26,a:.6,c:['#f9c719','#fff2a0','#de5c01'][Math.floor(Math.random()*3)]})}
+ EGPEG=EGPEG.filter(function(p){p.a-=dt;return p.a>0});if(EG.life<=0&&!EG.vai)egSome()}
+/* ---------- desenho ---------- */
+function egVivo(){return EG&&!(EG.life<3&&!FXCALMO&&Math.floor(EG.life*6)%2)}
+function egPor(im,x,y,fl){var x0=Math.round(x),y0=Math.round(y)-im.height;if(fl){X.save();X.translate(x0,0);X.scale(-1,1);X.drawImage(im,-(im.width>>1),y0);X.restore()}else X.drawImage(im,x0-(im.width>>1),y0)}
+function egSombra(x,y,w){fxPx('rgba(6,42,52,.24)',Math.round(x)-(w>>1),Math.round(y)-1,w,2);fxPx('rgba(6,42,52,.24)',Math.round(x)-(w>>1)+2,Math.round(y)-2,w-4,4)}
+var EGARC=null;function egArco(){return EGARC||(EGARC=mk(170,96,function(x){var c=['#c8323c','#de5c01','#f5cf3a','#6cc04a','#58a8f0','#6a4ab0'];x.globalAlpha=.62;for(var i=0;i<170;i++)for(var j=0;j<96;j++){var d=Math.hypot(i+.5-90,(j+.5-96)*1.02),k=Math.floor((90-d)/2);if(k>=0&&k<6){x.globalAlpha=.6*Math.min(1,Math.ceil((170-i)/170*5)/3);x.fillStyle=c[k];x.fillRect(i,j,1,1)}}}))}
+function egDesenha(){if(!egVivo())return;var id=EG.id,t=performance.now(),q=FXCALMO?0:1,x=EG.x,y=EG.y;
+ if(id==='trevo'){egPor(EGI.trevo,x,y);var b=(t/1000)%2.4;if(b<.5)egBri(x+2,y-10,b<.12||b>.38?1:2)}
+ else if(id==='pote'){X.drawImage(egArco(),Math.round(x)-6,Math.round(y)-100);egSombra(x,y,14);egPor(EGI.pote,x,y);var g=(t/900)%1.6;if(g<.5)egBri(x-3+Math.floor(t/1440)%3*3,y-13,g<.12||g>.38?1:2)}
+ else if(id==='capivara'){egPor(EGI['ca'+Math.floor(t/170)%4],x,y+4,!EG.fl)}
+ else if(id==='grande'){egSombra(x,y,20);egPor(EGI['pg'+Math.floor(t/260)%2],x,y,EG.fl)}
+ else if(id==='curupira'){egSombra(x,y,9);egPor(EGI['cu'+Math.floor(t/110)%4],x,y,EG.fl)}
+ else if(id==='et'){egSombra(x,y,10);egPor(EGI['et'+(Math.floor(t/420)%4<2?0:1)],x,y)}
+ else if(id==='saci'){var k=Math.floor(t/67)*q;for(var i=0;i<9;i++){var w=5+Math.round(i*1.3),yy=Math.round(y)-i*2,o=Math.round(Math.sin(k*.9+i*.8)*2),c=i%3?'#d8b47a':'#fae9c6',s=Math.floor(k*3+i*5)%Math.max(1,w);fxPx('rgba(238,212,160,.45)',Math.round(x)-w+o,yy,w*2,1);fxPx(c,Math.round(x)-w+o+s,yy,Math.min(w,5),1);fxPx(c,Math.round(x)+w+o-s-3,yy+1,3,1)}egPor(EGI.saci,x+Math.round(Math.sin(k*.4)),y-11,Math.cos(EG.a)<0)}
+ else if(id==='boto'){var d=Math.round(Math.sin(t/520)*1.5*q);X.save();X.beginPath();X.rect(Math.round(x)-20,Math.round(y)-30,40,30);X.clip();egPor(EGI.boto,x,y+1+d,EG.fl);X.restore();var a=Math.floor(t/125)%8;fxPx('#bfe6ff',Math.round(x)-9-(a>>2),Math.round(y)-1,18+(a>>2)*2,1);fxPx('#ffffff',Math.round(x)-6+a,Math.round(y),5,1)}}
+function egBri(x,y,r){x=Math.round(x);y=Math.round(y);fxPx('#ffffff',x-r,y,r*2+1,1);fxPx('#ffffff',x,y-r,1,r*2+1)}
+function egPegadas(){EGPEG.forEach(function(p){if(p.a<2&&Math.floor(p.a*6)%2)return;var x=Math.round(p.x),y=Math.round(p.y),d=p.f?1:-1;fxPx('rgba(46,26,16,.55)',x-1,y,3,2);fxPx('rgba(46,26,16,.55)',x+d*3,y,1,1);fxPx('rgba(46,26,16,.55)',x+d*2,y+1,1,1)})}
+/* o que brilha vem depois do escuro da noite e da mina */
+function egLuz(x,y,r,a){X.globalCompositeOperation='lighter';X.globalAlpha=a;X.drawImage(GLOWSP,Math.round(x-r),Math.round(y-r),r*2,r*2);X.globalAlpha=1;X.globalCompositeOperation='source-over'}
+var EGFEI=null;function egFeixe(){return EGFEI||(EGFEI=mk(40,64,function(x){for(var j=0;j<64;j++){var w=5+Math.floor(j/64*14);x.fillStyle='rgba(255,242,160,'+(j%8<4?.34:.26)+')';x.fillRect(20-w,j,w*2,1);x.fillStyle='rgba(255,255,255,.2)';x.fillRect(20-(w>>1),j,w,1)}}))}
+function egDepois(){if(!EG&&!EGF.length)return;var z=cam.z*DPR,t=performance.now();X.save();X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));X.imageSmoothingEnabled=false;
+ if(egVivo()){var id=EG.id,x=EG.x,y=EG.y;
+  if(id==='ouro'){egLuz(x,y-10,46+(FXCALMO?0:Math.floor(t/130)%3),.6);egPor(EGI['ou'+(FXCALMO?0:Math.floor(t/120)%2)],x,y)}
+  else if(id==='et'){if(isNight()){var ex=Math.round(x),ey=Math.round(y)-14;fxPx('#f0645a',ex-5,ey-1,3,2);fxPx('#f0645a',ex+2,ey-1,3,2);egLuz(x,y-13,14,.4)}}
+  else if(id==='boitata'){egLuz(x,y-4,40,.5);var R=EG.r,i,ps=0,c;for(ps=0;ps<3;ps++)for(i=R.length-1;i>3;i--){var p=R[i],s=Math.max(2,Math.round(10*(1-i/R.length))),o=FXCALMO?0:Math.round(Math.sin(t/160+i*.35)),bx=Math.round(p[0])-(s>>1),by=Math.round(p[1])-7-(s>>1)+o;if(ps===0)fxPx('#2e1a10',bx-1,by-1,s+2,s+2);else if(ps===1){fxPx('#de5c01',bx,by,s,s);if(i%6===0&&(i/6+Math.floor(t/125))%3<2)fxPx('#f9c719',bx+(s>>1),by-3,1,3)}else if(s>3){fxPx('#f9c719',bx,by+1,s-1,s-3);if(i%8<3)fxPx('#fff2a0',bx+1,by+2,s-3,1)}}
+   egPor(EGI['bo'+(FXCALMO?0:Math.floor(t/200)%2)],x,y+1,EG.fl)}
+  else if(id==='disco'){var T=EG.t,V=EGK.disco.vida,top=cam.y+118/cam.z+40,H=VH<500?56:70,dy=Math.min(y-H,top),px=T<3?x-(3-T)/3*VW/cam.z*.7:T>V-3?x+(T-V+3)/3*VW/cam.z*.7:x,py=dy+Math.round(Math.sin(t/500)*2*(FXCALMO?0:1));EG.dx=px;EG.dy=py;
+   if(T>4&&T<V-4){X.drawImage(egFeixe(),0,0,40,H-6,Math.round(x)-20,Math.round(py)-4,40,H-6);var u=T<9?0:T<14?(T-9)/5:T<18?1:T<22?1-(T-18)/4:0,va=xa('bb_vaca_i'+Math.floor(t/200)%4);if(va)egPor(va,x+Math.round(Math.sin(T*3)*u*2),py+H-4-Math.round(u*26),false)}
+   egLuz(px,py,34,.4);egPor(EGI['di'+(FXCALMO?0:Math.floor(t/180)%2)],px,py)}}
+ EGF.forEach(function(p){fxPx(p.c,Math.round(p.x),Math.round(p.y),p.a>.4?2:1,p.a>.4?2:1)});X.restore()}
+var _voEg=vidaObjs;vidaObjs=function(objs){_voEg.apply(this,arguments);if(SCENE==='fora'&&EG&&!VISIT)objs.push({b:EG.y+.4,vida:egDesenha})};
+var _xoEg=xExtraObjs;xExtraObjs=function(objs){var r=_xoEg.apply(this,arguments);if(EG&&EG.c===SCENE){if(EGPEG.length)objs.push({b:-1e5,f:egPegadas});objs.push({b:EG.y+.4,f:egDesenha})}return r};
+var _drEg=draw;draw=function(dt){if(S&&EGPRONTO)try{egPasso()}catch(e){EG=null}var r=_drEg.apply(this,arguments);if(S&&EGPRONTO&&(EG||EGF.length))try{egDepois()}catch(e){EG=null;X.globalAlpha=1;X.globalCompositeOperation='source-over'}return r};
+/* ---------- toque ---------- */
+function egToca(w){if(!EG||EG.vai&&performance.now()-EG.vai<400)return false;var x=EG.x,y=EG.y-9,r=20;if(EG.id==='saci'){y-=8;r=26}else if(EG.id==='disco')return EG.dx!==undefined&&(Math.abs(w.x-EG.dx)<30&&w.y>EG.dy-34&&w.y<EG.dy+8||Math.abs(w.x-x)<20&&w.y>EG.dy&&w.y<EG.dy+72);
+ else if(EG.id==='trevo')r=15;else if(EG.id==='boitata'&&EG.r.some(function(p,i){return i<48&&Math.hypot(w.x-p[0],w.y-p[1]+6)<12}))return true;return Math.hypot(w.x-x,w.y-y)<r}
+function egPega(){var g=EG;if(!g)return;if(g.id==='trevo'||g.id==='pote'){var s=nearFree(Math.floor(g.x/TS),Math.floor(g.y/TS));g.vai=performance.now();if(g.life<25)g.life=25;enqueue(s[0],s[1],function(){if(EG===g)egAcha(g.id,g.x,g.y)},8,12)}else egAcha(g.id,g.id==='disco'?g.dx:g.x,g.id==='disco'?g.dy:g.y)}
+var _tapEg=tap;tap=function(cx,cy){if(EG&&!VISIT&&!MODE&&!FISHING&&EG.c===SCENE&&egToca(toWorld(cx,cy))){popClose();egPega();return}return _tapEg.apply(this,arguments)};
+/* ovo de ouro: 1 em 350 ovos recolhidos à mão */
+var EGOVO=350,_anEg=animalTap;animalTap=function(a){var ov=a&&a.k==='galinha'&&a.r&&now()>=a.r,r=_anEg.apply(this,arguments);if(ov&&!a.r&&!VISIT&&EGPRONTO&&Math.random()<egSorte()/EGOVO)egAcha('ovo',a.x,a.y-8);return r};
+function egAcha(id,x,y){var e=EGK[id],s=egS(),a=s.f[id],P=EGP[e.r],m=a?P.b:P.a;if(EG&&EG.id===id)EG=null;EGPEG=[];s.f[id]=[(a?a[0]:0)+1,a?a[1]:today()];if(id==='trevo')s.s=today();
+ gain(a?Math.round(P.xp/4):P.xp,m,x,y-14);egPoeira(x,y-8,26,['#fff2a0','#f5cf3a','#ffffff','#d49a1c']);SFX.up();
+ if(!a){S.dinv=S.dinv||{};S.dinv['x_eg_'+id]=(S.dinv['x_eg_'+id]||0)+1;if(typeof confetti==='function'&&!FXCALMO)confetti()}
+ var n=egN(S);save();hud();setTimeout(function(){zoomVer({campo:1,src:egFig(e),t:a?e.n+' de novo!':'Segredo: '+e.n,s:P.n+' · '+n+' de '+EGS.length+' segredos',d:e.d+' (+'+fmtN(m)+' moedas'+(a?'':' e uma miniatura em Minhas decorações')+')'})},700);
+ if(n>=EGS.length&&!s.v){s.v=1;S.coins+=EGFIM;S.dinv.x_eg_final=(S.dinv.x_eg_final||0)+1;save();setTimeout(function(){hud();toast('Você achou os 12 segredos! +'+fmtN(EGFIM)+' moedas e o Trevo de ouro, em Minhas decorações.',7000)},3200)}cqCheck()}
+/* figura quadrada, em ampliação inteira, para a janela */
+function egFig(e,m,so){var s=so?A['x_egs_'+e.id]:e.im,l=Math.max(s.width,s.height)+(m?0:2),k=Math.max(1,Math.floor((m||192)/l));return mk(l*k,l*k,function(x){x.drawImage(s,(l-s.width>>1)*k,(l-s.height>>1)*k,s.width*k,s.height*k)}).toDataURL()}
+/* ---------- Perfil: a aba só aparece depois do primeiro segredo ---------- */
+CQ.push({id:'segredos',n:'Sortudo',ic:'🌿',f:function(st){return egN(st)},t:[1,6,12],d:'Segredos raros encontrados'});
+var _rpEg=renderPerfil;renderPerfil=function(){var eg=PFSUB==='eg',n=egN(S);if(eg)PFSUB='cq';try{_rpEg.apply(this,arguments)}finally{if(eg)PFSUB='eg'}var B=$('fzBody'),tb=B&&B.querySelector('.fz-tabs');if(!tb||!n){if(eg)PFSUB='cq';return}
+ var bt=document.createElement('button');bt.dataset.a='pf_sub';bt.dataset.s='eg';bt.style.whiteSpace='nowrap';bt.innerHTML='<img alt="" src="'+ic('x_egi_trevo')+'" style="display:inline-block;vertical-align:-2px;margin-right:4px;width:11px;height:13px;image-rendering:pixelated">Segredos';tb.appendChild(bt);
+ /* 5 abas: 3 em cima e 2 embaixo */
+ if(tb.children.length===5){tb.style.gridTemplateColumns='repeat(6,1fr)';for(var i=0;i<5;i++)tb.children[i].style.gridColumn='span '+(i<3?2:3)}bt.onclick=function(){doAction(bt.dataset)};if(!eg)return;
+ tb.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b===bt)});while(tb.nextSibling)tb.parentNode.removeChild(tb.nextSibling);
+ var f=egS().f,h='<p class="fz-p small" style="text-align:center"><b>'+n+' de '+EGS.length+'</b> segredos. Eles aparecem quando querem: é preciso ter sorte e olho vivo.'+(egSorte()>1?' <b>Hoje o trevo está ajudando você.</b>':'')+'</p><div class="fz-insg">';
+ EGS.forEach(function(e){var a=f[e.id];h+='<div class="fz-insi'+(a?' ok zz':'')+'" data-eg="'+e.id+'"><img src="'+egFig(e,48,!a)+'" alt="" style="width:auto;height:auto;margin:auto 0"><b>'+(a?e.n:'???')+'</b><small>'+(a?a[0]+(a[0]>1?' vezes':' vez'):e.o)+'</small><i class="r'+(e.r+1)+'"></i></div>'});
+ var d=document.createElement('div');d.innerHTML=h+'</div>';B.appendChild(d);
+ B.querySelectorAll('[data-eg].ok').forEach(function(el){el.onclick=function(){var e=EGK[el.dataset.eg],a=f[e.id];zoomVer({campo:1,src:egFig(e),t:e.n,s:EGP[e.r].n+' · achado '+a[0]+(a[0]>1?' vezes':' vez'),d:e.d})}})};
+if(typeof guiaMais==='function')guiaMais({id:'segredos',cap:'colecao',ic:'x_egi_trevo',n:'Achar os segredos',r:'Doze aparições raras',p:['Existem <b>12 segredos</b> espalhados pelos mapas. Cada um aparece por pouco tempo, em lugar e hora certos, e só para quem tem sorte.','Ouviu três notinhas suaves? Olhe em volta e toque no que estiver diferente. Os achados ficam no Perfil, em Segredos.'],lv:2,se:function(){return egN(S)>0},ir:['Ver os segredos',function(){PFSUB='eg';openPanel('perfil')}],fez:function(){return egN(S)>0}});
+NOVS.unshift(['segredos','','Dizem por aí...','Tem gente jurando que viu coisas estranhas na fazenda, na vila e na mata. Coisa rara, que some logo. Fique de olho.','Em algum lugar']);NOVV='2026-12-23segredos';
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
