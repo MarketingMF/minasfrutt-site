@@ -10662,6 +10662,158 @@ var _rpEg=renderPerfil;renderPerfil=function(){var eg=PFSUB==='eg',n=egN(S);if(e
  B.querySelectorAll('[data-eg].ok').forEach(function(el){el.onclick=function(){var e=EGK[el.dataset.eg],a=f[e.id];zoomVer({campo:1,src:egFig(e),t:e.n,s:EGP[e.r].n+' · achado '+a[0]+(a[0]>1?' vezes':' vez'),d:e.d})}})};
 if(typeof guiaMais==='function')guiaMais({id:'segredos',cap:'colecao',ic:'x_egi_trevo',n:'Achar os segredos',r:'Doze aparições raras',p:['Existem <b>12 segredos</b> espalhados pelos mapas. Cada um aparece por pouco tempo, em lugar e hora certos, e só para quem tem sorte.','Ouviu três notinhas suaves? Olhe em volta e toque no que estiver diferente. Os achados ficam no Perfil, em Segredos.'],lv:2,se:function(){return egN(S)>0},ir:['Ver os segredos',function(){PFSUB='eg';openPanel('perfil')}],fez:function(){return egN(S)>0}});
 NOVS.unshift(['segredos','','Dizem por aí...','Tem gente jurando que viu coisas estranhas na fazenda, na vila e na mata. Coisa rara, que some logo. Fique de olho.','Em algum lugar']);NOVV='2026-12-23segredos';
+/* ================= AMIGOS COM CORAÇÕES =================
+   Servidor: ações ami_* do AjudaVizinhos.gs (quem manda nos pontos e nos limites é ele).
+   Save: S.ami={l:[{u,p,t}], pr:{amigo:{5:1,10:1}}, cx:[quem mandou caixa], fr}. É pessoal (PESSOAIS no servidor) e não entra em PUBK. */
+var AMIN=[15,45,85,135,200,270,345,425,510,600],AMIBC=.003,AMIBT=.1,AMIDORME=14*864e5,AMILV=3,AMIMAX=10,AMICX=150,AMIPMAX=300;
+var AMIREC=[['Oi e tchau',['Bom dia, amigo! ☀️','Boa noite, durma bem! 🌙','Volte logo! 👋','Passo aí mais tarde! 👋','Saudade de você! 💌','Bom fim de semana! ☀️']],
+ ['Agradecer',['Obrigado pelo presente! 🎁','Obrigado por regar! 💧','Você é demais! ⭐','Conte comigo! 🤝','Somos um ótimo time! 🤝']],
+ ['Elogiar',['Sua fazenda está crescendo! 🌱','Que casa bonita! 🏠','Seus bichos são uma graça! 🐾','Amei a decoração! ❤️','Parabéns! 🎉']],
+ ['Falar do jogo',['Vamos jogar juntos? 🕹️','Já reguei a sua horta! 💧','Tirei as pragas para você! 🐛','Achei um bicho raro! 🦋','Subi de nível! 🏆','Olha a lua hoje! 🌙','Cuidado com a chuva! ☔']],
+ ['Desejar algo bom',['Boa colheita! 🧺','Boa pescaria! 🎣','Boa sorte hoje! ⭐','Descanse um pouco! ☕','Quase lá, não desista! 💪','Feliz aniversário! 🎉','Feliz Ano Novo! 🎉']]];
+var AMIFIG=[['abraco','Abraço'],['feliz','Que alegria'],['surpresa','Uau'],['sono','Com sono'],['festa','Festa'],['estrela','Adorei'],['galinha','Galinha','chki0'],['vaca','Vaca','cow0'],['gato','Gato','cat0'],['morango','Morango','r_morango'],['cenoura','Cenoura','r_cenoura'],['flor','Girassol','r_girassol']];
+var AMI={amigos:[],recebidos:[],enviados:[],bloqueados:[],ok:false,erro:''},AMIU={},AMIFILA=[],AMIMAIS='';
+/* enfeites exclusivos: não estão à venda, chegam nos corações 5 e 10 de cada amizade */
+var AMIENF={5:{k:'ami_canteiro',n:'Canteiro do coração',g:'jardim',c:0,lv:1,fw:2,fh:1},10:{k:'ami_arco',n:'Arco da amizade',g:'jardim',c:0,lv:1,fw:3,fh:1}};
+for(var _ae in AMIENF)CATK[AMIENF[_ae].k]=AMIENF[_ae];
+(function(){var im=new Image();im.onload=function(){var corta=function(x,y,w,h){return mk(w,h,function(c){c.drawImage(im,x,y,w,h,0,0,w,h)})};
+ A.ami_canteiro=corta(0,30,32,27);A.ami_arco=corta(42,29,48,49);delete ICON.ami_canteiro;delete ICON.ami_arco;
+ AMIFIG.forEach(function(f,i){if(!f[2])AMIU[f[0]]=corta(i*24,0,24,24).toDataURL()});var e=$('fzAmiIc');if(e)e.src=AMIU.abraco;if(panel==='amigos')renderPanel()};im.src=asrc('/assets/img/fz/ui/amigos.png?v=1')})();
+/* dá para passar por baixo do arco: só as duas colunas ocupam lugar */
+var _roAmi=rebuildOcc;rebuildOcc=function(){var r=_roAmi.apply(this,arguments);PL().forEach(function(p,i){if(p.k!=='ami_arco')return;var o=OCC[(p.x+1)+','+p.y];if(o&&o.i===i)delete OCC[(p.x+1)+','+p.y]});return r};
+function amiFig(k){if(AMIU[k])return AMIU[k];var f=AMIFIG.filter(function(x){return x[0]===k})[0];if(!f||!f[2])return'';var im=A[f[2]]||SP[f[2]];if(!im||!im.width)return'';
+ var t=mk(im.width,im.height,function(x){x.drawImage(im,0,0)}),d=t.getContext('2d').getImageData(0,0,im.width,im.height).data,x0=99,y0=99,x1=0,y1=0;for(var y=0;y<im.height;y++)for(var x=0;x<im.width;x++)if(d[(y*im.width+x)*4+3]>40){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ var w=Math.min(24,x1-x0+1),h=Math.min(24,y1-y0+1);return AMIU[k]=mk(24,24,function(c){c.drawImage(t,x0,y0,w,h,Math.floor((24-w)/2),Math.floor((24-h)/2),w,h)}).toDataURL()}
+
+/* ---------- corações e bônus ---------- */
+function amiSt(cria){var st=VISIT?VISIT.own:S;if(!st)return{l:[]};if(!st.ami&&cria)st.ami={l:[]};var a=st.ami||{l:[]};if(!Array.isArray(a.l))a.l=[];return a}
+function amiN(p){var n=0;while(n<10&&p>=AMIN[n])n++;return n}
+function amiAcordado(f){return now()-(+f.t||0)<AMIDORME}
+function amiBonus(){var n=0;amiSt().l.forEach(function(f){if(amiAcordado(f))n+=amiN(+f.p||0)});return Math.min(AMIBT,Math.round(n*AMIBC*1000)/1000)}
+function amiPc(v){return'+'+String(Math.round(v*1000)/10).replace('.',',')+'%'}
+function amiE(u){return amiSt().l.filter(function(f){return f.u===u})[0]||null}
+function amiCor(p){var n=amiN(p),h='',a=n?AMIN[n-1]:0;for(var i=0;i<10;i++)h+='<i class="'+(i<n?'c':i===n&&p>=a+(AMIN[n]-a)/2?'m':'')+'"></i>';return'<span class="fz-amh" role="img" aria-label="'+n+' de 10 corações">'+h+'</span>'}
+/* vendas: mede quanto entrou de moeda quando algo saiu do Armazém, e soma o bônus (a fração fica guardada para a próxima) */
+function amiItens(){var n=0;for(var k in S.inv)n+=+S.inv[k]||0;return n}
+function amiExtra(v){var a=amiSt(true),t=(+a.fr||0)+v*amiBonus(),f=Math.floor(t+1e-9);a.fr=t-f;if(f>0){S.coins+=f;hud()}}
+function amiVenda(fn,ctx,args,caixa){if(VISIT||!S||!amiBonus())return fn.apply(ctx,args);var st=S,c=S.coins,i=amiItens(),r=fn.apply(ctx,args);if(S===st&&S.coins>c&&(caixa||amiItens()<i))amiExtra(S.coins-c);return r}
+var AMICAIXA={bc_rec:1,barrec:1};
+var _daAmi=doAction;doAction=function(d){return amiVenda(_daAmi,this,arguments,!!(d&&AMICAIXA[d.a]))};
+function amiBtns(b){return Array.isArray(b)?b.map(function(x){return x&&typeof x[1]==='function'?[x[0],function(){return amiVenda(x[1],this,arguments)}].concat(x.slice(2)):x}):b}
+var _dlAmi=dlg;dlg=function(k,n,t,b){return _dlAmi.call(this,k,n,t,amiBtns(b))};
+var _pmAmi=popMenu;popMenu=function(x,y,t,b){return _pmAmi.call(this,x,y,t,amiBtns(b))};
+var _cvAmi=cxVal;cxVal=function(c){var v=_cvAmi(c);return VISIT?v:Math.round(v*(1+amiBonus()))};
+var _gvAmi=gigVender;gigVender=function(){return amiVenda(_gvAmi,this,arguments,true)};
+var _gnAmi=gain;gain=function(xp,coins,wx,wy,icn){if(xp>0&&!VISIT){var e=xp*amiBonus(),f=Math.floor(e);xp+=f+(Math.random()<e-f?1:0)}return _gnAmi(xp,coins,wx,wy,icn)};
+
+/* ---------- conversa com o servidor ---------- */
+function amiApi(o,cb){if(!relOnline()){cb({ok:false,erro:'As amizades funcionam com a conta online.'});return}o.usuario=AUTH.u;o.token=AUTH.tok;api(o).then(function(j){if(j&&j.sessao)toast('Sua sessão terminou. Entre de novo.',4000);if(j&&!j.ok&&/desconhecida/i.test(j.erro||''))j.erro='As amizades ainda estão sendo ligadas no servidor. Tente mais tarde!';cb(j||{ok:false})}).catch(function(){cb({ok:false,erro:'Sem conexão.'})})}
+function amiErro(j){toast(j.erro||'Não deu. Tente de novo.',3500)}
+function amiPoe(j){if(!j||!j.ok||!Array.isArray(j.amigos)||!S)return;AMI={amigos:j.amigos,recebidos:j.recebidos||[],enviados:j.enviados||[],bloqueados:j.bloqueados||[],ok:true,erro:''};amiTem();var a=amiSt(true),velho=a.l;
+ a.l=j.amigos.map(function(f){return{u:f.u,p:f.pts,t:f.ult}});a.l.forEach(function(f){var v=velho.filter(function(x){return x.u===f.u})[0];if(v)amiSubiu(f.u,+v.p||0,f.p)});amiPremios();save();amiBadge();if(panel==='amigos'&&$('fzPanel').classList.contains('on'))renderPanel()}
+function amiAtualiza(cb){amiApi({act:'ami_lista'},function(j){if(j.ok)amiPoe(j);else if(!AMI.ok){AMI.erro=j.erro||'';if(panel==='amigos')renderPanel()}if(cb)cb(j)})}
+function amiSubiu(u,a,b){var n=amiN(b);if(n<=amiN(a))return;setTimeout(function(){SFX.up();if(!VISIT)confetti();toast('❤️ Você e '+u+' chegaram a '+n+(n>1?' corações!':' coração!')+' Bônus de amizade: '+amiPc(amiBonus())+'.',4500)},900)}
+/* resposta de uma ajuda, recado ou presente: o servidor diz quantos pontos o coração tem agora */
+function amiGanhou(r){if(!r||!r.u)return;var f=amiE(r.u),v=AMI.amigos.filter(function(x){return x.u===r.u})[0];if(f){var a=+f.p||0;f.p=r.pts;f.t=r.ult;amiSubiu(r.u,a,r.pts)}if(v){v.pts=r.pts;v.ult=r.ult}amiPremios();save();if(panel==='amigos')renderPanel()}
+var _aeAmi=ajEnviar;ajEnviar=function(u,t,m,cb){return _aeAmi.call(this,u,t,m,function(j){cb(j);if(j&&j.ok&&j.ami){amiHoje(u,t);amiGanhou(j.ami)}})};
+function amiHoje(u,t){var v=AMI.amigos.filter(function(x){return x.u===u})[0];if(v){v.eu=v.eu||{};v.eu[t]=(+v.eu[t]||0)+1}}
+/* enfeites dos corações 5 e 10: uma vez por amizade, anotado no save */
+function amiPremios(){if(VISIT||!S||CASA_RO)return;var a=amiSt(true),g=[];a.l.forEach(function(f){[5,10].forEach(function(n){if(amiN(+f.p||0)<n)return;a.pr=a.pr||{};var q=a.pr[f.u]||(a.pr[f.u]={});if(q[n])return;q[n]=1;var c=AMIENF[n];S.dinv=S.dinv||{};S.dinv[c.k]=(S.dinv[c.k]||0)+1;g.push([f.u,n,c.n])})});
+ g.forEach(function(x,i){setTimeout(function(){toast('🎁 '+x[1]+' corações com '+x[0]+'! Você ganhou: '+x[2]+'. Está no botão Decorar.',6000)},1800+i*400)});if(g.length)save()}
+function amiBadge(){var e=$('fzAmiN');if(!e)return;var n=AMI.recebidos.length+((S&&!VISIT&&S.ami&&S.ami.cx||[]).length);e.textContent=n;e.style.display=n?'':'none'}
+/* busca as amizades assim que a conta entra, mesmo se o login demorar ou se a conta mudar */
+var AMIQUEM='';setInterval(function(){if(relOnline()&&S&&AUTH.u!==AMIQUEM){if(AMIQUEM)AMI={amigos:[],recebidos:[],enviados:[],bloqueados:[],ok:false,erro:''};AMIQUEM=AUTH.u;amiAtualiza()}},2500);setInterval(function(){if(relOnline()&&S&&!document.hidden)amiAtualiza()},5*60000);setInterval(amiBadge,2000);
+
+/* ---------- mandar ---------- */
+function amiPedir(u,bt){u=normU(u);if(!u)return;var st=VISIT?VISIT.own:S;if((st.lv||1)<AMILV){toast('As amizades abrem no nível '+AMILV+'.');return}if(bt)bt.disabled=true;
+ amiApi({act:'ami_pedir',alvo:u},function(j){if(bt)bt.disabled=false;if(!j.ok){amiErro(j);return}SFX.up();amiPoe(j);toast(j.virou?'🤝 Você e '+u+' agora são amigos!':'🤝 Solicitação enviada! '+u+' tem 7 dias para responder.',4000)})}
+function amiResponde(u,sim){amiApi({act:'ami_responder',alvo:u,aceitar:!!sim},function(j){if(!j.ok){amiErro(j);amiAtualiza();return}amiPoe(j);if(sim){SFX.up();if(!VISIT)confetti();toast('🤝 Você e '+u+' agora são amigos! Ajudem um ao outro para encher os corações.',4500)}else toast('Solicitação recusada. '+u+' não recebe aviso.',3000)})}
+function amiFeito(u){var v=AMI.amigos.filter(function(x){return x.u===u})[0];return v&&v.eu||{}}
+function amiPresente(u){if(!amiE(u))return;var h=amiFeito(u);if(h.produto||h.caixa){toast('Você já mandou um presente para '+u+' hoje.');return}var own=VISIT?VISIT.own:S,inv=own.inv||{};
+ var L=Object.keys(inv).filter(function(k){return inv[k]>0&&ITEMS[k]&&bcOk(k)&&ITEMS[k].p<=AMIPMAX}).sort(function(a,b){return ITEMS[a].p-ITEMS[b].p}).map(function(k){return{k:k,t:esc(ITEMS[k].n)+' ('+inv[k]+')',img:ic(ITEMS[k].ic)}});
+ L.unshift({k:'caixa',t:'🎁 Caixa surpresa, '+AMICX+' moedas'});
+ ajPop('Presente para '+esc(u),L,function(it){var cx=it.k==='caixa';if(cx?(own.coins||0)<AMICX:!(inv[it.k]>0)){toast(cx?'Faltam moedas para a caixa.':'Esse produto acabou.');return}if(cx)own.coins-=AMICX;else inv[it.k]--;hud();
+  amiApi({act:'ami_presente',alvo:u,item:it.k},function(j){if(!j.ok){if(cx)own.coins+=AMICX;else inv[it.k]=(inv[it.k]||0)+1;hud();amiErro(j);return}amiHoje(u,cx?'caixa':'produto');SFX.coin();cqAdd('ajuda');toast(cx?'🎁 Caixa surpresa enviada para '+u+'!':'🎁 Você mandou 1 '+ITEMS[it.k].n.toLowerCase()+' para '+u+'!',3500);amiGanhou(j.ami);save()})})}
+function amiFigura(u){if((+amiFeito(u).fig||0)>=3){toast('Você já mandou 3 figurinhas para '+u+' hoje.');return}
+ ajPop('Figurinha para '+esc(u),AMIFIG.map(function(f){return{k:f[0],t:f[1],img:amiFig(f[0])}}),function(it){amiApi({act:'ami_fig',alvo:u,fig:it.k},function(j){if(!j.ok){amiErro(j);return}amiHoje(u,'fig');beep(988,.05,'triangle',.04);toast('Figurinha enviada para '+u+'!',3000);amiGanhou(j.ami)})});var c=$('fzAjPop').firstChild;if(c)c.classList.add('fz-figs')}
+function amiRecado(u){if(ajConta(u,'recado')>=3){toast('Você já mandou 3 recados para '+u+' hoje.');return}var par=REL&&REL.rel&&REL.rel.com===u,G=[['Recados de sempre',RECADOS.concat(par?RECAMOR:[])]].concat(AMIREC);
+ ajPop('✉️ Recado para '+esc(u),G.map(function(g){return{t:g[0],l:g[1]}}),function(g){ajPop('✉️ '+g.t,g.l.map(function(r){return{t:r,r:r}}).concat([{t:'Voltar'}]),function(it){if(!it.r){amiRecado(u);return}
+  ajEnviar(u,'recado',it.r,function(j){if(!j.ok){amiErro(j);return}ajMarca(u,'recado');if(ajConta(u,'recado')===1)cqAdd('ajuda');beep(988,.05,'triangle',.04);toast('✉️ Recado enviado para '+u+'!')})})})}
+
+/* ---------- receber ---------- */
+var _aaAmi=ajAplica;ajAplica=function(L){if(VISIT){AMIFILA=AMIFILA.concat(L);return}var resto=[],ms=[],ped=[];S.mural=S.mural||[];
+ L.forEach(function(r){var de=String(r.de||'').slice(0,20),m=String(r.msg||'').slice(0,40),e={d:r.d||now(),de:de,t:r.tipo,m:m,nv:1};
+  if(r.tipo==='fig'){ms.push(de+' mandou uma figurinha');S.mural.unshift(e)}
+  else if(r.tipo==='caixa'){var a=amiSt(true);a.cx=(a.cx||[]).concat([de]).slice(-60);ms.push('🎁 '+de+' mandou uma caixa surpresa');S.mural.unshift(e)}
+  else if(r.tipo==='ami'){if(m==='pedido')ped.push(de);else{ms.push('🤝 '+de+' aceitou a sua amizade');S.mural.unshift(e)}}
+  else resto.push(r)});
+ if(resto.length)_aaAmi.call(this,resto);
+ if(ms.length){S.mural=S.mural.slice(0,40);setTimeout(function(){toast(ms.slice(0,3).join(' · ')+(ms.length>3?' e mais '+(ms.length-3):'')+'!',5000)},resto.length?5200:0);SFX.up();save();pfBadge()}
+ if(ped.length||ms.length)amiAtualiza(function(){ped=ped.filter(function(u){return AMI.recebidos.some(function(x){return x.u===u})});if(!ped.length)return;if(panel||VISIT||coachOn()||ped.length>1||SCENE!=='fora'){toast('🤝 '+ped.join(', ')+(ped.length>1?' querem':' quer')+' ser seu amigo! Veja em Menu, Amigos.',5000);return}
+  ajPop('🤝 '+esc(ped[0])+' quer ser seu amigo!',[{t:'Aceitar',v:1},{t:'Recusar',v:2},{t:'Responder depois',v:0}],function(it){if(it.v)amiResponde(ped[0],it.v===1)})})};
+var _evAmi=endVisit;endVisit=function(){var r=_evAmi.apply(this,arguments);if(!VISIT&&S){var L=AMIFILA;AMIFILA=[];if(L.length)ajAplica(L);amiPremios()}return r};
+/* caixa surpresa: um produto que o jogador já conhece, valendo de 50 a 100 moedas no total */
+function amiAbre(){var a=amiSt(true);if(VISIT||!a.cx||!a.cx.length)return;var de=a.cx.shift(),K=Object.keys(ITEMS).filter(function(k){return bcOk(k)&&ITEMS[k].p>=10&&ITEMS[k].p<=100&&(!CROPS[k]||CROPS[k].lv<=S.lv)}),k=K.length?K[Math.floor(Math.random()*K.length)]:'cenoura',q=Math.max(1,Math.min(5,Math.floor((60+Math.random()*40)/ITEMS[k].p)));
+ add(k,q);SFX.up();confetti();save();hud();amiBadge();ajPop('Caixa surpresa de '+esc(de),[{t:q+' × '+esc(ITEMS[k].n),img:ic(ITEMS[k].ic)},{t:'Voltar'}],function(){});var g=$('fzAjPop').querySelector('[data-i="1"] span');if(g)g.textContent='Guardar no Armazém';if(panel==='amigos')renderPanel()}
+/* mural de recados: figurinha, caixa e amizade */
+var _rpfAmi=renderPerfil;renderPerfil=function(){var M=(S.mural||[]).slice();_rpfAmi.apply(this,arguments);if(PFSUB!=='rec')return;$('fzBody').querySelectorAll('.fz-mural li').forEach(function(li,i){var m=M[i];if(!m)return;var b=li.querySelector('div b'),ic_=li.querySelector('i');if(!b||!b.nextSibling)return;
+ if(m.t==='fig'){var f=AMIFIG.filter(function(x){return x[0]===m.m})[0];b.nextSibling.textContent=' mandou uma figurinha: '+(f?f[1]:'');var u=amiFig(m.m);if(u&&ic_)ic_.innerHTML='<img class="fz-figm" src="'+u+'" alt="">'}
+ else if(m.t==='caixa'){b.nextSibling.textContent=' mandou uma caixa surpresa. Abra em Menu, Amigos.';if(ic_)ic_.textContent='🎁'}
+ else if(m.t==='ami'){b.nextSibling.textContent=' aceitou a sua amizade';if(ic_)ic_.textContent='🤝'}})};
+
+/* ---------- tela de amigos ---------- */
+function amiTela(){$('fzPTitle').textContent='Amigos';if(!relOnline()){pnBind('<p class="fz-empty">As amizades funcionam com a conta online.</p>');return}
+ var b=amiBonus(),L=AMI.amigos.slice().sort(function(x,y){return y.pts-x.pts}),h='',bt=function(r,u,t,g){return'<button class="fz-btn sm'+(g?' ghost':'')+'" data-am="'+r+'" data-u="'+esc(u)+'">'+t+'</button>'},cx=(amiSt().cx||[]).length;
+ h+='<div class="fz-amb"><div><b>Bônus de amizade: '+amiPc(b)+'</b><small>'+(b>=AMIBT?'Você chegou ao máximo, em experiência e vendas!':'Em experiência e vendas. Cada coração soma 0,3%, até +10%.')+'</small></div><div class="fz-amp"><span style="width:'+Math.round(b/AMIBT*100)+'%"></span></div></div>';
+ if(cx)h+='<div class="fz-amc"><b>🎁 '+cx+(cx>1?' caixas surpresa':' caixa surpresa')+'</b>'+bt('abre','','Abrir')+'</div>';
+ if(AMI.erro)h+='<p class="fz-empty">'+esc(AMI.erro)+'</p>';else if(!AMI.ok)h+='<p class="fz-empty">Procurando seus amigos...</p>';
+ if(AMI.recebidos.length)h+='<h4 class="fz-relt">Querem ser seus amigos</h4>'+AMI.recebidos.map(function(p){return'<div class="fz-amf"><b>'+esc(p.u)+'</b><div class="fz-ambt">'+bt('sim',p.u,'Aceitar')+bt('nao',p.u,'Recusar',1)+bt('ver',p.u,'Visitar',1)+'</div></div>'}).join('');
+ if((S.lv||1)<AMILV)h+='<p class="fz-empty">As amizades abrem no nível '+AMILV+'. Falta pouco!</p>';
+ else if(AMI.ok){h+='<h4 class="fz-relt">Meus amigos: '+L.length+' de '+AMIMAX+'</h4>';if(!L.length)h+='<p class="fz-empty">Você ainda não tem amigos aqui. Mande uma solicitação pelo nome de usuário ou visitando uma fazenda.</p>';
+  L.forEach(function(f){var n=amiN(f.pts),so=!amiAcordado({t:f.ult}),e=f.eu||{},q=function(on,i,t){return'<span class="'+(on?'ok':'')+'" title="'+t+'">'+i+'</span>'};
+   h+='<div class="fz-amf'+(so?' dorme':'')+'"><div class="fz-amn"><b>'+esc(f.u)+'</b><button class="fz-btn sm ghost" data-am="mais" data-u="'+esc(f.u)+'" aria-label="Mais opções para '+esc(f.u)+'">'+(AMIMAIS===f.u?'Fechar':'Mais')+'</button></div>'+amiCor(f.pts)+
+   '<small>'+(so?'O bônus está dormindo. Ajude ou mande um recado para acordar.':n>=10?'Amizade completa!':'Faltam '+(AMIN[n]-f.pts)+' pontos para o próximo coração.')+'</small><small class="fz-amd">Hoje: '+q(e.regar,'💧','Regar')+q(e.pragas,'🐛','Pragas')+q(e.recado,'✉️','Recado ou figurinha')+q(e.produto||e.caixa,'🎁','Presente')+'</small>'+
+   '<div class="fz-ambt">'+bt('ver',f.u,'Visitar')+bt('pres',f.u,'Presente',e.produto||e.caixa)+bt('rec',f.u,'Recado',1)+bt('fig',f.u,'Figurinha',1)+'</div>'+(AMIMAIS===f.u?'<div class="fz-ambt">'+bt('desf',f.u,'Desfazer amizade',1)+bt('bloq',f.u,'Bloquear',1)+'</div>':'')+'</div>'});
+  if(L.length<AMIMAX)h+='<h4 class="fz-relt">Adicionar amigo</h4><form class="fz-vsearch" id="fzAmF"><input id="fzAmU" placeholder="Nome de usuário" autocapitalize="none" autocomplete="off" maxlength="20" aria-label="Nome de usuário do amigo"><button class="fz-btn sm">Enviar</button></form>';
+  if(AMI.enviados.length)h+='<h4 class="fz-relt">Esperando resposta</h4>'+AMI.enviados.map(function(p){return'<div class="fz-amf lin"><b>'+esc(p.u)+'</b>'+bt('canc',p.u,'Cancelar',1)+'</div>'}).join('')}
+ if(AMI.bloqueados.length)h+='<h4 class="fz-relt">Bloqueados</h4>'+AMI.bloqueados.map(function(u){return'<div class="fz-amf lin"><b>'+esc(u)+'</b>'+bt('desb',u,'Desbloquear',1)+'</div>'}).join('');
+ h+='<div class="fz-amx"><b>Como encher os corações</b><small>Por dia, com cada amigo: regar 2, tirar pragas 2, recado ou figurinha 2, presente 3, caixa surpresa 4. Os pontos dos dois se somam.</small><small>No coração 5 vem o Canteiro do coração, e no 10 o Arco da amizade, um para cada amigo. Os corações nunca caem.</small></div><p style="text-align:center"><button class="fz-btn" data-am="viz">🏡 Visitar fazendas</button></p>';
+ var ip=$('fzAmU'),foco=ip&&document.activeElement===ip,v=ip?ip.value:'';pnBind(h);var B=$('fzBody');B.querySelectorAll('[data-am]').forEach(function(x){x.onclick=function(){amiAcao(x.dataset.am,x.dataset.u||'',x)}});
+ var F_=$('fzAmF');if(F_){ip=$('fzAmU');ip.value=v;if(foco)ip.focus();F_.onsubmit=function(e){e.preventDefault();var u=normU(ip.value);if(!u)return;ip.value='';amiPedir(u)}}}
+function amiAcao(r,u,x){if(r==='viz'){openPanel('visitar');return}if(r==='abre'){amiAbre();return}if(r==='ver'){startVisit(u);return}if(r==='sim'||r==='nao'){amiResponde(u,r==='sim');return}if(r==='mais'){AMIMAIS=AMIMAIS===u?'':u;renderPanel();return}
+ if(r==='pres'){amiPresente(u);return}if(r==='rec'){amiRecado(u);return}if(r==='fig'){amiFigura(u);return}
+ var manda=function(act,msg){amiApi({act:act,alvo:u},function(j){if(!j.ok){amiErro(j);return}AMIMAIS='';amiPoe(j);toast(msg,3500)})};
+ if(r==='canc')manda('ami_cancelar','Solicitação cancelada.');
+ else if(r==='desf')relConfirma('Desfazer a amizade com '+esc(u)+'? Os corações ficam guardados.','Sim, desfazer',function(){manda('ami_desfazer','Amizade desfeita. '+u+' não recebe aviso.')});
+ else if(r==='bloq')relConfirma('Bloquear '+esc(u)+'? A amizade acaba e '+esc(u)+' não manda mais nada para você.','Sim, bloquear',function(){manda('ami_bloquear',u+' foi bloqueado.')});
+ else if(r==='desb')manda('ami_desbloquear',u+' foi desbloqueado.')}
+var _rpAmi=renderPanel;renderPanel=function(){if(panel==='amigos'){amiTela();return}return _rpAmi.apply(this,arguments)};
+(function(){var mn=document.querySelector('.fz-menu');if(!mn||$('fzAmi'))return;var b=document.createElement('button');b.className='fz-mb';b.id='fzAmi';b.title='Amigos';b.dataset.fora=1;b.style.display='none';b.innerHTML='<img alt="" id="fzAmiIc"'+(AMIU.abraco?' src="'+AMIU.abraco+'"':'')+'><span>Amigos</span><em id="fzAmiN" style="display:none"></em>';var pf=$('fzPf');if(pf&&pf.nextSibling)mn.insertBefore(b,pf.nextSibling);else mn.appendChild(b);
+ b.onclick=function(){openPanel('amigos');amiAtualiza();setTimeout(function(){tutAbrir('amigos')},300)}})();
+/* o número vermelho do botão Menu soma os pedidos e as caixas */
+setInterval(function(){var e=$('fzAmiN'),m=$('fzMenuN');if(!e||!m||e.style.display==='none')return;var n=0;['fzOrdN','fzMisN','fzPfN','fzAmiN'].forEach(function(id){var x=$(id);if(x&&x.style.display!=='none'){var v=parseInt(x.textContent,10);if(v>0)n+=v}});if(m.textContent!==String(n))m.textContent=n;m.style.display=''},500);
+
+/* ---------- na visita e na lista de vizinhos ---------- */
+/* botão pronto para qualquer lista de jogadores (vizinhos, online): basta colocar amiBotao(nome) no HTML */
+function amiBotao(u){if(!relOnline()||!AMI.ok||!u||u===AUTH.u||u==='master'||amiE(u)||AMI.bloqueados.indexOf(u)>=0)return'';var p=AMI.enviados.some(function(x){return x.u===u});return'<button class="fz-btn sm ghost fz-amad" data-amiadd="'+esc(u)+'" aria-label="Adicionar '+esc(u)+' como amigo"'+(p?' disabled':'')+'>'+(p?'Enviada':'🤝')+'</button>'}
+root.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-amiadd]');if(!b)return;e.stopPropagation();amiPedir(b.dataset.amiadd,b)});
+var _nbAmi=neighbors;neighbors=function(cb){return _nbAmi.call(this,function(j){cb(j);var el=$('fzVL');if(el)el.querySelectorAll('[data-v]').forEach(function(b){var u=b.dataset.v,f=amiE(u);if(b.parentNode.querySelector('.fz-amad,.fz-amt'))return;if(f){var s=b.parentNode.querySelector('small');if(s)s.insertAdjacentHTML('beforeend','<span class="fz-amt"> · ❤️ '+amiN(f.p)+'</span>')}else b.insertAdjacentHTML('beforebegin',amiBotao(u))})})};
+/* lista "Online agora" (bloco ao vivo): preenche o lugar guardado no fim da linha de cada jogador */
+setInterval(function(){if(!AMI.ok)return;var T=$('fzVL');if(T)AMI.enviados.forEach(function(p){T.querySelectorAll('[data-amiadd]:not([disabled])').forEach(function(b){if(b.dataset.amiadd===p.u){b.disabled=true;b.textContent='Enviada'}})});var B=$('fzVOn');if(!B)return;B.querySelectorAll('.fz-vvx').forEach(function(x){var u=x.dataset.u,f=amiE(u),q=f?'a'+amiN(f.p):AMI.enviados.some(function(p){return p.u===u})?'e':'n';if(x._q===q)return;x._q=q;x.innerHTML=f?'<span class="fz-amt">❤️ '+amiN(f.p)+'</span>':amiBotao(u)})},400);
+var _abAmi=ajBarra;ajBarra=function(){var b=$('fzVisit'),tinha=b&&b.querySelector('.fz-ajb');_abAmi.apply(this,arguments);var row=b&&b.querySelector('.fz-ajb');if(!row||tinha||!VISIT)return;var u=VISIT.u,am=!!amiE(u);
+ if(am)row.insertAdjacentHTML('beforeend','<button data-aj="ami_pres">🎁 Presente</button><button data-aj="ami_fig">😊 Figurinha</button>');else if(relOnline()&&AMI.ok&&u!=='master'&&u!==AUTH.u)row.insertAdjacentHTML('beforeend','<button data-aj="ami_add">🤝 Adicionar amigo</button>');
+ var pl=b.querySelector('.fz-vplaca');if(am&&pl)pl.insertAdjacentHTML('beforeend',amiCor(amiE(u).p));
+ row.addEventListener('click',function(e){var x=e.target.closest('[data-aj]');if(!x||!VISIT)return;var t=x.dataset.aj;if(t==='ami_add')amiPedir(u);else if(t==='ami_pres')amiPresente(u);else if(t==='ami_fig')amiFigura(u);else if(t==='recado'&&amiE(u))amiRecado(u);else return;e.stopPropagation()},true)};
+
+/* o botão, a novidade, a ajuda e a ficha do guia só entram com o servidor pronto. NOVV não muda, senão a janela de novidades abriria sem falar disto */
+var AMITEM=0;function amiTem(){if(AMITEM)return;AMITEM=1;var b=$('fzAmi');if(b){b.style.display='';delete b.dataset.fora}
+TUTS.amigos={t:'Amigos',ic:'',p:[['🤝','Faça amigos','Mande uma solicitação pelo nome de usuário ou visitando uma fazenda. Quando a pessoa aceita, vocês viram amigos.'],
+ ['❤️','Encha os corações','Regar, tirar pragas, mandar recado, figurinha e presente enchem os 10 corações da amizade. Os dois ganham juntos.'],
+ ['⭐','Bônus para os dois','Cada coração dá +0,3% de experiência e de vendas, até +10%. Se vocês ficarem 14 dias sem contato, o bônus dorme e volta na próxima ajuda.'],
+ ['🎁','Enfeites exclusivos','No coração 5 vem o Canteiro do coração, e no 10 o Arco da amizade. Eles não estão à venda.']]};
+NOVS.unshift(['amigos','','Amigos com corações','Mande solicitação de amizade, troque presentes, recados e figurinhas e encha 10 corações com cada amigo. Os dois ganham bônus e enfeites exclusivos.','Menu → Amigos']);
+ if(!(S.tips&&S.tips.ami_nov))setTimeout(function av(){if(!S||VISIT||panel||coachOn()||ovOn()||BVS||RLX){setTimeout(av,6000);return}S.tips=S.tips||{};S.tips.ami_nov=1;save();toast('🤝 Novidade: agora dá para fazer amigos. Veja em Menu, Amigos.',5500)},9000)}
+guiaMais({id:'amigos',cap:'amigos',ic:4,n:'Fazer amigos',r:'Adicione quem joga com você',p:['Mande um convite de amizade para outro jogador. Quanto mais vocês se ajudam, mais <b>corações</b> a amizade tem.'],tut:'amigos',ir:['Ver amigos',function(){openPanel('amigos')}],se:function(){return AMITEM&&relOnline()}});
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
