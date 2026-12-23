@@ -1774,3 +1774,4 @@ html.fz-imm #fzRoot .fz-coach.lock{box-shadow:0 0 0 80px rgba(20,30,15,.28)}
 #fzRoot #fzPanel .fz-rpl+h3{margin:14px 0 10px}
 #fzRoot .fz-rpn{grid-column:1/-1}
 @media(max-height:480px){#fzRoot:has(.fz-rpv.on) .fz-ajpc>b{font-size:16px}#fzRoot:has(.fz-rpv.on) .fz-ajpl button{min-height:44px;padding-top:4px;padding-bottom:4px;font-size:16px}}
+.fz-gop img.fz-irm{width:20px;height:20px;image-rendering:pixelated;object-fit:contain}
