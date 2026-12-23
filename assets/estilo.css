@@ -1378,7 +1378,6 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-mng{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #fzRoot .fz-mng button{position:relative;border:8px solid;border-image:var(--ui-bt) 4 fill/8px round;background:none;color:var(--ui-tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;line-height:1;padding:0;min-height:66px;min-width:0;cursor:pointer}
 #fzRoot .fz-mng button:active{transform:translateY(2px)}#fzRoot .fz-mng button:disabled{filter:grayscale(1);opacity:.6}
-#fzRoot .fz-mng button.off{border-image-source:url(/assets/img/fz/ui/fr_ins.png?v=2);color:var(--ui-tx2)}
 #fzRoot .fz-mng i{display:grid;place-items:center;height:32px}#fzRoot .fz-mng i img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}#fzRoot .fz-mng i .pxi{--w:32px}
 #fzRoot .fz-mng em{top:-10px;right:-8px;background:#cf4a3a}
 #fzRoot .fz-mns button{min-height:50px}#fzRoot .fz-mns i{height:16px}#fzRoot .fz-mns i .pxi{--w:16px!important}
@@ -1790,3 +1789,20 @@ html.fz-imm #fzRoot .fz-coach.lock{box-shadow:0 0 0 80px rgba(20,30,15,.28)}
 @media(prefers-reduced-motion:reduce){#fzRoot .fz-cgal::before,#fzRoot .fz-espc{animation:none}}
 @media(max-height:460px){#fzRoot .fz-espc{width:min(520px,calc(100% - 24px));display:grid;grid-template-columns:224px 1fr;column-gap:14px}#fzRoot .fz-espc canvas{grid-row:1/5;margin:2px}#fzRoot .fz-espc .fz-vdots{justify-content:center}}
 @media(min-width:900px) and (min-height:700px){#fzRoot .fz-espc{width:416px;border-width:24px;border-image-width:24px}#fzRoot .fz-espc canvas{width:336px;height:156px}}
+/* ================= CHAVE DE LIGADO E DESLIGADO ================= */
+#fzRoot .fz-chv{flex:none;display:block;width:44px;height:24px;background:url(/assets/img/fz/ui/chave.png?v=1) 0 0/88px 40px no-repeat;image-rendering:pixelated}#fzRoot .fz-chv.on{background-position:-44px 0}
+#fzRoot .fz-chv.mini{width:32px;height:16px;background-position:0 -24px}#fzRoot .fz-chv.mini.on{background-position:-32px -24px}
+#fzRoot .fz-chvb{display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;border:8px solid;border-image:var(--ui-bt) 4 fill/8px round;background:none;padding:0 2px;margin:0;color:var(--ui-tx);font:16px/1 FzPixel,monospace;text-align:left;cursor:pointer;image-rendering:pixelated}
+#fzRoot .fz-chvb:active{transform:translateY(2px)}
+#fzRoot .fz-chvb>span{flex:1;min-width:0}#fzRoot .fz-chvb>span.st{flex:none;font-size:12px;white-space:nowrap;color:#7a3b1c}#fzRoot .fz-chvb.lig>span.st{color:#22602a}
+/* lista de ajustes do menu: uma opção por linha, chaves alinhadas à direita */
+#fzRoot .fz-chvs{display:grid;gap:6px}#fzRoot .fz-chvs .fz-chvb{width:100%;min-height:42px}#fzRoot .fz-chvs .fz-chvb>i:first-child{flex:none;display:grid;place-items:center;width:16px;height:16px}#fzRoot .fz-chvs .fz-chvb>i:first-child img{width:16px;height:16px;image-rendering:pixelated}#fzRoot .fz-chvs .fz-chvb>i:first-child .pxi{--w:16px;margin:0}
+@media(max-height:500px) and (min-width:600px){#fzRoot .fz-chvs{grid-template-columns:1fr 1fr}#fzRoot .fz-chvs .fz-chvb{min-height:40px}}
+/* chave em pé: palavra embaixo, para o lado direito de um cartão */
+#fzRoot .fz-chvb.pe{flex:none;flex-direction:column-reverse;justify-content:center;gap:4px;width:76px;min-height:56px;padding:0}
+#fzRoot .fz-chvb.pe>span{flex:none;font-size:12px}#fzRoot .fz-chvb.pe>span:not(.st){order:2}#fzRoot .fz-chvb.pe:has(>span:not(.st)){min-height:68px}
+#fzRoot .fz-mgrid .fz-chvb{grid-column:1/-1}
+#fzRoot .fz-tvb .fz-chvb{flex:1.3;max-width:180px;justify-content:center;gap:6px;font-size:12px}
+#fzRoot .fz-ptg .fz-chvb{font-size:12px}#fzRoot .fz-ptz .fz-chvb{flex:1 1 auto;padding:0 2px;gap:6px}#fzRoot .fz-ptz .fz-chvb>span.st{display:none}
+#fzRoot .fz-ceubot button[data-b=fil]{flex-direction:column;gap:0}#fzRoot .fz-ceubot button[data-b=fil].on{border-image:url(/assets/img/fz/ui/fr_btnt.png?v=2) 4 fill/8px round!important}
+#fzRoot .fz-ceubot button[data-b=fil] .pxi{--w:16px;margin:0}
