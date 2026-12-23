@@ -10753,9 +10753,7 @@ var _aaAmi=ajAplica;ajAplica=function(L){if(VISIT){AMIFILA=AMIFILA.concat(L);ret
  if(ped.length||ms.length)amiAtualiza(function(){ped=ped.filter(function(u){return AMI.recebidos.some(function(x){return x.u===u})});if(!ped.length)return;if(panel||VISIT||coachOn()||ped.length>1||SCENE!=='fora'){toast('🤝 '+ped.join(', ')+(ped.length>1?' querem':' quer')+' ser seu amigo! Veja em Menu, Amigos.',5000);return}
   ajPop('🤝 '+esc(ped[0])+' quer ser seu amigo!',[{t:'Aceitar',v:1},{t:'Recusar',v:2},{t:'Responder depois',v:0}],function(it){if(it.v)amiResponde(ped[0],it.v===1)})})};
 var _evAmi=endVisit;endVisit=function(){var r=_evAmi.apply(this,arguments);if(!VISIT&&S){var L=AMIFILA;AMIFILA=[];if(L.length)ajAplica(L);amiPremios()}return r};
-/* caixa surpresa: um produto que o jogador já conhece, valendo de 50 a 100 moedas no total */
-function amiAbre(){var a=amiSt(true);if(VISIT||!a.cx||!a.cx.length)return;var de=a.cx.shift(),K=Object.keys(ITEMS).filter(function(k){return bcOk(k)&&ITEMS[k].p>=10&&ITEMS[k].p<=100&&(!CROPS[k]||CROPS[k].lv<=S.lv)}),k=K.length?K[Math.floor(Math.random()*K.length)]:'cenoura',q=Math.max(1,Math.min(5,Math.floor((60+Math.random()*40)/ITEMS[k].p)));
- add(k,q);SFX.up();confetti();save();hud();amiBadge();ajPop('Caixa surpresa de '+esc(de),[{t:q+' × '+esc(ITEMS[k].n),img:ic(ITEMS[k].ic)},{t:'Voltar'}],function(){});var g=$('fzAjPop').querySelector('[data-i="1"] span');if(g)g.textContent='Guardar no Armazém';if(panel==='amigos')renderPanel()}
+function amiAbre(){}
 /* mural de recados: figurinha, caixa e amizade */
 var _rpfAmi=renderPerfil;renderPerfil=function(){var M=(S.mural||[]).slice();_rpfAmi.apply(this,arguments);if(PFSUB!=='rec')return;$('fzBody').querySelectorAll('.fz-mural li').forEach(function(li,i){var m=M[i];if(!m)return;var b=li.querySelector('div b'),ic_=li.querySelector('i');if(!b||!b.nextSibling)return;
  if(m.t==='fig'){var f=AMIFIG.filter(function(x){return x[0]===m.m})[0];b.nextSibling.textContent=' mandou uma figurinha: '+(f?f[1]:'');var u=amiFig(m.m);if(u&&ic_)ic_.innerHTML='<img class="fz-figm" src="'+u+'" alt="">'}
@@ -10825,6 +10823,60 @@ var _migCaf=migrate;migrate=function(){_migCaf.apply(this,arguments);if(VISIT||S
  if(S.bc&&S.bc.sl)S.bc.sl.forEach(function(s){if(s&&s.k==='graocafe')s.q=Math.ceil(s.q/CAFV)});
  if(S.enc&&S.enc.k==='graocafe')S.enc.n=Math.ceil(S.enc.n/CAFV);if(S.gcarry&&S.gcarry.k==='graocafe')S.gcarry.q=Math.ceil(S.gcarry.q/CAFV);
  if(n>0){var m=S.inv.graocafe;setTimeout(function(){try{toast('Seus '+n+' grãos de café viraram '+m+' de café em grãos. Ocupam menos lugar e valem o mesmo.',5200)}catch(e){}},7000)}};
+/* ================= ABRIR PRESENTE: a caixa cai, balança, a tampa voa e o que veio dentro sobe =================
+   O produto já entra no Armazém quando chega; a tela só mostra. Fila no save: S.ami.pq=[[quem,produto]] (só campo novo).
+   A caixa surpresa fica em S.ami.cx até a pessoa tocar nela. Desenho: ui/presente.png (base e tampa, vermelha e azul). */
+var PRIMG=new Image(),PRX=null,PRNOVA=0;PRIMG.src=asrc('/assets/img/fz/ui/presente.png?v=1');
+(function(){var o=document.createElement('div');o.className='fz-ov fz-pr';o.id='fzPr';o.innerHTML='<div class="fz-card" role="dialog" aria-live="polite"><b class="fz-prt"></b><div class="fz-prc"><canvas width="144" height="104" aria-hidden="true"></canvas><div class="fz-prd"><b></b><small></small></div></div><div class="fz-prb"></div></div>';root.appendChild(o);
+ o.addEventListener('click',function(e){var P=PRX;if(!P)return;var b=e.target.closest('button'),r=b&&b.dataset.pr;if(r==='depois'){prFecha();return}if(r==='todos'){amiSt(true).pq=[];save();prFecha();return}if(r==='ok'){prProx();return}if(r==='abre'||e.target.closest('.fz-prc'))prToca()});
+ addEventListener('keydown',function(e){if(!PRX||e.repeat)return;if(e.key==='Escape'){e.stopImmediatePropagation();if(PRX.f<2)prFecha();else prProx()}},true)})();
+function prLivre(){return S&&AUTH&&!PRX&&!VISIT&&(SCENE==='fora'||SCENE==='casa')&&!panel&&!MODE&&!VIAG&&!RLX&&!BVS&&!FISHING&&!CENA&&!(NOEL&&NOEL.cam)&&!coachOn()&&!ovOn()&&!root.querySelector('.fz-dlg.on,.fz-tut,.fz-pxr.on,.fz-mn.on')&&!($('fzAjPop')&&$('fzAjPop').style.display==='flex')&&!$('fzAuth').classList.contains('on')&&!$('fzIntro').classList.contains('on')}
+/* chegou: guarda na fila; abre sozinho quando a tela estiver livre */
+var _aaPr=ajAplica;ajAplica=function(L){if(!VISIT){var a=amiSt(true),n=0;L.forEach(function(r){var de=String(r.de||'').slice(0,20);if(r.tipo==='presente'&&ITEMS[r.msg]){a.pq=(a.pq||[]).concat([[de,r.msg]]).slice(-20);n++}else if(r.tipo==='caixa')PRNOVA++});if(n)save()}return _aaPr.apply(this,arguments)};
+setInterval(function(){if(PRX||!S||VISIT)return;var a=S.ami;if(!a)return;if(!(a.pq&&a.pq.length)&&!PRNOVA)return;if(!prLivre())return;if(a.pq&&a.pq.length)prMostra(prTira());else if(a.cx&&a.cx.length){PRNOVA--;prMostra({cx:1,de:a.cx[0]})}else PRNOVA=0},1200);
+/* o presente só sai da fila guardada quando aparece na tela */
+function prTira(){var p=S.ami.pq.shift();save();return ITEMS[p[1]]?{de:p[0],k:p[1],q:1}:{de:p[0],k:'cenoura',q:0}}
+/* sorteio da caixa: um produto que o jogador já conhece, valendo de 50 a 100 moedas no total */
+function prSorteia(){var K=Object.keys(ITEMS).filter(function(k){return bcOk(k)&&ITEMS[k].p>=10&&ITEMS[k].p<=100&&(!CROPS[k]||CROPS[k].lv<=S.lv)}),k=K.length?K[Math.floor(Math.random()*K.length)]:'cenoura';var p=ITEMS[k].p,a=Math.ceil(50/p),b=Math.max(a,Math.min(5,Math.floor(100/p)));return[k,a+Math.floor(Math.random()*(b-a+1))]}
+amiAbre=function(){var a=amiSt(true);if(VISIT||PRX||!a.cx||!a.cx.length)return;prMostra({cx:1,de:a.cx[0],menu:1})};
+function prMostra(g){if(!g.cx&&!g.q)return;/* f: 0 caindo, 1 esperando o toque, 2 abrindo, 3 aberto */PRX={g:g,f:0,t:0,u:performance.now(),pt:[],im:null,rot:0};var o=$('fzPr');o.querySelector('.fz-prt').textContent=(g.cx?'Caixa surpresa de ':'Presente de ')+g.de;prTexto();o.classList.add('on');if(FXCALMO)PRX.f=1;prQuadro()}
+function prFecha(){PRX=null;$('fzPr').classList.remove('on');if(panel==='amigos')renderPanel()}
+function prResta(){var a=S.ami||{};return(a.pq||[]).length+(a.cx||[]).length}
+function prProx(){var a=S.ami||{};if(a.pq&&a.pq.length)prMostra(prTira());else if(a.cx&&a.cx.length&&(PRNOVA>0||PRX.g.menu)){if(PRNOVA>0)PRNOVA--;prMostra({cx:1,de:a.cx[0],menu:PRX.g.menu})}else prFecha()}
+function prTexto(){var P=PRX,o=$('fzPr'),g=P.g,d=o.querySelector('.fz-prd'),ab=P.f===3,n=(S.ami.pq||[]).length;d.querySelector('b').textContent=ab?g.q+' × '+ITEMS[g.k].n:P.f===2?'':'O que será?';d.querySelector('small').textContent=ab?'Já está no seu Armazém.':P.f===2?'':'Toque na caixa para abrir.';
+ var mais=n>0||(S.ami.cx||[]).length>0&&(PRNOVA>0||g.menu);
+ o.querySelector('.fz-prb').innerHTML=ab?(mais?(n?'<button class="fz-btn sm ghost" data-pr="todos">Pular os outros</button>':'<button class="fz-btn sm ghost" data-pr="depois">Fechar</button>')+'<button class="fz-btn sm" data-pr="ok">Abrir o próximo</button>':'<button class="fz-btn sm" data-pr="ok">Que legal!</button>'):P.f===2?'<button class="fz-btn sm" disabled>Abrindo...</button>':(g.cx?'<button class="fz-btn sm ghost" data-pr="depois">Abrir depois</button>':'')+'<button class="fz-btn sm" data-pr="abre">Abrir</button>'}
+function prToca(){var P=PRX,g=P.g;if(P.f>1)return;
+ if(g.cx){var a=amiSt(true);if(!a.cx||!a.cx.length){prFecha();return}a.cx.shift();var s=prSorteia();g.k=s[0];g.q=s[1];add(g.k,g.q);save();hud();amiBadge()}
+ P.im=new Image();P.im.src=ic(ITEMS[g.k].ic);P.f=2;P.t=0;P.pt=[];prTexto();if(FXCALMO){P.f=3;P.t=9;prTexto();SFX.up();return}beep(420,.06,'triangle',.05);setTimeout(function(){beep(560,.06,'triangle',.05)},90)}
+/* raios em pixels inteiros: a direção de cada ponto é calculada uma vez */
+var PRANG=null;function prRaios(x,rot,r){if(!PRANG){PRANG=[];for(var j=0;j<104;j+=2)for(var i=0;i<144;i+=2){var a=i-71,b=j-50;PRANG.push([i,j,Math.atan2(b,a)/(Math.PI*2)*8+8,Math.sqrt(a*a+b*b)])}}
+ PRANG.forEach(function(p){if(p[3]>r||p[3]<6)return;var s=(p[2]+rot)%1;if(s<.5){x.fillStyle=p[3]>r-10?'#fff2a0':p[3]>r-26?'#fbe07a':'#f5cf3a';if(p[3]<=r-10||((p[0]+p[1])&2))x.fillRect(p[0],p[1],2,2)}})}
+function prFaisca(P,x,y,n,v){for(var i=0;i<n;i++){var a=-Math.PI*(.12+.76*Math.random()),s=v*(.5+Math.random()*.7);P.pt.push({x:x+(Math.random()-.5)*20,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c:['#f5cf3a','#f0645a','#58a8f0','#6cc04a','#ff9ac6','#ffffff'][i%6],a:.7+Math.random()*.7,q:Math.random()<.35?3:2})}}
+function prQuadro(){var P=PRX;if(!P)return;requestAnimationFrame(prQuadro_);function prQuadro_(n){if(PRX!==P)return;var dt=(n-P.u)/1000;if(dt<.03){requestAnimationFrame(prQuadro_);return}dt=Math.min(.06,Math.max(0,dt));P.u=n;P.t+=dt;prDesenha(P,dt);requestAnimationFrame(prQuadro_)}}
+/* a tampa voa em arco e pousa no chão, ao lado da caixa */
+function prTx(a){return Math.round(Math.min(1,a)*45)}function prTy(a){return Math.min(22,-Math.round(a*190-a*a*212))}
+function prDesenha(P,dt){var c=$('fzPr').querySelector('canvas'),x=c.getContext('2d'),ox=P.g.cx?56:0,t=P.t,BX=48,BY=70,R=Math.round;x.imageSmoothingEnabled=false;x.clearRect(0,0,144,104);
+ var by=0,sx=0,ab=0,lx=0,ly=0,ach=0;
+ if(P.f===0){var u=t/.34;if(u<1)by=-R(104*(1-u*u));else if(t<.46)ach=3;else if(t<.62)by=-R(5*Math.sin((t-.46)/.16*Math.PI));else{P.f=1;P.t=0}if(u>=1&&!P.som){P.som=1;beep(120,.08,'triangle',.07)}}
+ else if(P.f===1&&!FXCALMO){var w=t%1.5;if(w>.8&&w<1.3){sx=[0,-2,-1,2,1,-2,-1,2,1,0][Math.floor((w-.8)*20)]||0;ly=-(Math.floor((w-.8)*10)&1)}}
+ else if(P.f===2){if(t<.22)ach=t<.1?2:4;else{ab=t-.22;if(!P.voa){P.voa=1;prFaisca(P,71,66,FXPOUCO()?14:26,95);SFX.up();beep(990,.1,'triangle',.04)}lx=prTx(ab);ly=prTy(ab);if(ab>.75){P.f=3;P.t=0;P.ab=ab;prTexto()}}}
+ else if(P.f===3){ab=(P.ab||9)+t;lx=prTx(ab);ly=prTy(ab)}
+ /* luz por trás */
+ if(ab>0){P.rot+=FXCALMO?0:dt*.35;prRaios(x,Math.floor(P.rot*24)/24,Math.min(50,ab*150))}
+ /* sombra */
+ var s=by<0?Math.max(8,20+by/6):21;x.fillStyle='rgba(46,26,16,.28)';x.fillRect(71-R(s),99,R(s)*2+1,3);if(ab>=1)x.fillRect(95,99,46,3);
+ var X=BX+sx,Y=BY+by,h=27-ach,sai=ab>0?Math.min(1,ab/.5):0,e=1-Math.pow(1-sai,3),im=P.im,base=function(y0,q,yy){x.drawImage(PRIMG,ox,y0,48,q,X,yy,48,q)};
+ if(!PRIMG.width)return;
+ /* a caixa: fundo de dentro, o presente saindo, a frente por cima */
+ if(ach)x.drawImage(PRIMG,ox,28,48,27,X-1,Y+ach,50,h);else base(28,5,Y);
+ if(ab>0&&im&&im.width){var iw=im.width,ih=im.height,z=Math.max(1,Math.min(3,Math.floor(40/Math.max(iw,ih)))),W=iw*z,H=ih*z,iy=R(82-H/2-e*46+(ab>.6&&!FXCALMO?Math.sin(ab*3)*1.6:0));if(W<=56&&H<=60)x.drawImage(im,71-(W>>1),iy,W,H);else{var f=48/Math.max(iw,ih);W=R(iw*f);H=R(ih*f);x.drawImage(im,71-(W>>1),iy,W,H)}}
+ if(!ach)x.drawImage(PRIMG,ox,33,48,22,X,Y+5,48,22);
+ x.drawImage(PRIMG,ox,0,48,25,X+lx,Y-20+ach+ly,48,25);
+ /* faíscas */
+ P.pt=P.pt.filter(function(p){p.a-=dt;p.vy+=170*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.a<=0)return false;x.fillStyle=p.c;x.fillRect(R(p.x),R(p.y),p.q,p.q);return true});
+ if(P.f===3&&!FXCALMO){for(var i=0;i<4;i++){var k=(t*.8+i*.27)%1.1;if(k<.36){var q=[[38,30],[102,22],[110,52],[30,60]][i],l=k<.12||k>.24?1:3;x.fillStyle='#ffffff';x.fillRect(q[0]-l,q[1],l*2+1,1);x.fillRect(q[0],q[1]-l,1,l*2+1)}}}}
+function FXPOUCO(){return typeof OTECO!=='undefined'&&OTECO}
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
