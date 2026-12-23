@@ -9873,7 +9873,7 @@ var _mfGs=mrgFrente;mrgFrente=function(R){var e=R.gst==null?1:(R.t-R.gst)/.55;if
 /* ================= LUZ DA FAZENDA: a mesma noite quente da vila, com os postes que o jogador coloca =================
    A lista de luzes continua uma só (lightsList): decoração com `light`, casa, mina, festa, fogueira do rio, trator. As paradas entram no mapa de luz, que só se refaz
    quando uma luz entra, sai ou muda de lugar; as que andam (m:1) são desenhadas por quadro. Poste melhor alcança mais: FLK, por tipo, [largura, altura, força, lanternas]. */
-var FLA=[138,126,176],FLK={lamp3:[70,52,.9,[[0,4,36]]],lamp1:[108,80,.96,[[0,10,52]]],lamp4:[118,80,.92,[[-14,8,30],[0,11,30],[14,8,30]]],lamp2:[152,112,.99,[[-7,10,46],[7,10,46]]]},FLM=null,FLQ=null,FLS='',FLT=0,FLP_={},FLH={};
+var FLA=[138,126,176],FLK={lamp3:[70,52,.9,[[0,4,36]]],lamp1:[108,80,.96,[[0,10,52]]],lamp4:[118,80,.92,[[-14,8,30],[0,11,30],[14,8,30]]],lamp2:[152,112,.99,[[-7,10,46],[7,10,46]]]},FLZM=null,FLQ=null,FLS='',FLZT=0,FLP_={},FLH={};
 function flForca(){if(SCENE!=='fora')return 0;var h=gHr();return h>=19||h<5.5?1:h>=17.5?(h-17.5)/1.5:h<7?(7-h)/1.5:0}
 /* pé e ponto de luz de uma decoração, pela posição dela: vale também para o que está fora da tela */
 function flDeco(p,c){var im=decoSprite(p,0,true);if(!im||!im.height)return null;var b=(p.y+1)*TS;return{x:(p.x+foot(p).w/2)*TS,y:b-im.height+(p.k==='lamp4'?8:4),r:c.light,k:p.k,b:b}}
@@ -9888,10 +9888,10 @@ function flHalo(n){return FLH[n]||(FLH[n]=fxLuz(n,'#ff9a3c',function(r){return(1
 /* camada do calor do chão e do halo das lanternas, também pronta: na tela é uma cópia só, com 5 ou com 200 postes */
 function flQuente(L){if(!FLQ||FLQ.width!==WW||FLQ.height!==WH)FLQ=mk(WW,WH,function(){});var g=FLQ.getContext('2d');g.clearRect(0,0,WW,WH);L.forEach(function(l){if(!l.k&&!l.h)return;var P=FLK[l.k],c=flPoca(l),a=Math.round(c[2]*.8),b=Math.round(c[3]*.8);g.globalAlpha=1;g.drawImage(flChao(a,b),Math.round(c[0])-a,Math.round(c[1])-b);
  if(P){g.globalAlpha=.7;P[3].forEach(function(o){var s=o[2];g.drawImage(flHalo(s),Math.round(l.x+o[0]-s/2),Math.round(l.y-(l.k==='lamp4'?8:4)+o[1]-s/2))})}});g.globalAlpha=1}
-function flNoite(t,L){var k=flForca();if(k<=.01)return;var n=performance.now();if(!FLM||n>FLT){FLT=n+300;var s=flSinal(L);if(!FLM||s!==FLS){FLS=s;FLM=luzMapa(WW,WH,function(luz){L.forEach(function(l){if(l.m)return;luz.apply(null,flPoca(l));var q=FLK[l.k];if(q)luz(l.x,l.y+8,q[0]*.42,q[1]*.5,.5)})});flQuente(L)}}
+function flNoite(t,L){var k=flForca();if(k<=.01)return;var n=performance.now();if(!FLZM||n>FLZT){FLZT=n+300;var s=flSinal(L);if(!FLZM||s!==FLS){FLS=s;FLZM=luzMapa(WW,WH,function(luz){L.forEach(function(l){if(l.m)return;luz.apply(null,flPoca(l));var q=FLK[l.k];if(q)luz(l.x,l.y+8,q[0]*.42,q[1]*.5,.5)})});flQuente(L)}}
  var z=cam.z*DPR,ox=Math.floor(cam.x),oy=Math.floor(cam.y),W=Math.ceil(VW/cam.z)+2,H=Math.ceil(VH/cam.z)+2;if(!VLC||VLC.width!==W||VLC.height!==H)VLC=mk(W,H,function(){});
  var g=VLC.getContext('2d');g.globalAlpha=1;g.fillStyle='rgb('+FLA.map(function(v){return Math.round(255+(v-255)*k)})+')';g.fillRect(0,0,W,H);g.globalAlpha=k;
- var sx=Math.max(0,ox),sy=Math.max(0,oy),sw=Math.min(WW,ox+W)-sx,sh=Math.min(WH,oy+H)-sy;if(sw>0&&sh>0)g.drawImage(FLM,sx,sy,sw,sh,sx-ox,sy-oy,sw,sh);
+ var sx=Math.max(0,ox),sy=Math.max(0,oy),sw=Math.min(WW,ox+W)-sx,sh=Math.min(WH,oy+H)-sy;if(sw>0&&sh>0)g.drawImage(FLZM,sx,sy,sw,sh,sx-ox,sy-oy,sw,sh);
  L.forEach(function(l){if(l.m&&azVe(l.x,l.y,l.r*2))flSolta(g,flPoca(l),ox,oy)});
  /* escolhendo o lugar de uma luz nova: já mostra até onde ela clareia */
  if(MODE==='place'&&GHOST&&CATK[GHOST.k]&&CATK[GHOST.k].light){var gl=flDeco(GHOST,CATK[GHOST.k]);if(gl)flSolta(g,flPoca(gl),ox,oy)}
