@@ -2279,7 +2279,7 @@ function vAbrir(V){var k=V.k,role=VROLE[k],nm=VNPC[k][0],s=npcSt(k);diaReg('visi
  if(role==='ferreiro'){var ms=Object.keys(MINS).filter(function(m){return m!=='gosma'&&m!=='esporo'&&(S.inv[m]||0)>0}).concat(['barracobre','barraferro','barraprata','barraouro'].filter(function(m){return(S.inv[m]||0)>0})),v=ms.reduce(function(a,m){return a+Math.round(ITEMS[m].p*1.3)*S.inv[m]},0);
   if(!S.ferreiroKit){dlg(k,nm,'Sou eu que faço as bancas e as ferramentas das lojas. A mina fica no alto, perto do rio. Toma uns minérios pra começar!',[['Valeu, '+nm+'!',function(){S.ferreiroKit=1;add('cobre',3);add('pedra',5);fim('+3 minérios de cobre e 5 pedras.')}]]);return}
   dlg(k,nm,'Compro minérios e barras com 30% a mais. '+(v?'Pelo que vejo, dá '+v+' moedas.':'Volte quando tiver minério!'),[['Vender tudo'+(v?' · '+v:''),function(){if(!v){toast('Nada para vender.');return}ms.forEach(function(m){S.coins+=Math.round(ITEMS[m].p*1.3)*S.inv[m];S.inv[m]=0});SFX.harvest();fim('Vendido por '+v+' moedas!')}],['Agora não',function(){fim()}]]);return}
- if(role==='carpinteiro'){var obra=S.house&&S.house.up;dlg(k,nm,obra?'Trouxe o caminhão da Viação Minas Frutt cheio de material. Dou uma força na sua reforma: menos 1 hora de obra!':'Passei com o caminhão: tenho 10 madeiras por 45 moedas.',obra?[['Aceitar ajuda',function(){S.house.up.e-=3600000;obrasTick();fim(nm+' adiantou a obra em 1 hora!')}]]:[['Comprar 10 madeiras · 45',function(){if(S.coins<45){toast('Faltam moedas.');return}S.coins-=45;add('madeira',10);fim('+10 madeiras!')}],['Não preciso',function(){fim()}]]);return}
+ if(role==='carpinteiro'){var obra=S.house&&S.house.up;dlg(k,nm,obra?'Trouxe o caminhão da Viação Minas Frutt cheio de material. Dou uma força na sua reforma: menos 1 hora de obra!':'Passei com o caminhão: tenho 10 madeiras por 110 moedas.',obra?[['Aceitar ajuda',function(){S.house.up.e-=3600000;obrasTick();fim(nm+' adiantou a obra em 1 hora!')}]]:[['Comprar 10 madeiras · 110',function(){if(S.coins<110){toast('Faltam moedas.');return}S.coins-=110;add('madeira',10);fim('+10 madeiras!')}],['Não preciso',function(){fim()}]]);return}
  if(role==='astrologa'){var am=new Date(Date.now()+864e5),td2=am.getFullYear()+'-'+(am.getMonth()+1)+'-'+am.getDate(),P=DADOS.clima[season()]||[50,25,15,10],r=hshS('fz'+td2)%100,ac=0,cl='sol',KK=['sol','chuva','neblina','tempestade'];for(var i=0;i<4;i++){ac+=P[i];if(r<ac){cl=KK[i];break}}
   dlg(k,nm+' · Marketing e TI','Vim tirar umas fotos da sua fazenda pro Instagram das lojas! E olhei a previsão: amanhã vai ter '+{sol:'sol forte',chuva:'chuva boa pra horta',neblina:'neblina pela manhã',tempestade:'tempestade, guarde os bichos'}[cl]+'.',[['Pode fotografar!',function(){S.coins+=30;gain(5,0);fim('A foto da sua fazenda bombou! +30 moedas.')}]]);return}
  if(role==='boticaria'){dlg(k,nm,'Faço tônicos de ervas que devolvem a energia. Troco 1 girassol por 1 tônico, ou vendo por 45 moedas.',[['Trocar 1 girassol',function(){if((S.inv.girassol||0)<1){toast('Você não tem girassol no Armazém.');return}S.inv.girassol--;add('tonico',1);fim('+1 tônico de energia!')}],['Comprar · 45',function(){if(S.coins<45){toast('Faltam moedas.');return}S.coins-=45;add('tonico',1);fim('+1 tônico de energia!')}],['Hoje não',function(){fim()}]]);return}
@@ -2427,7 +2427,7 @@ function renderCidLoja(){var T=$('fzPTitle'),h='';
  if(LOJA==='horti'){T.textContent='Hortifruti Carinho da Terra';h='<p class="fz-p">Gerente Izador e Brenda no caixa. Sementes e ingredientes fresquinhos. <b>Aberto '+LOJAH.horti+'.</b></p><p class="fz-p"><b>Sementes</b></p><ul class="fz-list">';
   Object.keys(CROPS).forEach(function(k){var c=CROPS[k],l=c.lv>S.lv;h+=line(ic('r_'+k),c.n+(S.seeds[k]?' · tem '+S.seeds[k]:''),l?'Libera no nível '+c.lv:'Semente: '+c.seed+' · cresce em '+fmt(c.t),l?'<em>Nível '+c.lv+'</em>':'<span class="fz-bb">'+buyBtn('data-a="seed" data-k="'+k+'" data-q="1"',1,c.seed)+buyBtn('data-a="seed" data-k="'+k+'" data-q="5"',5,c.seed*5)+'</span>')});
   h+=line(adSp().toDataURL(),'Adubo · tem '+(S.adubo||0),'Cada um custa '+ADC+' moedas.','<span class="fz-bb">'+buyBtn('data-a="adubo" data-q="1"',1,ADC)+buyBtn('data-a="adubo" data-q="10"',10,ADC*9,'1 grátis')+'</span>')+remLinha()+'</ul><p class="fz-p"><b>Mercearia</b> (ingredientes para o fogão)</p><ul class="fz-list">';
-  ING.forEach(function(k){var it=ITEMS[k],pr=Math.max(3,Math.round(it.p*.8));h+=line(ic(it.ic),it.n+(S.inv[k]?' · tem '+S.inv[k]:''),'Ingrediente',buyBtn('data-a="cing" data-k="'+k+'" data-p="'+pr+'"',1,pr))});h+='</ul>'}
+  ING.forEach(function(k){var it=ITEMS[k],pr=Math.max(3,Math.round(it.p*(PRCN[k]?1.25:.8)));h+=line(ic(it.ic),it.n+(S.inv[k]?' · tem '+S.inv[k]:''),'Ingrediente',buyBtn('data-a="cing" data-k="'+k+'" data-p="'+pr+'"',1,pr))});h+='</ul>'}
  else if(LOJA==='ferraria'){T.textContent='Ferraria do Gabriel';h='<p class="fz-p">Melhorias para o trabalho na roça e na mina. <b>Aberto '+LOJAH.ferraria+'.</b></p><ul class="fz-list">';
   ['enxada','regador'].forEach(function(tk){var l=tlv(tk),cur=DADOS.ferr[l],nx=DADOS.ferr[l+1],nm=tk==='enxada'?'Enxada':'Regador',ti_=document.querySelector('.fz-tool[data-t='+tk+'] img');h+=line(ti_?ti_.src:'',nm+' '+cur.n.toLowerCase(),nx?'Melhore para '+nx.n.toLowerCase()+': acerta '+nx.a+' de uma vez'+(nx.lv>S.lv?' · libera no nível '+nx.lv:''):'Nível máximo',nx?(nx.lv>S.lv?'<em>Nível '+nx.lv+'</em>':'<button class="fz-btn sm" data-a="tlup" data-k="'+tk+'" '+(S.coins<nx.c?'disabled':'')+'>'+nx.c+' moedas</button>'):'<em>Máximo</em>')});
   var ec=((S.espada||0)+1)*400;h+=line(xa('espic'+espLv())?xa('espic'+espLv()).toDataURL():ic('t_sword'),ESPN[espLv()],(S.espada||0)>=4?'A melhor espada. Use na mina: toque num bicho para atacar.':'Melhore para '+ESPN[espLv()+1].toLowerCase()+': golpes mais fortes na mina',(S.espada||0)>=4?'<em>Máximo</em>':'<button class="fz-btn sm" data-a="cesp" '+(S.coins<ec?'disabled':'')+'>'+ec+' moedas</button>');
@@ -10918,6 +10918,25 @@ var SCLF=[['fi',4,'fi',0],['fw',6,'fw',0],['frn',8,'frn',0],['fui',4,'fi',1],['f
 var _fbScl=fzBase;fzBase=function(dd){var im=_fbScl.apply(this,arguments);if(!im||!sclTem()||USO||F.swim)return im;
  for(var j=0;j<SCLF.length;j++){var q=SCLF[j];for(var i=0;i<q[1];i++)if(A[SKP+q[0]+'_'+dd+i]===im)return sclCache(im,q[0]+(MONT||''),function(){return q[2]?sclMao(im,dd,q[2],i,q[3]):sclBici(im,dd,i,q[0])})}return im};
 var _mrScl=montRider;montRider=function(at,fs,moy){if(fs&&fs.width===32&&!MONT&&(!USO||(USO.k==='senta'&&USO.pp&&USO.pp.vila))&&!F.swim&&!SCLP.has(fs)&&sclTem())fs=sclCache(fs,'chao',function(){return sclChao(fs)});return _mrScl.call(this,at,fs,moy)};
+/* ================= PREÇOS QUE COMPENSAM: pesca, bichos, pomar, conchas e madeira =================
+   Tabela única: preço no Armazém. Horta, mina, mergulho e máquinas seguem como estavam.
+   As receitas que usam estes itens sobem o que o ingrediente subiu mais 20%, então cozinhar continua valendo a pena.
+   A conta roda no fim do arquivo, depois de RECSUB, em cima dos preços já corrigidos das receitas. */
+var PRCN={
+ p_carpa:20,p_perca:24,p_bagre:34,p_truta:50,p_robalo:75,p_lucio:110,p_dourado:180,p_esturjao:320,p_peixeouro:600,
+ m_sardine:28,m_anchovy:32,m_herring:36,m_goby:42,m_bream:50,m_flounder:62,m_red_mullet:68,m_clownfish:85,m_halibut:95,m_albacore:110,m_red_snapper:120,m_crimson_snapper:140,m_lingcod:155,m_salmon:175,m_lionfish:220,m_regal_blue_tang:240,m_tuna:270,m_anglerfish:450,m_devil_fish:550,m_blobfish:700,m_glacier_fish:900,
+ m_o_voador:70,m_o_bonito:90,m_o_dourado:110,m_o_barracuda:130,m_o_wahoo:155,m_o_vela:240,m_o_lua:280,m_o_espadarte:360,m_o_marlim:460,m_o_azul:530,m_o_manta:620,m_o_martelo:800,m_o_mako:950,m_o_tigre:1150,m_o_lula:1450,m_o_remo:1850,m_o_branco:2600,
+ ovo:20,ovopata:34,la:75,leite:50,leitecabra:85,trufa:170,
+ laranja:14,goiaba:26,maca:24,banana:28,mamao:28,c_coco:30,fd_mango:40,
+ c_estrela_l:30,c_estrela_a:35,c_estrela_c:45,c_estrela_r:55,c_concha_v:25,c_concha_a:35,c_concha_l:45,c_concha_r:50,c_alga:15,
+ madeira:12},PRCFIX={fd_corn_on_the_cob:350},PRCA={},PRCOK=0;
+/* a experiência da pesca e dos pedidos continua pelo preço antigo: sobe a moeda, não o ritmo dos níveis */
+var _fcPrc=fishCatch;fishCatch=function(k){var i=ITEMS[k],p=i&&i.p;if(!i||PRCA[k]==null)return _fcPrc.apply(this,arguments);i.p=PRCA[k];try{return _fcPrc.apply(this,arguments)}finally{i.p=p}};
+var _noPrc=newOrder;newOrder=function(){var o=_noPrc.apply(this,arguments),d=0;for(var k in o.it)if(PRCA[k]!=null&&ITEMS[k])d+=o.it[k]*Math.max(0,ITEMS[k].p-PRCA[k]);if(d)o.xp=Math.max(6,o.xp-Math.round(d/2.2));return o};
+/* pedidos que já estavam no quadro passam a pagar pelo preço novo; nenhum paga menos do que antes */
+function prcPed(){if(!PRCOK||!S||VISIT||S.prcV)return;S.prcV=1;(S.orders||[]).forEach(function(o){var v=0;if(!o||!o.it)return;for(var k in o.it)v+=o.it[k]*((ITEMS[k]&&ITEMS[k].p)||0);v=Math.round(v*1.5+5);if(v>(o.c||0))o.c=v})}
+var _migPrc=migrate;migrate=function(){_migPrc.apply(this,arguments);prcPed()};
+NOVS.unshift(['precos1','','Pescar compensa mais','Peixes, produtos dos bichos, frutas das árvores, conchas e madeira valem mais. Quanto mais raro o peixe, maior o aumento.','Armazém']);NOVV='2026-12-23precos';
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
@@ -11148,6 +11167,17 @@ var RECSUB={};(function(){function pr(k){var it=ITEMS[k];return it?(it.p0!=null?
  function bom(v){return v<100?Math.ceil(v):v<1000?Math.ceil(v/5)*5:Math.ceil(v/50)*50}
  for(var volta=0,mudou=true;mudou&&volta<8;volta++){mudou=false;for(var m in MACH)MACH[m].r.forEach(function(r){var it=ITEMS[r.out],c=0;if(!it)return;for(var i in r.in){if(!ITEMS[i])return;c+=pr(i)*r.in[i]}
   if(pr(r.out)*(r.q||1)>=c)return;var v=bom(c*1.2/(r.q||1));if(RECSUB[r.out]==null)RECSUB[r.out]=pr(r.out);it.p=v;if(it.p0!=null)it.p0=v;mudou=true})}})();
+/* ---------- preços que compensam: aplica a tabela PRCN e reajusta as receitas (depois de RECSUB) ---------- */
+(function(){function pr(k){var i=ITEMS[k];return i?(i.p0!=null?i.p0:i.p):0}
+ function por(k,v){var i=ITEMS[k];if(!i)return;if(PRCA[k]==null)PRCA[k]=pr(k);i.p=v;if(i.p0!=null)i.p0=v}
+ function sobe(k){return PRCA[k]==null?0:pr(k)-PRCA[k]}
+ function bom(v){return v<100?Math.ceil(v):v<1000?Math.ceil(v/5)*5:Math.ceil(v/50)*50}
+ for(var k in PRCN)if(PRCN[k]>pr(k))por(k,PRCN[k]);
+ for(k in PRCFIX)por(k,PRCFIX[k]);
+ for(var volta=0,mudou=true;mudou&&volta<12;volta++){mudou=false;var M={};
+  for(var m in MACH)MACH[m].r.forEach(function(r){if(!ITEMS[r.out]||PRCN[r.out]||PRCFIX[r.out])return;var d=0;for(var i in r.in)d+=sobe(i)*r.in[i];if(d>0)M[r.out]=Math.max(M[r.out]||0,d*1.2/(r.q||1))});
+  for(var o in M){var v=bom((PRCA[o]==null?pr(o):PRCA[o])+M[o]);if(v>pr(o)){por(o,v);mudou=true}}}
+ if(ITEMS.m_glacier_fish)ITEMS.m_glacier_fish.n='Peixe-glacial do mar';PRCOK=1;prcPed()})();
 /* ================= CADERNO: menu único por assunto, tela principal enxuta e relógio do cantinho =================
    Botão novo do jogo: basta criar um .fz-mb em .fz-menu (com img, span e, se quiser, em de contagem). Ele entra sozinho no menu, em "Vila e amigos". */
 (function(){var mn=document.querySelector('.fz-menu'),mb=$('fzMenuMain');if(!mn||!mb)return;var P=document.createElement('div');P.id='fzMn';P.className='fz-mn';root.appendChild(P);
