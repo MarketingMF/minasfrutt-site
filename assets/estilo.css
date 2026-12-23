@@ -1654,3 +1654,8 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-cidp .fz-cidg{gap:8px;margin:10px 0}#fzRoot .fz-cidp .fz-cidg button{font-size:16px;line-height:18px;min-height:52px}
 #fzRoot.fz-cidon>*:not(canvas):not(.fz-cidp):not(.fz-splash),#fzRoot.fz-cidon>*:not(canvas):not(.fz-cidp):not(.fz-splash) *{visibility:hidden!important;pointer-events:none!important}
 @media(max-height:500px){#fzRoot .fz-cidp .fz-card{max-width:600px}#fzRoot .fz-cidp .fz-cidg{grid-template-columns:1fr 1fr 1fr;margin:6px 0}#fzRoot .fz-cidp h2{font-size:24px;line-height:26px;margin:0 0 2px}#fzRoot .fz-cidp .fz-p{margin:2px 0}}
+
+/* potinho dos pets */
+#fzRoot .fz-potn{display:flex;align-items:center;gap:12px;margin:10px 0}#fzRoot .fz-potn>img{width:87px;height:81px;image-rendering:pixelated;flex:none}#fzRoot .fz-potn>div{flex:1;min-width:0}
+#fzRoot .fz-potb{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:4px 0;color:#4a2e14}#fzRoot .fz-potb small{text-align:right;color:#5e2c0b}#fzRoot .fz-potb span{grid-column:1/3;display:flex;gap:2px}
+#fzRoot .fz-potb i{flex:1;height:8px;background:#d9bd8c;box-shadow:inset 0 0 0 1px #6b4220}#fzRoot .fz-potb i.c{background:#c46120}#fzRoot .fz-potb i.a{background:#0092dd}
