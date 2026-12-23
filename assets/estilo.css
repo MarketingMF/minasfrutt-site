@@ -1868,3 +1868,28 @@ html.fz-imm #fzRoot .fz-coach.lock{box-shadow:0 0 0 80px rgba(20,30,15,.28)}
 #fzRoot .fz-abs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}#fzRoot .fz-abs span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;height:92px;border:8px solid;border-image:var(--ui-bar) 4 fill/8px round;image-rendering:pixelated;opacity:.6}#fzRoot .fz-abs span.ok{opacity:1}#fzRoot .fz-abs span.on{opacity:1;border-image-source:var(--ui-on)}#fzRoot .fz-abs span.on small{color:#fff}
 .fz-abs img{image-rendering:pixelated;width:48px;height:64px;margin:auto}#fzRoot .fz-abs small{font:12px/14px FzPixel,monospace;color:var(--ui-tx)}
 #fzRoot .fz-abm{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px}.fz-abm span{display:inline-flex;align-items:center;gap:4px;font-weight:700}.fz-abm span.no{color:#a02818}.fz-abm img{width:32px;height:32px;image-rendering:pixelated}
+/* ================= ANDROID: tema escuro forçado, destaque azul do toque e seleção =================
+   O app do Google e outros navegadores de dentro de aplicativo pintam a página de escuro sozinhos: o texto fica da cor do papel e some.
+   "only light" (também no <meta> da página) desliga isso. O toque no Android pinta de azul tudo que é clicável, e aqui isso é a tela inteira. */
+:root{color-scheme:only light}
+html,#fzRoot,#fzRoot *{-webkit-tap-highlight-color:transparent}
+#fzRoot{-webkit-touch-callout:none}#fzRoot img{-webkit-user-drag:none}
+html.fz-imm body{user-select:none;-webkit-user-select:none}
+#fzRoot :is(input,textarea){user-select:text;-webkit-user-select:text}
+/* tocou fora do balão do tutorial: o balão chama a atenção, em vez de parecer que o jogo travou */
+#fzRoot .fz-coach.oi .fz-cb{animation:fzOi .48s steps(1,end)}@keyframes fzOi{0%,50%,100%{transform:none}25%,75%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){#fzRoot .fz-coach.oi .fz-cb{animation:none;outline:3px solid #d99a2b}}
+/* telas de escala quebrada (2,6 na maioria dos Android): o papel por trás tapa o risco fino entre as peças da moldura */
+#fzRoot :is(.fz-card,.fz-mnc,.fz-spc){background:#fbf3dc padding-box!important}
+/* ================= CELULARES GRANDES ================= */
+/* aviso na tela: o objetivo espera a vez (os dois ficavam um em cima do outro) */
+#fzRoot:has(.fz-toast.on) .fz-goal,#fzRoot:has(#fzGoP[style*="grid"]) .fz-goal{visibility:hidden}
+/* menu "Ir para" ou menu do bichinho aberto: a dica espera (ficava metade escondida atrás) */
+#fzRoot:has(#fzGoP[style*="grid"]) #fzTip,#fzRoot:has(#fzPop[style*="flex"]) #fzTip{visibility:hidden}
+@media (max-height:500px) and (orientation:landscape){
+#fzRoot .fz-gop{left:6px;right:150px;bottom:72px;max-height:calc(100% - 84px);box-sizing:border-box}
+#fzRoot .fz-tvt .fz-tvb{flex-wrap:wrap}#fzRoot .fz-tvt .fz-tvb .fz-btn{flex:1 1 calc(50% - 3px);min-width:0;max-width:none}#fzRoot .fz-tvt .fz-tvb .fz-chvb{order:3;flex:1 1 100%;max-width:none}
+#fzRoot #fzLevel .fz-card>p{padding:0 88px}
+}
+@media (max-height:500px) and (min-width:800px) and (orientation:landscape){#fzRoot .fz-gop{grid-template-columns:1fr 1fr 1fr}}
+@media (max-height:500px) and (max-width:799px) and (orientation:landscape){#fzRoot:has(#fzGoP[style*="grid"]) .fz-toast{visibility:hidden}}
