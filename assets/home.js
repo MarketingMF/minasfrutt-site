@@ -55,7 +55,7 @@ function monta(fica){if(!TODOS.length)return;P={};TODOS.forEach(function(p){if(!
  var i=0;if(fica)A.forEach(function(p,j){if(p.id===at)i=j});abertura();if(i)mostra(i,true);parede(true);MFA.chega(document.querySelectorAll('#parede .fru'),MFA.fruta);barra()}
 var TODOS=[];cabe();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(cabe);addEventListener('resize',cabe);
 /* lê a planilha na abertura e de novo quando a loja muda, para os preços serem sempre os da loja escolhida */
-function busca(){var l=st.loja;MFP.carrega().then(function(L){if(l!==st.loja)return;var pr=!TODOS.length;TODOS=L;monta(!pr)}).catch(function(){if(!TODOS.length)$('#hp').textContent='Veja preços e produtos no catálogo'})}
+function busca(){var l=st.loja;MFP.carrega().then(function(L){if(l!==st.loja)return;var pr=!TODOS.length;TODOS=L;monta(!pr)}).catch(function(){if(!TODOS.length){$('#hp').className='pr sem';$('#hp').textContent='Veja preços e produtos no catálogo'}})}
 busca();
 addEventListener('pageshow',function(e){if(!e.persisted)return;st=C.le();S.value=st.loja||'';monta(true)});
 })();
