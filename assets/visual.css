@@ -1,0 +1,184 @@
+/* Visual do site Minas Frutt: a cor de cada fruta. --b é a cor do lugar e --t é a tinta que combina com ela. */
+@font-face{font-family:Alegreya;src:url(f/alegreya-500.woff2) format("woff2");font-weight:100 550;font-display:swap;size-adjust:110%}
+@font-face{font-family:Alegreya;src:url(f/alegreya-700.woff2) format("woff2");font-weight:600 700;font-display:swap;size-adjust:110%}
+@font-face{font-family:Alegreya;src:url(f/alegreya-800.woff2) format("woff2");font-weight:750 900;font-display:swap;size-adjust:110%}
+:root{--pre:#1d1d1b;--mata:#17301a;--claro:#eaf6dc;--mute:#5a5f55;--b:#a6e06a;--t:#17380f}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:light;scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--pre);font:16px/1.55 Alegreya,"Trebuchet MS",sans-serif;overflow-x:clip;transition:background-color .5s}
+img,svg{display:block;max-width:100%}a{color:inherit}h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(18px,4vw)}
+h1,.t2,.h2,.ct-sec{font:800 clamp(34px,6.4vw,80px)/1.02 Alegreya,"Trebuchet MS",sans-serif;letter-spacing:-.01em;text-wrap:balance}
+.sub{font-size:clamp(17px,1.6vw,20px);max-width:36em;margin-top:16px;text-wrap:pretty}
+.ico{flex:none}#prog{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:10px 24px;border-radius:99px;font-weight:750;text-decoration:none;background:var(--t);color:var(--b);white-space:nowrap;transition:transform .2s}
+.btn.out{background:none;color:inherit;box-shadow:inset 0 0 0 2.5px currentColor}.btn.bra{background:#fff;color:var(--mata)}
+@media(hover:hover){.btn:hover{transform:translateY(-2px)}}
+/* fruta recortada */
+.fru{display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%}.fru img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+.fru.int img{mix-blend-mode:multiply}.fru.nova img{opacity:0}
+/* resposta ao toque. A passagem entre páginas é ligada no <head> de cada uma, só no Chrome: no WebKit ela derruba a página */
+.btn,.chip,.tempo,.mais,.ct-add,.roda button,.ct-q button{-webkit-tap-highlight-color:transparent}
+@media(prefers-reduced-motion:no-preference){.btn,.chip,.tempo,.mais,.ct-add,.roda button,.ct-q button{transition:transform .16s,background-color .2s,color .2s}:is(.btn,.chip,.tempo,.mais,.ct-add,.roda button,.ct-q button):active:not(:disabled){transform:scale(.93)}
+::view-transition-group(*){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}}
+.pula{position:absolute;left:12px;top:-80px;z-index:99;background:var(--pre);color:#fff;padding:14px 20px;border-radius:99px;font-weight:700}.pula:focus{top:12px}
+/* abertura: uma fruta por vez */
+.h{position:relative;height:calc(min(860px,100svh) - 74px);min-height:560px;overflow:hidden;background:var(--b);color:var(--t);transition:background-color .5s,color .5s;touch-action:pan-y}
+.h .nome{width:max-content;left:50%;translate:-50% 0;letter-spacing:0;font-kerning:none;font-family:Alegreya,"Trebuchet MS",sans-serif;font-weight:800;position:absolute;white-space:nowrap;font-size:100px;line-height:1;top:30px}
+.h .fr{position:absolute;inset:66px 30% 124px;filter:drop-shadow(0 26px 22px rgba(0,0,0,.2));display:block}
+.h .pe{position:absolute;inset:auto 0 18px;z-index:2;pointer-events:none}.h .pe *{pointer-events:auto}.h .li{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
+.h .di{font-weight:650;margin-bottom:6px}.h .pr{font:800 50px/1 Alegreya,"Trebuchet MS",sans-serif;white-space:nowrap}.h .pr small{font:700 17px Alegreya,"Trebuchet MS",sans-serif}.h .pr.sem{font:700 18px/1.3 Alegreya,"Trebuchet MS",sans-serif;white-space:normal;max-width:13em}
+.h .btn{flex:none;transition:background-color .5s,color .5s,transform .16s}
+.roda{display:flex;gap:8px;justify-content:center;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:4px 18px}.roda::-webkit-scrollbar{display:none}
+.roda button{flex:0 0 70px;height:70px;border-radius:50%;padding:9px;background:rgba(255,255,255,.35)}.roda .on{background:#fff;box-shadow:0 0 0 3px var(--t)}
+@media(max-width:900px){.h{height:calc(100svh - 66px);max-height:800px}.h .nome{font-family:Alegreya,"Trebuchet MS",sans-serif;font-weight:800;top:14px}.h .fr{inset:74px -4px 176px}.h .pr{font-size:33px}.roda{justify-content:flex-start}.roda button{flex-basis:58px;height:58px;padding:7px}.h .li{margin-bottom:14px}.h .di{font-size:15px;line-height:1.3}}
+@media(max-width:900px) and (max-height:640px){.h{min-height:500px}}
+/* qual loja */
+.qual{background:var(--pre);color:#fff}.qual .wrap{display:flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding-block:8px}.qual label{font-weight:650}
+.qual select,.feira select{font:700 16px Alegreya,"Trebuchet MS",sans-serif;color:var(--pre);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231d1d1b' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat right 16px center/12px;border:0;border-radius:99px;min-height:46px;padding:0 42px 0 18px;appearance:none;-webkit-appearance:none;max-width:100%;text-overflow:ellipsis}.qual :focus-visible{outline-color:#ffc526}
+@media(max-width:560px){.qual label{flex:none;font-size:15px;line-height:1.2}.qual select{flex:1}}
+/* parede de cores: página inicial e catálogo */
+.ct-grid,.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.ct-card{position:relative;display:flex;flex-direction:column;background:var(--b);color:var(--t);aspect-ratio:.8;padding:18px;overflow:hidden}
+.ct-card .ct-b,.ct-card .ct-ac{display:contents}.ct-card h3{order:1;font:800 21px/1.08 Alegreya,"Trebuchet MS",sans-serif;overflow-wrap:break-word}.ct-card .ct-b>p{display:none}
+.ct-card .ct-pr{order:2;margin-top:5px;font-weight:750;font-size:17px;font-variant-numeric:tabular-nums}.ct-card .ct-pr b,.ct-card .ct-pr small{font:inherit}
+.ct-abre{order:3;flex:1;display:block;padding:8px 0 0;width:100%;min-height:0;overflow:visible;outline-offset:-3px}.ct-abre .fru{position:relative;height:100%}.ct-abre img{transition:transform .4s cubic-bezier(.2,1.3,.4,1)}
+@media(hover:hover){.ct-card:hover .ct-abre img{transform:scale(1.08) rotate(-4deg)}}
+.ct-card .ct-add{z-index:1;position:absolute;right:14px;bottom:14px;width:48px;height:48px;border-radius:50%;background:#fff;color:var(--pre);font-weight:800;font-size:25px;line-height:1;display:grid;place-items:center;padding:0 0 2px;text-decoration:none}
+.ct-card .ct-add.ct-ver{width:auto;border-radius:99px;font-size:15px;padding:0 16px;font-weight:750}
+.ct-card .ct-q{z-index:1;position:absolute;left:12px;right:12px;bottom:14px;background:var(--pre);color:#fff}
+.ct-q{display:flex;align-items:center;justify-content:space-between;border-radius:99px;min-height:48px;background:var(--pre);color:#fff}.ct-q button{width:48px;height:48px;font-size:25px;font-weight:700;line-height:1;flex:none;border-radius:50%}.ct-q span{font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ct-tag{position:absolute;right:12px;top:46%;z-index:1;background:var(--pre);color:#fff;font:800 14px/1 Alegreya,"Trebuchet MS",sans-serif;padding:9px 12px;border-radius:99px;transform:rotate(8deg)}
+.gr .ct-card{text-decoration:none}.gr .tudo{background:var(--pre);color:#fff;text-decoration:none;padding:18px;display:flex;flex-direction:column;justify-content:space-between;font:800 clamp(24px,2.6vw,38px)/1.05 Alegreya,"Trebuchet MS",sans-serif}.gr .tudo span{font:750 17px Alegreya,"Trebuchet MS",sans-serif}
+@media(max-width:700px){.ct-grid,.gr{grid-template-columns:1fr 1fr}.ct-card{padding:14px 13px;aspect-ratio:.74}.ct-card h3{font-size:16.5px}.ct-card .ct-pr{font-size:16px}.ct-card .ct-q{left:8px;right:8px;bottom:9px}.ct-card .ct-add{right:10px;bottom:10px}}
+@media(min-width:900px){.gr{grid-template-columns:repeat(4,1fr)}.gr .ct-card h3{font-size:26px}}
+/* barra do carrinho */
+.ct-bar{position:fixed;inset:auto 14px calc(14px + env(safe-area-inset-bottom));z-index:40;max-width:600px;margin:auto}.ct-bar button,.ct-bar a{width:100%;min-height:60px;display:flex;align-items:center;gap:14px;padding:0 24px;border-radius:99px;background:var(--pre);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 0 0 3px #fff}.ct-bar span{flex:1;text-align:left}.ct-bar span b{font-weight:inherit}.ct-bar strong{font-variant-numeric:tabular-nums}.ct-bar i{font-style:normal;color:#ffc526}
+@media(max-width:420px){.ct-bar button,.ct-bar a{padding:0 18px;gap:10px;font-size:15px}}
+/* seções da página inicial */
+.bl{padding:clamp(64px,8vw,110px) 0}.cor{background:var(--b);color:var(--t)}.mata{background:var(--mata);color:var(--claro);--t:#ffc526;--b:#17301a}
+.lgrid{display:grid;grid-template-columns:repeat(4,1fr)}.loja{background:var(--b);color:var(--t);padding:26px max(18px,1.6vw) 22px;display:flex;flex-direction:column;gap:6px;min-height:330px}.loja img{height:46px;width:auto;align-self:flex-start;margin-bottom:10px}.loja img.abc{height:26px;margin-block:10px 20px;filter:brightness(0) opacity(.8)}.loja h3{font:800 25px/1.06 Alegreya,"Trebuchet MS",sans-serif;text-wrap:balance}.loja .city{font-weight:750}.loja p,.loja a.ad{line-height:1.4}.loja a.ad{padding:4px 0}
+.loja .acts{margin-top:auto;padding-top:14px;display:flex;flex-wrap:wrap;gap:8px}.loja .btn{min-height:46px;padding:6px 17px}.loja.vipc{justify-content:space-between;background:var(--pre);color:#fff;--t:#ffc526;--b:#1d1d1b}
+@media(max-width:1100px){.lgrid{grid-template-columns:1fr 1fr}}@media(max-width:620px){.lgrid{grid-template-columns:1fr}.loja{min-height:0;padding-block:24px}.loja .acts{padding-top:10px}}
+.vipbox{display:grid;grid-template-columns:1.4fr .6fr;gap:40px;align-items:center}.vipbox .btn{margin-top:26px}
+.phone{justify-self:center;width:min(270px,100%);display:grid;gap:10px;font-size:14px}.phone .msg{background:#fff;color:var(--pre);border-radius:18px 18px 18px 4px;padding:12px 16px}.phone .msg:nth-child(2){margin-left:24px}.phone .msg b{display:block;font:800 21px/1.15 Alegreya,"Trebuchet MS",sans-serif}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px);align-items:center}.duo>picture img{border-radius:28px;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.feat{margin-top:26px;display:grid;gap:14px}.feat b{display:block;font-size:18px}
+.tline{margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:34px 26px}.tline .yr{display:block;font:800 clamp(34px,3.6vw,48px)/1.1 Alegreya,"Trebuchet MS",sans-serif}.tline b{display:block;line-height:1.3}
+.crer{margin-top:44px;display:grid;grid-template-columns:repeat(2,1fr);gap:34px clamp(30px,5vw,80px)}.crer h3{font:800 25px/1.15 Alegreya,"Trebuchet MS",sans-serif;margin-bottom:8px}.vals{margin-top:44px;font:800 clamp(20px,2.6vw,32px)/1.35 Alegreya,"Trebuchet MS",sans-serif}
+.mgrid{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}.mgrid img{height:104px;width:auto;margin-bottom:18px}.mgrid img.abc{height:42px;margin-block:31px 49px}.mgrid h3{font:800 24px/1.15 Alegreya,"Trebuchet MS",sans-serif;margin-bottom:6px}
+@media(max-width:900px){.vipbox,.duo,.mgrid{grid-template-columns:1fr}.phone{display:none}.tline{grid-template-columns:1fr 1fr;gap:28px 18px}.crer{grid-template-columns:1fr}.mgrid img{height:84px}.mgrid img.abc{margin-block:10px 20px}}
+/* receitas: cada uma é um cartaz com a cor da fruta. As linhas do título enchem a largura (tamanho e estica já vêm calculados no HTML) */
+.rtop0{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px}
+.cartaz{container-type:inline-size;display:block;font:800 40px/.98 Alegreya,"Trebuchet MS",sans-serif;font-kerning:none;letter-spacing:0;color:inherit}
+.lin{display:block;white-space:nowrap;overflow:clip;overflow-clip-margin:.02em;padding:.1em 0 .16em;margin-bottom:-.2em;line-height:.9}.lin>span,.wd>span{display:inline-block;transform-origin:0 100%}.wd{display:inline-block;overflow:clip;padding:.1em .02em .2em;margin:-.1em -.02em -.2em}
+.prato{display:block;position:relative;aspect-ratio:1.12;filter:drop-shadow(0 20px 18px rgba(0,0,0,.18))}.prato img{position:absolute;height:auto}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);margin-top:36px}#rLista{margin-top:0}
+.rp{position:relative;display:flex;flex-direction:column;background:var(--b);color:var(--t);text-decoration:none;padding:clamp(20px,2.4vw,34px);overflow:clip;outline-offset:-6px}
+.rp .cartaz{width:min(100%,430px)}.rp .prato{width:min(88%,420px);margin:10px auto 18px}.rp .prato img{transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
+.rp-pe{margin-top:auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;font-weight:700}
+@media(hover:hover){.rp:hover .prato img{transform:scale(1.05) rotate(-3deg)}.rp:hover .prato img:nth-child(2){transform:scale(1.1) rotate(8deg)}}
+@media(min-width:1001px){#rLista:not(.filtrada) .rp:is(:first-child,:last-child){grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;gap:0 30px}#rLista:not(.filtrada) .rp:is(:first-child,:last-child) .prato{width:100%;margin:0;align-self:center;grid-row:span 2}#rLista:not(.filtrada) .rp:is(:first-child,:last-child) .cartaz{width:100%}}
+@media(max-width:1000px) and (min-width:641px){.rp .prato{width:min(100%,360px)}}
+@media(max-width:1000px){.rgrid{grid-template-columns:1fr 1fr}#rLista:not(.filtrada) .rp:last-child{grid-column:span 2}#rLista:not(.filtrada) .rp:last-child .cartaz{width:min(100%,430px)}}
+@media(max-width:640px){.rgrid{grid-template-columns:1fr}#rLista:not(.filtrada) .rp:last-child{grid-column:auto}.rp{padding:24px 18px 20px}}
+.rhero{background:var(--b);color:var(--t);padding:clamp(30px,5vw,64px) 0 clamp(32px,4vw,52px)}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.chip{min-height:48px;padding:8px 20px;border-radius:99px;font-weight:700;box-shadow:inset 0 0 0 2.5px currentColor}.chip[aria-pressed=true]{background:var(--t);color:var(--b);box-shadow:none}
+.back{display:inline-block;padding:12px 0;font-weight:700}
+.rc-top{background:var(--b);color:var(--t);padding:14px 0 clamp(40px,5vw,72px);overflow:clip}.rc-g{display:grid;grid-template-columns:1.1fr .9fr;gap:10px clamp(28px,5vw,80px);align-items:center}.rc-g .prato{grid-column:2;grid-row:1/3;view-transition-name:prato}.rc-tx{align-self:start}
+.fatos{display:flex;flex-wrap:wrap;gap:12px 34px;margin-top:22px}.fatos dt{font-weight:700}.fatos dd{font:800 25px/1.1 Alegreya,"Trebuchet MS",sans-serif}.rc-tx .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.rc-corpo{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(40px,6vw,100px);padding-block:clamp(48px,6vw,84px);align-items:start}.rc-corpo h2{font:800 clamp(30px,3.4vw,42px)/1.05 Alegreya,"Trebuchet MS",sans-serif;margin-bottom:8px}
+.hint{color:var(--mute);margin-bottom:12px}
+.ing li{display:grid;grid-template-columns:1fr 64px;align-items:center;gap:0 14px;border-top:2px solid #e6e8e0;padding:6px 0}.ing label{display:flex;gap:14px;align-items:center;min-height:52px;padding:6px 0;cursor:pointer;font-size:18px;line-height:1.35}.ing li:not([data-p]) label{grid-column:1/-1}
+.ing input{width:26px;height:26px;accent-color:#17380f;flex:none;margin:0}.ing label span{background:linear-gradient(currentColor,currentColor) no-repeat 0 55%/0 2px;transition:background-size .25s,color .25s}.ing input:checked+span{background-size:100% 2px;color:var(--mute)}
+.ing-c{width:64px;height:64px;border-radius:50%;background:var(--b);padding:9px}.ing-c img{width:100%;height:100%;object-fit:contain}
+.ing-v{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 8px 40px}.ing-v:empty{display:none}.ing-v small{font-size:15px;line-height:1.35;color:var(--mute)}.ing-v b{color:var(--pre);font-variant-numeric:tabular-nums}.ing-v .ct-q{min-width:158px;flex:none}.ing-v .mais{flex:none;min-height:46px;padding:6px 16px;border-radius:99px;background:#eff1ea;font-weight:700}
+.ct-q.sm{min-height:46px}.ct-q.sm button{width:46px;height:46px}.ct-q.sm span{min-width:56px;text-align:center}
+.feira{background:var(--b);color:var(--t);border-radius:28px;padding:22px;margin-top:22px;display:grid;gap:12px}.feira select{width:100%;min-height:52px}.feira h3{font-weight:750;font-size:18px}.feira label{font-weight:750}.feira #pronto{outline:0}.feira .btn{text-align:left;justify-content:space-between;white-space:normal;min-height:56px}.feira .btn span{font-variant-numeric:tabular-nums;white-space:nowrap}.feira .nota{font-size:15px;line-height:1.4}
+.passos li{display:grid;grid-template-columns:clamp(50px,5vw,74px) 1fr;padding:20px 0;border-top:2px solid #e6e8e0;font-size:19px;line-height:1.5;scroll-margin-top:90px}.passos .n{font:800 44px/1 Alegreya,"Trebuchet MS",sans-serif}.passos p{max-width:34em;text-wrap:pretty}
+.tempo{margin-top:14px;min-height:48px;padding:8px 20px;border-radius:99px;font-weight:700;background:var(--b);color:var(--t)}.tempo.on{background:var(--pre);color:#fff}.tempo b{font-variant-numeric:tabular-nums;margin-right:8px;color:#ffc526}
+.tip{background:var(--b);color:var(--t);border-radius:28px;padding:24px 26px;margin-top:18px;font-size:18px}.tip h3{font:800 25px/1.1 Alegreya,"Trebuchet MS",sans-serif;margin-bottom:6px}.rc-mais{padding-top:10px}.rc-mais .t2{font-size:clamp(30px,4vw,54px)}
+@media(max-width:900px){.rc-g{grid-template-columns:1fr;gap:0}.rc-g .prato{grid-column:1;grid-row:auto;width:min(94%,440px);margin:14px auto 10px}.rc-corpo{grid-template-columns:1fr}.rc-tx .btn{flex:1 1 auto}}
+/* modo cozinhar */
+.coz{border:0;padding:0;margin:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;background:var(--b);color:var(--t);overflow-y:auto;overscroll-behavior:contain}.coz[open]{display:flex;flex-direction:column}.coz::backdrop{background:var(--b)}
+.coz>*{padding-inline:max(20px,6vw)}.coz-t{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:calc(14px + env(safe-area-inset-top)) 12px}.coz-t h2{font-size:17px;font-weight:700;line-height:1.25}.coz .ct-x{width:50px;height:50px;border-radius:50%;background:#fff;color:var(--pre);font-size:30px;line-height:1;flex:none}.coz-b{display:flex;gap:6px}.coz-b i{flex:1;height:8px;border-radius:8px;background:currentColor;opacity:.22}.coz-b i.on{opacity:1}
+.coz-p{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-block:26px}.coz-n{font-weight:750;font-size:19px;margin-bottom:12px}.coz-x{font:650 clamp(26px,3.6vw,46px)/1.32 Alegreya,"Trebuchet MS",sans-serif;letter-spacing:-.01em;max-width:23em;text-wrap:pretty}.coz .tempo{background:var(--t);color:var(--b);min-height:60px;padding:8px 28px;font-size:19px;margin-top:26px}.coz .tempo.on{background:var(--pre);color:#fff}
+.coz-a{align-self:center;margin-bottom:12px;min-height:48px;padding:8px 22px;border-radius:99px;background:var(--pre);color:#fff;font-weight:750;font-variant-numeric:tabular-nums}.coz-r{display:grid;grid-template-columns:1fr 2fr;gap:12px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.coz-r .btn{min-height:64px;font-size:19px}.coz-r .btn:disabled{opacity:.4;cursor:default}
+@media print{.nav,footer,.rc-mais,.rc-tx .acts,.feira,.ing-v,.tempo,.pula,.ct-bar{display:none!important}.rc-corpo{padding-block:20px}}
+/* lojas e textos */
+.lpg{background:var(--b);color:var(--t);padding:34px 0 0}.lpg .duo{align-items:center;grid-template-columns:1.2fr .8fr}.lpg .fg{width:100%;max-height:440px;object-fit:contain;filter:drop-shadow(0 26px 22px rgba(0,0,0,.2))}.lpg h1{font-size:clamp(38px,5.6vw,76px)}.lpg .logo{height:84px;width:auto;margin-bottom:22px}.lpg .logo.abc{height:36px;filter:brightness(0) opacity(.8)}
+.lpg dl{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-template-columns:1.4fr .8fr 1fr;gap:4px 34px;font-size:18px;margin-top:44px}.lpg dt{font-weight:750}.lpg dd a{display:inline-block;padding:3px 0}.lpg dd b{white-space:nowrap}.lpg .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.mapa{margin-top:30px;height:min(460px,60vh)}.mapa iframe{width:100%;height:100%;border:0;display:block}
+.lpg .gr{margin-top:0}.volta{display:inline-block;padding:14px 0;font-weight:700}
+.page{padding:44px 0 90px}.doc{max-width:760px}.doc h1{font-size:clamp(36px,5vw,60px);margin-bottom:24px}.doc h2{font:800 25px/1.2 Alegreya,"Trebuchet MS",sans-serif;margin:34px 0 8px}.doc p+p{margin-top:14px}.doc ul{list-style:disc;padding-left:22px;margin:12px 0}.doc li{margin:6px 0;overflow-wrap:anywhere}
+/* rodapé */
+footer{background:var(--mata);color:var(--claro);padding:56px 0 40px}.tem-bar footer{padding-bottom:120px}footer .fl{display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-bottom:34px}footer .fl img{height:64px;width:auto}footer .fl img.abc{height:30px}
+footer .cols{display:grid;grid-template-columns:1.3fr 1.2fr 1fr;gap:34px}footer h4{font:800 20px/1.2 Alegreya,"Trebuchet MS",sans-serif;margin-bottom:12px}footer li a{display:inline-block;padding:6px 0;text-decoration:none}footer li a:hover{text-decoration:underline}footer .bot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;margin-top:40px;font-size:14px}
+@media(max-width:800px){footer .cols{grid-template-columns:1fr}footer li a{padding:9px 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:900px){.lpg .duo{grid-template-columns:1fr;gap:20px}.lpg .fg{max-height:250px}.lpg dl{display:block;margin-top:24px}.lpg dt{margin-top:16px}}
+@media(max-width:900px){.tem-bar .h .pe{bottom:92px}.tem-bar .h .fr{bottom:250px}}
+/* ---------- mercado: topo, preços e botões ----------
+   O topo não tem barra própria: fica na cor da página. Só a busca é um campo; loja, categorias e menu são texto. */
+body{font-weight:500;font-size:17px;line-height:1.5;font-variant-numeric:lining-nums}
+h1,.t2,.h2,.ct-sec{letter-spacing:-.012em;line-height:.98}
+.btn,.chip,.tempo,.ing-v .mais,.qual select,.feira select{border-radius:10px}.btn{font-weight:800}
+.nav{position:sticky;top:0;z-index:50;background:var(--b);color:var(--t);transition:background-color .5s,color .5s}
+.n1{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;column-gap:30px;padding-top:14px}
+.brand{display:flex;gap:10px}.brand img{height:56px;width:auto}
+.ct-bus{position:relative;display:block;margin:0}.ct-bus svg{position:absolute;left:15px;top:14px;color:#17301a;pointer-events:none}
+.ct-bus input{display:block;width:100%;height:50px;border:0;border-radius:10px;background:#fff;color:var(--pre);font:500 18px Alegreya,"Trebuchet MS",sans-serif;padding:0 50px 0 48px;-webkit-appearance:none;appearance:none}.ct-bus input::placeholder{color:#5a5f55;opacity:1}.ct-bus input:focus{outline:3px solid var(--t);outline-offset:0}.ct-bus input::-webkit-search-cancel-button{display:none}
+#ctX{position:absolute;right:3px;top:3px;width:44px;height:44px;font-size:26px;line-height:1;color:var(--pre)}
+.naloja{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:7px;text-align:left;text-decoration:none;line-height:1.15;padding:5px 0;color:inherit}.naloja small{grid-column:1/-1;font-size:15px}.naloja b{font-size:19px;font-weight:800;white-space:nowrap}
+.naloja i{width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);align-self:center;margin-top:-4px}.naloja:disabled{cursor:default;opacity:1}.naloja:disabled i{display:none}
+.ped{display:flex;align-items:center;gap:9px;min-height:48px;font-weight:800;font-size:19px;text-decoration:none;color:inherit;white-space:nowrap}.ped-n{min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--t);color:var(--b);font-size:15px;line-height:24px;text-align:center}
+.n2{display:flex;align-items:center;justify-content:space-between;gap:30px;padding-block:6px 8px}
+.ct-cats{display:flex;column-gap:22px;overflow-x:auto;scrollbar-width:none}.ct-cats::-webkit-scrollbar{display:none}
+.ct-cats a,.ct-cats button{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;font-weight:800;font-size:20px;line-height:1.1;text-decoration:none;color:inherit;padding:0}
+.ct-cats span:last-child{border-bottom:3px solid transparent;padding:3px 0 1px}.ct-cats .on span:last-child{border-color:currentColor}.ct-cats.fotos{column-gap:16px}.ct-cats.fotos button{gap:6px}.ct-cats .fru{width:38px;height:40px;flex:none}
+#menu{display:flex;gap:18px;font-size:16.5px;white-space:nowrap;flex:none}#menu img{flex:none}#menu a{display:flex;align-items:center;gap:7px;min-height:44px;text-decoration:none}#menu img{image-rendering:pixelated}
+@media(hover:hover){.naloja:not(:disabled):hover b,.ped:hover .ped-t,#menu a:hover,.ct-cats a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}}
+.so-cel{display:none!important}
+.burger{display:none;width:44px;height:44px;padding:0;margin-right:-10px}.burger span{display:block;height:2.5px;margin:5px 10px;background:currentColor;transition:.25s}
+.burger[aria-expanded=true] span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}.burger[aria-expanded=true] span:nth-child(2){opacity:0}.burger[aria-expanded=true] span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+@media(min-width:1181px){.n1{grid-template-columns:auto minmax(0,1fr) auto auto}}
+@media(max-width:1180px){.burger{display:block}#menu{position:absolute;inset:100% 0 auto;display:block;background:var(--b);padding:4px max(18px,4vw) 22px;visibility:hidden;opacity:0;transition:opacity .2s}#menu.open{visibility:visible;opacity:1}#menu a{font-size:21px;font-weight:700;min-height:48px}.n1{column-gap:20px}}
+@media(max-width:700px){.n1{grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:12px;row-gap:8px;padding-top:9px}.brand{gap:5px}.brand img{height:43px}.ct-bus{grid-row:2;grid-column:1/-1}.ct-bus input{height:48px}.ct-bus svg{top:13px}
+ .naloja{justify-self:end;line-height:1.1;padding:3px 0;max-width:100%}.naloja small{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.naloja b{font-size:17px;overflow:hidden;text-overflow:ellipsis}.ped{position:relative;width:44px;justify-content:center}.ped-t{display:none}.ped-n{position:absolute;top:0;right:-3px;min-width:21px;height:21px;line-height:21px;font-size:14px;padding:0 5px}
+ .n2{padding-block:2px 4px}.ct-cats{flex:1;gap:18px;justify-content:space-between;margin-inline:-18px;padding-inline:18px}.ct-cats a,.ct-cats button{font-size:17px}.ct-cats{column-gap:8px}.so-cel{display:flex!important}
+ .ct-cats.fotos{gap:12px;padding-top:4px}.ct-cats.fotos button{flex-direction:column;justify-content:flex-end;gap:2px;font-size:16.5px;min-width:56px}.ct-cats .fru{width:56px;height:42px}
+ /* no celular a linha da logo sai ao rolar; busca e categorias ficam */
+ .nav{top:-60px}body:not(.pg-ct) .nav{position:relative;top:0}}
+@media(max-height:480px){.nav{position:relative;top:0}}
+/* preço de placa */
+.placa{display:inline-flex;align-items:flex-start;font-weight:800;line-height:.86;white-space:nowrap;letter-spacing:-.02em}.placa i{font-style:normal;font-size:.46em;line-height:1;margin-top:.1em;letter-spacing:0;white-space:pre}.placa b{font-weight:800}.placa b>span{letter-spacing:-.04em}.placa sup{font-size:.56em;line-height:1;vertical-align:baseline;position:relative;top:-.62em}.placa small{font-size:.42em!important;font-weight:700!important;line-height:1;align-self:flex-end;letter-spacing:0;margin-left:.12em}
+/* cartões */
+.ct-card{padding:20px}.ct-card h3{font-size:23px;line-height:1.02;letter-spacing:-.005em;text-wrap:balance}.ct-card .ct-pr{font-size:37px;margin-top:9px;line-height:1}
+.ct-card .ct-tag,.ct-tag{position:static;order:0;transform:none;background:none;color:inherit;padding:0;font:700 16px/1.2 Alegreya,"Trebuchet MS",sans-serif;margin-bottom:2px}
+.ct-card .ct-add{width:46px;height:46px;min-height:0;font-size:27px}.ct-q,.ct-card .ct-q{border-radius:10px}.ct-q button{border-radius:10px}
+.gr .ct-card h3{font-size:26px}.gr .tudo{font-size:clamp(26px,2.8vw,40px)}
+@media(max-width:700px){.ct-card{padding:14px}.ct-card h3,.gr .ct-card h3{font-size:19px}.ct-card .ct-pr{font-size:31px;margin-top:7px}.ct-card .ct-add{width:44px;height:44px}}
+.ct-bar button,.ct-bar a{border-radius:12px}
+/* abertura */
+.h{height:calc(min(880px,100svh) - 128px)}.h .nome{font-family:Alegreya,"Trebuchet MS",sans-serif;font-weight:800;letter-spacing:-.03em;line-height:.8;top:18px}.h .fr{inset:50px 27% 112px}.h .pr{font-size:66px}.h .di{max-width:15em;text-wrap:balance;font-size:18px;line-height:1.25}.h .pr.sem{font:700 20px/1.25 Alegreya,"Trebuchet MS",sans-serif}
+.roda{gap:14px}.roda button{background:none;border-radius:0;padding:4px 4px 8px;border-bottom:3px solid transparent}.roda .on{background:none;box-shadow:none;border-color:var(--t)}
+/* receitas: o título quebra sozinho */
+.cartaz{font:800 clamp(34px,13.5cqw,74px)/.95 Alegreya,"Trebuchet MS",sans-serif;letter-spacing:-.015em;text-wrap:balance}.rp{container-type:inline-size}.rp .cartaz{container-type:normal;font-size:clamp(34px,12cqw,58px)}
+.rc-top .cartaz{container-type:normal;font-size:clamp(44px,6.4vw,92px)}.feira,.tip,.duo>picture img{border-radius:14px}
+html{scroll-padding-top:140px}.passos li{scroll-margin-top:150px}
+.loja .logo,.loja img:not(.abc){height:54px}
+.of .placa,.ct-ptx .placa{position:relative;z-index:1}.of .c3{font-size:.84em}.of .c4{font-size:.62em}.ct-ptx .c4{font-size:.76em}
+@media(max-width:700px){.naloja b{font-size:16px}}
+@media(max-width:380px){.n1{column-gap:9px}.brand img{height:36px}.ct-cats a,.ct-cats button{font-size:16px}.ct-cats.fotos{column-gap:7px}.ct-cats.fotos button{font-size:15.5px;min-width:50px}.ct-cats .fru{width:50px}.of .placa{font-size:.88em}.of .c3{font-size:.74em}.of .c4{font-size:.54em}}
+a.naloja,.naloja:disabled{grid-template-columns:minmax(0,auto)}
+/* abertura: nada de texto em cima da foto. Até 1180 px, nome, foto e preço ficam em fila e a foto usa o espaço que sobra; acima disso, o preço fica ao lado dela */
+.h .di:empty,.h .pr:empty{display:none}.mais-p{font:700 17px/1.2 Alegreya,"Trebuchet MS",sans-serif;text-align:center;margin-bottom:2px}
+@media(min-width:1181px){.h .fr{bottom:128px}.h .pe .wrap{max-width:1720px;padding:0 40px}}
+@media(max-width:1180px){.h{display:flex;flex-direction:column;height:calc(100svh - 170px);min-height:575px;max-height:860px}.h .nome{position:static;translate:none;align-self:center;flex:none;margin-top:14px;line-height:.86}
+ .h .desce{padding-bottom:.15em}
+ .h .fr{position:static;flex:1 1 0;min-height:0;margin:8px 6px 14px;filter:drop-shadow(0 10px 10px rgba(0,0,0,.18))}.h .pe{position:static;flex:none;padding-bottom:12px}.h .li{align-items:center;margin-bottom:12px}.h .di{max-width:none;font-size:17px;margin-bottom:4px}.h .pr{font-size:48px}
+ .mais-p{text-align:left}.roda{gap:12px;justify-content:flex-start}.roda button{flex-basis:56px;height:54px;padding:2px 2px 7px}}
+/* sem isto o app do Google no tema escuro troca as cores sozinho */
+:root{color-scheme:only light}

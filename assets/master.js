@@ -108,13 +108,18 @@ function limita(){var im=CR.im,s=Math.max(CW/im.width,CH/im.height)*CR.z,dw=im.w
  CR.ox=Math.max(-mx,Math.min(mx,CR.ox));CR.oy=Math.max(-my,Math.min(my,CR.oy));return{s:s,dw:dw,dh:dh}}
 function desenha(){if(!CR)return;var g=limita();cx.fillStyle='#fff';cx.fillRect(0,0,CW,CH);cx.imageSmoothingQuality='high';
  cx.drawImage(CR.im,(CW-g.dw)/2+CR.ox,(CH-g.dh)/2+CR.oy,g.dw,g.dh)}
+/* recorte final em qualidade maior que a prévia (até 960×1280), sem inventar pixel em foto pequena */
+function corte(maxH){var g=limita(),k=Math.max(1,Math.min(maxH/CH,1/g.s)),c=document.createElement('canvas'),x=c.getContext('2d');c.width=Math.round(CW*k);c.height=Math.round(CH*k);
+ x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(CR.im,((CW-g.dw)/2+CR.ox)*k,((CH-g.dh)/2+CR.oy)*k,g.dw*k,g.dh*k);return c.toDataURL('image/jpeg',0.88)}
 $('#edZoom').addEventListener('input',function(){CR.z=+this.value;desenha()});
 var arr=null;cv.addEventListener('pointerdown',function(e){if(!CR)return;arr={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',function(e){if(!arr)return;var k=CW/cv.clientWidth;CR.ox+=(e.clientX-arr.x)*k;CR.oy+=(e.clientY-arr.y)*k;arr={x:e.clientX,y:e.clientY};desenha()});
 cv.addEventListener('pointerup',function(){arr=null});cv.addEventListener('pointercancel',function(){arr=null});
 $('#edSalvar').onclick=function(){var p=ED,b=this,campos={nome:$('#edNome').value.trim(),descricao:$('#edDesc').value.trim(),visivel:$('#edVis').checked,oferta:$('#edOf').checked};
  b.disabled=true;$('#edErro').textContent='';b.textContent=CR?'Enviando a foto…':'Salvando…';
- var du=CR?cv.toDataURL('image/jpeg',0.85):'',passo=CR?api({acao:'foto',sessao:SES,codigo:p.c,jpg:du}).then(function(j){p.a=j.ajuste;p.prev=du}):Promise.resolve();
+ var du=CR?corte(1280):'',envia=function(){return api({acao:'foto',sessao:SES,codigo:p.c,jpg:du})},passo=CR?envia().catch(function(x){
+  /* se o servidor recusar a foto grande, manda no tamanho antigo */
+  if(!SES)throw x;du=cv.toDataURL('image/jpeg',0.85);return envia()}).then(function(j){p.a=j.ajuste;p.prev=du}):Promise.resolve();
  passo.then(function(){b.textContent='Salvando…';return api({acao:'salvar',sessao:SES,codigo:p.c,campos:campos})}).then(function(j){p.a=j.ajuste;D.close();lp();
   aviso('Salvo! O site atualiza em até 5 minutos. '+j.publicados+' produtos no site.',true)})
  .catch(function(x){$('#edErro').textContent=x.message}).then(function(){b.disabled=false;b.textContent='Salvar'})};

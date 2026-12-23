@@ -20,7 +20,7 @@
   var lj=a.closest('[data-loja]'),l=lj?lj.getAttribute('data-loja'):'',h=a.getAttribute('href')||'',t='';
   if(a.dataset&&a.dataset.p){MF_EV('ficha',a.dataset.p);return}
   if(/maplink/.test(a.className))t='mapa';else if(/^tel:/.test(h))t='ligar';else if(/linktr|chat\.whatsapp/.test(h)||h==='#vip'||h==='/#vip')t='vip';
-  else if(/wa\.me|whatsapp/.test(h))t='whatsapp';else if(/^\/catalogo\/$/.test(h))t='peça agora';else if(/^\/fazendinha\/$/.test(h))t='fazendinha (botão)';
+  else if(/wa\.me|whatsapp/.test(h))t='whatsapp';else if(/^\/catalogo\/$/.test(h))t='peça agora';else if(/^\/catalogo\/\?c=/.test(h))t='categoria: '+h.split('c=')[1];else if(/^\/fazendinha\/$/.test(h))t='fazendinha (botão)';
   else if(/^\/receitas\/[^\/]+\/$/.test(h))t='receita: '+h.split('/')[2];else if(l&&/^\/[a-z-]+\/$/.test(h))t='ver loja';
   else if(/^https?:/.test(h)&&a.hostname!==location.hostname)t='saída: '+a.hostname.replace(/^www\./,'');
   if(t)MF_EV('clique',t,l)});
@@ -31,7 +31,7 @@
 
 /* ficha dos produtos */
 (function(){var d=document.getElementById('pdlg');if(!d||!window.PROD)return;var G={frutas:'Fruta',legumes:'Legume',verduras:'Verdura'};
- function open(k){var p=PROD[k];if(!p)return;var src=document.querySelector('[data-p="'+k+'"] img');d.querySelector('.pdimg').innerHTML=src?'<img src="'+(src.currentSrc||src.src)+'" alt="">':'';d.querySelector('.pdg').textContent=G[p.g]||'';d.querySelector('.pdn').textContent=p.n;d.querySelector('.pds').textContent='Época: '+p.safra;d.querySelector('.pde').textContent=p.esc;d.querySelector('.pdgu').textContent=p.guarda;d.querySelector('.pddi').textContent=p.dica;var r=d.querySelector('.pdrec');if(p.rec){r.href='/receitas/'+p.rec+'/';r.style.display=''}else r.style.display='none';
+ function open(k){var p=PROD[k];if(!p)return;var src=document.querySelector('[data-p="'+k+'"] img');d.querySelector('.pdimg').innerHTML=src?'<img src="'+(src.currentSrc||src.src)+'" alt="">':'';d.querySelector('.pdg').textContent=G[p.g]||'';d.querySelector('.pdn').textContent=p.n;d.querySelector('.pds').textContent='Época: '+p.safra;d.querySelector('.pde').textContent=p.esc;d.querySelector('.pdgu').textContent=p.guarda;d.querySelector('.pddi').textContent=p.dica;var cp=d.querySelector('.pdcomp');if(cp)cp.href=p.k==='verduras'?'/catalogo/?c=Verduras':'/catalogo/?q='+encodeURIComponent(p.n.toLowerCase());var r=d.querySelector('.pdrec');if(p.rec){r.href='/receitas/'+p.rec+'/';r.style.display=''}else r.style.display='none';
   if(d.showModal)d.showModal();else d.setAttribute('open','')}
  document.addEventListener('click',function(e){var t=e.target.closest('[data-p]');if(t&&PROD[t.dataset.p]){e.preventDefault();open(t.dataset.p)}});
  d.querySelector('.pdx').onclick=function(){d.close()};d.addEventListener('click',function(e){if(e.target===d)d.close()});d.querySelector('a[href="#vip"]').addEventListener('click',function(){d.close()});
@@ -63,6 +63,9 @@
    if(c.nodeType===3){var parts=c.textContent.split(/(\s+)/),f=document.createDocumentFragment();parts.forEach(function(p){if(!p)return;if(/^\s+$/.test(p)){f.appendChild(document.createTextNode(p));return}var w=document.createElement('span');w.className='wd';var i=document.createElement('span');i.style.setProperty('--i',n++);i.textContent=p;w.appendChild(i);f.appendChild(w)});node.replaceChild(f,c)}
    else if(c.nodeType===1&&c.tagName!=='BR'){if(c.children.length===0){var w=document.createElement('span');w.className='wd';c.style.setProperty('--i',n++);c.style.display='inline-block';c.style.transform='';node.replaceChild(w,c);w.appendChild(c);c.classList.add('wdi')}else walk(c)}});})(el);el.classList.add('split')}
  document.querySelectorAll('.h2,.band h2,.vipbox h2,.cc h3').forEach(function(h){split(h);io.observe(h)});
+ if(window.MFA){var A=MFA;A.chega(document.querySelectorAll('.h2,.rp .cartaz'),A.titulo);document.querySelectorAll('.rc-top .cartaz,.rhero h1').forEach(A.titulo);
+  A.chega(document.querySelectorAll('.rp .prato img,.lpg .fg'),A.fruta);document.querySelectorAll('.rc-top .prato img').forEach(function(x,i){if(i)A.fruta(x,i+2)});
+  A.chega(document.querySelectorAll('.loja,.tline li,.crer article,.mgrid>div,.phone .msg,.duo>picture,.passos li,.ing li'),A.sobe)}
  // sections on + scrollspy
  var links={};document.querySelectorAll('#menu a').forEach(function(a){var id=(a.getAttribute('href')||'').split('#')[1];if(id)links[id]=a});
  var so=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('on');var a=links[en.target.id];if(a){for(var k in links)links[k].classList.remove('act');a.classList.add('act')}}})},{rootMargin:'-35% 0px -55% 0px'});
@@ -79,3 +82,10 @@
  var rch=document.querySelectorAll('.rchip');rch.forEach(function(c){c.onclick=function(){rch.forEach(function(x){x.setAttribute('aria-pressed',x===c)});var f=c.dataset.f;document.querySelectorAll('.rcard').forEach(function(r){r.classList.toggle('hide',f!=='all'&&r.dataset.cat!==f)})}});
  var chips=document.querySelectorAll('.chip:not(.rchip)');chips.forEach(function(c){c.onclick=function(){chips.forEach(function(x){x.setAttribute('aria-pressed',x===c)});var f=c.dataset.f;document.querySelectorAll('.loja').forEach(function(l){l.classList.toggle('hide',f!=='all'&&!l.classList.contains(f))})}});
 })();
+
+/* topo: loja do aparelho e quantos itens há no pedido (no catálogo, quem cuida disso é catalogo.js) */
+(function(){var L={rosario:['Carinho da Terra','Arcos'],barreiro:['Carinho da Terra','Barreiro'],betania:['Carinho da Terra','Betânia'],grajau:['Carinho da Terra','Grajaú'],centro:['Minas Frutt','Centro'],'sagrado-coracao':['Minas Frutt','Sagrado Coração'],'ribeirao-das-neves':['ABC San Marino','Neves']};
+ var a=document.getElementById('naLoja'),p=document.getElementById('ped');if(!a||!p)return;
+ window.MF_topo=function(){var s={};try{s=JSON.parse(localStorage.getItem('mf-cat-v1')||'{}')||{}}catch(e){}var l=Object.prototype.hasOwnProperty.call(L,s.loja)&&L[s.loja],n=Object.keys(s.cart||{}).length,b=p.querySelector('.ped-n');
+  if(l){a.href='/'+s.loja+'/';a.firstChild.textContent=l[0];a.lastChild.textContent=l[1]}b.textContent=n;b.hidden=!n;p.setAttribute('aria-label','Meu pedido'+(n?', '+n+(n>1?' itens':' item'):''))};
+ MF_topo();addEventListener('pageshow',MF_topo);addEventListener('storage',MF_topo);document.addEventListener('click',function(){setTimeout(MF_topo,0)});document.addEventListener('change',function(){setTimeout(MF_topo,0)})})();
