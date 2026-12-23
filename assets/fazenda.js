@@ -341,12 +341,12 @@ function act(tx,ty,free){
 }
 function fmt(s){s=Math.max(0,Math.round(s));if(s>=3600){var hh=Math.floor(s/3600),mm=Math.floor(s%3600/60);return hh+'h'+(mm?' '+mm+'min':'')}return s>=60?Math.floor(s/60)+'min '+(s%60?s%60+'s':''):s+'s'}
 /* tempo sem chuva entre uma chuva e outra: 6 a 12 min em dia de chuva ou tempestade, 10 a 20 nos outros. CHVQ: chuva que caiu com o jogo fechado, sem aviso */
-var CHVQ=0;function chvSeca(m){return(m?rnd(360,720):rnd(600,1200))*1000}
+var CHVQ=0,CHVF=0;/* CHVF: conta do tempo com o jogo fechado: só rega e aspersor com água fazem a planta crescer; a sede só começa a contar na volta */function chvSeca(m){return(m?rnd(360,720):rnd(600,1200))*1000}
 function tickWorld(dt){
  var ms=dt*1000,t=now();
- var SPC=sprCover();for(var k in S.crops){var c=S.crops[k],cr0=CROPS[c.c],dur=cr0.t*1000;if(c.p)continue;if((S.rain>t||SPC[k])&&c.w<1&&c.g/dur>=c.w-1e-4){c.w=nextW(c);c.d=0;if(SPC[k]&&!(S.rain>t)){SPRT[SPC[k]]=t;aspGasta(SPC[k],SPC)}}
+ var SPC=sprCover(),chv_=S.rain>t&&!CHVF;for(var k in S.crops){var c=S.crops[k],cr0=CROPS[c.c],dur=cr0.t*1000;if(c.p)continue;if((chv_||SPC[k])&&c.w<1&&c.g/dur>=c.w-1e-4){c.w=nextW(c);c.d=0;if(SPC[k]&&!chv_){SPRT[SPC[k]]=t;aspGasta(SPC[k],SPC)}}
   if(c.g<dur&&c.g/dur<c.w)c.g=Math.min(dur,c.g+ms*(c.e?.5:1)*(c.f?1.15:1)*(1+mLv(c.c)*.05)*(estacaoBonus(c.c)?1.2:1)*(buffOn('cresce')?1.2:1)*(1+apiPol()),c.w*dur);
-  if(c.g<dur&&c.g/dur>=c.w-1e-4){c.d=(c.d||0)+ms;if(c.d>lateWin(cr0))c.l=1}
+  if(c.g<dur&&c.g/dur>=c.w-1e-4&&!CHVF){c.d=(c.d||0)+ms;if(c.d>lateWin(cr0))c.l=1}
   if(c.g>=dur&&c.au===undefined)c.au=Math.random()<goldP(c)?1:0}
  if(!VISIT){if(!S.weedT)S.weedT=t+rnd(40,80)*1000;if(t>S.weedT&&S.cercaH){S.weedT=t+rnd(45,95)*1000}if(t>S.weedT){S.weedT=t+rnd(45,95)*1000;var kw=Object.keys(S.crops).filter(function(k){var c=S.crops[k];return!c.p&&!c.e&&c.g<CROPS[c.c].t*1000}),nw=Object.keys(S.crops).filter(function(k){return S.crops[k].e}).length;
   if(kw.length&&nw<Math.max(1,Math.ceil(Object.keys(S.crops).length/5))){var kk2=kw[rnd(0,kw.length-1)];S.crops[kk2].e=1;tip('mato','Mato na horta! Ele atrasa a planta. Toque para arrancar.',{crop:kk2,until:function(){return!S.crops[kk2]||!S.crops[kk2].e}})}}}
@@ -358,7 +358,7 @@ function tickWorld(dt){
  var wq_=climaHoje(),molh_=wq_==='chuva'||wq_==='tempestade';if(!S.rainNext)S.rainNext=t+rnd(240,420)*1000;if(S.rain>t&&S.rainNext<S.rain)S.rainNext=S.rain+chvSeca(molh_);if(molh_&&!(S.rain>t)&&S.rainNext-t>720000)S.rainNext=t+20000;if(!molh_&&S.rainNext-t<300000&&!(S.rain>t)&&wq_!=='sol')S.rainNext=t+rnd(600,1200)*1000;
  if(t>S.rainNext){S.rainIni=t;S.rain=t+(molh_?rnd(240,420):rnd(60,120))*1000;S.rainNext=S.rain+chvSeca(molh_);if(!CHVQ)toast(wq_==='tempestade'?'Tempestade! Ela rega a horta, mas segura lá dentro.':'Chuva! A horta está sendo regada.',3500);if(!CHVQ)tip('chuva','Chuva! Ela rega a horta para você.')}
 }
-function offline(){var el=Math.min(now()-S.last,1000*60*60*24);if(el>2000){var lf_=el/1000,rn_=S.rainIni,rv_=S.rain>now();CHVQ=el>3e5?1:0;try{while(lf_>0){var st_=Math.min(lf_,300);tickWorld(st_);lf_-=st_}if(CHVQ&&!rv_&&S.rainIni!==rn_&&!VISIT){var mo_=/^(chuva|tempestade)$/.test(climaHoje());S.rain=now()-1;S.rainNext=S.rain+chvSeca(mo_)}}finally{CHVQ=0}var m=Math.round(el/60000);if(m>=1)toast('Bem-vindo de volta! Sua fazenda cresceu por '+fmt(el/1000)+'.',4000)}}
+function offline(){var el=Math.min(now()-S.last,1000*60*60*24);if(el>2000){var lf_=el/1000,rn_=S.rainIni,rv_=S.rain>now();CHVQ=el>3e5?1:0;CHVF=CHVQ&&!rv_?1:0;try{while(lf_>0){var st_=Math.min(lf_,300);tickWorld(st_);lf_-=st_}if(CHVQ&&!rv_&&S.rainIni!==rn_&&!VISIT){var mo_=/^(chuva|tempestade)$/.test(climaHoje());S.rain=now()-1;S.rainNext=S.rain+chvSeca(mo_)}}finally{CHVQ=CHVF=0}var m=Math.round(el/60000);if(m>=1){var sd_=VISIT?0:Object.keys(S.crops).filter(function(k){var c=S.crops[k],q=CROPS[c.c].t*1000;return!c.p&&c.g<q&&c.g/q>=c.w-1e-4}).length;toast('Bem-vindo de volta! '+(sd_?(sd_>1?sd_+' plantas estão':'1 planta está')+' com sede. Regue a horta!':'Sua fazenda cresceu por '+fmt(el/1000)+'.'),4500)}}}
 
 /* animais */
 function animalTap(a){var D=ANIMALS[a.k],t=now(),wx=a.x,wy=a.y-8;
