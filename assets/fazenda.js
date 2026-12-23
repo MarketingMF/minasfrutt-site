@@ -1365,7 +1365,7 @@ function startVisit(u){saveFlush();fetchFarm(u,function(j){try{if(!j.ok){toast(j
 function endVisit(){if(!VISIT)return;if(SCENE==='casa')exitHouse();if(XSC[SCENE])xExit(true);S=VISIT.own;VISIT=null;rebuildOcc();rebuildPens();rebuildNat();rebuildHouse();root.classList.remove('fz-visiting');$('fzVisit').style.display='none';F.q=[];F.t=null;hud();renderSeeds()}
 function sanSave(o,d){d=d||0;if(d>8)return null;if(typeof o==='string')return o.replace(/[<>"'`\\]/g,'').slice(0,80);if(typeof o==='number')return isFinite(o)?o:0;if(typeof o==='boolean'||o==null)return o;if(Array.isArray(o))return o.slice(0,2000).map(function(x){return sanSave(x,d+1)});if(typeof o==='object'){var r={},n=0;for(var k in o){if(!Object.prototype.hasOwnProperty.call(o,k)||k==='__proto__'||k==='constructor'||k==='prototype')continue;if(++n>4000)break;r[sanSave(k,d+1)]=sanSave(o[k],d+1)}return r}return null}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function renderVisitPanel(){var T=$('fzPTitle');T.textContent='Visitar fazendas';$('fzBody').innerHTML='<p class="fz-p">Veja como outros jogadores decoraram suas fazendas. Na visita você só olha: nada pode ser mudado.</p><form class="fz-vsearch" id="fzVS"><input id="fzVU" placeholder="Nome de usuário" autocapitalize="none" maxlength="20"><button class="fz-btn sm">Visitar</button></form><ul class="fz-list" id="fzVL"><li><span>Carregando vizinhos...</span></li></ul>';
+function renderVisitPanel(){var T=$('fzPTitle');T.textContent='Visitar fazendas';$('fzBody').innerHTML='<p class="fz-p">Veja como outros jogadores decoraram suas fazendas. Na visita você só olha: nada pode ser mudado.</p><form class="fz-vsearch" id="fzVS"><input id="fzVU" placeholder="Nome de usuário" autocapitalize="none" maxlength="20"><button class="fz-btn sm">Visitar</button></form><ul class="fz-list" id="fzVL"><li><span><span class="fz-cgal">Carregando vizinhos...</span></span></li></ul>';
  $('fzVS').onsubmit=function(e){e.preventDefault();var u=normU($('fzVU').value);if(u)startVisit(u)};
  neighbors(function(j){var el=$('fzVL');if(!el)return;if(!j.ok){el.innerHTML='<li><span>'+(j.erro||'Não deu para carregar.')+'</span></li>';return}if(!j.lista.length){el.innerHTML='<li><span>Ainda não há outras fazendas por aqui.</span></li>';return}
   el.innerHTML=j.lista.map(function(v){return'<li><span><b>'+esc(v.u)+'</b><small>Nível '+(Math.floor(+v.lv)||1)+'</small></span><button class="fz-btn sm" data-v="'+esc(v.u)+'">Visitar</button></li>'}).join('');el.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){startVisit(b.dataset.v)}})})}
@@ -3777,10 +3777,10 @@ function ajBarra(){var b=$('fzVisit');if(!b||!VISIT||b.querySelector('.fz-ajb'))
  d.onclick=function(e){var bt=e.target.closest('[data-aj]');if(!bt||!VISIT)return;var t=bt.dataset.aj,own=VISIT.own;
   if(t==='regar'){if(ajConta(u,'regar')){toast('Você já regou a horta de '+u+' hoje.');return}var ks=Object.keys(S.crops);if(!ks.length){toast(u+' não tem nada plantado agora.');return}
    ks.slice(0,40).forEach(function(k){var p=k.split(','),wx=+p[0]*TS+8,wy=+p[1]*TS+8;for(var i=0;i<3;i++)parts.push({x:wx,y:wy-6,vx:(Math.random()-.5)*30,vy:-Math.random()*40,c:'#6ec6ff',a:.9})});SFX.water();
-   ajEnviar(u,'regar','',function(j){if(!j.ok){toast(j.erro&&j.erro.indexOf('Sess')<0?AJERRO:(j.erro||AJERRO),3500);return}ajMarca(u,'regar');own.coins=(own.coins||0)+20;cqAdd('ajuda');toast('💧 Você regou a horta de '+u+'! +20 moedas. Vai aparecer no mural dele.',3500)});return}
+   ajEnviar(u,'regar','',function(j){if(!j.ok){toast(ajErro(j),3500);return}ajMarca(u,'regar');own.coins=(own.coins||0)+20;cqAdd('ajuda');toast('💧 Você regou a horta de '+u+'! +20 moedas. Vai aparecer no mural dele.',3500)});return}
   if(t==='presente'){if(ajConta(u,'presente')){toast('Você já mandou um presente para '+u+' hoje.');return}var inv=own.inv||{},L=Object.keys(inv).filter(function(k){return inv[k]>0&&ITEMS[k]&&bcOk(k)}).slice(0,16).map(function(k){return{k:k,t:ITEMS[k].n+' ('+inv[k]+')',img:ic(k)}});if(!L.length){toast('Seu armazém não tem nada para presentear (frutas, verduras ou comidas).');return}
-   ajPop('🎁 Escolha 1 presente para '+esc(u),L,function(it){if(!(inv[it.k]>0))return;inv[it.k]--;ajEnviar(u,'presente',it.k,function(j){if(!j.ok){inv[it.k]++;toast(j.erro&&j.erro.indexOf('Sess')<0?AJERRO:(j.erro||AJERRO),3500);return}ajMarca(u,'presente');cqAdd('ajuda');SFX.coin();toast('🎁 Você mandou 1 '+ITEMS[it.k].n.toLowerCase()+' para '+u+'!',3500)})});return}
-  if(t==='recado'){if(ajConta(u,'recado')>=3){toast('Você já mandou 3 recados para '+u+' hoje.');return}ajPop('✉️ Recado para '+esc(u),RECADOS.map(function(r){return{t:r}}),function(it){ajEnviar(u,'recado',it.t,function(j){if(!j.ok){toast(j.erro&&j.erro.indexOf('Sess')<0?AJERRO:(j.erro||AJERRO),3500);return}ajMarca(u,'recado');if(ajConta(u,'recado')===1)cqAdd('ajuda');beep(988,.05,'triangle',.04);toast('✉️ Recado enviado para '+u+'!')})})}}}
+   ajPop('🎁 Escolha 1 presente para '+esc(u),L,function(it){if(!(inv[it.k]>0))return;inv[it.k]--;ajEnviar(u,'presente',it.k,function(j){if(!j.ok){inv[it.k]++;toast(ajErro(j),3500);return}ajMarca(u,'presente');cqAdd('ajuda');SFX.coin();toast('🎁 Você mandou 1 '+ITEMS[it.k].n.toLowerCase()+' para '+u+'!',3500)})});return}
+  if(t==='recado'){if(ajConta(u,'recado')>=3){toast('Você já mandou 3 recados para '+u+' hoje.');return}ajPop('✉️ Recado para '+esc(u),RECADOS.map(function(r){return{t:r}}),function(it){ajEnviar(u,'recado',it.t,function(j){if(!j.ok){toast(ajErro(j),3500);return}ajMarca(u,'recado');if(ajConta(u,'recado')===1)cqAdd('ajuda');beep(988,.05,'triangle',.04);toast('✉️ Recado enviado para '+u+'!')})})}}}
 var _svAj=startVisit;startVisit=function(){_svAj.apply(this,arguments);var n=0,iv=setInterval(function(){n++;if(VISIT&&$('fzVisit')&&$('fzVisit').style.display!=='none'){clearInterval(iv);ajBarra();var cc=$('fzClChip');if(cc)cc.style.display='none';var fx=$('fzClFx');if(fx)fx.className='fz-clfx'}if(n>260)clearInterval(iv)},150)};
 /* ================= PERFIL (conquistas + recados) ================= */
 var PFSUB='cq';
@@ -4247,10 +4247,10 @@ var CMOPEN=false;var _cMisUI0=cMisUI;cMisUI=function(){var el=$('fzCeuMis');if(!
 if(typeof CV!=='undefined'&&CV&&CV.nm<3)CV.nm=20;
 /* ---- visita: aviso de carregando e menu limpo embaixo ---- */
 var VCARR=0;
-function visCarr(u){var o=$('fzVCarr');if(!o){o=document.createElement('div');o.id='fzVCarr';o.className='fz-vcarr';root.appendChild(o)}o.innerHTML='<div class="fz-vcarrc"><i>🏡</i><b>Indo para a fazenda de '+esc(u)+'</b><span class="fz-vdots"><em></em><em></em><em></em></span></div>';o.classList.add('on');clearTimeout(VCARR);VCARR=setTimeout(function(){visCarrFim();toast('A fazenda demorou para responder. Tente de novo.',3500)},20000)}
-function visCarrFim(){clearTimeout(VCARR);VCARR=0;var o=$('fzVCarr');if(o)o.classList.remove('on')}
+function visCarr(u){VCARR=espAbre('Indo para a fazenda de '+u,{casa:1,bt:'Desistir',btT:5000,fn:function(){VCARR=0}})}
+function visCarrFim(){var v=VCARR;VCARR=0;if(v)espFecha(v)}
 var _svCarr=startVisit;startVisit=function(u){if(VCARR)return;visCarr(u);return _svCarr.apply(this,arguments)};
-var _ffCarr=fetchFarm;fetchFarm=function(u,cb){_ffCarr(u,function(j){if(VCARR)visCarrFim();cb(j)})};
+var _ffCarr=fetchFarm;fetchFarm=function(u,cb){var v=VCARR;_ffCarr(u,function(j){if(v&&v!==VCARR)return;if(VCARR)visCarrFim();cb(j)})};
 var _ajBarraLimpa=ajBarra;ajBarra=function(){var b=$('fzVisit');if(!b||!VISIT||b.querySelector('.fz-ajb'))return;_ajBarraLimpa();var row=b.querySelector('.fz-ajb');if(!row)return;row.style.display='none';
  var sp=b.querySelector('span');if(sp&&!sp.dataset.ok){sp.dataset.ok=1;var lv=(VISIT.S&&VISIT.S.lv)||1;var extra=Array.prototype.slice.call(sp.querySelectorAll('.fz-vtit,.fz-bio')).map(function(e){return e.outerHTML}).join('');sp.className='fz-vplaca';sp.innerHTML='<b>🏡 '+esc(VISIT.u)+'</b><small>nível '+lv+'</small>'+extra}
  var bk=$('fzVisitBack');if(bk){bk.textContent='🏠 Voltar';bk.classList.add('ghost')}
@@ -4340,7 +4340,7 @@ function murCarrega(cb){murApi({act:'foto_lista'},function(j){if(j.ok){MUR.lista
 function murDia(d){var p=String(d).split('-');return p.length===3?p[2]+'/'+p[1]:d}
 function renderMural(){$('fzPTitle').textContent='Mural de fotos';var h='<div class="fz-murtop"><p class="fz-p small" style="text-align:center">📸 Tire uma foto com o botão de câmera e publique <b>1 por dia</b>. Toque em ❤️ para curtir as fotos dos outros. A mais curtida do dia ganha <b>500 moedas</b>!</p><p style="text-align:center"><button class="fz-btn" data-mu="foto">📷 Tirar foto agora</button></p></div>';
  if(!murOnline()){h+='<p class="fz-empty">O mural funciona com a conta online.</p>'}
- else if(!MUR.ok){h+='<p class="fz-empty">Carregando o mural...</p>'}
+ else if(!MUR.ok){h+='<p class="fz-empty"><span class="fz-cgal">Carregando o mural...</span></p>'}
  else{var hj=MUR.hoje,cor=icURL('i_coracao');
   if(MUR.venc){var v=MUR.venc;h+='<div class="fz-murv"><span class="fz-murcoroa">🏆</span><img src="'+v.mini+'" alt="" data-mu="ver" data-id="'+esc(v.id)+'"><div><b>Vencedora de ontem</b><small>de <b>'+esc(v.u)+'</b> · '+v.n+' curtida'+(v.n>1?'s':'')+'</small>'+(v.leg?'<small>"'+esc(v.leg)+'"</small>':'')+'</div></div>'}
   h+='<div class="fz-tabs"><button data-mu="aba" data-a2="hoje" class="'+(MUR.aba==='hoje'?'on':'')+'">Hoje</button><button data-mu="aba" data-a2="antes" class="'+(MUR.aba==='antes'?'on':'')+'">Dias anteriores</button><button data-mu="aba" data-a2="album" class="'+(MUR.aba==='album'?'on':'')+'">Meu álbum</button></div>';
@@ -4783,7 +4783,7 @@ function renderNeg(){var T=$('fzPTitle'),h='',st=S.coins;T.textContent='Negócio
   BENS.forEach(function(b){var tem=S.lux[b.k],l=b.lv>S.lv,rq=b.req&&!b.req();h+=line(ngIc(b.ic),b.n,tem?'Seu':l?'Libera no nível '+b.lv:b.d,tem?'<em>Seu</em>':l?'<em>Nível '+b.lv+'</em>':rq?'<em>'+b.rq+'</em>':'<button class="fz-btn sm" data-a="bembuy" data-k="'+b.k+'" '+(st<b.c?'disabled':'')+'>'+ngFmt(b.c)+' moedas</button>')});
   h+='</ul><button class="fz-btn ghost wide" data-a="ngdeco">Ver decorações de luxo (fonte, estátua dourada…)</button>'}
  else if(NGSUB==='riqueza'){h+='<p class="fz-p"><b>Títulos</b> (pelo maior patrimônio que você já teve)</p><ul class="fz-list">';TITR.forEach(function(t,i){h+=line(ngIc(i<=ti?42:38),t[0],t[1]?'A partir de '+ngFmt(t[1])+' moedas':'Para começar',i<=ti?'<em>Conquistado</em>':'')});
-  h+='</ul><p class="fz-p"><b>Ranking da semana</b> · quem mais ganhou moedas de segunda a domingo. Você ganhou <b>'+ngFmt((S.gs&&S.gs.v)||0)+'</b> esta semana.</p><div id="fzRank"><p class="fz-p small">Carregando o ranking…</p></div><p class="fz-p small">Prêmios toda segunda-feira: 1º 5.000 moedas e troféu de ouro, 2º 3.000 e troféu de prata, 3º 2.000 e troféu de bronze, do 4º ao 10º 800 moedas. O ranking também fica no mural da vila.</p>'}
+  h+='</ul><p class="fz-p"><b>Ranking da semana</b> · quem mais ganhou moedas de segunda a domingo. Você ganhou <b>'+ngFmt((S.gs&&S.gs.v)||0)+'</b> esta semana.</p><div id="fzRank"><p class="fz-p small"><span class="fz-cgal">Carregando o ranking...</span></p></div><p class="fz-p small">Prêmios toda segunda-feira: 1º 5.000 moedas e troféu de ouro, 2º 3.000 e troféu de prata, 3º 2.000 e troféu de bronze, do 4º ao 10º 800 moedas. O ranking também fica no mural da vila.</p>'}
  $('fzBody').innerHTML=h;$('fzPCoins').textContent=fmtMoeda(S.coins);$('fzBody').querySelectorAll('[data-a]').forEach(function(x){x.onclick=function(){doAction(x.dataset)}});setTimeout(function(){try{lojaCentra()}catch(e){}},0);
  if(NGSUB==='riqueza')rkVer(function(j){var el=$('fzRank');if(!el)return;el.innerHTML=rkHTML(j)})}
 function rkHTML(j){if(j.local)return'<p class="fz-empty">O ranking aparece quando você joga com a sua conta.</p>';if(!j.ok)return'<p class="fz-empty">'+esc(j.erro||'Não deu para carregar o ranking agora.')+'</p>';if(!j.top||!j.top.length)return'<p class="fz-empty">Ninguém no ranking ainda esta semana. Seja o primeiro!</p>';
@@ -6593,7 +6593,7 @@ function vvTexto(){var b=$('fzVisit');if(!b||!VISIT||!VV)return;var p=b.querySel
 /* ---------- lista de quem está online ---------- */
 var VVL={l:null,t:0,voo:0};
 function vvLista(cb){if(VVL.voo||!vvPode())return;VVL.voo=1;vvApi({act:'vivo_lista'},function(j){VVL.voo=0;VVL.t=Date.now();if(j.ok&&Array.isArray(j.lista))VVL.l=j.lista.filter(function(v){return v&&/^[a-z0-9._]{3,20}$/.test(v.u)});else if(VIVO.off>Date.now())VVL.l=null;cb&&cb(j)})}
-function vvListaHtml(){var B=$('fzVOn');if(!B)return;if(!vvPode()){B.parentNode.style.display='none';return}var L=VVL.l,T=$('fzVOnT');if(!L){B.innerHTML='<li><span>Vendo quem está online...</span></li>';return}T.textContent='Online agora ('+L.length+')';
+function vvListaHtml(){var B=$('fzVOn');if(!B)return;if(!vvPode()){B.parentNode.style.display='none';return}var L=VVL.l,T=$('fzVOnT');if(!L){B.innerHTML='<li><span><span class="fz-cgal">Vendo quem está online...</span></span></li>';return}T.textContent='Online agora ('+L.length+')';
  var h=!L.length?'<li><span>Ninguém mais está jogando agora.</span></li>':L.map(function(v){return'<li><i class="fz-vvb"></i><span><b>'+esc(v.u)+'</b><small>Nível '+(Math.floor(+v.lv)||1)+', '+(VVCENA[v.c]||'passeando')+'</small></span><span class="fz-vvx" data-u="'+esc(v.u)+'"></span><button class="fz-btn sm" data-v="'+esc(v.u)+'">Ver ao vivo</button></li>'}).join('');
  if(B._h===h)return;B._h=h;B.innerHTML=h;B.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){startVisit(b.dataset.v)}})}
 var _rvVv=renderVisitPanel;renderVisitPanel=function(){_rvVv.apply(this,arguments);var ul=$('fzVL');if(!ul||!vvMostra()||$('fzVOn'))return;ul.insertAdjacentHTML('beforebegin','<div class="fz-vvon"><h4 id="fzVOnT">Online agora</h4><ul class="fz-list" id="fzVOn"></ul>'+(vvOculto()?'<p class="fz-p small">Você está escondido: ninguém vê que você está online. Mude no Perfil.</p>':'')+'<h4>Todas as fazendas</h4></div>');vvListaHtml();vvLista(vvListaHtml)};
@@ -9716,7 +9716,7 @@ function tvMarca(t){var P=tvPrecos(),np=Math.min(P.length,5),anos=new Date().get
  tvBanca('maca','pabac','tomate');tA(6,16,16,t,0,1);tA(7,80,16,t+1,0,1);tR('#2e1a10',14,2,132,22);tR('#fff3d6',15,3,130,20);tT('Volte sempre!',80,18,'#3f8a35','c','#fae9c6');tFaixa('Bom apetite!',V[0],V[1]);return'A gente cuida da sua família. Até o próximo Carinho na Mesa!'}
 function tvExMarca(){var l=tvLoja(),P=tvPrecos(),h='<p class="fz-p"><b>Nossas lojas</b></p><div class="fz-cidg">'+TVLJ.map(function(o){return'<button data-tv="loja" data-k="'+o[0]+'" class="'+(o===l?'on':'')+'">'+o[2]+'</button>'}).join('')+'</div><p class="fz-p"><b>'+l[1]+' · '+l[2]+'</b><br>'+l[4]+', '+l[3]+'<br>'+l[5]+'</p>';
  h+='<p class="fz-p"><b>Preços de hoje</b></p>';if(P.length)h+='<div class="fz-tvs fz-tvp">'+P.map(function(o){return'<div>'+(o.a?'<img src="'+ic(ITEMS[o.a].ic)+'" alt="">':pxiHTML(33))+'<span><b>'+esc(o.n)+'</b></span><em>'+tvReal(o.v)+'<small>'+(o.u==='kg'?'o quilo':'a unidade')+'</small></em></div>'}).join('')+'</div><p class="fz-p small">Preços do catálogo do nosso site para esta loja. Podem mudar: confirme na loja.</p>';
- else h+='<p class="fz-p small">'+(TVP.b?'Buscando os preços...':TVP.t?'Esta loja está sem preços no catálogo agora.':'Os preços não chegaram agora. O jogo tenta de novo em instantes.')+'</p>';
+ else h+='<p class="fz-p small">'+(TVP.b?'<span class="fz-cgal">Buscando os preços...</span>':TVP.t?'Esta loja está sem preços no catálogo agora.':'Os preços não chegaram agora. O jogo tenta de novo em instantes.')+'</p>';
  h+='<a class="fz-btn wide fz-tvc" href="/catalogo/" target="_blank" rel="noopener">Ver o catálogo e pedir</a><p class="fz-p"><b>Nosso propósito</b><br>Ser referência no ramo de hortifruti, como uma empresa familiar que busca a excelência em qualidade, variedade e atendimento com preço justo.</p><p class="fz-p"><b>Nossos valores</b></p><div class="fz-tvv">'+TVVA.map(function(o){return'<span>'+pxiHTML(o[1])+o[0]+'</span>'}).join('')+'</div>';return h}
 /* ---------- televisão na sala: cena pequena dentro da tela ---------- */
 var TVS={};function tvMini(g,c,x,y,w,h,f){function r(k,a,b,q,z){g.fillStyle=k;a=Math.round(a);b=Math.round(b);var x0=Math.max(0,a),y0=Math.max(0,b),x1=Math.min(w,a+(q||1)),y1=Math.min(h,b+(z||1));if(x1>x0&&y1>y0)g.fillRect(x+x0,y+y0,x1-x0,y1-y0)}var i,m=w-4;
@@ -9746,7 +9746,7 @@ function tvExtra(c){var h='',d;
  if(c===0){var ci=cidMinha(),L=tvDias();
   if(!ci||TVCID){h+='<p class="fz-p">'+(ci?'Trocar de cidade:':'Onde você mora?')+'</p><div class="fz-cidg">';for(var k in CEUC)h+='<button data-tv="cid" data-k="'+k+'" class="'+(k===ci?'on':'')+'">'+CEUC[k].n+'</button>';h+='</div>'}
   if(ci&&L.length){h+='<div class="fz-tvs">'+L.map(function(o,i){var w=tvSem(o[0]),K=TVK[o[3]];return'<button data-tv="dia" data-i="'+i+'" class="'+(TVDIA===i?'on':'')+'">'+pxiHTML(K[1])+'<span><b>'+(o[0]===ceuDk(Date.now())?'Hoje':TVDL[w]+' '+(+o[0].slice(8)))+'</b><small>'+K[0]+(o[4]>=1?' · '+Math.round(o[4])+' mm':'')+'</small></span><em>'+o[1]+'° a '+o[2]+'°</em></button>'}).join('')+'</div>'}
-  else if(ci)h+='<p class="fz-p small">'+(CEUP?'Buscando a previsão...':'A previsão de '+CEUC[ci].n+' não chegou. O jogo tenta de novo sozinho.')+'</p>';
+  else if(ci)h+='<p class="fz-p small">'+(CEUP?'<span class="fz-cgal">Buscando a previsão...</span>':'A previsão de '+CEUC[ci].n+' não chegou. O jogo tenta de novo sozinho.')+'</p>';
   if(ci&&!TVCID)h+='<button class="fz-btn sm ghost wide" data-tv="troca">Mora em outra cidade? Trocar</button>';
   h+='<p class="fz-p small">Este é o tempo da sua cidade. A chuva de verdade não rega: a horta segue o clima do jogo, no canal Porteira Aberta.</p>'+(ci?'<p class="fz-p small">Previsão: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, resumida pelo jogo.</p>':'')}
  else if(c===1)h+='<button class="fz-btn wide" data-tv="clima">Ver o clima da horta</button>';
@@ -10773,7 +10773,7 @@ function amiTela(){$('fzPTitle').textContent='Amigos';if(!relOnline()){pnBind('<
  var b=amiBonus(),L=AMI.amigos.slice().sort(function(x,y){return y.pts-x.pts}),h='',bt=function(r,u,t,g){return'<button class="fz-btn sm'+(g?' ghost':'')+'" data-am="'+r+'" data-u="'+esc(u)+'">'+t+'</button>'},cx=(amiSt().cx||[]).length;
  h+='<div class="fz-amb"><div><b>Bônus de amizade: '+amiPc(b)+'</b><small>'+(b>=AMIBT?'Você chegou ao máximo, em experiência e vendas!':'Em experiência e vendas. Cada coração soma 0,3%, até +10%.')+'</small></div><div class="fz-amp"><span style="width:'+Math.round(b/AMIBT*100)+'%"></span></div></div>';
  if(cx)h+='<div class="fz-amc"><b>🎁 '+cx+(cx>1?' caixas surpresa':' caixa surpresa')+'</b>'+bt('abre','','Abrir')+'</div>';
- if(AMI.erro)h+='<p class="fz-empty">'+esc(AMI.erro)+'</p>';else if(!AMI.ok)h+='<p class="fz-empty">Procurando seus amigos...</p>';
+ if(AMI.erro)h+='<p class="fz-empty">'+esc(AMI.erro)+'</p>';else if(!AMI.ok)h+='<p class="fz-empty"><span class="fz-cgal">Procurando seus amigos...</span></p>';
  if(AMI.recebidos.length)h+='<h4 class="fz-relt">Querem ser seus amigos</h4>'+AMI.recebidos.map(function(p){return'<div class="fz-amf"><b>'+esc(p.u)+'</b><div class="fz-ambt">'+bt('sim',p.u,'Aceitar')+bt('nao',p.u,'Recusar',1)+bt('ver',p.u,'Visitar',1)+'</div></div>'}).join('');
  if((S.lv||1)<AMILV)h+='<p class="fz-empty">As amizades abrem no nível '+AMILV+'. Falta pouco!</p>';
  else if(AMI.ok){h+='<h4 class="fz-relt">Meus amigos: '+L.length+' de '+AMIMAX+'</h4>';if(!L.length)h+='<p class="fz-empty">Você ainda não tem amigos aqui. Mande uma solicitação pelo nome de usuário ou visitando uma fazenda.</p>';
@@ -11723,6 +11723,85 @@ tutMais('guardaroupa',{t:'Guarda-roupa',q:'ana',n:'Ana',p:[
 guiaMais({id:'guardaroupa',cap:'jeito',ic:'x_ropa',n:'Trocar de roupa',r:'Roupas, chapéus, calçados e acessórios',p:['No <b>Guarda-roupa</b> você prova tudo de graça e só paga o que levar. Quase toda peça tem cores para escolher.','A roupa aparece em tudo: na horta, no cavalo, na bicicleta e para quem visita a sua fazenda. Guarde até '+RPSL+' looks.'],tut:'guardaroupa',ir:['Abrir o guarda-roupa',function(){rpAbre()}],fez:function(){return!!(S.av&&S.av.ro)||String(S.skin||'').indexOf('rp:')===0}});
 (function(){var g=guDe('roupas');if(g){g.n='Mudar o rosto e o cabelo';g.r='Pele, cabelo, olhos e guarda-chuva'}})();
 NOVS.unshift(['guardaroupa','x_ropa','Guarda-roupa novo','São '+Object.keys(RPI).length+' peças: camisas, calças, vestidos, fantasias, calçados, chapéus, óculos, mochilas e asas. Prove tudo no espelho, escolha as cores e guarde seus looks.','Menu → Roupas']);NOVV='2026-12-23roupas';
+/* ================= CARREGANDO: aviso com animação em todo botão que espera o servidor =================
+   O api() mostra o aviso sozinho: ESPA = pedidos que sempre nascem de um toque; ESPT = pedidos que também acontecem
+   de fundo, e só mostram o aviso quando vieram de um toque ou da troca de casa. O resto (salvar sozinho, recados, vivo_*...) fica quieto.
+   Enquanto o aviso está na tela nada atrás dele recebe toque, e o mesmo pedido nunca sai duas vezes ao mesmo tempo.
+   Para usar à parte: var id=espAbre('Texto',{ic:PXI['🎁']});...;espFecha(id). */
+var ESP={n:0,l:[],voo:{},el:null,cv:null,iv:0,ini:0,some:0,toque:0,px:0,ult:0};
+var ESPLIM=45000;
+function espAlvo(b){return String(b.alvo||b.de||'').slice(0,20)}
+var ESPA={
+ ajudar:function(b){var u=espAlvo(b);return b.tipo==='regar'?['Regando a horta de '+u,'💧']:b.tipo==='presente'?['Enviando o presente para '+u,'🎁']:b.tipo==='recado'?['Enviando o recado para '+u,'✉']:['Tirando as pragas da horta de '+u,'']},
+ ami_pedir:function(b){return['Enviando a solicitação para '+espAlvo(b),'🤝']},ami_responder:function(b){return['Respondendo para '+espAlvo(b),'🤝']},
+ ami_presente:function(b){return['Enviando o presente para '+espAlvo(b),'🎁']},ami_fig:function(b){return['Enviando a figurinha para '+espAlvo(b),'✉']},
+ ami_desfazer:['Só um instante',''],ami_bloquear:['Só um instante',''],ami_desbloquear:['Só um instante',''],
+ rel_pedir:function(b){return[b.tipo==='morar'?'Convidando '+espAlvo(b)+' para morar junto':'Enviando o pedido para '+espAlvo(b),b.tipo==='casamento'?'💍':b.tipo==='morar'?'🏡':'💌']},
+ rel_responder:function(b){return['Enviando a resposta para '+espAlvo(b),'💌']},rel_cancelar:['Cancelando o pedido',''],rel_separar:['Separando as fazendas',''],rel_terminar:['Só um instante',''],
+ foto_publicar:['Publicando a foto no mural','📷',90000],foto_ver:['Buscando a foto','📷'],foto_curtir:['Enviando a curtida','❤'],foto_apagar:['Apagando a foto','📷'],
+ email:['Salvando o seu e-mail','✉'],resgatar:['Buscando o seu prêmio','🎁',0],
+ entrar:['Entrando na sua fazenda','🏡'],registrar:['Criando a sua conta','🏡'],recuperar_pedir:['Enviando o código por e-mail','✉'],recuperar_trocar:['Trocando a sua senha','🔒']};
+var ESPT={
+ carregar:function(){return CASA_TROCANDO?['Preparando a fazenda','🏡']:espNoLogin()?['Carregando a sua fazenda','🏡']:['Conferindo o servidor','☁']},
+ salvar:['Guardando o seu progresso','☁',90000],casa_ping:['Vendo se a fazenda está livre','🏡'],emitir:['Buscando o seu cupom','🎁',0]};
+function espNoLogin(){var a=$('fzAuth');return!!(a&&a.classList.contains('on'))}
+/* o jogo conferindo o servidor por conta própria nunca mostra o aviso, mesmo se for no meio de um toque */
+var _spEsp=srvPuxar;srvPuxar=function(){ESP.fundo=1;try{return _spEsp.apply(this,arguments)}finally{ESP.fundo=0}};
+/* este pedido mostra o aviso? devolve [texto, ícone, limite de espera] ou nada */
+function espQual(b){var a=b&&b.act,d=ESPA[a];if(!d&&ESPT[a]&&(ESP.toque||CASA_TROCANDO)&&!ESP.fundo)d=ESPT[a];return typeof d==='function'?d(b):d||null}
+/* marca o que nasce de um toque: vale só enquanto o próprio toque está sendo tratado */
+['click','submit','pointerup'].forEach(function(t){document.addEventListener(t,function(e){if(!e.isTrusted&&t!=='click')return;ESP.toque++;setTimeout(function(){ESP.toque=Math.max(0,ESP.toque-1)},0)},true)});
+
+/* ---------- a janelinha ---------- */
+function espCria(){var o=document.createElement('div');o.id='fzEspera';o.className='fz-esp';o.innerHTML='<div class="fz-espc" role="status" aria-live="polite"><canvas width="112" height="52" aria-hidden="true"></canvas><b></b><span class="fz-vdots"><em></em><em></em><em></em></span><small></small><button type="button" class="fz-btn ghost sm"></button></div>';
+ ESP.el=o;ESP.cv=o.querySelector('canvas');root.appendChild(o);
+ o.querySelector('button').onclick=function(){var e=ESP.l[ESP.l.length-1];if(!e)return;ESP.l=ESP.l.filter(function(x){return x!==e});if(e.o.fn)e.o.fn();else toast('Pode jogar. Eu aviso quando o servidor responder.',3200);espSome(true)}}
+function espAbre(t,o){var e={id:++ESP.n,t:t,o:o||{},ini:Date.now()};ESP.l.push(e);if(!ESP.el)espCria();clearTimeout(ESP.some);ESP.some=0;
+ if(!ESP.el.classList.contains('on')){ESP.ini=Date.now();ESP.px=0;ESP.el.classList.add('on');root.classList.add('fz-espon');try{var f=document.activeElement;if(f&&f!==document.body)f.blur()}catch(x){}}
+ espTexto();espPinta();if(!ESP.iv)ESP.iv=setInterval(espPasso,66);return e.id}
+function espFecha(id){ESP.l=ESP.l.filter(function(e){return e.id!==id});if(ESP.l.length)espTexto();else if(ESP.el&&ESP.el.classList.contains('on')&&!ESP.some)ESP.some=setTimeout(espSome,Math.max(80,350-(Date.now()-ESP.ini)))}
+function espSome(ja){ESP.some=0;if(ESP.l.length&&!ja)return;if(ESP.l.length){espTexto();return}ESP.el.classList.remove('on');root.classList.remove('fz-espon');clearInterval(ESP.iv);ESP.iv=0}
+function espTexto(){var e=ESP.l[ESP.l.length-1];if(!e)return;var d=Date.now()-e.ini,o=ESP.el,b=o.querySelector('b'),s=o.querySelector('small'),q=o.querySelector('button'),
+  ts=d<6000?'Só um instante. Não precisa tocar de novo.':'O servidor está demorando um pouco. O seu toque já foi enviado.',pode=d>=(e.o.btT||12000)&&!e.o.preso;
+ if(b.textContent!==e.t)b.textContent=e.t;if(s.textContent!==ts)s.textContent=ts;/* só mexe no botão quando muda: trocar o texto no meio do toque faz o iPhone perder o clique */var bq=e.o.bt||'Continuar jogando',dq=pode?'':'none';if(q.textContent!==bq)q.textContent=bq;if(q.style.display!==dq)q.style.display=dq}
+function espPasso(){if(document.hidden)return;espTexto();espPinta()}
+var _ovEsp=ovOn;ovOn=function(){return!!ESP.l.length&&!!ESP.el&&ESP.el.classList.contains('on')||_ovEsp.apply(this,arguments)};
+/* teclado: Enter ou espaço não repetem o botão que ficou atrás */
+addEventListener('keydown',function(e){if(!ESP.el||!ESP.el.classList.contains('on')||e.target&&e.target.closest&&e.target.closest('#fzEspera'))return;if(e.key==='Tab'||e.ctrlKey||e.metaKey||/^F\d/.test(e.key))return;e.preventDefault();e.stopImmediatePropagation()},true);
+
+/* ---------- a cena: o próprio fazendeiro andando pela fazenda, levando o que vai entregar, com a galinha atrás ---------- */
+var ESPCEN=[['treem_verao',14,30],['fH',44,29],['fH',58,29],['c_girassol5',80,29],['bushT',100,29],['tree_verao',122,30],['mailbox',158,29],['flower1',176,28],['c_milho4',194,29],['c_milho4',206,29],['scare',222,29],['c_tomate5',240,29],['treem_verao',262,30],['flower2',288,28]],ESPFR=[['g_tall',30],['flower0',96],['fern',150],['flower4',214],['bushT',268]],ESPL=300;
+var ESPB={};function espBase(k){var i=A[k];if(!i||!i.width)return null;if(ESPB[k]&&ESPB[k].i===i)return ESPB[k];/* última linha com desenho e meio do desenho, para o pé encostar no chão */
+ var c=document.createElement('canvas');c.width=i.width;c.height=i.height;var x=c.getContext('2d');x.drawImage(i,0,0);var d;try{d=x.getImageData(0,0,c.width,c.height).data}catch(e){return ESPB[k]={i:i,b:i.height,t:0,m:i.width/2}}
+ var b=0,t=i.height,l=i.width,r=0;for(var p=3;p<d.length;p+=4)if(d[p]>40){var q=(p-3)/4,X_=q%c.width,Y_=Math.floor(q/c.width);if(Y_>b)b=Y_;if(Y_<t)t=Y_;if(X_<l)l=X_;if(X_>r)r=X_}return ESPB[k]={i:i,b:b+1,t:t,m:(l+r+1)/2}}
+function espPoe(x,k,cx,by){var q=espBase(k);if(q)x.drawImage(q.i,Math.round(cx-q.m),Math.round(by-q.b));return q}
+function espPinta(){var c=ESP.cv,x=c&&c.getContext('2d'),e=ESP.l[ESP.l.length-1];if(!x||!e)return;var W=c.width,H=c.height,t=FXCALMO?0:Date.now()-ESP.ini,o=Math.floor(t/1000*26);x.imageSmoothingEnabled=false;
+ for(var gx=-(o%64);gx<W;gx+=16)for(var gy=0;gy<H;gy+=16){var n=(Math.floor((gx+o)/16)*7+gy)%6,g=SP['grass'+Math.abs(n)];if(g)x.drawImage(g,gx,gy)}
+ /* caminho de terra com beira irregular de grama */
+ for(var px=0;px<W;px++){var w=px+o,u=[0,1,1,0,0,1,2,1,0,0,1,0][w%12],v=[1,0,0,1,2,1,0,0,1,1,0,0][w%12];x.fillStyle='#d99e58';x.fillRect(px,33+u,1,11-u-v);x.fillStyle='#bb8448';x.fillRect(px,33+u,1,1);x.fillStyle='#eebc78';x.fillRect(px,43-v,1,1);if(w%23===4||w%23===5){x.fillStyle='#bb8448';x.fillRect(px,38,1,1)}if(w%31===17){x.fillStyle='#eebc78';x.fillRect(px,40,1,1)}}
+ if(e.o.casa){var hx=((ESPL-o+70)%ESPL+ESPL)%ESPL-60;espPoe(x,'house_l2',hx,31)}
+ ESPCEN.forEach(function(q){var X_=((q[1]-o+40)%ESPL+ESPL)%ESPL-40;if(X_>W+30)return;if(e.o.casa&&Math.abs(X_-hx)<52)return;espPoe(x,q[0],X_,q[2])});
+ /* galinha e fazendeiro */
+ var f=Math.floor(t/100),P=e.o.ic!=null?'fcw_e':'fw_e',pre=A[SKP+P+'0']?SKP:A[P+'0']?'':'n0_',pk=pre+P+(FXCALMO?0:f%6),ck='chk'+(FXCALMO?0:Math.floor(t/125)%4);x.fillStyle='rgba(74,46,20,.35)';x.fillRect(27,41,9,2);x.fillRect(53,42,11,2);var gq=espBase(ck);if(gq){/* o desenho da galinha olha para a esquerda */x.save();x.translate(31,0);x.scale(-1,1);x.drawImage(gq.i,Math.round(-gq.m),42-gq.b);x.restore()}
+ var fb=espBase(pre+P+'0'),im=A[pk];if(fb&&im){var ix=Math.round(58-fb.m),iy=43-fb.b;x.drawImage(im,ix,iy);if(e.o.ic!=null&&PXIMG.complete&&PXIMG.naturalWidth){var bo=[0,1,1,0,1,1][FXCALMO?0:f%6];x.drawImage(PXIMG,e.o.ic%8*16,Math.floor(e.o.ic/8)*16,16,16,50,iy+fb.t-13+bo,16,16)}}
+ ESPFR.forEach(function(q){var X_=((q[1]-Math.floor(o*1.25)+20)%ESPL+ESPL)%ESPL-20;if(X_<W+20)espPoe(x,q[0],X_,H+3)})}
+
+/* ---------- o api de sempre, com aviso, trava e limite de tempo ---------- */
+var _apiEsp=api;
+api=function(b){var a=b&&b.act,q=espQual(b),vis=a==='visitar';if(!q&&!vis)return _apiEsp.apply(this,arguments);
+ var k=a+'|'+(b.alvo||b.de||b.id||'')+'|'+(b.tipo||''),lim=vis?35000:q[2]===undefined?ESPLIM:q[2],demorou='O servidor demorou demais para responder. Confira a internet e tente de novo.';
+ if(!vis){if(ESP.voo[k])return Promise.resolve({ok:false,erro:'Isso ainda está sendo enviado. Espere um pouquinho.'});ESP.voo[k]=1}
+ var id=vis?0:espAbre(q[0],{ic:q[1]&&q[1]!=='🏡'?PXI[q[1]]:null,casa:q[1]==='🏡',preso:espNoLogin()||CASA_TROCANDO});
+ return new Promise(function(ok,no){var fim=false,tm=0,F=function(fn,v){if(fim)return;fim=true;clearTimeout(tm);if(!vis){delete ESP.voo[k];espFecha(id)}fn(v)},
+   ruim=function(e){if(fim)return;/* não sei se o presente chegou: pergunta antes de devolver as moedas ou o produto */
+    if(a==='ami_presente'){clearTimeout(tm);tm=setTimeout(function(){F(no,e)},15000);_apiEsp({act:'ami_lista',usuario:b.usuario,token:b.token}).then(function(j){var v=j&&j.ok&&(j.amigos||[]).filter(function(f){return f.u===b.alvo})[0],h=v&&v.eu;if(h&&(h.produto||h.caixa))F(ok,{ok:true,ami:{u:v.u,pts:v.pts,ult:v.ult}});else F(no,e)},function(){F(no,e)});return}
+    if(e==='tempo'&&a!=='carregar'&&a!=='salvar')F(ok,{ok:false,erro:demorou});else F(no,e)};
+  if(lim)tm=setTimeout(function(){ruim('tempo')},lim);
+  _apiEsp(b).then(function(j){F(ok,j)},ruim)})};
+/* a mensagem de "ainda não ligado" só quando é isso mesmo; nos outros casos, o motivo de verdade */
+function ajErro(j){var e=j&&j.erro||'';return!e||/desconhecida/i.test(e)?AJERRO:/^Sem conex/.test(e)?'Sem conexão com o servidor. Confira a internet e tente de novo.':e}
+/* galinha andando ao lado dos textos de espera das listas (.fz-cgal) */
+(function gal(){var c=document.createElement('canvas'),b=null,i;c.width=64;c.height=16;var x=c.getContext('2d');for(i=0;i<4;i++){b=espBase('chk'+i);if(!b){setTimeout(gal,700);return}x.save();x.translate(i*16+8,0);x.scale(-1,1);x.drawImage(b.i,Math.round(-b.m),16-b.b);x.restore()}root.style.setProperty('--esp-g','url('+c.toDataURL()+')')})();
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
