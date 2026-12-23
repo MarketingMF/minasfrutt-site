@@ -345,7 +345,7 @@ var CHVQ=0;function chvSeca(m){return(m?rnd(360,720):rnd(600,1200))*1000}
 function tickWorld(dt){
  var ms=dt*1000,t=now();
  var SPC=sprCover();for(var k in S.crops){var c=S.crops[k],cr0=CROPS[c.c],dur=cr0.t*1000;if(c.p)continue;if((S.rain>t||SPC[k])&&c.w<1&&c.g/dur>=c.w-1e-4){c.w=nextW(c);c.d=0;if(SPC[k]&&!(S.rain>t)){SPRT[SPC[k]]=t;aspGasta(SPC[k],SPC)}}
-  if(c.g<dur&&c.g/dur<c.w)c.g=Math.min(dur,c.g+ms*(c.e?.5:1)*(c.f?1.15:1)*(1+mLv(c.c)*.05)*(estacaoBonus(c.c)?1.2:1)*(buffOn('cresce')?1.2:1),c.w*dur);
+  if(c.g<dur&&c.g/dur<c.w)c.g=Math.min(dur,c.g+ms*(c.e?.5:1)*(c.f?1.15:1)*(1+mLv(c.c)*.05)*(estacaoBonus(c.c)?1.2:1)*(buffOn('cresce')?1.2:1)*(1+apiPol()),c.w*dur);
   if(c.g<dur&&c.g/dur>=c.w-1e-4){c.d=(c.d||0)+ms;if(c.d>lateWin(cr0))c.l=1}
   if(c.g>=dur&&c.au===undefined)c.au=Math.random()<goldP(c)?1:0}
  if(!VISIT){if(!S.weedT)S.weedT=t+rnd(40,80)*1000;if(t>S.weedT&&S.cercaH){S.weedT=t+rnd(45,95)*1000}if(t>S.weedT){S.weedT=t+rnd(45,95)*1000;var kw=Object.keys(S.crops).filter(function(k){var c=S.crops[k];return!c.p&&!c.e&&c.g<CROPS[c.c].t*1000}),nw=Object.keys(S.crops).filter(function(k){return S.crops[k].e}).length;
@@ -2840,9 +2840,6 @@ function apAct(d){var p=S.place[APX];S.api=S.api||{q:[]};var Q=S.api.q;
  if(d.a==='apvok'){var r2=Q[+d.i];APVQ=-1;if(r2){Q.splice(+d.i,1);S.coins+=BEES[r2.e].pr;SFX.coin();toast(BEES[r2.e].n+' vendida por '+BEES[r2.e].pr+' moedas.');save();hud()}renderPanel();return true}
  if(d.a==='apcruza'){var o=S.place[+d.i];if(!p||!p.ab||!o||!o.ab||S.coins<APCR)return true;var t=now();if((p.ab.cz||0)>t||(o.ab.cz||0)>t)return true;S.coins-=APCR;var e=rarCruza(p.ab.e,o.ab.e),up=e>Math.max(p.ab.e,o.ab.e);p.ab.cz=t+APCD;o.ab.cz=t+APCD;Q.push({e:e});SFX.up();if(up&&confetti)confetti();toast((up?'Uau! ':'')+'Nasceu uma rainha: '+BEES[e].n+' · '+RARN[e]+'. Ela está nas reservas.',4500);gain(10+e*6,0);save();hud();renderPanel();return true}
  return false}
-/* abelhas voando: em volta das colmeias e passeando pela horta */
-var _cxApi=cxObjs;cxObjs=function(objs){_cxApi(objs);if(SCENE!=='fora')return;var H=(VISIT?VISIT.S.place||[]:S.place||[]).filter(function(p){return p.k==='x_api'&&p.ab});if(!H.length)return;var z=fieldSize();
- H.forEach(function(p,hi){var hx=p.x*TS+8,hy=p.y*TS-6,n=2+Math.min(3,p.ab.e);objs.push({b:p.y*TS+40,vida:function(t){for(var i=0;i<n;i++){var ph=t/900*(1+i*.17)+i*2.1+hi,toField=(i===0&&!isNight()),x,y;if(toField){var fx=(FIELD.x+((Math.sin(t/7000+hi)+1)/2)*z[0])*TS,fy=(FIELD.y+((Math.cos(t/9000+hi*1.7)+1)/2)*z[1])*TS,k=(Math.sin(t/5000+hi)+1)/2;x=hx+(fx-hx)*k+Math.cos(ph*3)*6;y=hy+(fy-hy)*k+Math.sin(ph*4)*4}else{x=hx+Math.cos(ph)*10+Math.cos(ph*2.3)*3;y=hy-6+Math.sin(ph*1.3)*6}var im=xa('bee'+(Math.floor(t/60+i)%4));if(im){X.save();if(Math.cos(ph)<0){X.translate(Math.round(x),0);X.scale(-1,1);X.drawImage(im,-6,Math.round(y-6),12,12)}else X.drawImage(im,Math.round(x-6),Math.round(y-6),12,12);X.restore()}}}})})};
 /* a horta cresce mais rápido e às vezes rende mais com abelhas */
 var _hvApi=harvest;harvest=function(k,c,wx,wy){var cc=c&&c.c;_hvApi.apply(this,arguments);var pl=apiPol();if(cc&&pl>0&&Math.random()<pl*1.5){cxAdd(cc,1);float(wx,wy-18,null,'+1 das abelhas')}};
 
@@ -11038,6 +11035,57 @@ tutMais('coleta',{t:'Ponto de coleta',q:'cida',n:'Dona Cida',p:[
  pr:['6 milhos para os seus bichos',tutDa('milho',6)]});
 setInterval(function(){if(!S||!AUTH||VISIT||SCENE!=='fora'||S.tutp&&S.tutp.coleta||TUTQ||TUTF||!tutLivre())return;for(var k in PTPOS){var P=PENS[k];if(ptN(k)&&Math.abs(F.x-(P.x+P.w/2)*TS)<P.w*TS/2+40&&Math.abs(F.y-(P.y+P.h/2)*TS)<P.h*TS/2+48){tutChama('coleta');return}}},1500);
 NOVS.unshift(['coleta','ovo','Ponto de coleta nos cercados','Ovos, leite, lã e trufas agora ficam num lugar só. Um toque recolhe tudo, um toque no cocho alimenta todos, e os cercados ganharam portão.','Vá até um cercado e toque no ninho, latão ou cesto']);NOVV='2026-12-23coleta';
+/* ================= ABELHAS: saem da colmeia, vão à horta, pousam nas plantas e voltam com pólen =================
+   Só desenho, nada no save. Cada abelha tem um pé no chão (x,y) e uma altura (z), então passa na frente e atrás das coisas na ordem certa.
+   Dia: todas trabalham. Noite: metade trabalha, com pólen que brilha. Chuva: metade trabalha. Tempestade: voltam e se abrigam na colmeia. Folha: assets/img/fz/ui/abelhas.png (linha = espécie). */
+var APV={L:[],sg:'',u:0,ck:0,al:[],vz:null},APIM=new Image(),APQ=[];
+APIM.onload=function(){for(var e=0;e<5;e++){APQ.push([]);for(var q=0;q<12;q++)APQ[e].push((function(e,q){return mk(14,12,function(x){if(q>5){x.translate(14,0);x.scale(-1,1)}x.drawImage(APIM,q%6*14,e*12,14,12,0,0,14,12)})})(e,q))}
+ SP.apBal=mk(16,16,function(x){x.drawImage(APQ[0][1],1,1)})};APIM.src=asrc('/assets/img/fz/ui/abelhas.png?v=1');
+function apPorta(p){return{x:p.x*TS+8,y:(p.y+1)*TS+1,z:7}}
+/* só a tempestade recolhe todas; na chuva comum metade continua, como à noite */
+function apChove(){return CKE.raio>.2}
+function apPouca(){return isNight()||CKE.chuva>.15||S.rain>now()}
+/* onde pousar: plantas da horta; sem plantação, flores do quintal e árvores */
+function apAlvos(){var r=[],k,c,p,im,I,s;for(k in S.crops){c=S.crops[k];p=kxy(k);if(!inField(p[0],p[1])||c.p)continue;s=cropState(c);im=A['c_'+c.c+(s.ready?5:s.f<.08?0:s.f<.25?1:s.f<.5?2:s.f<.75?3:4)];I=im&&!c.gi?hrInfo(im):null;r.push({x:p[0]*TS+8,y:p[1]*TS+14,z:c.gi?14:Math.max(3,Math.min(22,(I?I.H:8)-3)),k:k,c:c})}
+ if(r.length)return r;
+ if(typeof FAZ!=='undefined'&&FAZ.F)FAZ.F.forEach(function(f){r.push({x:f[0],y:f[1],z:7})});
+ (S.trees||[]).forEach(function(t){var s=TREE_SLOTS[t.s];if(s)r.push({x:s[0]*TS+8+(t.s%3-1)*5,y:s[1]*TS+16.5,z:24+t.s%4*3})});return r}
+function apVale(a){return!!a&&(!a.k||S.crops[a.k]===a.c)}
+/* escolhe uma planta perto de onde está, sem repetir a de outra abelha */
+function apEscolhe(b,perto){var T=APV.al,m=null,mb=1e9;if(!T.length)return null;for(var i=0;i<(perto?14:3);i++){var a=T[Math.random()*T.length|0],d=Math.hypot(a.x-b.x,a.y-b.y);if(a===b.a||APV.L.some(function(o){return o!==b&&o.a&&o.a.x===a.x&&o.a.y===a.y}))d+=900;if(d<mb){mb=d;m=a}}return m}
+function apVoa(b,x,y,z,st){b.x0=b.x;b.y0=b.y;b.z0=b.z;b.x1=x;b.y1=y;b.z1=z;var d=Math.hypot(x-b.x,y-b.y);b.t=0;b.d=Math.max(.7,Math.min(7,d/62));b.alt=Math.min(16,4+d*.12);b.st=st;if(Math.abs(x-b.x)>2)b.fl=x<b.x}
+function apCasa(b){var h=apPorta(b.p);apVoa(b,h.x,h.y,h.z,'volta');b.a=null}
+function apVai(b,perto){var a=apEscolhe(b,perto);if(!a){b.st='ronda';b.t=0;b.d=4;return}b.a=a;apVoa(b,a.x+(Math.random()*5-2.5),a.y+.6,a.z,'ida')}
+/* refaz a lista só quando muda a colmeia, a rainha ou a fazenda (visita) */
+function apListas(t){if(t<APV.ck)return;APV.ck=t+600;var H=(S.place||[]).filter(function(p){return p.k==='x_api'}),C=H.filter(function(p){return p.ab&&BEES[p.ab.e]});APV.vz=VISIT?[]:H.filter(function(p){return!p.ab});APV.al=apAlvos();
+ var sg=(VISIT?VISIT.u:'')+(FXCALMO?'c':'')+C.map(function(p){return p.x+','+p.y+','+p.ab.e}).join(';');if(sg===APV.sg)return;var V={},tot=Math.max(2,Math.floor(30/Math.max(1,C.length)));APV.L.forEach(function(b){(V[b.id]=V[b.id]||[]).push(b)});APV.sg=sg;APV.L=[];
+ C.slice(0,15).forEach(function(p){var id=(VISIT?VISIT.u:'')+p.x+','+p.y+','+p.ab.e;if(V[id]){V[id].forEach(function(b){b.p=p;APV.L.push(b)});if(V[id].length===Math.min(tot,5+p.ab.e))return;APV.L=APV.L.filter(function(b){return b.id!==id})}
+  var h=apPorta(p);for(var i=0;i<Math.min(tot,5+p.ab.e);i++){var b={p:p,id:id,e:p.ab.e,i:i,x:h.x,y:h.y,z:h.z,st:'dentro',t:0,d:i*.9,n:0,po:0,fl:false,s:Math.random()*50,a:null};
+   if(i===0){b.st='ronda';b.d=1e9}
+   /* quem chega na fazenda já encontra parte delas trabalhando */
+   else if((i%2||FXCALMO)&&APV.al.length&&!apChove()&&!(apPouca()&&i>(5+p.ab.e)/2)){var a=apEscolhe(b);b.a=a;b.x=a.x;b.y=a.y+.6;b.z=a.z;b.st='flor';b.d=1+Math.random()*2;b.n=2;b.po=i%3?1:0}APV.L.push(b)}})}
+function apPasso(b,dt,chove,noite){b.t+=dt;var h=apPorta(b.p),u,s;
+ if(b.st==='ronda'){if(b.i&&b.t>b.d){apVai(b);return}s=b.s+performance.now()/520;b.x=h.x+Math.cos(s)*(13+Math.sin(s*.37)*4);b.y=h.y-3+Math.sin(s)*7;b.z=17+Math.sin(s*1.7)*6;b.fl=Math.sin(s)>0;if(chove&&!b.i){b.st='abrigo'}return}
+ if(b.st==='abrigo'){b.x=h.x+4;b.y=h.y;b.z=12;b.fl=true;if(!chove)b.st='ronda';return}
+ if(b.st==='dentro'){b.x=h.x;b.y=h.y;b.z=h.z;if(b.t<b.d||chove||noite&&b.i>(5+b.e)/2)return;b.n=2+(Math.random()*3|0);b.po=0;apVai(b);return}
+ if(b.st==='flor'){if(chove||!apVale(b.a)&&b.t>.2){apVale(b.a)?apCasa(b):apVai(b,true);return}if(b.t<b.d)return;
+  b.po=1;if(!FXCALMO&&azVe(b.x,b.y,20))for(var i=0;i<4;i++)FXA.P.push({x:b.x+i*2-3,y:b.y-b.z+2,vx:(i-1.5)*9,vy:-12-i%2*8,c:FXP.rampa.ouro[i%2?1:2],a:.5,_g:1});if(--b.n>0&&APV.al.length)apVai(b,true);else apCasa(b);return}
+ /* voo: curva suave com zigue-zague de abelha */
+ u=Math.min(1,b.t/b.d);s=u*u*(3-2*u);var w=Math.sin(u*Math.PI),k=b.t*5+b.s;b.x=b.x0+(b.x1-b.x0)*s+Math.sin(k)*4*w;b.y=b.y0+(b.y1-b.y0)*s+Math.cos(k*.8)*2.5*w;b.z=b.z0+(b.z1-b.z0)*s+b.alt*w+Math.sin(k*1.6)*2*w;
+ if(b.st==='ida'&&chove){apCasa(b);return}
+ if(u<1)return;b.t=0;if(b.st==='volta'){b.st='dentro';b.d=1.5+Math.random()*3.5;b.po=0;return}
+ if(!apVale(b.a)){apVai(b,true);return}b.st='flor';b.d=1.3+Math.random()*1.5;/* a planta balança quando ela pousa */var e=b.a.c&&HRE.get(b.a.c);if(e){e.pt=performance.now();e.pd=b.fl?-1:1}}
+function apPinta(b,t,no){var I=APQ[b.e];if(!I||b.st==='dentro')return;var po=b.st==='flor'||b.st==='abrigo',q=FXCALMO?4:po?4+(Math.floor(t/170+b.i)%5===0?1:0):Math.floor(t/55+b.i)%4,x=Math.round(b.x),g=Math.round(b.y),y=g-Math.round(b.z+(po||FXCALMO?0:Math.sin(t/130+b.s)));
+ if(!po&&!no)fxPx('rgba(8,40,30,.22)',x-3,g-1,6,2);X.drawImage(I[q+(b.fl?6:0)],x-7,y-9);
+ /* bolinhas de pólen nas patas */
+ if(b.po){fxPx(FXP.rampa.ouro[1],x-2,y+1,4,2);fxPx(FXP.rampa.ouro[2],x-2,y+1,2,1)}}
+var _voAp=vidaObjs;vidaObjs=function(objs){var r=_voAp.apply(this,arguments);if(SCENE!=='fora'||!S||APQ.length<5)return r;var t=performance.now(),dt=Math.min(.1,(t-(APV.u||t))/1000),ch,no;APV.u=t;apListas(t);
+ if(APV.L.length){ch=apChove();no=apPouca();APV.L.forEach(function(b){if(FXCALMO){var h=apPorta(b.p);if(b.st!=='flor'||ch){b.st='abrigo';b.x=h.x+(b.i%2?4:-4);b.y=h.y;b.z=12;b.fl=!!(b.i%2);if(b.i>1)b.st='dentro'}}else apPasso(b,dt,ch,no);if(b.st!=='dentro'&&azVe(b.x,b.y-b.z,16))objs.push({b:b.y,vida:function(){apPinta(b,t)}})})}
+ /* colmeia sem rainha não tem abelha: o balão mostra o que falta */
+ if(!MODE&&APV.vz)APV.vz.forEach(function(p){if(azVe(p.x*TS+8,p.y*TS,40))objs.push({b:(p.y+1)*TS+.5,vida:function(){bubble(p.x*TS+8,(p.y+1)*TS-23+Math.round(FXCALMO?0:Math.sin(t/250)),'apBal')}})});return r};
+/* à noite a abelha ganha um halo de pólen e é repintada por cima do escuro, para dar para ver a espécie */
+var _vgAp=vidaGlow;vidaGlow=function(t){var r=_vgAp.apply(this,arguments);if(SCENE!=='fora'||!APV.L.length||!isNight())return r;var z=cam.z*DPR,p=performance.now();X.save();X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));
+ APV.L.forEach(function(b){if(b.st==='dentro'||b.st==='abrigo'||!azVe(b.x,b.y-b.z,10))return;var x=Math.round(b.x),y=Math.round(b.y-b.z)-1,k=FXCALMO?1:.75+.25*Math.sin(p/260+b.s);X.fillStyle='rgba(255,196,84,'+(k*.16).toFixed(2)+')';X.fillRect(x-6,y-4,13,9);X.fillRect(x-4,y-6,9,13);X.globalAlpha=.7;apPinta(b,p,true);X.globalAlpha=1;X.fillStyle='rgba(255,246,190,'+k.toFixed(2)+')';X.fillRect(x,y+3,1,1)});X.restore();return r};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
