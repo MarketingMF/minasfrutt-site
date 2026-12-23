@@ -10877,6 +10877,47 @@ function prDesenha(P,dt){var c=$('fzPr').querySelector('canvas'),x=c.getContext(
  P.pt=P.pt.filter(function(p){p.a-=dt;p.vy+=170*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.a<=0)return false;x.fillStyle=p.c;x.fillRect(R(p.x),R(p.y),p.q,p.q);return true});
  if(P.f===3&&!FXCALMO){for(var i=0;i<4;i++){var k=(t*.8+i*.27)%1.1;if(k<.36){var q=[[38,30],[102,22],[110,52],[30,60]][i],l=k<.12||k>.24?1:3;x.fillStyle='#ffffff';x.fillRect(q[0]-l,q[1],l*2+1,1);x.fillRect(q[0],q[1]-l,1,l*2+1)}}}}
 function FXPOUCO(){return typeof OTECO!=='undefined'&&OTECO}
+/* ================= SACOLINHAS DE COMPRAS: quem compra na vila volta com as sacolas na mão =================
+   Só desenho, nada vai para o save. A sacola entra por cima do quadro pronto do boneco, então vale para qualquer roupa.
+   Folha sacolas.png: 5 lojas (linhas) x 3 tamanhos (colunas), células de 9x8 */
+var SCLK={horti:0,merc:1,feira:2,ferraria:3,clinica:4},SCL={b:[],v:0,u:'',im:null,novo:0},SCLC=new WeakMap(),SCLP=new WeakSet();
+/* linha do topo do chapéu em cada quadro de andar e correr: diz quanto o corpo sobe e desce */
+var SCLT={fw:{s:[7,7,6,7,7,6]},frn:{s:[7,8,6,6,7,8,6,6],n:[6,7,8,6,6,7,8,6],e:[7,8,7,6,6,8,6,6]}},SCLB={6:[0,1,0,0,-1,0],8:[0,1,1,0,0,-1,-1,0]};
+function sclImg(){if(SCL.im)return;var i=SCL.im=new Image();i.onload=function(){SCL.v++};i.src=asrc('/assets/img/fz/ui/sacolas.png?v=1')}
+function sclTem(){return SCL.b.length>0&&!VISIT&&SKP!=='vv_'&&(SCENE==='cidade'||SCENE==='fora')&&SCL.im&&SCL.im.naturalWidth>0}
+function sclTam(b){return b.n<5?0:b.n<15?1:2}
+function sclPoe(x,b,px,py){x.drawImage(SCL.im,sclTam(b)*9,(SCLK[b.k]||0)*8,9,8,px,py,9,8)}
+function sclMaior(){var b=SCL.b;return b[1]&&b[1].n>b[0].n?b[1]:b[0]}
+function sclLarga(){SCL.b=[];SCL.novo=0;SCL.v++}
+/* compra: junta na sacola da mesma loja; encheu ou mudou de loja, usa a outra mão */
+function sclCompra(k,n){sclImg();var L=SCL.b,b=L.filter(function(q){return q.k===k&&q.n<20})[0];if(b)b.n+=n;else if(L.length<2)L.push({k:k,n:n});else(L[0].n<=L[1].n?L[0]:L[1]).n+=n;SCL.u=AUTH&&AUTH.u;SCL.novo=1;SCL.v++}
+function sclConta(){var o={t:0,i:{}},k;for(k in S.seeds)o.t+=S.seeds[k]||0;['adubo','remedio','asp','lanterna'].forEach(function(q){o.t+=+S[q]||0});for(k in S.inv)o.i[k]=S.inv[k]||0;o.c=S.coins;o.a=S.asp||0;return o}
+function sclVe(f,k){if(SCENE!=='cidade'||VISIT)return f();var a=sclConta(),s=S,r=f();if(S!==s||SCENE!=='cidade'||!(S.coins<a.c))return r;var d=sclConta(),n=Math.max(0,d.t-a.t),q;for(q in d.i)n+=Math.max(0,d.i[q]-(a.i[q]||0));
+ if(n>0)sclCompra(k||((d.i.tonico||0)>(a.i.tonico||0)?'clinica':d.a>a.a?'ferraria':'feira'),n);return r}
+var _daScl=doAction;doAction=function(){var g=arguments,m=this;return sclVe(function(){return _daScl.apply(m,g)},panel==='cidloja'&&SCLK[LOJA]!=null?LOJA:'')};
+var _dlScl=dlg;dlg=function(k,n,t,b){if(SCENE==='cidade'&&Array.isArray(b))b=b.map(function(q){if(!q||typeof q[1]!=='function')return q;var f=q[1];q=q.slice();q[1]=function(){return sclVe(f,'')};return q});return _dlScl.call(this,k,n,t,b)};
+/* fechou a loja: pega as sacolas do chão */
+var _cpScl=closePanel;closePanel=function(){var r=_cpScl.apply(this,arguments);if(SCL.novo){SCL.novo=0;if(sclTem()&&!MONT&&!F.moving)gsGesto('gk')}return r};
+/* guarda quando entra em casa, vai passear em outro lugar ou começa a trabalhar na fazenda */
+var _sfScl=stepFarmer;stepFarmer=function(){var r=_sfScl.apply(this,arguments);if(SCENE==='cidade')sclImg();if(!SCL.b.length||VISIT)return r;
+ if((SCENE!=='cidade'&&SCENE!=='fora')||SCL.u!==(AUTH&&AUTH.u))sclLarga();
+ else if(SCENE==='fora'&&((F.anim&&F.anim.t<F.anim.d)||F.pick||FISHING||F.swim||USO||GPULL||S.carry!=null||S.gcarry||MONT==='trator')){sclLarga();float(F.x,F.y-34,null,'Compras guardadas')}return r};
+/* quadro com as sacolas nas mãos. O balanço dos braços ao andar vira braço esticado: tronco parado + pernas andando */
+function sclMao(im,d,k,i,umb){var P=SKP,b=SCL.b,n=k==='fi'?0:k==='fw'?6:8,T=SCLT[k],dy=n?(T[d]||T.s)[i]-7:0,sx=n?SCLB[n][i]:0,base=n?A[P+(umb?'fui':'fi')+'_'+d+'1']:i>1?A[P+(umb?'fui':'fi')+'_'+d+'1']:im,cav=MONT==='cavalo'?-1:0;
+ if(!base)base=im;return mk(32,32,function(x){if(n){x.drawImage(base,0,0,32,22,0,dy,32,22);x.drawImage(im,0,22+dy,32,10-dy,0,22+dy,32,10-dy)}else x.drawImage(base,0,0);
+  var y=18+dy+cav,dir=d==='n'?17:d==='e'?8:7,esq=d==='n'?7:17;
+  function mao(q,px,tras){if(tras)x.globalCompositeOperation='destination-over';sclPoe(x,q,px+sx,y);x.globalCompositeOperation='source-over';if(!tras){var h=px<12?12:19;x.drawImage(base,h,19,2,2,h,19+dy,2,2)}}
+  if(umb)mao(sclMaior(),esq,d==='e');else{if(b[1])mao(b[1],esq,d==='e');mao(b[0],dir)}})}
+/* bicicleta: penduradas no guidão */
+function sclBici(im,d,i,k){var dy=(k==='fbk'?(d==='s'?i%4===3:i%4===2):i%2)?1:0,b=SCL.b;return mk(32,32,function(x){x.drawImage(im,0,0);if(d==='n')x.globalCompositeOperation='destination-over';
+  if(d==='e'){if(b[1])sclPoe(x,b[1],14,14+dy);sclPoe(x,b[0],11,15+dy)}else{sclPoe(x,b[0],d==='n'?18:6,15+dy);if(b[1])sclPoe(x,b[1],d==='n'?5:17,15+dy)}})}
+/* mãos ocupadas: as sacolas esperam no chão, ao lado do pé */
+function sclChao(im){return mk(64,32,function(x){x.drawImage(im,16,0);sclPoe(x,SCL.b[0],18,18);if(SCL.b[1])sclPoe(x,SCL.b[1],37,18)})}
+function sclCache(im,tag,f){var c=SCLC.get(im);tag+=SCL.v;if(c&&c.t===tag)return c.c;c={t:tag,c:f()};SCLC.set(im,c);SCLP.add(c.c);return c.c}
+var SCLF=[['fi',4,'fi',0],['fw',6,'fw',0],['frn',8,'frn',0],['fui',4,'fi',1],['fuw',6,'fw',1],['fur',8,'frn',1],['fbk',8,0,0],['fbq',4,0,0]];
+var _fbScl=fzBase;fzBase=function(dd){var im=_fbScl.apply(this,arguments);if(!im||!sclTem()||USO||F.swim)return im;
+ for(var j=0;j<SCLF.length;j++){var q=SCLF[j];for(var i=0;i<q[1];i++)if(A[SKP+q[0]+'_'+dd+i]===im)return sclCache(im,q[0]+(MONT||''),function(){return q[2]?sclMao(im,dd,q[2],i,q[3]):sclBici(im,dd,i,q[0])})}return im};
+var _mrScl=montRider;montRider=function(at,fs,moy){if(fs&&fs.width===32&&!MONT&&(!USO||(USO.k==='senta'&&USO.pp&&USO.pp.vila))&&!F.swim&&!SCLP.has(fs)&&sclTem())fs=sclCache(fs,'chao',function(){return sclChao(fs)});return _mrScl.call(this,at,fs,moy)};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
