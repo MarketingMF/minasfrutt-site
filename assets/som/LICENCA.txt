@@ -24,6 +24,8 @@ Instrumentos: FluidR3 GM, de Frank Wen, licença MIT (permite uso comercial). Te
  FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
  OTHER DEALINGS IN THE SOFTWARE.
 
+viola.mp3: notas soltas de violão, viola, sanfona e batidas, tiradas do FluidR3 GM (licença acima). As músicas da roda são composições próprias da Fazendinha.
+
 fliperama.mp3: melodia e sons próprios da Fazendinha, sem instrumento de terceiros.
 
 Sons da natureza (pasta nat/), recortados e emendados a partir das versões do aplicativo Blanket (github.com/rafaelmardojai/blanket):

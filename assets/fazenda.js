@@ -12524,6 +12524,244 @@ function cqDesenha(R,dt){var x=$('fzCqR').querySelector('canvas').getContext('2d
 /* ---------- tutorial do Perfil e novidade ---------- */
 if(TUTS.perfil){TUTS.perfil.p[0]=['🏅','Conquistas','Medalhas de bronze, prata, ouro e diamante. Cada uma paga moedas: pegue o prêmio em Menu, Conquistas.'];TUTS.perfil.p[1]=['🎖️','Seu título','Na aba Título, escolha uma conquista para usar. Ela aparece para quem visita a sua fazenda.']}
 NOVS.unshift(['conquistas','x_nv_m2','Conquistas que pagam','Agora são '+CQ.length+' conquistas, com medalhas de bronze, prata, ouro e diamante. Cada medalha rende de '+fmtN(CQV[0])+' a '+fmtN(CQV[3])+' moedas, e é você que pega o prêmio.','Menu → Conquistas']);NOVV='2026-12-23conq';
+/* ================= RODA DE VIOLA E VIOLÃO: jogo de ritmo na fogueira da fazenda =================
+   Dez músicas próprias (RVM), cinco no violão (v) e cinco na viola caipira (c). O jogo acontece no próprio mapa: a câmera fica na fogueira e o braço do instrumento aparece embaixo (ou do lado, deitado).
+   Melodia: grau/duração, ' oitava acima, ',' oitava abaixo, # e b acidentes, 0 pausa, * rasgueado (vale qualquer corda). Compassos entre |. Acordes escritos com a tônica em C.
+   Som: som/viola.mp3 é uma folha de notas (rv.sons.py do pacote) e RVA diz onde cada uma começa. O acompanhamento é montado na hora, por isso dá para tocar devagar.
+   Save (só campos novos): S.vl={v:1,c:1 instrumentos comprados, s:{música:estrelas}, p:{música:melhor %}, n:rodas, d:dia do último chapéu, pr:{v,c} enfeites}. Preços e prêmios em RVP. */
+var RVA={"v":{"d":1.5,"n":{"40":0.26,"44":1.82,"48":3.38,"52":4.94,"56":6.5,"60":8.06,"64":9.62,"68":11.18,"72":12.74,"76":14.3,"80":15.86,"84":17.42}},"c":{"d":1.5,"n":{"52":18.98,"56":20.54,"60":22.1,"64":23.66,"68":25.22,"72":26.78,"76":28.34,"80":29.9,"84":31.46,"88":33.02}},"s":{"d":1.6,"n":{"60":34.58,"66":36.24,"72":37.9,"78":39.56,"84":41.22}},"p":{"palma":[42.88,0.35],"pand":[43.29,0.3],"pandg":[43.65,0.35],"pe":[44.06,0.4],"maraca":[44.52,0.2]}};
+var RVP={v:4500,vl:3,c:12000,cl:7,est:120,xp:10,chap:30,en:10,max:8,dia:3};
+var RVI={v:{n:'Violão',a:'o violão',x:'x_rv_v',d:'Seis cordas, som macio. Bom para começar.'},c:{n:'Viola caipira',a:'a viola',x:'x_rv_c',d:'Dez cordas em pares, som brilhante de roça.'}};
+var RVEN={v:{k:'x_rv_pv',n:'Violão no suporte',g:'lazer',c:0,lv:1},c:{k:'x_rv_pc',n:'Viola no suporte',g:'lazer',c:0,lv:1}};for(var rvk in RVEN)CATK[RVEN[rvk].k]=RVEN[rvk];
+/* f: dificuldade de 1 a 5; q: estrelas naquele instrumento para liberar; un: tempos do compasso; s: segundos de cada tempo; b: levada */
+var RVM=[
+{id:'toada',i:'v',n:'Primeira toada',r:'Toada',f:1,q:0,un:8,s:.3,t:60,b:'toada',o:[0,1,0],m:["3/2 3/2 5/2 3/2|4/2 6/2 4/4|3/2 5/2 3/2 1/2|2/4 0/4|3/2 3/2 5/2 3/2|4/2 6/2 4/4|3/2 2/2 4/2 2/2|1/4 0/4","6/2 6/2 5/2 4/2|5/2 3/2 5/4|4/2 4/2 3/2 2/2|3/4 0/4|6/2 6/2 1'/2 6/2|5/2 3/2 1/4|2/2 4/2 3/2 2/2|1/4* 0/4"],a:["C F C G C F G C","F C G C F C G C"]},
+{id:'valsa',i:'v',n:'Valsa da varanda',r:'Valsa',f:2,q:2,un:6,s:.26,t:62,b:'valsa',o:[0,1,2,1],m:["5/4 3/2|5/4 3/2|6/2 5/2 4/2|3/6|4/4 2/2|4/4 2/2|5/2 4/2 3/2|2/4 0/2","5/4 3/2|5/4 1'/2|7/2 6/2 5/2|6/6|4/2 6/2 5/2|3/2 5/2 4/2|2/2 3/2 2/2|1/4 0/2","1'/4 6/2|1'/4 6/2|5/2 6/2 5/2|3/6|2/2 3/2 4/2|6/4 5/2|4/2 3/2 2/2|5/4* 0/2"],a:["C C F C Dm Dm G G","C C Em F F C G C","F F C C Dm Dm G G"]},
+{id:'baiao',i:'v',n:'Café no bule',r:'Baião',f:3,q:4,un:8,s:.18,t:62,b:'baiao',o:[0,1,0,1],m:["1/2 3/1 5/3 5/2|7b/3 6/1 5/4|4/3 3/1 2/2 4/2|5/4 0/4|1/2 3/1 5/3 5/2|7b/3 6/1 5/4|4/3 2/1 7b,/2 2/2|1/4* 0/4","1'/3 7b/1 6/2 5/2|6/3 5/1 4/4|5/3 4/1 3/2 1/2|2/4 0/4|1'/3 7b/1 6/2 5/2|6/3 5/1 4/2 6/2|5/2 3/1 4/3 2/2|1/4* 0/2 1/2*"],a:["C C7 F C C C7 Bb C","F F C G F F G C"]},
+{id:'chuva',i:'v',n:'Chuva no telhado',r:'Milonga',f:4,q:6,un:8,s:.2,t:57,b:'arpejo',e:1,o:[0,1,2,1],m:["1/2 3/2 5/2 3/2|4/2 6/2 5/4|3/2 5/2 1'/2 5/2|7/4 5/4|6/2 5/2 4/2 3/2|4/2 3/2 2/2 1/2|2/2 4/2 3/2 2/2|5/4 0/4","1/2 3/2 5/2 3/2|4/2 6/2 5/4|3/2 5/2 1'/2 5/2|7/4 5/4|6/2 5/2 4/2 6/2|5/2 4/2 3/2 5/2|4/2 2/2 7#,/2 2/2|1/4* 0/4","5/1 5/1 7/2 7/2 5/2|1'/2 7/2 5/4|6/1 6/1 1'/2 1'/2 6/2|7/4 0/4|5/1 5/1 7/2 2'/2 7/2|1'/2 7/2 6/2 5/2|4/2 5/2 6/2 4/2|5/4* 0/4"],a:["Cm Fm Cm Gm Ab Fm G G","Cm Fm Cm Gm Fm Cm G Cm","Eb Cm Ab Bb Eb Ab Fm G"]},
+{id:'serra',i:'v',n:'Estrada da serra',r:'Ponteado',f:5,q:9,un:8,s:.19,t:62,b:'toada',o:[0,1,0,1],m:["5,/1 1/1 2/1 3/1 5/2 3/2|4/1 3/1 2/1 1/1 2/4|5,/1 7,/1 2/1 4/1 6/2 4/2|5/1 4/1 3/1 2/1 3/4|5,/1 1/1 2/1 3/1 5/2 1'/2|6/1 5/1 4/1 3/1 4/4|6/1 5/1 4/1 2/1 5/2 7,/2|1/4* 0/4","6/3 1'/1 6/2 4/2|5/3 1'/1 5/2 3/2|4/1 5/1 6/1 4/1 2/2 4/2|3/2 5/2 1'/4|6/3 1'/1 6/2 4/2|5/3 1'/1 5/2 3/2|4/1 3/1 2/1 1/1 2/2 7,/2|1/2* 0/2 1/2* 0/2"],a:["C G G C C F G C","F C Dm C F C G C"]},
+{id:'porteira',i:'c',n:'Moda da porteira',r:'Moda de viola',f:1,q:0,un:8,s:.28,t:64,b:'toada',o:[0,1,0],m:["5,/2 1/2 2/2 3/2|4/3 3/1 2/4|5,/2 7,/2 1/2 2/2|3/6 0/2|5/2 5/2 4/2 3/2|6/3 5/1 4/4|3/2 2/2 4/2 7,/2|1/6 0/2","1'/3 7/1 6/4|5/3 6/1 5/4|4/2 5/2 6/2 4/2|5/6 0/2|1'/3 7/1 6/4|5/2 3/2 1/4|2/2 3/2 4/2 2/2|1/4 1/4*"],a:["C G G C C F G C","F C Dm G F C G C"]},
+{id:'cururu',i:'c',n:'Cururu da beira',r:'Cururu',f:2,q:2,un:8,s:.2,t:62,b:'cururu',o:[0,1,0,1],m:["3/2 3/1 4/1 5/2 5/2|6/2 5/1 6/1 4/4|2/2 2/1 3/1 4/2 4/2|5/2 4/1 3/1 2/4|3/2 3/1 4/1 5/2 1'/2|6/2 5/1 4/1 6/4|5/2 3/1 2/1 4/2 2/2|1/4 0/2 5/2*","5/2* 5/2* 6/1 5/1 4/2|4/2* 4/2* 5/1 4/1 3/2|3/2 4/2 5/2 3/2|2/4 0/4|5/2* 5/2* 6/1 5/1 4/2|6/2 4/2 1'/4|7/2 6/1 5/1 4/2 2/2|1/4* 0/4"],a:["C F G G C F G C","C G7 C G C F G C"]},
+{id:'guarania',i:'c',n:'Guarânia do luar',r:'Guarânia',f:3,q:4,un:6,s:.24,t:62,b:'guarania',e:1,o:[0,1,2,1],m:["5/3 4/1 3/2|5/4 1/2|4/3 3/1 2/2|4/4 0/2|3/2 4/2 5/2|6/4 5/2|4/2 2/2 4/2|5/4 0/2","5/3 4/1 3/2|5/4 1'/2|7/2 6/2 5/2|6/4 0/2|4/2 6/2 5/2|3/2 5/2 4/2|2/2 7#,/2 2/2|1/4* 0/2","1'/4 7/2|1'/4 5/2|6/3 5/1 4/2|5/4 0/2|4/3 5/1 6/2|5/4 3/2|2/2 4/2 3/2|2/4* 0/2"],a:["Cm Cm G7 G7 Cm Ab Bb G","Cm Cm Eb Ab Fm Cm G7 Cm","Cm Cm Fm Eb Fm Cm G7 G7"]},
+{id:'catira',i:'c',n:'Catira da colheita',r:'Catira',f:4,q:6,un:8,s:.175,t:62,b:'catira',o:[0,1,0,1],m:["1/1 2/1 3/2 5/2 3/2|4/1 3/1 2/2 5,/4|1/1 2/1 3/2 5/2 6/2|5/4 0/4|5/2* 5/1* 5/1* 5/2* 5/2*|5/2* 5/1* 5/1* 5/4*|6/1 5/1 4/2 3/2 2/2|1/4* 0/4","3'/2 2'/1 1'/1 7/2 6/2|5/2 6/1 5/1 3/4|4/2 6/2 5/1 4/1 3/2|2/4 0/4|5/1* 5/1* 5/2* 5/1* 5/1* 5/2*|5/2* 5/2* 5/4*|4/1 3/1 2/2 7,/2 2/2|1/2* 1/2* 1/4*"],a:["C G C G C C G C","Am C F G C G G C"]},
+{id:'pagode',i:'c',n:'Pagode da alvorada',r:'Pagode de viola',f:5,q:9,un:8,s:.17,t:64,b:'pagode',o:[0,1,0,1],m:["1/1 3/1 5/2 3/1 5/1 6/2|5/1 3/1 2/2 3/4|1/1 3/1 5/2 3/1 5/1 1'/2|7/1 6/1 5/2 6/4|6/1 5/1 4/2 6/1 5/1 4/2|5/1 4/1 3/2 5/1 4/1 3/2|4/1 3/1 2/2 7,/1 2/1 4/2|1/2* 1/2* 1/4*","1'/2* 1'/1* 7/1 6/2 5/2|6/2* 6/1* 5/1 4/4|5/2* 5/1* 4/1 3/2 1/2|2/2* 2/2* 2/4*|1'/2* 1'/1* 7/1 6/2 5/2|6/1 7/1 1'/2 6/1 5/1 4/2|5/1 4/1 3/1 2/1 4/2 7,/2|1/2* 0/2 1/2* 0/2"],a:["C C C F F C G C","F F C G F F G C"]}];
+/* levada, em tempos do compasso: b baixo (tônica), q baixo (quinta), p acorde, palma, pandeiro, pe */
+var RVB={toada:{b:[0],q:[4],p:[2,3,6],palma:[2,6],pand:[0,2,4,6]},valsa:{b:[0],q:[],p:[2,4],palma:[2,4],pand:[0,2,4]},baiao:{b:[0],q:[3],p:[2,4,6,7],palma:[4],pand:[0,1,2,3,4,5,6,7],pe:[0,3]},arpejo:{b:[0],q:[4],r:1,p:[],palma:[4],pand:[2,6]},cururu:{b:[0],q:[4],p:[2,3,5,6],palma:[2,6],pand:[0,2,3,4,6,7],pe:[0,4]},guarania:{b:[0],q:[4],p:[2,3,5],palma:[2,4],pand:[0,2,4]},catira:{b:[0],q:[4],p:[2,3,6,7],palma:[2,3,6],pand:[0,2,4,6],pe:[0,4,5]},pagode:{b:[0,6],q:[3],p:[1,2,4,5,7],palma:[2,6],pand:[0,1,2,3,4,5,6,7],pe:[0,3]}};
+var RVNT={C:0,D:2,E:4,F:5,G:7,A:9,B:11},RVQ={'':[0,4,7],m:[0,3,7],'7':[0,4,10],m7:[0,3,10]};
+function rvSt(){var v=S.vl;if(!v||typeof v!=='object'||Array.isArray(v))v=S.vl={};['s','p','pr'].forEach(function(k){if(!v[k]||typeof v[k]!=='object')v[k]={}});return v}
+function rvE(id){return Math.max(0,Math.min(3,+rvSt().s[id]||0))}
+function rvTot(i){return RVM.reduce(function(a,m){return a+(!i||m.i===i?rvE(m.id):0)},0)}
+function rvTem(i){return!!rvSt()[i]}
+function rvNoite(){return isNight()||gHr()>=17.5}
+/* quantos moradores vêm: cresce com as estrelas; de dia a turma trabalha e na chuva só vem quem tem guarda-chuva */
+function rvCabe(){var n=Math.min(RVP.max,3+Math.floor(rvTot()/4));return rvNoite()&&!insChove()?n:Math.min(n,RVP.dia)}
+/* ---------- partitura ---------- */
+function rvAc(q,t){var r=/^([A-G])([#b]?)(.*)$/.exec(q),b=(RVNT[r[1]]+(r[2]==='#'?1:r[2]==='b'?-1:0)+t)%12;return RVQ[r[3]].map(function(x){return(b+x+12)%12})}
+function rvPart(m,k){var u=m.s/k,E=m.e?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],N=[],V=[],p=0,B=RVB[m.b],pr=null;
+ m.o.forEach(function(z){var ac=m.a[z].split(' ');m.m[z].split('|').forEach(function(c,j){var q=0,C=rvAc(ac[j],m.t),g=36+((C[0]-36)%12+12)%12;if(g<40)g+=12;var W=C.map(function(x){return 55+((x-55)%12+12)%12}).sort(function(a,b){return a-b});
+   c.split(' ').forEach(function(tk){var r=/^(\d)([#b]?)([',]*)\/(\d+)(\*?)$/.exec(tk),d=+r[4];if(r[1]!=='0'){var n=m.t+E[r[1]-1]+(r[2]==='#'?1:r[2]==='b'?-1:0)+(r[3]==="'"?12:r[3]===','?-12:0);N.push({t:(p+q)*u,n:n,d:d*u,r:!!r[5],h:0,C:C,l:0})}q+=d});
+   function ev(L,f){(L||[]).forEach(function(x){f((p+x)*u,x)})}
+   ev(B.b,function(t){V.push({t:t,k:'v',n:g,v:.5})});ev(B.q,function(t){V.push({t:t,k:'v',n:g+7>52?g-5:g+7,v:.42})});
+   ev(B.p,function(t,x){W.forEach(function(n,i){V.push({t:t+i*.011,k:'v',n:n,v:x%4===2?.2:.15})})});
+   if(B.r)for(var i=0;i<m.un;i++)V.push({t:(p+i)*u,k:'v',n:W[[0,2,1,2,0,2,1,2][i]],v:.2});
+   ev(B.palma,function(t){V.push({t:t,p:'palma',g:2,v:.34})});ev(B.pand,function(t,x){V.push({t:t,p:'pand',g:4,v:x%4===0?.5:.3})});ev(B.pe,function(t){V.push({t:t,p:B===RVB.baiao?'pandg':'pe',g:3,v:.4})});
+   W.forEach(function(n){V.push({t:p*u,k:'s',n:n+12,g:6,v:.13,d:m.un*u*.96})});p+=q})});
+ /* corda de cada nota: a altura decide, e nota diferente em seguida nunca cai na mesma corda */
+ var L=m.f===1?3:4,H=[];N.forEach(function(n){if(H.indexOf(n.n)<0)H.push(n.n)});H.sort(function(a,b){return a-b});
+ N.forEach(function(n){var l=Math.min(L-1,Math.floor(H.indexOf(n.n)*L/H.length));if(pr&&!pr.r&&!n.r&&l===pr.l&&n.n!==pr.n){l+=n.n>pr.n?1:-1;if(l<0)l=1;if(l>=L)l=L-2}n.l=l;pr=n});
+ V.sort(function(a,b){return a.t-b.t});return{N:N,V:V,L:L,fim:p*u,bt:2*u,cp:m.un/2}}
+/* ---------- som ---------- */
+var RVS={b:null,w:0,at:0,l:[]};
+function rvPega(){if(RVS.b||RVS.w)return;RVS.w=1;fetch('/assets/som/viola.mp3?v=1').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(musDec).then(function(b){var d=b.getChannelData(0),i=0,n=Math.floor(b.sampleRate*.4);while(i<n&&Math.abs(d[i])<.25)i++;RVS.at=i<n?i/b.sampleRate-.1:0;RVS.b=b;RVS.w=0}).catch(function(){RVS.w=0})}
+/* k: v violão, c viola, s sanfona; n: nota midi; p: batida */
+function rvSom(e,t){if(!S.sound||!AC||AC.state!=='running')return;try{t=Math.max(t||0,AC.currentTime);var g=AC.createGain(),s,o,d;
+ if(!RVS.b){if(e.p)return;s=AC.createOscillator();s.type='triangle';s.frequency.value=440*Math.pow(2,(e.n-69)/12);d=.5;g.gain.setValueAtTime(e.v*.16,t);g.gain.exponentialRampToValueAtTime(.0004,t+d);s.connect(g);g.connect(somSai());s.start(t);s.stop(t+d)}
+ else{s=AC.createBufferSource();s.buffer=RVS.b;if(e.p){o=RVA.p[e.p];d=o[1];o=o[0]}else{var I=RVA[e.k],m=null;for(var q in I.n)if(m===null||Math.abs(q-e.n)<Math.abs(m-e.n))m=+q;s.playbackRate.value=Math.pow(2,(e.n-m)/12);o=I.n[m];d=Math.min(I.d,e.d?e.d*s.playbackRate.value:I.d)}
+  g.gain.setValueAtTime(e.v,t);var rl=d/s.playbackRate.value;if(e.d){g.gain.setValueAtTime(e.v,t+rl*.85);g.gain.linearRampToValueAtTime(0,t+rl)}s.connect(g);g.connect(somSai());s.start(t,o+RVS.at,d)}
+ var it={s:s,g:g};RVS.l.push(it);s.onended=function(){var i=RVS.l.indexOf(it);if(i>=0)RVS.l.splice(i,1);try{g.disconnect()}catch(_){}}}catch(_){}}
+function rvCala(){RVS.l.slice().forEach(function(i){try{i.g.gain.setTargetAtTime(0,AC.currentTime,.04);i.s.stop(AC.currentTime+.2)}catch(e){}})}
+/* a nota do jogador; com a sequência boa, a segunda voz entra em terças, como dupla caipira */
+function rvNota(n){var k=RV.m.i,v=.95;if(n.r){var W=n.C.map(function(x){return 52+((x-52)%12+12)%12}).sort(function(a,b){return a-b});W.push(W[0]+12);W.forEach(function(x,i){rvSom({k:k,n:x,v:.42},(AC?AC.currentTime:0)+i*.014)});rvSom({k:k,n:n.n,v:.5});return}
+ rvSom({k:k,n:n.n,v:v});if(RV.cb>=10){for(var x=n.n-3;x>n.n-10;x--)if(n.C.indexOf((x%12+12)%12)>=0){rvSom({k:k,n:x,v:.5});break}}}
+/* ---------- desenhos ---------- */
+var RVIM=new Image(),RVD={};
+RVIM.onload=function(){function c(x,y,w,h){return mk(w,h,function(g){g.drawImage(RVIM,x,y,w,h,0,0,w,h)})}
+ RVD={tv:c(0,0,160,40),tc:c(0,40,160,40),bv:c(0,80,160,32),bc:c(0,112,160,32),pv:c(0,144,16,32),pc:c(16,144,16,32),cv:c(64,144,24,13),cc:c(64,158,24,13),n0:c(160,0,22,14),n1:c(160,14,22,14),n2:c(160,28,22,14),n3:c(160,42,22,14),a0:c(160,58,28,18),a1:c(160,76,28,18),m0:c(152,144,9,10),m1:c(162,144,11,10)};
+ A.x_rv_pv=c(32,144,16,32);A.x_rv_pc=c(48,144,16,32);A.x_rv_v=c(88,144,32,32);A.x_rv_c=c(120,144,32,32);A.x_rv_m=RVD.m1;['x_rv_pv','x_rv_pc','x_rv_v','x_rv_c','x_rv_m'].forEach(function(k){delete ICON[k]});if(panel==='roda')renderPanel()};
+RVIM.src=asrc('/assets/img/fz/ui/viola.png?v=1');
+/* ---------- a turma em volta do fogo ---------- */
+var RVG=null,RVUL=0;
+/* lugares em volta do fogo: [x, y do pé, pose]: s sentado no tronco, i de frente, n de costas */
+var RVLG=[[32,8,'s'],[-14,-17,'i'],[48,8,'s'],[14,-17,'i'],[-17,25,'n'],[17,25,'n'],[-31,-13,'i'],[31,-13,'i']];
+function rvTurma(){var G=FZC.fogo,R=Object.keys(VNPC).concat(Object.keys(CNPC)).filter(function(k,i,a){return a.indexOf(k)===i&&k!=='elder'&&k!=='sonia'&&!(VISITA&&VISITA.k===k&&VISITA.on)&&!(typeof BCL!=='undefined'&&BCL.some(function(b){return b.k===k}))&&!!A['x_p_'+k+'_i0']});
+ var h=hshS('rv'+today()+Math.floor(gHr()/3))>>>0,L=[];if(!(VISITA&&VISITA.k==='elder'&&VISITA.on))L.push('elder');while(R.length&&L.length<RVP.max){h=(h*1103515245+12345)>>>0;L.push(R.splice((h>>>8)%R.length,1)[0])}
+ var P=RVLG.filter(function(l){return l[2]==='s'||!OCC[Math.floor((G.x+l[0])/TS)+','+Math.floor((G.y+l[1]-2)/TS)]});return L.slice(0,P.length).map(function(k,i){return{k:k,p:P[i],on:0,a:0}})}
+function rvChega(){var G=FZC.fogo,g=RVG&&RVG.g.filter(function(q){return!q.on})[0];if(!g||RVG.fim)return false;var e=g.p[0]<0?-1:1,dx=g.p[0],dy=g.p[1];g.on=1;g.x=G.x+(e<0?-104:92);g.y=G.y+(e<0?40:44);
+ g.r=dy<0?[[G.x+e*24,G.y+24],[G.x+e*21,G.y-8],[G.x+dx,G.y+dy]]:[[G.x+dx,G.y+(g.p[2]==='s'?16:dy)],[G.x+dx,G.y+dy]];g.i=0;g.sai=0;g.ch=0;return true}
+function rvVolta(g){var G=FZC.fogo,e=g.p[0]<0?-1:1;g.sai=1;g.r=(g.p[1]<0?[[G.x+e*21,G.y-8],[G.x+e*24,G.y+24]]:[[G.x+g.p[0],G.y+18]]).concat([[G.x+(e<0?-104:92),G.y+(e<0?40:44)]]);g.i=0;g.ch=0}
+function rvAnda(dt){if(!RVG)return;var G=FZC.fogo;if(!RV&&!RVG.fim)RVG.fim=now()+9e4;if(!RV&&RVG.fim&&now()>RVG.fim)RVG.g.forEach(function(g,i){if(g.on&&!g.sai&&(i===0||RVG.g[i-1].sai&&RVG.g[i-1].i>0||!RVG.g[i-1].on))rvVolta(g)});
+ var viva=0;RVG.g.forEach(function(g){if(!g.on)return;viva=1;if(!g.ch){var q=g.r[g.i],dx=q[0]-g.x,dy=q[1]-g.y,d=Math.hypot(dx,dy),s=52*dt;g.d=Math.abs(dx)>Math.abs(dy)?(dx<0?'w':'e'):dy<0?'n':'i';if(d<=s){g.x=q[0];g.y=q[1];g.i++;if(g.i>=g.r.length){if(g.sai){g.on=0;g.a=0;g.foi=1}else g.ch=1}}else{g.x+=dx/d*s;g.y+=dy/d*s}}
+  var l=Math.hypot(g.x-(G.x+(g.p[0]<0?-104:92)),g.y-(G.y+42));g.a=g.ch?1:Math.max(0,Math.min(1,l/26))});
+ if(!RV&&!viva&&(RVG.fim||RVG.g.every(function(g){return g.foi||!g.on})))RVG=null}
+var RVPL={};function rvPele(im,k){if(RVPL[k])return RVPL[k];var d=im.getContext?im.getContext('2d').getImageData(0,0,32,32).data:mk(32,32,function(x){x.drawImage(im,0,0)}).getContext('2d').getImageData(0,0,32,32).data,q={},b='#f0c8a0',n=0;for(var y=9;y<18;y++)for(var x=11;x<21;x++){var i=(y*32+x)*4,r=d[i],g=d[i+1],l=d[i+2];if(d[i+3]>200&&r>g+12&&g>=l&&r>90&&r-l>25&&r-l<150){var c='rgb('+r+','+g+','+l+')';q[c]=(q[c]||0)+1;if(q[c]>n){n=q[c];b=c}}}return RVPL[k]=b}
+/* batida da música agora: 0 na cabeça do tempo, 1 no fim; -1 sem música */
+function rvPulso(){if(!RV||RV.st!=='joga')return-1;var q=rvT()/RV.P.bt;return q<0?-1:q-Math.floor(q)}
+function rvGente(g,i,t,at){var k='p_'+g.k+'_',im,w=0,pu=rvPulso(),tm=RV&&RV.st==='joga'?Math.floor(rvT()/RV.P.bt):0,x=Math.round(g.x),y=Math.round(g.y);X.globalAlpha=g.a;function gc(b){if(!gcChove())return;var f=gcFolha('fui',{m:'lisa',a:Object.keys(GCC)[(hshS(g.k)>>>0)%Object.keys(GCC).length]});if(f)X.drawImage(f,3,1,19,19,x-9,y-34+b,19,19)}
+ if(!g.ch){im=xaf(k+(g.d==='i'?'i':g.d),FXCALMO?0:Math.floor(t/120)%6);if(g.d==='i')im=xaf(k+'e',Math.floor(t/120)%6);fxPx('rgba(6,42,52,.26)',x-5,y-1,10,2);if(im)at(im,x,y+7);gc(0);X.globalAlpha=1;return}
+ var fest=RV&&RV.cb>=16&&g.p[2]!=='s',bob=pu>=0&&!FXCALMO&&pu<.45?1:0;
+ if(g.p[2]==='n')im=fest&&!FXCALMO?xaf(k+'n',tm%2?1:4):xaf(k+'n',0);else im=fest&&!FXCALMO&&tm%4<2?xaf(k+(tm%2?'e':'w'),1):xaf(k+'i',pu>=0||FXCALMO?0:Math.floor(t/300+i)%4);
+ if(!im){X.globalAlpha=1;return}
+ if(g.p[2]==='s'){/* sentado: as pernas ficam atrás do tronco */X.drawImage(im,0,0,32,22,x-16,y-24+bob,32,22);gc(bob+3);X.globalAlpha=1;w=1}
+ else{fxPx('rgba(6,42,52,.26)',x-5,y-1,10,2);at(im,x,y+7-(fest?bob*2:0));gc(fest?-bob*2:0)}
+ /* palmas no contratempo */
+ if(RV&&RV.st==='joga'&&g.p[2]!=='n'&&!gcChove()&&RVG.g.filter(function(q){return q.ch}).length>=2){var ab=pu>=0&&pu<.5?1:0,c=rvPele(im,g.k),hy=y-(w?9:8)+(w?bob:0),a=ab?3:0;[[-2-a,0],[1+a,0]].forEach(function(o){fxPx('#2e1a10',x+o[0]-1,hy-1,4,5);fxPx(c,x+o[0],hy,2,3)});if(!ab&&pu>=0&&pu<.75&&!FXCALMO){fxPx('#fff2a0',x,hy-4,1,2);fxPx('#fff2a0',x-3,hy-3,1,1);fxPx('#fff2a0',x+3,hy-3,1,1)}}
+ X.globalAlpha=1}
+/* o jogador sentado de frente, com o instrumento no colo */
+var RVTC={};function rvTocador(){var i=(RV?RV.m.i:USO.pp.rv)||'v',b=usoIm('fst_s0',-6),q=RVD['c'+i];if(!b||!q)return null;var f=RV&&now()-(RV.bat||0)<130&&!FXCALMO?1:0,k=SKP+i+f;if(RVTC[k]&&RVTC[k].b===b)return RVTC[k];if(Object.keys(RVTC).length>12)RVTC={};
+ var c=RVTC[k]=mk(32,32,function(x){x.drawImage(b,0,0);x.drawImage(q,6,11);var p=rvPele(b,SKP);x.fillStyle='#2e1a10';x.fillRect(11,15+f*2,4,4);x.fillRect(20,12,4,4);x.fillStyle=p;x.fillRect(12,16+f*2,2,2);x.fillRect(21,13,2,2)});c.b=b;return c}
+var _fbRv=fzBase;fzBase=function(){if(USO&&USO.pp&&USO.pp.rv&&USO.pp.fz==='tor'){var c=rvTocador();if(c)return c}return _fbRv.apply(this,arguments)};
+var _ffRv=fzFogoIm;fzFogoIm=function(t){if(RV||RVG)return xaf('bonf',FXCALMO?0:Math.floor(t/110)%6)||null;return _ffRv.apply(this,arguments)};
+/* convite: plaquinha com notas em cima do fogo e o violão do Elder encostado no tronco */
+function rvPlaca(x,y,t){var im=RVD.m1;if(!im)return;var c=FXCALMO,x0=Math.round(x)-11,y0=Math.round(y)-26+(c?0:Math.round(Math.sin(t/380)*2)),q=Math.floor(t/500)%2;
+ fxPx('#3b2412',x0,y0+1,23,20);fxPx('#3b2412',x0+1,y0,21,22);fxPx('#3b2412',x0+8,y0+22,7,1);fxPx('#3b2412',x0+9,y0+23,5,1);fxPx('#3b2412',x0+10,y0+24,3,1);fxPx(q&&!c?'#ffe48c':'#ffd23a',x0+1,y0+1,21,20);fxPx(q&&!c?'#ffe48c':'#ffd23a',x0+9,y0+21,5,1);fxPx(q&&!c?'#ffe48c':'#ffd23a',x0+10,y0+22,3,1);fxPx('#8a4f24',x0+3,y0+3,17,16);fxPx('#542a12',x0+3,y0+17,17,2);X.drawImage(im,x0+6,y0+6)}
+var RVNO=[];
+var _voRv=vidaObjs;vidaObjs=function(o){var r=_voRv.apply(this,arguments);if(SCENE!=='fora'||!RVD.m1||!S)return r;var t0=performance.now(),dt=Math.min(.1,(t0-RVUL)/1000);RVUL=t0;var G=FZC.fogo,T=FZC.tor[1];if(!VISIT)rvAnda(dt);if(!azVe(G.x,G.y,150))return r;
+ var toca=USO&&USO.pp&&USO.pp.rv;
+ if(!VISIT&&!RV){if(!toca)o.push({b:T[1]+.5,vida:function(){var x=T[0]+15,y=T[1]+3;fxPx('rgba(6,42,52,.26)',x-6,y-2,13,3);X.drawImage(RVD.pv,x-8,y-32);CLICK.push({r:{x:x-9,y:y-32,w:18,h:32},o:{st:'fz_roda'}})}});
+  if(!RVG&&!USO&&!MODE)o.push({b:1e8,vida:function(t){rvPlaca(G.x,G.y-25,t);CLICK.push({r:{x:G.x-13,y:G.y-54,w:26,h:30},o:{st:'fz_roda'}})}})}
+ if(RVG&&!VISIT)RVG.g.forEach(function(g,i){if(!g.on)return;o.push({b:g.y+(g.ch&&g.p[2]==='s'?-4:0),vida:function(t,at){rvGente(g,i,t,at);if(!RV&&g.ch)CLICK.push({r:{x:g.x-8,y:g.y-22,w:16,h:22},o:{st:'rv_g'+i}})}})});
+ if(RVNO.length)o.push({b:1e8,vida:function(){RVNO=RVNO.filter(function(n){n.a+=dt;var u=n.a/1.5;if(u>=1)return false;var y=Math.round(n.y-u*30),x=Math.round(n.x+Math.sin(n.a*5+n.f)*3);if(u<.75||Math.floor(n.a*15)%2)X.drawImage(RVD[n.f%2?'m1':'m0'],x,y);return true})}});
+ return r};
+var _llRv=lightsList;lightsList=function(night){var L=_llRv.apply(this,arguments);if(night&&!VISIT&&SCENE==='fora'){var G=FZC.fogo;if(RV||RVG)L.push({x:G.x,y:G.y-6,r:84+(RV?Math.min(20,RV.cb):0),h:1});else L.push({x:G.x,y:G.y-40,r:26})}return L};
+var RVFA={toca:['Essa eu quero aprender!','Que saudade de uma roda dessas.','Toca mais uma, vai!','O fogo está bom e a música melhor ainda.','Amanhã eu volto, pode afinar o instrumento.','Bati tanta palma que a mão esquentou.']};
+var _cxRv=cxStTap;cxStTap=function(st){if(typeof st==='string'&&st.indexOf('rv_g')===0){var g=RVG&&RVG.g[+st.slice(4)];if(g&&!RV){var f=g.k==='elder'?(rvTot()?'Viola boa é a que toca de noite, perto do fogo. Você está pegando o jeito!':'Comece devagar que a mão aprende sozinha.'):RVFA.toca[(hshS(g.k+today())>>>0)%RVFA.toca.length];dlg(g.k,vNome(g.k),f,[['Tocar mais uma',function(){openPanel('roda')}],['Até logo',null]])}return true}return _cxRv.apply(this,arguments)};
+/* ---------- chegar na fogueira ---------- */
+FZI.roda=function(){if(VISIT||SCENE!=='fora'||RV)return;if(USO&&USO.pp&&USO.pp.fz==='tor'){openPanel('roda');return}var p=FZC.tor[0],s=fzPerto(Math.floor(p[0]/TS),Math.floor(p[1]/TS)+1);enqueue(s[0],s[1],function(){openPanel('roda')},8,8)};
+FZI.fogo=function(){var g=FZC.fogo,s=fzPerto(Math.floor(g.x/TS),Math.floor(g.y/TS)+1);enqueue(s[0],s[1],function(){if(isNight())diaReg('fogueira');popMenu(g.x,g.y-20,'Fogueira',[['Roda de viola',function(){openPanel('roda')}],[isNight()?'Sentar perto do fogo':'Sentar no tronco',function(){FZI.tor(0)}]])},8,8)};
+/* ---------- janela: instrumento, músicas e treino ---------- */
+var RVU={i:'v',dv:0};
+function rvEst(n,g){return'<span class="fz-rve" role="img" aria-label="'+n+' de 3 estrelas">'+[0,1,2].map(function(i){return'<i class="'+(i<n?'on':'')+(g?' g':'')+'"></i>'}).join('')+'</span>'}
+function rvAbre(m){return m.q<=rvTot(m.i)}
+function rvTela(){$('fzPTitle').textContent='Roda de viola';rvPega();var i=RVU.i,I=RVI[i],tem=rvTem(i),L=RVM.filter(function(m){return m.i===i}),n=rvCabe(),lv=RVP[i+'l'],h='<div class="fz-rvt" role="tablist">'+['v','c'].map(function(k){return'<button type="button" role="tab" class="fz-btn'+(k===i?'':' ghost')+'" aria-selected="'+(k===i)+'" data-rv="i:'+k+'"><img src="'+ic(RVI[k].x)+'" alt="">'+RVI[k].n+'</button>'}).join('')+'</div>';
+ if(!tem)h+='<div class="fz-hc fz-rvc"><img src="'+ic(I.x)+'" alt=""><div><b>'+I.n+'</b><p>'+I.d+'</p>'+(S.lv<lv?'<p class="fz-small">Libera no nível '+lv+'.</p>':'<button type="button" class="fz-btn" data-rv="compra">Comprar · '+fmtN(RVP[i])+' moedas</button>')+'</div></div>';
+ h+='<ul class="fz-list fz-rvl">'+L.map(function(m,j){var ab=rvAbre(m)&&(tem||j===0),e=rvE(m.id),p=+rvSt().p[m.id]||0,fal=m.q-rvTot(i);
+  return'<li><span><b>'+m.n+'</b><small>'+m.r+' · dificuldade '+m.f+'</small>'+(e||ab?rvEst(e)+(p?'<small class="p">'+p+'%</small>':''):'')+(ab?'':'<small class="nao">'+(tem?'Faltam '+fal+(fal>1?' estrelas':' estrela'):'Precisa d'+I.a)+'</small>')+'</span>'+(ab?'<button type="button" class="fz-btn sm" data-rv="toca:'+m.id+'">'+(tem?'Tocar':'Experimentar')+'</button>':'<em>'+pxiHTML(RVCAD)+'</em>')+'</li>'}).join('')+'</ul>';
+ h+=chvB(RVU.dv,'Treinar devagar','data-rv="dv"')+'<p class="fz-small fz-rvo">'+(RVU.dv?'Mais lento, para aprender. Vale até 1 estrela.':'Estrelas pagam moedas uma vez por música.')+'</p>';
+ if(!S.sound)h+='<div class="fz-hc"><p>O som do jogo está desligado.</p><button type="button" class="fz-btn sm" data-rv="som">Ligar o som</button></div>';
+ h+='<div class="fz-hc"><b>'+(insChove()?'Roda na chuva':rvNoite()?'Noite de roda':'De dia é ensaio')+'</b><p>'+((insChove()?'Até '+n+' moradores vêm, de guarda-chuva. Sem chuva vem mais gente.':rvNoite()?'Até '+n+' moradores vêm para a fogueira.':'Até '+n+' moradores vêm. Depois das 17h30 vem mais gente.')+(n<RVP.max?' Quanto mais estrelas você tem, maior a roda.':''))+'</p>'+('<p>'+(rvSt().d===today()?'O chapéu de hoje já passou. Amanhã tem outro.':'À noite, a primeira roda do dia passa o chapéu: '+RVP.chap+' moedas por morador, vezes as estrelas.')+'</p>')+'</div>';
+ var pr=rvSt().pr[i],tt=rvTot(i);h+='<p class="fz-small fz-rvo">'+(pr?RVEN[i].n+': já está em Minhas decorações.':tt+' de 15 estrelas n'+I.a+'. Com todas, você ganha o enfeite '+RVEN[i].n+'.')+'</p>';
+ pnBind(h)}
+var RVCAD=38;
+var _rpRv=renderPanel;renderPanel=function(){if(panel==='roda'){var c=$('fzClChip');if(c)c.style.display='none';rvTela();return}return _rpRv.apply(this,arguments)};
+$('fzBody').addEventListener('click',function(e){var b=e.target.closest('[data-rv]');if(!b||panel!=='roda')return;var a=b.dataset.rv.split(':');
+ if(a[0]==='i'){RVU.i=a[1];rvTela()}else if(a[0]==='dv'){RVU.dv=RVU.dv?0:1;rvTela();beep(RVU.dv?660:440,.05,'triangle',.04)}else if(a[0]==='som'){$('fzSnd').click();rvTela()}else if(a[0]==='toca')rvIr(a[1]);
+ else if(a[0]==='compra'){var i=RVU.i;if(rvTem(i)||S.lv<RVP[i+'l'])return;if(S.coins<RVP[i]){toast('Faltam '+fmtMoeda(RVP[i]-S.coins)+' moedas.');return}S.coins-=RVP[i];rvSt()[i]=1;SFX.coin();hud();save();rvTela();if(AC)[0,4,7,12].forEach(function(x,j){rvSom({k:i,n:55+x,v:.6},AC.currentTime+.1+j*.09)});toast(RVI[i].n+' comprad'+(i==='v'?'o':'a')+'! Escolha uma música e toque.')}});
+function rvNao(){return!S||VISIT?'Volte para a sua fazenda para tocar.':SCENE!=='fora'?'A roda é na fogueira da sua fazenda.':F.swim?'Saia da água primeiro.':typeof trOn==='function'&&trOn()?'Desça do trator primeiro.':FISHING||MODE||VIAG||MRG||S.gcarry||S.carry!=null||RLX||typeof CENA!=='undefined'&&CENA||NOEL&&NOEL.cam?'Termine o que está fazendo primeiro.':''}
+function rvIr(id){var m=RVM.filter(function(q){return q.id===id})[0],n=rvNao();if(!m||!rvAbre(m)||!rvTem(m.i)&&m.q)return;if(n){toast(n);return}closePanel();popClose();
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running'&&S.sound)AC.resume()}catch(e){}rvPega();
+ if(USO&&USO.pp&&USO.pp.rv||Math.hypot(F.x-FZC.tor[0][0],F.y-FZC.tor[0][1])<30){rvJoga(m);return}
+ if(USO)usoSai();var p=FZC.tor[0],s=fzPerto(Math.floor(p[0]/TS),Math.floor(p[1]/TS)+1);enqueue(s[0],s[1],function(){if(!rvNao())rvJoga(m)},8,8)}
+/* ---------- o jogo ---------- */
+var RV=null,RVFZ=0;
+(function(){var o=document.createElement('div');o.id='fzRv';o.className='fz-rv';o.innerHTML='<div class="fz-rvn"><b></b><small></small></div><button type="button" class="fz-btn sm fz-rvp">Pausar</button><canvas width="160" height="150"></canvas><div class="fz-rvk"></div>';root.appendChild(o);
+ var c=o.querySelector('canvas');
+ ['pointerup','touchstart','touchend','wheel','click'].forEach(function(ev){o.addEventListener(ev,function(e){e.stopPropagation()},{passive:true})});
+ o.addEventListener('pointerdown',function(e){e.stopPropagation();if(!RV||e.target!==c||e.button>0)return;e.preventDefault();var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*160;rvToca(Math.max(0,Math.min(RV.P.L-1,Math.floor((x-12)/(136/RV.P.L)))))});
+ c.addEventListener('touchstart',function(e){e.preventDefault()},{passive:false});
+ o.querySelector('.fz-rvp').onclick=function(){rvPausa()};
+ o.querySelector('.fz-rvk').addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(!b||!RV)return;var k=b.dataset.k,m=RV.m;if(k==='volta')rvRetoma();else if(k==='para')rvSai();else if(k==='denovo')rvJoga(m);else if(k==='outra'){rvSai(1);openPanel('roda')}else if(k==='fica')rvSai(1)});
+ var T3={d:0,f:1,j:1,k:2,'1':0,'2':1,'3':2,arrowleft:0,arrowdown:1,arrowup:1,arrowright:2},T4={d:0,f:1,j:2,k:3,'1':0,'2':1,'3':2,'4':3,arrowleft:0,arrowdown:1,arrowup:2,arrowright:3};
+ addEventListener('keydown',function(e){if(!RV||e.ctrlKey||e.metaKey||e.altKey)return;var k=e.key.toLowerCase();if(k==='tab')return;e.stopImmediatePropagation();if(k==='enter'&&e.target&&e.target.closest&&e.target.closest('.fz-rv button'))return;e.preventDefault();if(e.repeat)return;
+  if(k==='escape'||k==='p'){if(RV.st==='joga')rvPausa();else if(RV.st==='pausa')rvRetoma();else rvSai(1);return}if(k===' '&&RV.st==='joga'){rvToca(-1);return}var l=(RV.P.L===3?T3:T4)[k];if(l!==undefined)rvToca(l)},true);
+ document.addEventListener('visibilitychange',function(){if(document.hidden&&RV&&RV.st==='joga')rvPausa()});addEventListener('resize',function(){if(RV)rvMede()})})();
+function rvCartao(h){var k=$('fzRv').querySelector('.fz-rvk');k.innerHTML=h?'<div class="fz-card mini" role="dialog" aria-modal="true">'+h+'</div>':'';k.classList.toggle('on',!!h);var b=k.querySelector('.fz-btn:not(.ghost)');if(b&&FZPC)b.focus()}
+/* em pé o braço fica embaixo; deitado, do lado direito. Sempre em pixel inteiro do aparelho */
+function rvMede(){var W=root.clientWidth||innerWidth,H=root.clientHeight||innerHeight,D=window.devicePixelRatio||1,dei=W>H*1.05&&H<620,k=Math.max(1,Math.floor(Math.min(dei?W*.47/160:Math.min(W,620)/160,dei?H/132:H*.56/130,4)*D)/D),h=Math.floor((dei?H:Math.min(H*.54,k*190))/k),c=$('fzRv').querySelector('canvas');
+ RV.dei=dei;c.width=160;c.height=h;c.style.width=160*k+'px';c.style.height=h*k+'px';c.style.left=(dei?W-160*k:Math.floor((W-160*k)/2))+'px';c.style.top=H-h*k+'px';RV.H=h;RV.x=c.getContext('2d');RV.x.imageSmoothingEnabled=false;$('fzRv').classList.toggle('dei',dei);
+ $('fzRv').style.setProperty('--rvd',dei?160*k+'px':'0px');RV.liv=dei?[W-160*k,H]:[W,H-h*k];var z=Math.floor(Math.min(RV.liv[0]/138,(RV.liv[1]-34)/92)*DPR)/DPR;RV.z=Math.max(cam.minZ||1,1,Math.min(6,z))}
+function rvJoga(m){var a=RV,dv=RVU.dv,P=rvPart(m,dv?.7:1);if(a)cancelAnimationFrame(a.raf);rvCala();
+ RV={m:m,dv:dv,P:P,st:'joga',i:0,e:0,cb:0,mx:0,pt:0,pf:0,bm:0,er:0,sol:0,fx:[],vib:[-9,-9,-9,-9],ap:[-9,-9,-9,-9],txt:null,cz:a?a.cz:cam.z,lat:0,ck:0,raf:0,w:a?a.w:null};
+ RV.t0=-(P.cp*P.bt)-.7;RV.p0=performance.now()-RV.t0*1000;RV.a0=null;RV.im=P.V;
+ if(!(USO&&USO.pp&&USO.pp.rv)){if(USO)usoSai();var p=FZC.tor[0];fzSenta('tor',p[0]+2,p[1]+10,'down',0,'');USO.pp.rv=m.i}USO.pp.rv=m.i;
+ var n=rvCabe();if(!RVG)RVG={g:rvTurma(),fim:0};RVG.fim=0;if(gcChove())avLoad(function(){});RVG.g.forEach(function(g){g.foi=0;if(g.sai&&g.on){g.sai=0;g.r=[[FZC.fogo.x+g.p[0],FZC.fogo.y+g.p[1]]];g.i=0}});RV.cabe=Math.min(n,RVG.g.length);if(RV.cabe&&!rvOnt())rvChega();
+ root.classList.add('fz-rvon');var o=$('fzRv');o.classList.add('on');o.querySelector('.fz-rvn b').textContent=m.n;o.querySelector('.fz-rvn small').textContent=RVI[m.i].n+(dv?' · devagar':'');o.querySelector('.fz-rvp').style.display='';o.querySelector('canvas').setAttribute('aria-label','Cordas do instrumento, '+m.n);rvCartao('');rvMede();
+ if(MUS.on&&MUS.g)MUS.g.gain.setTargetAtTime(0,AC.currentTime,.2);NATK=.45;if(!RV.w)try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){if(RV)RV.w=w;else w.release()},function(){})}catch(e){}
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();RV.raf=requestAnimationFrame(rvQuadro)}
+function rvOnt(){return RVG?RVG.g.filter(function(g){return g.on&&!g.sai}).length:0}
+/* relógio: o do áudio manda; o da tela só alisa. Sem som, vale o da tela */
+function rvT(){if(!RV)return 0;if(RV.st!=='joga')return RV.tp||0;var p=(performance.now()-RV.p0)/1000;if(S.sound&&AC&&AC.state==='running'){if(RV.a0===null)RV.a0=AC.currentTime-p;var d=AC.currentTime-RV.a0-p;if(Math.abs(d)>.2){RV.p0-=d*1000;p+=d}else if(Math.abs(d)>.012){RV.p0-=d*60;p+=d*.06}}else RV.a0=null;return p}
+function rvTv(){return rvT()-(S.sound&&AC?Math.min(.25,AC.outputLatency||AC.baseLatency||0):0)}
+function rvPausa(){if(!RV||RV.st!=='joga')return;RV.tp=rvT();RV.st='pausa';rvCala();$('fzRv').querySelector('.fz-rvp').style.display='none';rvCartao('<div class="fz-ph"><b>Pausa</b></div><div class="fz-rvb"><button type="button" class="fz-btn" data-k="volta">Continuar</button><button type="button" class="fz-btn ghost" data-k="para">Parar a música</button></div>')}
+function rvRetoma(){if(!RV||RV.st!=='pausa')return;var t=Math.max(RV.t0,RV.tp-1.4);if(AC&&AC.state!=='running'&&S.sound)try{AC.resume()}catch(e){}RV.volta=RV.tp;RV.p0=performance.now()-t*1000;RV.a0=null;RV.st='joga';RV.e=0;while(RV.e<RV.P.V.length&&RV.P.V[RV.e].t<RV.tp)RV.e++;rvCartao('');$('fzRv').querySelector('.fz-rvp').style.display=''}
+function rvSai(fica){if(!RV)return;cancelAnimationFrame(RV.raf);rvCala();var z=RV.cz,w=RV.w;RV=null;if(w)try{w.release()}catch(e){}root.classList.remove('fz-rvon');$('fzRv').classList.remove('on');rvCartao('');cam.z=clamp(z,cam.minZ||1,6);FOLLOW=true;centerOn(F.x,F.y-10);NATK=1;if(MUS.on&&MUS.g&&AC)MUS.g.gain.setTargetAtTime(.9*volFat('m'),AC.currentTime,.6);
+ if(RVG){if(!rvOnt())RVG=null;else RVG.fim=now()+(fica?9e4:2e4)}if(!fica&&USO)usoSai();hud()}
+/* ---------- tocar uma corda ---------- */
+var RVJ={p:.075,b:.16};
+function rvToca(l){if(!RV||RV.st!=='joga')return;var t=rvTv(),N=RV.P.N,m=null,md=9,perto=0;RV.bat=now();for(var i=RV.i;i<N.length;i++){var n=N[i],d=n.t-t;if(d>.34)break;if(n.h)continue;if(Math.abs(d)<.34)perto=1;if(Math.abs(d)<=RVJ.b&&(n.r||l<0&&0||n.l===l)&&Math.abs(d)<md){m=n;md=Math.abs(d)}}
+ if(l>=0){RV.ap[l]=t}else RV.ap=[t,t,t,t];
+ if(!m){if(l>=0)RV.vib[l]=t;if(perto){RV.sol++;RV.cb=0;rvSom({k:RV.m.i,n:45,v:.12,d:.09})}return}
+ var pf=md<=RVJ.p;m.h=pf?2:1;RV.pt+=m.h;RV[pf?'pf':'bm']++;RV.cb++;RV.mx=Math.max(RV.mx,RV.cb);if(m.r)RV.vib=[t,t,t,t];else RV.vib[l]=t;rvNota(m);RV.txt=[pf?'Na mosca!':'Boa!',pf?'#fff2a0':'#b8e86c',t];
+ var L=RV.P.L,y=RV.H-46,cs=[['#f5cf3a','#fff2a0'],['#6cc04a','#b8e86c'],['#f0645a','#ffaa9a'],['#58a8f0','#bfe6ff']];(m.r?[0,1,2,3].slice(0,L):[l]).forEach(function(q){for(var j=0;j<(FXPOUCO()?4:pf?9:6);j++){var a=-Math.PI*(.1+.8*Math.random()),v=40+Math.random()*60;RV.fx.push({x:rvX(q),y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:0,d:.3+Math.random()*.25,c:cs[q][j%2]})}});
+ if(RVNO.length<9&&(m.r||RV.cb%2===0))RVNO.push({x:FZC.tor[0][0]+2+Math.random()*12,y:FZC.tor[0][1]-20,a:0,f:RV.cb%7});
+ if(RV.cb===16&&RV.cabe>1)RV.txt=['A roda animou!','#ffaa9a',t];
+ /* a turma chega conforme a música vai saindo certa */
+ while(rvOnt()<RV.cabe&&RV.pt>=rvOnt()/RV.cabe*N.length*1.1)if(!rvChega())break}
+function rvX(l){return Math.round(12+136/RV.P.L*(l+.5))}
+/* pontos de 0 a 1; toque fora de hora desconta pouco */
+function rvPc(){return Math.max(0,(RV.pt-RV.sol*.5)/(RV.P.N.length*2))}
+var RVC=[.45,.68,.86];
+function rvEstDe(p,dv){var n=RVC.filter(function(c){return p>=c}).length;return dv?Math.min(1,n):n}
+function rvQuadro(){var R=RV;if(!R)return;R.raf=requestAnimationFrame(rvQuadro);var n=performance.now();if(n-(R.ul||0)<(OTECO?31:12))return;var dt=Math.min(.05,(n-(R.ul||n))/1000);R.ul=n;if(SCENE!=='fora'||VISIT){rvSai();return}
+ if(R.st==='joga'){var t=rvT(),tv=rvTv(),V=R.P.V,N=R.P.N,ge=RVG?RVG.g.filter(function(g){return g.ch}).length:0;
+  /* contagem de entrada, uma batida por tempo */
+  var q=Math.floor(t/R.P.bt+1e-6);if(t<0&&q>=-R.P.cp&&q!==R.ck){R.ck=q;rvSom({p:'maraca',v:1.4});rvSom({p:'pe',v:.3})}
+  while(R.e<V.length&&V[R.e].t<t+.16){var e=V[R.e++];if((e.g||0)<=ge&&S.sound&&AC&&R.a0!==null)rvSom(e,R.a0+e.t)}
+  while(R.i<N.length&&(N[R.i].h||N[R.i].t<tv-RVJ.b)){var m=N[R.i++];if(!m.h){m.h=-1;R.er++;R.cb=0;R.txt=['Passou','#a5afbe',tv]}}
+  if(t>R.P.fim+.7){rvFim();return}rvDesenha(tv,dt)}
+ else rvDesenha(R.tp||0,0)}
+/* ---------- o braço do instrumento ---------- */
+function rvDesenha(t,dt){var R=RV,x=R.x,H=R.H,v=R.m.i==='c',yT=H-46,ol=R.dv?2:1.7,vel=(yT-12)/ol,L=R.P.L,i,y,b=RVD['b'+R.m.i];if(!b)return;x.clearRect(0,0,160,H);
+ var of=FXCALMO?0:((Math.round(t*vel)%32)+32)%32;for(y=of-32;y<H-30;y+=32)x.drawImage(b,0,y);x.drawImage(RVD['t'+R.m.i],0,H-34);
+ /* corda acesa enquanto o dedo toca */
+ for(i=0;i<L;i++){var X0=rvX(i),d=t-R.ap[i];if(d>=0&&d<.16){x.fillStyle='rgba(255,242,160,'+(d<.08?.26:.13)+')';x.fillRect(X0-13,16,26,yT-16)}
+  var am=t-R.vib[i],w=am>=0&&am<.35&&!FXCALMO?(Math.floor(t*30)%2?1:-1)*(am<.18?1:Math.floor(t*15)%2):0;(v?[-2,1]:[0]).forEach(function(o,j){x.fillStyle='#24110c';x.fillRect(X0+o+1+w,14,1,H-14);x.fillStyle=j?'#eef3f8':i<L/2&&!v?'#e6c890':'#a5afbe';x.fillRect(X0+o+w,14,1,H-14)});
+  x.drawImage(RVD[d>=0&&d<.12?'a1':'a0'],X0-14,yT-9);if(FZPC)arT(x,(L===3?'DFK':'DFJK')[i],X0,yT+5,'#fff2a0','c','#2e1a10')}
+ for(i=R.i;i<R.P.N.length;i++){var n=R.P.N[i];if(n.h)continue;y=Math.round(yT-(n.t-t)*vel);if(y<4)break;if(y>H+8)continue;
+  if(n.r){arR(x,'#2e1a10',13,y-5,134,10);arR(x,'#f5cf3a',14,y-4,132,8);arR(x,'#fff2a0',14,y-4,132,2);arR(x,'#d49a1c',14,y+2,132,2);for(var j=0;j<L;j++){arR(x,'#ffffff',rvX(j)-2,y-2,5,4);arR(x,'#ffffff',rvX(j)-1,y-3,3,6)}}else x.drawImage(RVD['n'+n.l],rvX(n.l)-11,y-7)}
+ R.fx=R.fx.filter(function(p){p.a+=dt;p.vy+=190*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.a>p.d)return false;x.fillStyle=p.c;x.fillRect(Math.round(p.x),Math.round(p.y),2,2);return true});
+ /* faixa de cima: estrelas que enchem e sequência */
+ arR(x,'#2e1a10',0,0,160,16);arR(x,'#d49a1c',0,15,160,1);var pc=rvPc(),bw=100;arR(x,'#542a12',5,5,bw,6);arR(x,'#f5cf3a',5,5,Math.round(bw*Math.min(1,pc)),6);arR(x,'#fff2a0',5,5,Math.round(bw*Math.min(1,pc)),2);RVC.forEach(function(c,j){rvStar(x,5+Math.round(bw*c),8,pc>=c&&(!R.dv||!j),R.dv&&j)});
+ if(R.cb>=3)arT(x,'x'+R.cb,155,13,R.cb>=16?'#ffaa9a':'#fff2a0','r');
+ var f=R.P.fim;arR(x,'#8a4f24',0,16,Math.round(160*Math.max(0,Math.min(1,t/f))),1);
+ if(R.txt&&t-R.txt[2]<.6&&t>=R.txt[2])arT(x,R.txt[0],80,H-6-Math.round(Math.min(1,(t-R.txt[2])*6)*4),R.txt[1],'c','#2e1a10');
+ if(t<0&&t>-R.P.cp*R.P.bt)arT(x,Math.min(R.P.cp,Math.ceil(-t/R.P.bt)),80,Math.round(H*.42)+10,'#fff2a0','c','#2e1a10',2);else if(R.volta&&t<R.volta)arT(x,'Preparar!',80,Math.round(H*.42),'#fff2a0','c','#2e1a10')}
+function rvStar(x,a,b,on,no){var P=['....#....','...#o#...','####o####','#ooooooo#','.#ooooo#.','..#ooo#..','.#oo#oo#.','.#o#.#o#.','.##...##.'];P.forEach(function(l,j){for(var i=0;i<9;i++)if(l[i]!=='.'){x.fillStyle=l[i]==='#'?'#2e1a10':no?'#542a12':on?(j<4?'#fff2a0':'#f5cf3a'):'#a5794a';x.fillRect(a-4+i,b-4+j,1,1)}})}
+/* ---------- fim: estrelas, moedas e chapéu ---------- */
+function rvFim(){var R=RV,m=R.m,v=rvSt(),pc=Math.min(100,Math.round(rvPc()*100)),e=rvEstDe(rvPc(),R.dv),tem=rvTem(m.i),a=rvE(m.id),mo=0,xp=0,ch=0,ln=[],g=rvOnt();R.st='fim';R.tp=R.P.fim;RVFZ=1;
+ if(tem){if(e>a){mo=(e-a)*RVP.est*m.f;xp=(e-a)*RVP.xp*m.f;v.s[m.id]=e;ln.push((e-a>1?'Estrelas novas: ':'Estrela nova: ')+'+'+fmtN(mo)+' moedas')}if(!R.dv&&pc>(+v.p[m.id]||0))v.p[m.id]=pc;v.n=(+v.n||0)+1;
+  if(e&&g&&rvNoite()&&v.d!==today()){v.d=today();ch=g*RVP.chap*e;ln.push('Chapéu da roda: +'+fmtN(ch)+' moedas');enGanha(RVP.en,'descanso')}
+  if(mo+ch)gain(xp,mo+ch);var ab=RVM.filter(function(q){return q.i===m.i&&q.q>rvTot(m.i)-(e>a?e-a:0)&&q.q<=rvTot(m.i)});ab.forEach(function(q){ln.push('Música nova: '+q.n)});
+  if(rvTot(m.i)>=15&&!v.pr[m.i]){v.pr[m.i]=1;S.dinv=S.dinv||{};var k=RVEN[m.i].k;S.dinv[k]=(S.dinv[k]||0)+1;ln.push('Enfeite: '+RVEN[m.i].n+', em Minhas decorações')}
+  save();hud()}
+ else ln.push('Gostou? O violão custa '+fmtN(RVP[m.i])+' moedas'+(S.lv<RVP[m.i+'l']?', a partir do nível '+RVP[m.i+'l']:'')+'.');
+ if(e&&S.sound)[0,4,7,12].slice(0,e+1).forEach(function(q,j){rvSom({k:m.i,n:m.t+q,v:.6},(AC?AC.currentTime:0)+.15+j*.12)});if(e===3&&!FXCALMO&&!R.dei)confetti();
+ $('fzRv').querySelector('.fz-rvp').style.display='none';
+ rvCartao('<div class="fz-rvr"><div class="r"><h3>'+['Quase lá!','Boa moda!','Que beleza!','A roda foi ao delírio!'][e]+'</h3>'+rvEst(e,1)+'<p>'+pc+'% · '+R.pf+' na mosca · sequência de '+R.mx+'</p>'+(e?'':'<p>Toque quando a nota chegar no anel. O treino devagar ajuda.</p>')+(R.dv&&e?'<p>No tempo normal dá para ganhar até 3 estrelas.</p>':'')+'</div>'+(ln.length?'<div class="r">':'')+ln.map(function(l){return'<p class="l">'+l+'</p>'}).join('')+(ln.length?'</div>':'')+'<div class="fz-rvb"><button type="button" class="fz-btn" data-k="denovo">Tocar de novo</button><button type="button" class="fz-btn ghost" data-k="outra">'+(tem?'Outra música':'Ver instrumentos')+'</button><button type="button" class="fz-btn ghost" data-k="fica">'+(g?'Ficar na roda':'Fechar')+'</button></div></div>')}
+/* ---------- câmera, quadros e o resto do jogo espera ---------- */
+var _cfRv=camFollow;camFollow=function(dt){if(!RV||!RV.liv)return _cfRv.apply(this,arguments);var G=FZC.fogo,z=RV.z,k=FXCALMO?1:Math.min(1,dt*5);if(Math.abs(cam.z-z)>.02){var a=cam.x+VW/cam.z/2,b=cam.y+VH/cam.z/2;cam.z=z;cam.x=a-VW/z/2;cam.y=b-VH/z/2}var tx=G.x+(RV.dei?0:2)-RV.liv[0]/2/z,ty=G.y-4-(RV.liv[1]/2+8)/z;cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k};
+var _fpRv=fpsAlvo;fpsAlvo=function(){var f=_fpRv.apply(this,arguments);if(RV)return OTECO?30:60;return RVG&&f>8?Math.max(f,30):f};
+var _ovRv=ovOn;ovOn=function(){return!!RV||_ovRv.apply(this,arguments)};
+var _usRv=usoStep;usoStep=function(){var u=USO&&USO.pp&&USO.pp.rv,r;if(u&&RV&&(F.q.length||F.t)){F.q=[];F.t=null}r=_usRv.apply(this,arguments);if(RV&&!USO)rvSai();return r};
+if(typeof guiaMais==='function')guiaMais({id:'roda',cap:'faz',ic:'x_rv_c',n:'Tocar na roda de viola',r:'Violão, viola e a turma na fogueira',p:['Toque na <b>plaquinha com notas</b>, na fogueira da fazenda. As notas descem pelas cordas: toque a corda quando a nota chegar no anel. Na barra dourada vale qualquer corda.','São dez músicas, cinco no <b>violão</b> e cinco na <b>viola caipira</b>. Quanto melhor você toca, mais moradores chegam. À noite a roda é maior e passa o chapéu uma vez por dia.'],tut:'roda',ir:['Ir para a fogueira',function(){closePanel();var n=rvNao();if(n)toast(n);else FZI.roda()}],fez:function(){return!!(S.vl&&S.vl.n)}});
+NOVS.unshift(['roda','x_rv_c','Roda de viola na fogueira','Aprenda dez músicas no violão e na viola caipira. Quanto melhor você toca, mais moradores se juntam à fogueira, batendo palmas e cantando junto.','Toque na plaquinha com notas, na fogueira']);NOVV='2026-12-23roda';
+tutMais('roda',{t:'Roda de viola',fixo:1,q:'elder',n:'Elder',p:[
+ [function(){return A.x_rv_v},'Toque na hora certa','As notas descem pelas cordas. Quando a nota chega no anel, '+(typeof FZPC!=='undefined'&&FZPC?'aperte D, F, J ou K, ou clique na corda.':'toque naquela corda.')],
+ [function(){return A.x_p_leila_i0},'A turma chega','Cada acerto anima a roda. Os moradores vêm, batem palmas e trazem pandeiro e sanfona. À noite vem mais gente.'],
+ [function(){return A.x_rv_c},'Violão e viola','A primeira música de cada um você toca sem comprar nada. Com o instrumento na mão, as estrelas liberam as outras.']],
+ cx:function(){return panel==='roda'},onde:'Toque na plaquinha com notas, na fogueira, e eu mostro o primeiro passo.',
+ faz:function(){return{t:'Escolha a primeira música e toque comigo.',el:'#fzBody [data-rv^="toca"]',solto:1,ok:function(){return RVFZ&&!RV}}},
+ pr:['um pão de queijo para a roda',tutDa('paodequeijo',1)]});
+var _opRv=openPanel;openPanel=function(p){var r=_opRv.apply(this,arguments);if(p==='roda'&&panel==='roda')setTimeout(function(){if(panel==='roda')tutChama('roda')},250);return r};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
