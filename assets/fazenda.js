@@ -270,10 +270,10 @@ drawBG();
 function setSeason(s){ASEA=s;drawBG();toast({primavera:'Primavera na fazenda!',verao:'Verão na fazenda!',outono:'Outono na fazenda!'}[s])}
 
 /* ================= CÂMERA ================= */
-var cam={x:0,y:0,z:3},DPR=1,VW=0,VH=0;
-function resize(){DPR=Math.min(typeof QDPR==='number'?QDPR:2,window.devicePixelRatio||1);var r=cv.getBoundingClientRect();VW=r.width;VH=r.height;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
- var minZ=SCENE==='casa'?Math.min(VW/WW,(VH-110)/WH)*.92:Math.max(VW/WW,VH/WH);cam.minZ=minZ;cam.z=clamp(cam.z,minZ,6);clampCam()}
-function clampCam(){var vw=VW/cam.z,vh=VH/cam.z,pb=(SCENE==='casa'?0:150)/cam.z,pt=SCENE==='praia'?Math.max(40/cam.z,40):(SCENE==='casa'?0:40)/cam.z;cam.x=vw>WW?(WW-vw)/2:clamp(cam.x,0,WW-vw);cam.y=vh>WH+pb+pt?(WH-vh)/2:clamp(cam.y,-pt,WH-vh+pb)}
+var cam={x:0,y:0,z:3},DPR=1,VW=0,VH=0,SGL=0,SGT=0,SGB=0;
+function resize(){DPR=Math.min(typeof QDPR==='number'?QDPR:2,window.devicePixelRatio||1);var r=cv.getBoundingClientRect();VW=r.width;VH=r.height;var rr=root.getBoundingClientRect();SGL=Math.max(0,rr.left+root.clientLeft-r.left);SGT=Math.max(0,rr.top+root.clientTop-r.top);SGB=Math.max(0,r.bottom-rr.bottom+root.clientTop);cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
+ var minZ=SCENE==='casa'?Math.min(VW/WW,(VH-110-SGT-SGB)/WH)*.92:Math.max(VW/WW,VH/WH);cam.minZ=minZ;cam.z=clamp(cam.z,minZ,6);clampCam()}
+function clampCam(){var vw=VW/cam.z,vh=VH/cam.z,pb=(SCENE==='casa'?0:150+SGB)/cam.z,pt=SCENE==='praia'?Math.max((40+SGT)/cam.z,40):(SCENE==='casa'?0:40+SGT)/cam.z;cam.x=vw>WW?(WW-vw)/2:clamp(cam.x,0,WW-vw);cam.y=vh>WH+pb+pt?(WH-vh)/2:clamp(cam.y,-pt,WH-vh+pb)}
 function centerOn(wx,wy){cam.x=wx-VW/cam.z/2;cam.y=wy-VH/cam.z/2;clampCam()}
 function toWorld(cx,cy){var r=cv.getBoundingClientRect();return{x:cam.x+(cx-r.left)/cam.z,y:cam.y+(cy-r.top)/cam.z}}
 function zoomAt(f,cx,cy){var w=toWorld(cx,cy);cam.z=clamp(cam.z*f,cam.minZ||1,6);var r=cv.getBoundingClientRect();cam.x=w.x-(cx-r.left)/cam.z;cam.y=w.y-(cy-r.top)/cam.z;clampCam()}
@@ -707,7 +707,7 @@ function coachTarget(st){var r=rootR();
  if(st.w==='field'){wx=(FIELD.x+s[0]/2)*TS;wy=(FIELD.y+s[1]/2)*TS}
  else{var found=null;for(var j=0;j<s[1]&&!found;j++)for(var i=0;i<s[0]&&!found;i++){var k=key(FIELD.x+i,FIELD.y+j),tl=S.till&&S.till[k],c=S.crops[k];if(st.w==='free'&&!tl&&!c)found=[i,j];if(st.w==='tilled'&&tl&&!c)found=[i,j];if(st.w==='crop'&&c)found=[i,j]}
   if(!found)found=[0,0];wx=(FIELD.x+found[0]+.5)*TS;wy=(FIELD.y+found[1])*TS}
- return{x:(wx-cam.x)*cam.z,y:(wy-cam.y)*cam.z,wx:wx,wy:wy}}
+ return{x:(wx-cam.x)*cam.z-SGL,y:(wy-cam.y)*cam.z-SGT,wx:wx,wy:wy}}
 var coachPan=-1;
 function readLock(c,k,txt,hold){var now=Date.now();if(c._k!==k){c._k=k;c._t0=now}var ms=500,left=ms-(now-c._t0),lk=left>0,bs=c.querySelectorAll('.fz-cb button');for(var i=0;i<bs.length;i++){bs[i].disabled=lk;bs[i].classList.toggle('wait',lk)}var ok=c.querySelector('[data-c=next],[data-c=ok]');if(ok)txw(ok,lk?'Entendi ('+Math.ceil(left/1000)+')':'Entendi');var lc_=lk||!!hold;if(c.classList.contains('lock')!==lc_)c.classList.toggle('lock',lc_)}
 function ovOn(){return!!root.querySelector('.fz-ov.on')||!!REEL}
@@ -1447,7 +1447,7 @@ function cutGrass(n){enqueue(n[2],n[3],function(){if(natCut(n))return;if(!useEn(
 /* ================= MENU FLUTUANTE (pet, árvore) ================= */
 function popMenu(wx,wy,title,btns){var p=$('fzPop');if(!p){p=document.createElement('div');p.id='fzPop';p.className='fz-pop';root.appendChild(p);p.addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;var f=POPF[+b.dataset.p];popClose();if(f)f()})}
  POPF=btns.map(function(b){return b[1]});p.innerHTML='<b>'+title+'</b>'+btns.map(function(b,i){return'<button class="fz-btn sm'+(i?' ghost':'')+'" data-p="'+i+'">'+b[0]+'</button>'}).join('');
- var R=root.getBoundingClientRect(),sx=(wx-cam.x)*cam.z,sy=(wy-cam.y)*cam.z;p.style.display='flex';var pw=p.offsetWidth,ph=p.offsetHeight;p.style.left=Math.max(8,Math.min(R.width-pw-8,sx-pw/2))+'px';p.style.top=Math.max(60,Math.min(R.height-ph-90,sy-ph-14))+'px'}
+ var R=root.getBoundingClientRect(),sx=(wx-cam.x)*cam.z-SGL,sy=(wy-cam.y)*cam.z-SGT;p.style.display='flex';var pw=p.offsetWidth,ph=p.offsetHeight;p.style.left=Math.max(8,Math.min(R.width-pw-8,sx-pw/2))+'px';p.style.top=Math.max(60,Math.min(R.height-ph-90,sy-ph-14))+'px'}
 var POPF=[];function popClose(){var p=$('fzPop');if(p)p.style.display='none'}
 function petMenu(p){popMenu(p.x,p.y-18,esc(p.n||PETS_N[p.t]),[['Fazer carinho',function(){petPet(p)}],['Mudar nome',function(){curPet=S.pets.indexOf(p);openPanel('pet')}],['Mudar pelagem',function(){curPet=S.pets.indexOf(p);openPanel('petfur')}]])}
 function petPet(p){enqueue(Math.floor(p.x/TS),Math.floor(p.y/TS),function(){p.heart=now()+1800;p.w=2.5;p.tx=p.x;p.ty=p.y;beep(1046,.05);beep(1318,.05);toast((p.n||'Seu pet')+' adorou o carinho!');if(S.petDay!==today()+p.n){S.petDay=today()+p.n;gain(2,0,p.x,p.y-20)}},8,12)}
@@ -1653,7 +1653,7 @@ function stw(e,p,v){if(e.style[p]!==v)e.style[p]=v}function txw(e,v){if(e.textCo
 function tipTarget(g){var R=rootR();
  if(g.el){var n_=Date.now();if(TGEC&&TGEC.el===g.el&&n_-TGEC.t<300)return TGEC.v;var e=moreTarget(document.querySelector(g.el)),v=null;if(e&&e.offsetParent){var b=e.getBoundingClientRect();v={x:b.left-R.left+b.width/2,y:b.top-R.top,dom:true,e:e,r:b.right-R.left,h:b.height}}TGEC={el:g.el,t:n_,v:v};return v}
  var wx,wy;if(g.crop){var p=g.crop.split(',');wx=(+p[0]+.5)*TS;wy=+p[1]*TS}else if(g.an){wx=g.an.x;wy=g.an.y-14}else if(g.w){wx=g.w[0];wy=g.w[1]}else return{none:true};
- return{x:(wx-cam.x)*cam.z,y:(wy-cam.y)*cam.z,wx:wx,wy:wy}}
+ return{x:(wx-cam.x)*cam.z-SGL,y:(wy-cam.y)*cam.z-SGT,wx:wx,wy:wy}}
 function tipUI(){var c=$('fzTip');
  if(!AUTH||VISIT||MODE||coachOn()||ovOn()||$('fzIntro').classList.contains('on')||$('fzAuth').classList.contains('on')||$('fzPanel').classList.contains('on')||$('fzLevel').classList.contains('on')){if(c){c.style.display='none';c._k=null}if(TIPALVO){TIPALVO.classList.remove('fz-tipalvo');TIPALVO=null}return}
  if(!TIPC){if(Date.now()<(window.__tipNext||0)){if(c&&c.style.display!=='none')c.style.display='none';return}TIPC=TIPQ.shift()||null;if(!TIPC){if(c&&c.style.display!=='none')c.style.display='none';return}}
@@ -1918,19 +1918,19 @@ $('fzGoField').onclick=function(){var z=fieldSize();centerOn((FIELD.x+z[0]/2)*TS
 (function(){var I=$('fzIntro'),B=$('fzStart'),lb=B.textContent,shown=false,t0=0;setInterval(function(){var vis=I.classList.contains('on')&&!$('fzAuth').classList.contains('on')&&!$('fzSplash');if(!vis){shown=false;return}if(!shown){shown=true;t0=Date.now()}var n=3-Math.floor((Date.now()-t0)/1000);B.disabled=n>0;B.classList.toggle('wait',n>0);B.textContent=n>0?lb+' ('+n+')':lb},200)})();
 $('fzStart').onclick=function(){if(this.disabled)return;$('fzIntro').classList.remove('on');beep(660,.05);musStart();S.coach=S.coach||0;coachPan=-1};
 $('fzAcct').onclick=function(){openPanel('conta')};$('fzEn').onclick=function(){enInfo()};var FSE=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;var IMM=false,FSTRY=false,COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-function fsOn(){var d=document;return!!(d.fullscreenElement||d.webkitFullscreenElement)}
+function fsOn(){var d=fsDoc();return!!(d.fullscreenElement||d.webkitFullscreenElement)}
 /* ================= INSTALAR (tela cheia de verdade, sem barras do navegador) ================= */
 var BIP=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();BIP=e;instUI()});
-function isStandalone(){return!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches))}
+function isStandalone(){return!!(FZSH&&FZSH.sa||navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches))}
 function instUI(){if(isStandalone())return;var sp=$('fzSplash'),go=$('fzSpGo');if(!sp||!go||$('fzInst'))return;if(!(IOS||BIP))return;var b=document.createElement('button');b.id='fzInst';b.type='button';b.className='fz-inst';b.textContent=IOS?'Jogar em tela cheia no iPhone':'Instalar o jogo (tela cheia)';go.parentNode.insertBefore(b,go.nextSibling);
  b.onclick=function(e){e.stopPropagation();if(BIP){BIP.prompt();BIP.userChoice&&BIP.userChoice.then(function(){BIP=null;b.remove()});return}instHelp()}}
 function instHelp(){var o=$('fzInstH');if(!o){o=document.createElement('div');o.id='fzInstH';o.className='fz-insth';o.innerHTML='<div class="fz-card center"><h2>Tela cheia no iPhone</h2><ol><li>No Safari, toque em <b>Compartilhar</b> <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" fill="none" stroke="#2a6fdb" stroke-width="2"/></svg> (na barra de baixo).</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Abra a <b>Fazendinha</b> pelo ícone novo: o jogo ocupa a tela toda, sem as barras do navegador.</li></ol><button class="btn lar" type="button">Entendi</button></div>';(document.querySelector('.fz-root')||document.body).appendChild(o);o.querySelector('button').onclick=function(){o.classList.remove('on')}}o.classList.add('on')}
-function fsReq(){if(!FSE||fsOn())return;FSTRY=true;try{var de=document.documentElement,p=(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}catch(e){}}
+function fsReq(){if(!FSE||fsOn())return;FSTRY=true;try{var de=fsDoc().documentElement,p=(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}catch(e){}}
 function immSet(on,real){IMM=on;document.documentElement.classList.toggle('fz-imm',on);try{localStorage.setItem('fz-imm',on?'1':'0')}catch(e){}
- if(on&&real)fsReq();if(!on&&fsOn()){var d=document;(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
+ if(on&&real)fsReq();if(!on&&fsOn()){var d=fsDoc();(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
  var b=$('fzFull');b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Sair da tela cheia':'Tela cheia');b.title=on?'Sair da tela cheia':'Tela cheia';
  [60,350,900].forEach(function(ms){setTimeout(function(){resize();clampCam()},ms)});
- if(on&&IOS&&!navigator.standalone){var tk='fz-iostip';if(!lsGet(tk)){lsSet(tk,'1');setTimeout(function(){toast('Dica: no iPhone, toque em Compartilhar e depois em "Adicionar à Tela de Início". O jogo abre sem a barra do Safari, em tela cheia de verdade.',7000)},2500)}}}
+ if(on&&IOS&&!isStandalone()){var tk='fz-iostip';if(!lsGet(tk)){lsSet(tk,'1');setTimeout(function(){toast('Dica: no iPhone, toque em Compartilhar e depois em "Adicionar à Tela de Início". O jogo abre sem a barra do Safari, em tela cheia de verdade.',7000)},2500)}}}
 $('fzFull').onclick=function(){immSet(!IMM,true);if(IMM&&IOS&&!isStandalone())instHelp()};
 root.addEventListener('pointerup',function(){if(IMM&&COARSE&&!FSTRY)fsReq()});
 if(COARSE&&lsGet('fz-imm')!=='0')immSet(true,false);['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){document.addEventListener(ev,function(){setTimeout(function(){resize();clampCam()},80)})});$('fzDecor').onclick=function(){toggleDecor()};$('fzVis').onclick=function(){if(VISIT)endVisit();openPanel('visitar')};$('fzMaster').onclick=function(){openPanel('master')};
@@ -7510,7 +7510,7 @@ ocular=function(){var tc=telCor(),deit=VW>VH&&VH<560,key=VW+'x'+VH+'|'+tc.t+tc.p
  var r2=cRng(4417);for(i=0;i<w*h/520;i++){px=Math.floor(r2()*w);py=Math.floor(r2()*h);var big=r2()<.13,go=r2()<.3;if(Math.hypot(px-cx,py-cy)<R+RW+14)continue;x.fillStyle=go?'#6b5a4a':'#39457c';if(big){x.fillRect(px-2,py,5,1);x.fillRect(px,py-2,1,5);x.fillStyle=go?'#c49a56':'#8090cc'}x.fillRect(px,py,1,1)}
  OCU={k:key,c:c,u:u,R:R*u,cx:cx*u,cy:cy*u,RW:(RW+4)*u,deit:deit};if(CV)setTimeout(cBotUI,0);return OCU};
 /* botões, foco e dica saem de cima da imagem */
-cBotUI=function(){var b=$('fzCeuB'),o0=$('fzCeu');if(!b||!CV)return;var o=ocular(),M=$('fzCeuM');o0.classList.toggle('lado',!!o.deit);if(o.deit){b.style.top=Math.round(o.cy-66)+'px';b.style.left=Math.round(o.cx+o.R+o.RW+10)+'px'}else{b.style.left='';b.style.top=Math.round(Math.min(o.cy+o.R+o.RW-24,VH-138))+'px'}if(M)M.style.bottom=Math.round(o.deit?14:VH-(o.cy+o.R)+40)+'px';var fb=b.querySelector('[data-b="fil"]');if(fb){fb.style.display=filtroTem()?'':'none';fb.classList.toggle('on',!!CV.fil)}};
+cBotUI=function(){var b=$('fzCeuB'),o0=$('fzCeu');if(!b||!CV)return;var o=ocular(),M=$('fzCeuM');o0.classList.toggle('lado',!!o.deit);if(o.deit){b.style.top=Math.round(o.cy-66-SGT)+'px';b.style.left=Math.round(o.cx+o.R+o.RW+10-SGL)+'px'}else{b.style.left='';b.style.top=Math.round(Math.min(o.cy+o.R+o.RW-24,VH-138-SGB)-SGT)+'px'}if(M)M.style.bottom=Math.round(o.deit?14:VH-SGB-(o.cy+o.R)+40)+'px';var fb=b.querySelector('[data-b="fil"]');if(fb){fb.style.display=filtroTem()?'':'none';fb.classList.toggle('on',!!CV.fil)}};
 /* ---------- um quadro do telescópio ---------- */
 cLoop=function(now_){if(!CV)return;requestAnimationFrame(cLoop);var dt=Math.min(.1,(now_-CV.last)/1000),mex=CV._x!==CV.x||CV._y!==CV.y||CV._z!==CV.z||CV._w!==VW+'x'+VH;if(dt<(mex?.012:.064))return;CV._x=CV.x;CV._y=CV.y;CV._z=CV.z;CV._w=VW+'x'+VH;CV.last=now_;CV.t+=dt;
  if(CV.msgT>0){CV.msgT-=dt;if(CV.msgT<=0){var m=$('fzCeuM');if(m)m.classList.remove('on')}}
@@ -10399,7 +10399,7 @@ function tutfUI(some){var c=$('fzTutF');if(!TUTF||!TUTF.f||some){if(c&&c.style.d
  var x,y,h=0,e=f.el&&document.querySelector(f.el),H=b.offsetHeight||110,p=f.w&&(typeof f.w==='function'?f.w():f.w);
  if(e&&e.getClientRects().length){if(!TUTF.vez){TUTF.vez=1;e.scrollIntoView({block:'center'})}var q=e.getBoundingClientRect();x=q.left-R.left+q.width/2;y=q.top-R.top;h=q.height}
  else if(f.tela){p=f.tela();x=p[0]-R.left;y=p[1]-R.top}
- else if(p){x=(p[0]-cam.x)*cam.z;y=(p[1]-cam.y)*cam.z}
+ else if(p){x=(p[0]-cam.x)*cam.z-SGL;y=(p[1]-cam.y)*cam.z-SGT}
  else{stw(a,'display','none');stw(b,'left',Math.round((R.width-W)/2)+'px');stw(b,'top',Math.round(R.height*.2)+'px');return}
  /* alvo fora da tela: a seta fica na beira e aponta para o lado dele */
  var d='b',x1=x,y1=y-36;if(!h){if(x<24){d='e';x1=22;y1=y-14}else if(x>R.width-24){d='d';x1=R.width-22;y1=y-14}else if(y<150){d='c';y1=y+(f.h||18)*cam.z}else if(y>R.height-110)y1=R.height-150;var eb=0;if(x1>R.width-190)['fzEn','fzClChip'].forEach(function(k){var u=$(k);if(u&&u.getClientRects().length)eb=Math.max(eb,u.getBoundingClientRect().bottom-R.top+12)});y1=Math.max(112,eb,Math.min(R.height-150,y1))}
@@ -11359,6 +11359,32 @@ function rtPainel(){var B=$('fzBody');if(!B)return;
  [].slice.call(B.querySelectorAll('[data-a="retr"]')).forEach(function(b){b.onclick=function(){doAction(b.dataset)}})}
 var _rnRt=renderPanel;renderPanel=function(){var r=_rnRt.apply(this,arguments);try{rtPainel()}catch(e){}return r};
 
+/* ================= VIRAR O CELULAR: jogar deitado, com a tela inteira =================
+   Android: tela cheia + trava deitada do próprio navegador. iPhone não tem essa trava: o jogo abre em /fazendinha/deitado/, que gira o quadro (parent.fzShell).
+   Margens do recorte da câmera: --sat/--sar/--sab/--sal no CSS e SGL/SGT/SGB aqui. Janela nova que cobre a tela toda entra na lista do CSS deste bloco. */
+var FZSH=null;try{if(window.parent!==window&&window.parent.fzShell)FZSH=window.parent.fzShell}catch(e){}
+function fsDoc(){return FZSH?window.parent.document:document}
+function virDeitado(){return innerWidth>innerHeight}
+var VIRO=virDeitado();
+function virAjusta(){var r=cv.getBoundingClientRect();if(Math.abs(r.width-VW)>.5||Math.abs(r.height-VH)>.5)resize();var d=virDeitado();if(d!==VIRO){VIRO=d;ROOTR=null;resize();if(S&&AUTH&&!VIAG&&!CENA&&SCENE!=='mar')centerOn(F.x,F.y-10);clampCam()}}
+addEventListener('resize',function(){virAjusta();setTimeout(virAjusta,250);setTimeout(virAjusta,700)});
+function virGiraMao(){toast('Vire o celular de volta para jogar em pé.',3500)}
+function virCasca(){ajPop('Virar a tela? O jogo salva e abre de novo, deitado.',[{t:'Virar agora',ok:1},{t:'Agora não'}],function(it){if(!it.ok)return;try{saveFlush()}catch(e){}location.href='/fazendinha/deitado/'})}
+function virar(){var d=virDeitado();lsSet('fz-virou','1');
+ if(FZSH){if(!d){FZSH.set(true);virDica();return}var g=FZSH.girado();FZSH.set(false);if(!g)virGiraMao();return}
+ var so=window.screen&&screen.orientation;if(IOS||!so||!so.lock){if(d)virGiraMao();else virCasca();return}
+ if(!IMM)immSet(true,false);FSTRY=true;var p=null;try{var de=fsDoc().documentElement;if(!fsOn())p=(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'})}catch(e){}
+ Promise.resolve(p).catch(function(){}).then(function(){return so.lock(d?'portrait':'landscape')}).then(function(){setTimeout(virAjusta,300)},function(){if(d)virGiraMao();else virCasca()})}
+function virDica(){toast('Segure o celular deitado, com a câmera para a esquerda.',4000)}
+(function(){var c=root.querySelector('.fz-mini-ctl');if(!c||!COARSE)return;var b=document.createElement('button');b.id='fzVira';b.type='button';b.title='Virar a tela';b.setAttribute('data-more','');b.style.setProperty('display','none','important');b.onclick=virar;c.appendChild(b)})();
+if(FZSH){FZSH.margens();if(!IMM)immSet(true,false);
+ if($('fzSpGo'))$('fzSpGo').addEventListener('click',function(){if(FZSH.girado())setTimeout(virDica,1200)});
+ /* o teclado do iPhone sobe em pé: enquanto escreve, o jogo fica em pé também */
+ var virTx=function(e){return!!(e&&e.matches&&e.matches('textarea,input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file])'))};
+ document.addEventListener('focusin',function(e){if(virTx(e.target))FZSH.escreve(true)});
+ document.addEventListener('focusout',function(){setTimeout(function(){if(!virTx(document.activeElement))FZSH.escreve(false)},300)})}
+NOVS.unshift(['virar','','Jogue com o celular deitado','O jogo agora ocupa a tela inteira, até ao lado da câmera, e tem um botão para virar a tela, mesmo com a rotação do celular travada.','Menu → Ajustes → Deitar a tela']);NOVV='2026-12-23virar';
+if(typeof guiaMais==='function')guiaMais({id:'virar',cap:'jeito',ic:84,n:'Jogar deitado',r:'O jogo na tela inteira do celular',p:['Abra o <b>Menu</b> e toque em <b>Deitar a tela</b>. Funciona mesmo com a rotação do celular travada. Para voltar, toque em <b>Tela em pé</b>.','No iPhone, para sumirem as barras do Safari: Compartilhar, Adicionar à Tela de Início, e abra pelo ícone.'],ir:['Abrir o Menu',function(){closePanel();menuAbre(true)}],fez:function(){return lsGet('fz-virou')==='1'}});
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
@@ -11604,13 +11630,13 @@ var RECSUB={};(function(){function pr(k){var it=ITEMS[k];return it?(it.p0!=null?
    Botão novo do jogo: basta criar um .fz-mb em .fz-menu (com img, span e, se quiser, em de contagem). Ele entra sozinho no menu, em "Vila e amigos". */
 (function(){var mn=document.querySelector('.fz-menu'),mb=$('fzMenuMain');if(!mn||!mb)return;var P=document.createElement('div');P.id='fzMn';P.className='fz-mn';root.appendChild(P);
 var SEC=[['Na fazenda',['fzShop','fzInv','fzCad','fzDecor']],['Tarefas',['fzOrders','fzMis','fzDia','fzGame']],['Vila e amigos',['fzVis','fzMural','fzNeg','fzHist']],['Você',['fzRelax','fzPf','fzFotoMb','fzHelp','fzAcct']]],
- NOME={fzHelp:'Guia',fzAcct:'Conta',fzMaster:'Master',fzGoField:'Ir à horta'},IC={fzHelp:87,fzAcct:83},AJ=['fzSnd','__eco','__shk','fzSeason','fzFull'],AJIC={__eco:61,fzSnd:80,__shk:84,fzSeason:86,fzFull:82},DENTRO=['fzDecor','fzShop','fzInv'];
+ NOME={fzHelp:'Guia',fzAcct:'Conta',fzMaster:'Master',fzGoField:'Ir à horta'},IC={fzHelp:87,fzAcct:83},AJ=['fzSnd','__eco','__shk','fzSeason'].concat(FZSH?[]:['fzFull'],COARSE?['fzVira']:[]),AJIC={__eco:61,fzSnd:80,__shk:84,fzSeason:86,fzFull:82},DENTRO=['fzDecor','fzShop','fzInv'];
 function lista(){var usados={},r=SEC.map(function(s){return[s[0],s[1].slice()]});r.forEach(function(s){s[1].forEach(function(k){usados[k]=1})});
  mn.querySelectorAll('.fz-mb').forEach(function(b){if(b!==mb&&b.id&&!usados[b.id])r[2][1].push(b.id)});if(AUTH&&AUTH.master)r[3][1].push('fzMaster');
  if(root.classList.contains('fz-inside'))r=[['Na fazenda',DENTRO],[r[3][0],r[3][1].filter(function(k){return k!=='fzRelax'})]];else if(root.classList.contains('fz-mundo'))r[0][1]=r[0][1].filter(function(k){return k!=='fzDecor'});return r}
 function item(k){var e=$(k);if(!e||e.dataset.fora)return'';var im=e.querySelector('img'),sp=e.querySelector('span'),em=e.querySelector('em'),n=em&&em.style.display!=='none'&&/^[1-9]\d*$/.test(em.textContent)&&k!=='fzInv'?+em.textContent:0;
  return'<button type="button" data-p="'+k+'"'+(e.disabled?' disabled':'')+'><i>'+(IC[k]?pxiHTML(IC[k]):im&&im.src?'<img alt="" src="'+im.src+'">':'')+'</i><span>'+esc(NOME[k]||(sp?sp.textContent:e.title||''))+'</span>'+(n?'<em>'+(n>99?'99+':n)+'</em>':'')+'</button>'}
-function ajuste(k){if(k==='__eco')return'<button type="button" data-p="__eco" aria-pressed="'+OTECO+'" aria-label="Economia de bateria"'+(OTECO?'':' class="off"')+'><i>'+pxiHTML(AJIC.__eco)+'</i><span>Poupar bateria: '+(OTECO?'sim':'não')+'</span></button>';var t=k==='fzSnd'?'Som: '+(S.sound?'sim':'não'):k==='__shk'?'Tremor: '+(S.noShake?'não':'sim'):k==='fzSeason'?'Estação':'Tela cheia',off=(k==='fzSnd'&&!S.sound)||(k==='__shk'&&S.noShake);return'<button type="button" data-p="'+k+'"'+(off?' class="off"':'')+'><i>'+pxiHTML(k==='fzSnd'&&!S.sound?81:AJIC[k])+'</i><span>'+t+'</span></button>'}
+function ajuste(k){if(k==='fzVira')return'<button type="button" data-p="fzVira"><i><img alt="" src="/assets/img/fz/ui/virar.png?v=1"></i><span>'+(virDeitado()?'Tela em pé':'Deitar a tela')+'</span></button>';if(k==='__eco')return'<button type="button" data-p="__eco" aria-pressed="'+OTECO+'" aria-label="Economia de bateria"'+(OTECO?'':' class="off"')+'><i>'+pxiHTML(AJIC.__eco)+'</i><span>Poupar bateria: '+(OTECO?'sim':'não')+'</span></button>';var t=k==='fzSnd'?'Som: '+(S.sound?'sim':'não'):k==='__shk'?'Tremor: '+(S.noShake?'não':'sim'):k==='fzSeason'?'Estação':'Tela cheia',off=(k==='fzSnd'&&!S.sound)||(k==='__shk'&&S.noShake);return'<button type="button" data-p="'+k+'"'+(off?' class="off"':'')+'><i>'+pxiHTML(k==='fzSnd'&&!S.sound?81:AJIC[k])+'</i><span>'+t+'</span></button>'}
 function pinta(){var bd=P.querySelector('.fz-mnb'),st=bd?bd.scrollTop:0;P.innerHTML='<div class="fz-mnc" role="dialog" aria-label="Menu"><div class="fz-mnh"><b>Menu</b><button type="button" class="fz-x" data-x aria-label="Fechar">×</button></div><div class="fz-mnb">'+lista().map(function(s){var h=s[1].map(item).join('');return h?'<div class="fz-mnsec"><h4>'+s[0]+'</h4><div class="fz-mng">'+h+'</div></div>':''}).join('')+'<div class="fz-mnsec aj"><h4>Ajustes</h4><div class="fz-mng fz-mns">'+AJ.map(ajuste).join('')+'</div>'+volHTML()+'</div></div></div>';if(st)P.querySelector('.fz-mnb').scrollTop=st}
 menuAbre=function(on){on=!!on;if(on===P.classList.contains('on'))return;if(on){if(typeof irFecha==='function'&&$('fzGoP'))irFecha();var sb=$('fzSeedBar');if(sb)sb.classList.remove('aberto');pinta()}P.classList.toggle('on',on);mb.setAttribute('aria-expanded',on);try{beep(on?660:520,.03,'triangle',.03)}catch(e){}};
 mb.onclick=function(e){e.stopPropagation();menuAbre(!P.classList.contains('on'))};mb.insertAdjacentHTML('afterbegin','<img class="fz-mbic" alt="" src="/assets/img/fz/m_book.png?v=2">');
