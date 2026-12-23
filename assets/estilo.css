@@ -1806,3 +1806,13 @@ html.fz-imm #fzRoot .fz-coach.lock{box-shadow:0 0 0 80px rgba(20,30,15,.28)}
 #fzRoot .fz-ptg .fz-chvb{font-size:12px}#fzRoot .fz-ptz .fz-chvb{flex:1 1 auto;padding:0 2px;gap:6px}#fzRoot .fz-ptz .fz-chvb>span.st{display:none}
 #fzRoot .fz-ceubot button[data-b=fil]{flex-direction:column;gap:0}#fzRoot .fz-ceubot button[data-b=fil].on{border-image:url(/assets/img/fz/ui/fr_btnt.png?v=2) 4 fill/8px round!important}
 #fzRoot .fz-ceubot button[data-b=fil] .pxi{--w:16px;margin:0}
+/* sala de cura */
+#fzRoot .fz-qjt .fz-tv canvas{cursor:pointer;background:#2e1a10}
+#fzRoot .fz-qjd>.fz-btn.wide{margin:8px 0}
+#fzRoot #fzPanel .fz-hc .fz-qjv{white-space:nowrap;font-weight:700}
+.fz-qjb{display:flex;gap:2px;height:12px;margin:8px 0 4px}.fz-qjb i{flex:1;background:#5a3a1e;border:2px solid #3b2412;overflow:hidden}.fz-qjb u{display:block;height:100%;text-decoration:none;background:#f5cf3a;box-shadow:inset 0 -3px 0 #d49a1c}
+.fz-qjb i:nth-child(1) u{background:#fff2a0;box-shadow:inset 0 -3px 0 #e6c890}.fz-qjb i:nth-child(3) u{background:#e8b878;box-shadow:inset 0 -3px 0 #c07c3c}.fz-qjb i:nth-child(4) u{background:#c07c3c;box-shadow:inset 0 -3px 0 #8a4f24}
+#fzRoot .fz-qjg{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:6px 8px;align-items:center;font:16px/18px FzPixel,monospace;color:var(--ui-tx);border:8px solid;border-image:var(--ui-bar) 4 fill/8px round;padding:4px;margin-bottom:8px}
+#fzRoot .fz-qjg b{font-weight:400;text-align:center;color:var(--ui-sec)}#fzRoot .fz-qjg small{display:block;font-size:12px;line-height:14px;color:var(--ui-tx2)}
+#fzRoot .fz-qjg em{font-style:normal;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}#fzRoot .fz-qjg img{width:32px;height:32px;image-rendering:pixelated}
+@media (max-height:500px) and (orientation:landscape){.fz-qjt{display:flex;gap:12px;align-items:flex-start}.fz-qjt .fz-tv{margin:0;flex:none}.fz-qjd{flex:1;min-width:0}}
