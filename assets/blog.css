@@ -1,0 +1,17 @@
+/* Blog: usa o visual.css; aqui só o texto corrido, a tabela e a lista com fotos */
+#bLista{margin-top:0}
+.rc-mais+.rc-mais{padding-top:clamp(40px,5vw,72px)}
+.bd{margin-top:14px;font-weight:700}.bp .acts{margin-top:22px}
+.btx{max-width:760px;margin:0 auto;padding:clamp(34px,5vw,64px) 0 clamp(44px,6vw,80px);font-size:19px;line-height:1.55}
+.btx>p+p{margin-top:14px}.btx>p:first-child{font-size:clamp(21px,2.1vw,25px);line-height:1.4}
+.btx h2{font:800 clamp(26px,3vw,34px)/1.1 Alegreya,"Trebuchet MS",sans-serif;margin:38px 0 10px;text-wrap:balance}
+.btx>ul:not(.bf),.btx>ol{padding-left:24px;margin:12px 0}.btx>ul:not(.bf){list-style:disc}.btx>ol{list-style:decimal}.btx>ul:not(.bf) li,.btx>ol li{margin:7px 0;padding-left:4px}.btx>ol li::marker{font-weight:800}
+.btx .tip{margin-top:38px;font-size:19px}.btx .tip h2{font-size:25px;margin:0 0 6px}
+.bt{width:100%;border-collapse:collapse;margin:26px 0;font-size:18px;line-height:1.35;text-align:left}.bt th,.bt td{padding:13px 14px 13px 0;vertical-align:top;border-bottom:1.5px solid #d9dcd2}.bt thead th{font-weight:800;border-color:var(--pre)}.bt tbody th{font-weight:800;width:24%}
+.bf{margin:30px 0}.bf li{display:grid;grid-template-columns:210px 1fr;gap:26px;align-items:center;padding:18px 0;border-bottom:1.5px solid #d9dcd2}.bf img{width:100%;height:150px;object-fit:contain}.bf h2{margin:0 0 4px;font-size:28px}
+.nota{margin-top:30px!important;color:var(--mute);font-size:17px}.fon{margin-top:26px;font-size:17px}.fon summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:48px}.fon li{margin:4px 0}.fon a{display:inline-block;padding:7px 0;overflow-wrap:anywhere}
+@media(max-width:640px){.bt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bt,.bt tbody,.bt tr,.bt th,.bt td{display:block;width:auto!important}.bt tr{padding:14px 0;border-bottom:1.5px solid #d9dcd2}.bt th,.bt td{border:0;padding:0}.bt tbody th{font-size:22px;margin-bottom:4px}.bt td{margin-top:4px}.bt td::before{content:attr(data-t)": ";font-weight:700}
+ .bf li{grid-template-columns:112px 1fr;gap:16px}.bf img{height:96px}.bf h2{font-size:24px}
+ #blog .rgrid,#bLista,.bp~.rc-mais .rgrid{grid-template-columns:1fr 1fr}:is(#blog .rgrid,#bLista,.bp~.rc-mais .rgrid) .rp{padding:18px 14px 14px}:is(#blog .rgrid,#bLista,.bp~.rc-mais .rgrid) .rp .cartaz{font-size:clamp(23px,14cqw,42px);overflow-wrap:break-word}:is(#blog .rgrid,#bLista,.bp~.rc-mais .rgrid) .rp .prato{width:100%;margin:12px auto 14px}:is(#blog .rgrid,#bLista,.bp~.rc-mais .rgrid) .rp-pe{font-size:15.5px;line-height:1.25;flex-direction:column}
+ :is(#blog .rgrid,#bLista,.bp~.rc-mais .rgrid) .rp:last-child:nth-child(odd){grid-column:span 2}:is(#blog .rgrid,#bLista,.bp~.rc-mais .rgrid) .rp:last-child:nth-child(odd) .prato{width:min(70%,260px)}}
+@media print{.nav,footer,.rc-mais,.acts,.pula,.fon,.ct-bar{display:none!important}.btx{padding:20px 0}}

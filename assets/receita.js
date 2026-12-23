@@ -34,7 +34,7 @@ function quadro(){var tem=I.filter(function(li){var p=item(li);return p&&C.preco
  F.innerHTML=(MFP.fixa?'<h3>Comprar os ingredientes</h3>':'<label for="qual">'+(C.st.loja?'Comprar na loja':'Escolha a loja para ver o preço dos ingredientes')+'</label>'+sel)+
   (!C.st.loja?'':!tem.length?'<p>Essa loja não tem os ingredientes desta receita no catálogo agora.</p>':!fal.length?'<p id="pronto" tabindex="-1"><b>Já está tudo no carrinho.</b></p>':
   '<button type="button" class="btn" id="todos">'+(fal.length>1?'Colocar os '+fal.length+' no carrinho':'Colocar no carrinho')+'<span>'+brl(Math.round(s*100)/100)+'</span></button><p class="nota">Quantidade aproximada. Você ajusta no carrinho e a loja confere o peso.</p>')}
-var LJ=[['rosario','Carinho da Terra'],['barreiro','Carinho da Terra - Barreiro'],['betania','Carinho da Terra - Betânia'],['grajau','Carinho da Terra - Grajaú'],['centro','Minas Frutt - Centro'],['sagrado-coracao','Minas Frutt - Sagrado Coração'],['ribeirao-das-neves','ABC San Marino - Ribeirão das Neves']];
+var LJ=[['rosario','Carinho da Terra - Arcos'],['barreiro','Carinho da Terra - Barreiro'],['betania','Carinho da Terra - Betânia'],['grajau','Carinho da Terra - Grajaú'],['centro','Minas Frutt - Centro'],['sagrado-coracao','Minas Frutt - Sagrado Coração'],['ribeirao-das-neves','ABC San Marino - Ribeirão das Neves']];
 function pinta(){linhas();quadro();C.barra(bar,P)}
 function voa(li){MFA.voa($('.ing-c img',li),bar.firstChild)}
 F.addEventListener('change',function(e){if(e.target.id!=='qual')return;C.st.loja=e.target.value||null;C.save();if(window.MF_EV)MF_EV('loja_cat',e.target.value);if(C.st.loja&&MFP.escolhe)MFP.escolhe(C.st.loja);pinta();busca();var q=$('#qual');if(q)q.focus()});

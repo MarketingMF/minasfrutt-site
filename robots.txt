@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://minasfrutt.com.br/sitemap.xml
