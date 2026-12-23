@@ -1816,3 +1816,14 @@ html.fz-imm #fzRoot .fz-coach.lock{box-shadow:0 0 0 80px rgba(20,30,15,.28)}
 #fzRoot .fz-qjg b{font-weight:400;text-align:center;color:var(--ui-sec)}#fzRoot .fz-qjg small{display:block;font-size:12px;line-height:14px;color:var(--ui-tx2)}
 #fzRoot .fz-qjg em{font-style:normal;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}#fzRoot .fz-qjg img{width:32px;height:32px;image-rendering:pixelated}
 @media (max-height:500px) and (orientation:landscape){.fz-qjt{display:flex;gap:12px;align-items:flex-start}.fz-qjt .fz-tv{margin:0;flex:none}.fz-qjd{flex:1;min-width:0}}
+/* bichos da mata */
+#fzRoot #fzBm .fz-ptp{min-height:168px}
+#fzRoot .fz-bmp{display:flex;gap:4px;justify-content:center}
+#fzRoot .fz-bmp span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:2px 0;border-bottom:4px solid #b8925c;opacity:.7}
+#fzRoot .fz-bmp span.on{border-color:#d49a1c;opacity:1}#fzRoot .fz-bmp span.ok{border-color:#3f8a35;opacity:1}
+#fzRoot .fz-bmp i{width:32px;height:32px;background:center/32px 32px no-repeat;image-rendering:pixelated}
+#fzRoot .fz-bmc .fz-ptb{min-width:88px;gap:2px}#fzRoot .fz-bmc img{width:32px;height:32px;image-rendering:pixelated}
+#fzRoot .fz-bmh{display:flex;align-items:center;gap:10px}#fzRoot .fz-bmh img{flex:none;width:144px;height:96px;image-rendering:pixelated}#fzRoot .fz-bmh p{margin:4px 0 0}
+#fzRoot .fz-bmb{display:flex;gap:4px;margin:8px 0}#fzRoot .fz-bmb span{flex:1 1 0;min-width:0;text-align:center;font-size:12px;padding:4px 0;border-bottom:4px solid #b8925c;color:#7a4a20}
+#fzRoot .fz-bmb span.on{border-color:#d49a1c;color:#3d1a05}#fzRoot .fz-bmb span.ok{border-color:#3f8a35;color:#2c5a16}
+#fzRoot .fz-bmg .fz-insi img{width:72px;height:48px}#fzRoot .fz-bmg .fz-insi img.so{filter:brightness(0);opacity:.35}#fzRoot .fz-bmg .fz-insi.ok{cursor:pointer}#fzRoot .fz-bmg .fz-insi small{font-size:12px}

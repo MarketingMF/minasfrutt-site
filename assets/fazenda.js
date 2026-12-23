@@ -12202,6 +12202,215 @@ var _migAv=migrate;migrate=function(){_migAv.apply(this,arguments);try{avS()}cat
 if(typeof guiaMais==='function'){guiaMais({id:'aves',cap:'faz',ic:'x_av_cas',n:'Receber passarinhos',r:'16 aves brasileiras, livres',p:['Faça um <b>comedouro</b> com madeira e ponha fruta ou grão. As aves chegam voando, comem, pousam e cantam. Toque nelas para completar o álbum.','Com uma <b>casinha</b>, elas passam a morar na fazenda e ajudam a espantar o pássaro-preto da horta.'],lv:2,ir:['Abrir Passarinhos',function(){avAbre('casas')}],fez:function(){return avN()>0}});
  guiaMais({id:'epoca',cap:'faz',ic:'fd_mango',n:'Vender fruta da época',r:'O que está na safra vale 30% mais',p:['Cada mês tem os seus produtos da época, como na vida real. Eles vendem <b>30% mais caro</b> até o mês acabar.'],lv:1,ir:['Ver os da época',function(){avAbre('epoca')}],fez:function(){return false}})}
 NOVS.unshift(['aves','x_av_cas','Passarinhos na fazenda','São 16 aves brasileiras, livres. Faça casinhas, puleiro e comedouro com madeira, ponha fruta e toque nas aves para completar o álbum.','Menu → Aves'],['epoca','fd_mango','Fruta da época','O que está na safra do mês vende 30% mais caro, como na vida real.','Menu → Aves → Da época']);NOVV='2026-12-23aves';
+/* ================= BICHOS DA MATA: um bicho aparece com a patinha machucada, o jogador cuida, solta, e ele volta para visitar =================
+   Etapas de S.bm.p.e: 0 esperando na beira da mata, 1 no abrigo com fome, 2 trocar a faixa e comer, 3 pronto para soltar. Entre elas, BMH horas de descanso.
+   Nada de triste: ele espera o tempo que for preciso, não piora e não vai embora.
+   Save, só campos novos: S.bm = {p:{k:bicho,e:etapa,t:quando pode a próxima,x,y}|null, f:{bicho:[solturas, dia da primeira, visitas, dia da última visita]}, n:quando aparece o próximo, v:1 depois do prêmio dos seis}.
+   O abrigo é o enfeite x_bm em S.place; bm no próprio enfeite diz quem está dormindo ali, e por isso a visita também vê.
+   Arte: ui/bichos.png (Pixelwright "Bichos da mata"): 6 linhas x 12 poses de 72x48, os mesmos no tamanho do mapa e os utensílios. */
+var BMH=8,BMESP=30*36e5,BMSEIS=5000,BMLV=3;
+/* co: comidas que aceita (2 por refeição); pr: moedas na primeira soltura; m: o que incomodava; pt: pontos no corpo (grade 72x48); pa: pata da faixa [x,y,largura]; vi: lembrança da visita */
+var BMS=[
+ {k:'tamandua',n:'Tamanduá-bandeira',co:['goiaba','banana','mamao','batata','cenoura'],pr:1500,m:'e',pt:[[29,40],[47,28],[54,38]],pa:[26,38,6],vi:[['minhoca',2],['goiaba',2]],d:'Não tem nenhum dente. A língua comprida pega formigas e cupins, e as unhas fortes abrem o cupinzeiro.'},
+ {k:'tatu',n:'Tatu-galinha',co:['batata','cenoura','minhoca','beterraba'],pr:800,m:'e',pt:[[28,42],[40,26],[52,32]],pa:[25,40,6],vi:[['minhoca',2],['batata',3],['pedra',4]],d:'Cava túneis para morar. A mãe quase sempre tem quatro filhotes de uma vez, todos idênticos.'},
+ {k:'jabuti',n:'Jabuti-piranga',co:['morango','tomate','banana','cenoura','mamao'],pr:800,m:'c',pt:[[30,42],[40,22],[57,40]],pa:[26,39,8],vi:[['morango',3],['tomate',1]],d:'O nome vem das escamas vermelhas nas pernas e na cabeça. Anda devagar e vive por muitas décadas.'},
+ {k:'quati',n:'Quati',co:['banana','maca','laranja','ovo','goiaba'],pr:1000,m:'c',pt:[[30,38],[44,26],[54,37]],pa:[28,38,6],vi:[['pinhao',2],['laranja',2]],d:'As fêmeas e os filhotes andam em bando, com o rabo listrado para cima. O focinho fuça tudo atrás de comida.'},
+ {k:'ourico',n:'Ouriço-cacheiro',co:['cenoura','maca','batata','milho','goiaba'],pr:1000,m:'c',pt:[[29,42],[22,27],[53,42]],pa:[27,40,6],vi:[['pinhao',2],['maca',1]],d:'Ele não atira espinhos: eles só se soltam quando alguém encosta. O rabo comprido segura nos galhos como uma mão.'},
+ {k:'lobo',n:'Lobo-guará',co:['tomate','maca','banana','ovo','goiaba'],pr:2500,m:'e',pt:[[32,38],[46,20],[54,36]],pa:[30,37,5],vi:[['tomate',1],['goiaba',2]],d:'Adora a lobeira, a fruta-do-lobo, parente do tomate. Ao comer, ele espalha as sementes e ajuda a plantar o cerrado.'}];
+var BMK={},BMG={},BMOK=false,BMIM=new Image(),BMU=null;BMS.forEach(function(b,i){BMK[b.k]=b;b.i=i});
+var BMO={abrigo:[0,0,48,44],pata:[52,0,16,14],pano:[70,0,14,12],faixa:[86,0,14,11],espinho:[112,0,7,7],carrapicho:[120,0,7,7],vazia:[52,18,18,9],cheia:[72,18,18,9],moita:[92,18,34,20],ajuda:[130,0,15,15]};
+CATK.x_bm={k:'x_bm',n:'Abrigo da mata',g:'fazenda',c:0,c0:0,lv:1,nv:1,fw:3,fh:2,d:'Onde os bichos da mata descansam até sarar.'};
+BMIM.onload=function(){function R(x,y,w,h){return mk(w,h,function(c){c.drawImage(BMIM,-x,-y)})}
+ BMS.forEach(function(b,i){for(var q=0;q<12;q++)BMG[b.k+q]=R(q*72,i*48,72,48);for(q=0;q<5;q++)BMG['m_'+b.k+q]=R(q*28,288+i*20,28,20);
+  /* figura quadrada para listas e avisos */
+  A['x_bm_'+b.k]=R(0,i*48,72,48);delete ICON['x_bm_'+b.k]});
+ for(var o in BMO){var q=BMO[o];BMG[o]=R(160+q[0],288+q[1],q[2],q[3])}
+ A.x_bm=BMG.abrigo;A.x_bm_pata=BMG.pata;delete ICON.x_bm;delete ICON.x_bm_pata;BMOK=true;bmMenu()};BMIM.src=asrc('/assets/img/fz/ui/bichos.png?v=1');
+/* ---------- dados ---------- */
+function bmS(){var b=S.bm;if(!b||typeof b!=='object')b=S.bm={};if(!b.f||typeof b.f!=='object')b.f={};if(b.p&&!BMK[b.p.k])b.p=null;if(b.p){b.p.e=Math.max(0,Math.min(3,b.p.e|0));b.p.t=+b.p.t||0}b.n=+b.n||0;return b}
+function bmN(st){var f=st&&st.bm&&st.bm.f;return f?BMS.filter(function(b){return f[b.k]}).length:0}
+function bmAbr(){var L=S.place||[];for(var i=0;i<L.length;i++)if(L[i].k==='x_bm')return L[i];return null}
+function bmPronto(p){return p.e>0&&now()>=p.t}
+/* os dois primeiros são sempre o tamanduá e o tatu; depois, quem ainda falta; com todos conhecidos, qualquer um */
+function bmProximo(){var f=bmS().f;for(var i=0;i<2;i++)if(!f[BMS[i].k])return BMS[i].k;var L=BMS.filter(function(b){return!f[b.k]});if(L.length>1)L=L.filter(function(b){return b.k!=='lobo'});if(!L.length)L=BMS;return L[Math.floor(Math.random()*L.length)].k}
+/* chão livre, com 3 quadrados abertos embaixo para nada tapar o bicho, e com caminho a pé */
+function bmChao(x,y){if(x<2||y<2||x>MW-3||y>MH-3)return false;for(var j=0;j<4;j++)if(blocked(x,y+j))return false;return!blocked(x-1,y)&&!blocked(x+1,y)&&terr(x,y)!=='w'&&!inPen(x,y)&&!inFieldAll(x,y)}
+function bmCaminho(x,y,a,b){a=a==null?Math.floor(F.x/TS):a;b=b==null?Math.floor((F.y-4)/TS):b;var p=findPath(a,b,x,y);return p&&p.length?p:null}
+function bmBeira(){var h=FZ_MAP.home,i,x,y;for(i=0;i<160;i++){if(i%3<2){x=5+Math.floor(Math.random()*(i<80?9:16));y=16+Math.floor(Math.random()*32)}else{x=10+Math.floor(Math.random()*30);y=44+Math.floor(Math.random()*8)}if(bmChao(x,y)&&bmCaminho(x,y,h[0],h[1]+2))return[x,y]}return null}
+/* como é de graça, só existe um por fazenda */
+var _cpBm=canPlace;canPlace=function(k,x,y,sk){return!(k==='x_bm'&&!(sk>=0)&&bmAbr())&&_cpBm.apply(this,arguments)};
+/* o abrigo é de graça e escolhe um lugar livre perto da casa; dá para mudar no modo Decorar */
+function bmMonta(){var a=bmAbr();if(a)return a;var h=housePos(),r,x,y,k;
+ function livre(x,y){if(!canPlace('x_bm',x,y,-1))return false;for(var i=-1;i<4;i++)if(blocked(x+i,y+1)||terr(x+i,y+1)==='w')return false;for(i=0;i<3;i++)for(k=0;k<3;k++)if(terr(x+i,y-k)!=='g'||natAt(x+i,y-k,'t'))return false;return!!bmCaminho(x+1,y+1,h[0],h[1]+2)}
+ for(r=4;r<26;r++)for(y=h[1]-2;y<=h[1]+r;y++)for(x=h[0]-r;x<=h[0]+r;x++){if(Math.max(Math.abs(x-h[0]),Math.abs(y-h[1]))!==r||x>h[0]-5&&x<h[0]+5&&y<h[1]+4)continue;if(livre(x,y)){if(S.dinv&&S.dinv.x_bm){delete S.dinv.x_bm}a={k:'x_bm',x:x,y:y};S.place.push(a);rebuildOcc();save();return a}}return null}
+/* quem está dormindo no abrigo fica escrito no enfeite, para a visita ver */
+function bmMarca(){var p=bmS().p,a=bmAbr(),v=p&&p.e>0?p.k:null;if(a&&(a.bm||null)!==v){if(v)a.bm=v;else delete a.bm;save()}}
+/* ---------- quando aparece ---------- */
+var BMTQ=0,BMAV=0;addEventListener('pointerdown',function(){BMTQ=Date.now()},true);
+function bmLivre(){return!!S&&!!AUTH&&!VISIT&&BMOK&&SCENE==='fora'&&S.lv>=BMLV&&!MODE&&!F.swim&&tutLivre()}
+setInterval(function(){try{if(!S||!AUTH||VISIT||!BMOK||document.hidden||SCENE!=='fora'||MODE||S.lv<BMLV)return;var b=bmS(),p=b.p,t=now();
+ if(!p){if(!b.n){b.n=t+45e3;return}if(t<b.n||!bmLivre()||Date.now()-BMTQ>9e4)return;var q=bmBeira();if(!q){b.n=t+6e4;return}b.p={k:bmProximo(),e:0,t:0,x:q[0],y:q[1]};save();bmMenu();bmChama();return}
+ if(p.e===0){if(!bmChao(p.x,p.y)&&blocked(p.x,p.y)){var n=bmBeira();if(n){p.x=n[0];p.y=n[1];save()}}if(BMAV&&Date.now()<BMAV||!bmLivre())return;bmChama();return}
+ if(!bmAbr())bmMonta();bmMarca();
+ if(bmPronto(p)&&p.av!==p.e&&bmLivre()){p.av=p.e;save();bmMenu();toast('O '+BMK[p.k].n+(p.e===3?' sarou! Já pode voltar para a mata.':p.e===2?' acordou bem disposto. Hora de trocar a faixa e comer.':' está com fome.')+' Toque no abrigo da mata.',5000)}
+ }catch(e){console.warn('Fazendinha: erro recuperado bichos da mata',e&&e.stack||e)}},3000);
+function bmChama(){BMAV=Date.now()+12*6e4;egSom();toast('Um bichinho da mata está precisando de ajuda! Procure o balão com a cruz verde, ou toque em Ir para.',5500);if(!(S.tutp&&S.tutp.mata))setTimeout(function(){if(S&&!VISIT&&S.bm&&S.bm.p&&!S.bm.p.e)TUTQ='mata'},2600)}
+/* ---------- toque no mapa ---------- */
+function bmLado(a){return!blocked(a.x+3,a.y+1)?[a.x+3,a.y+1]:!blocked(a.x-1,a.y+1)?[a.x-1,a.y+1]:nearFree(a.x+1,a.y+1)}
+function bmVai(){var p=bmS().p;if(!p)return;if(p.e===0){var s=nearFree(p.x+1,p.y);enqueue(s[0],s[1],function(){if(bmS().p===p&&!p.e){F.dir='side';F.flip=true;bmAbre('cura')}},8,10);return}
+ var a=bmAbr()||bmMonta();if(!a){toast('Abra um espaço na grama perto da casa para o abrigo da mata.');return}var q=bmLado(a);enqueue(q[0],q[1],function(){F.dir='side';F.flip=q[0]>a.x;bmToca()},8,8)}
+function bmToca(){var p=bmS().p;if(!p||!p.e){openPanel('mata');return}if(!bmPronto(p)){openPanel('mata');return}bmAbre(p.e===3?'solta':'comida')}
+var _tapBm=tap;tap=function(cx,cy){if(!VISIT&&!MODE&&!VIAG&&!FISHING&&!USO&&!DORME&&!F.swim&&S&&SCENE==='fora'&&BMOK){var w=toWorld(cx,cy),p=S.bm&&S.bm.p;
+ if(BMV&&Math.abs(w.x-BMV.x)<17&&w.y>BMV.y-24&&w.y<BMV.y+6){popClose();bmOi();return}
+ if(p&&!p.e&&Math.abs(w.x-p.x*TS-8)<18&&w.y>p.y*TS-26&&w.y<p.y*TS+20){popClose();bmVai();return}
+ var a=bmAbr();if(a&&w.x>=a.x*TS&&w.x<a.x*TS+48&&w.y>=a.y*TS-28&&w.y<a.y*TS+18){popClose();if(p&&p.e)bmVai();else{var q=bmLado(a);enqueue(q[0],q[1],function(){F.dir='side';F.flip=q[0]>a.x;openPanel('mata')},8,8)}return}}
+ return _tapBm.apply(this,arguments)};
+var _ilBm=irLugares;irLugares=function(){var L=_ilBm.apply(this,arguments),p=S&&S.bm&&S.bm.p,im='<img class="fz-irm" alt="" src="'+ic('x_bm_pata')+'">',a;if(!BMOK||VISIT)return L;if(p&&!p.e)L.push([im,'Bichinho da mata',nearFree(p.x+1,p.y)[0],nearFree(p.x+1,p.y)[1],bmVai]);else if(a=bmAbr())L.push([im,'Abrigo da mata',bmLado(a)[0],bmLado(a)[1]]);return L};
+/* ---------- desenho no mapa ---------- */
+function bmSombra(x,y,w){fxPx('rgba(6,42,52,.24)',x-(w>>1)+1,y-1,w-2,3);fxPx('rgba(6,42,52,.24)',x-(w>>1),y,w,1)}
+function bmPinta(k,q,x,y,fl){var im=BMG['m_'+k+q];x=Math.round(x);y=Math.round(y);if(!im)return;if(fl){X.save();X.translate(x,0);X.scale(-1,1);X.drawImage(im,-14,y-19);X.restore()}else X.drawImage(im,x-14,y-19)}
+function bmBalao(x,y,t,f){var d=FXCALMO?0:Math.round(Math.sin(t/300)),im=f||BMG.ajuda;X.drawImage(im,Math.round(x)-(im.width>>1),Math.round(y)-im.height+d)}
+function bmZ(x,y,t){var u=FXCALMO?1:Math.floor(t/500)%4;if(!u)return;x=Math.round(x)+u;y=Math.round(y)-u*2;['#2e1a10','#ffffff'].forEach(function(c,i){if(!i){fxPx(c,x-1,y-1,6,7);return}fxPx(c,x,y,4,1);fxPx(c,x+2,y+1,1,1);fxPx(c,x+1,y+2,1,1);fxPx(c,x,y+3,4,1)})}
+var _voBm=vidaObjs;vidaObjs=function(objs){var r=_voBm.apply(this,arguments);if(SCENE!=='fora'||!BMOK||!S)return r;var t=performance.now(),st=VISIT?VISIT.S||S:S;
+ (st.place||[]).forEach(function(a){if(a.k!=='x_bm'||!BMK[a.bm]||!azVe(a.x*TS+24,a.y*TS,60))return;objs.push({b:(a.y+1)*TS-.4,vida:function(){var x=a.x*TS+24,y=(a.y+1)*TS-3,p=!VISIT&&S.bm&&S.bm.p,ac=p&&bmPronto(p);if(ac){bmPinta(a.bm,FXCALMO?0:Math.floor(t/700)%5===4?2:0,x,y);bmBalao(x,a.y*TS-24,t,p.e===3?bmCor():null)}else{bmPinta(a.bm,4,x,y+(FXCALMO||Math.floor(t/800)%2?0:0));bmZ(x-12,y-14,t)}}})});
+ if(VISIT)return r;var p=S.bm&&S.bm.p;
+ if(p&&!p.e&&azVe(p.x*TS,p.y*TS,50))objs.push({b:p.y*TS+14,vida:function(){var x=p.x*TS+8,y=p.y*TS+13;bmSombra(x,y,20);bmPinta(p.k,0,x,y);bmBalao(x,y-19,t)}});
+ try{bmVisita(t)}catch(e){BMV=null;console.warn('Fazendinha: erro recuperado visita da mata',e&&e.stack||e)}
+ if(BMV&&azVe(BMV.x,BMV.y,50))objs.push({b:BMV.y+.3,vida:function(){var V=BMV;if(!V)return;bmSombra(Math.round(V.x),Math.round(V.y),18);bmPinta(V.k,V.mv&&!FXCALMO?Math.floor(t/(V.k==='jabuti'?190:120))%4:0,V.x,V.y,V.fl);if(V.oi>t)emoteDraw('coracao',V.x,V.y-20);else if(!V.deu)bmBalao(V.x,V.y-20,t,bmCor())}});return r};
+var BMCO=null;function bmCor(){return BMCO||(BMCO=mk(15,15,function(x){x.drawImage(BMG.ajuda,0,0);x.fillStyle='#fff3d6';x.fillRect(3,3,9,7);['.rr.rr.','rprrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'].forEach(function(l,j){for(var i=0;i<7;i++)if(l[i]!=='.'){x.fillStyle=l[i]==='p'?'#ffaa9a':'#c8323c';x.fillRect(4+i,3+j,1,1)}})}))}
+/* ---------- os amigos voltam: um por vez, cada um no máximo uma vez por dia ---------- */
+var BMV=null,BMVT=0,BMVS=0;
+function bmSorteia(){var f=bmS().f,p=bmS().p,L=BMS.filter(function(b){var q=f[b.k];return q&&q[3]!==today()&&(!p||p.k!==b.k)});return L.length?L[Math.floor(Math.random()*L.length)].k:null}
+/* nasce fora da tela, do lado da mata, e vem andando até perto do fazendeiro */
+function bmChega(k){var fx=Math.floor(F.x/TS),fy=Math.floor((F.y-4)/TS),i,a,b,vx=VW/cam.z/TS/2+2,vy=VH/cam.z/TS/2+2;
+ for(i=0;i<60;i++){var ax=fx+Math.floor((Math.random()*2-1)*7),ay=fy+Math.floor((Math.random()*2-1)*5);if(Math.hypot(ax-fx,ay-fy)<2.5||!bmChao(ax,ay))continue;b=[ax,ay];break}if(!b)return false;
+ for(i=0;i<60;i++){var s=Math.random(),px=s<.6?fx-vx-Math.random()*4:fx+(Math.random()*2-1)*vx,py=s<.6?fy+(Math.random()*2-1)*vy:fy+(s<.8?1:-1)*(vy+Math.random()*4);px=Math.floor(px);py=Math.floor(py);if(!bmChao(px,py))continue;a=bmCaminho(b[0],b[1],px,py);if(a&&a.length<70){BMV={k:k,x:px*TS+8,y:py*TS+12,c:a.slice(),x0:px,y0:py,t0:performance.now(),ate:performance.now()+17e4,par:0,mv:false,fl:false,deu:false,oi:0};return true}}return false}
+function bmTile(c){return Array.isArray(c)?[c[0],c[1]]:[c.x,c.y]}
+function bmVisita(t){var dt=BMVT?Math.min(.1,(t-BMVT)/1000):0;BMVT=t;var V=BMV;
+ if(!V){if(t<BMVS)return;BMVS=t+2e4;if(!bmLivre()||S.rain>now()||Date.now()-BMTQ>6e4||(bmS().p&&!bmS().p.e)||Math.random()>.1)return;var k=bmSorteia();if(k)bmChega(k);return}
+ if(panel||V.oi>t){V.mv=false;return}
+ if(!V.c.length){V.mv=false;if(V.vai){BMV=null;return}V.par-=dt;if(V.par>0)return;
+  if(t>V.ate){var h=bmCaminho(V.x0,V.y0,Math.floor(V.x/TS),Math.floor((V.y-4)/TS));V.vai=1;if(h)V.c=h.slice();return}
+  for(var i=0;i<8;i++){var x=Math.floor(V.x/TS)+Math.floor(Math.random()*9)-4,y=Math.floor((V.y-4)/TS)+Math.floor(Math.random()*7)-3;if(!bmChao(x,y))continue;var c=bmCaminho(x,y,Math.floor(V.x/TS),Math.floor((V.y-4)/TS));if(c&&c.length<9){V.c=c.slice();break}}V.par=2+Math.random()*4;return}
+ var q=bmTile(V.c[0]),gx=q[0]*TS+8,gy=q[1]*TS+12,dx=gx-V.x,dy=gy-V.y,d=Math.hypot(dx,dy),v=(V.k==='jabuti'?11:V.k==='lobo'?30:22)*(V.vai?1.2:1)*dt;V.mv=true;if(Math.abs(dx)>1)V.fl=dx>0;if(d<=v){V.x=gx;V.y=gy;V.c.shift()}else{V.x+=dx/d*v;V.y+=dy/d*v}
+ if(V.vai&&!azVe(V.x,V.y,30))BMV=null}
+function bmPl(n,q){return q<2?n:/ão$/.test(n)?n.slice(0,-2)+'ões':n+'s'}
+/* cumprimentar: na primeira vez do dia, ele deixa uma lembrança */
+function bmOi(){var V=BMV;if(!V)return;V.c=[];V.par=3;var s=nearFree(Math.floor(V.x/TS)+(F.x<V.x?-1:1),Math.floor((V.y-4)/TS));V.ate=Math.max(V.ate,performance.now()+2e4);V.vai=0;enqueue(s[0],s[1],function(){if(BMV!==V)return;F.dir='side';F.flip=V.x<F.x;V.fl=F.x>V.x;V.oi=performance.now()+2600;V.c=[];beep(784,.07,'triangle',.05);setTimeout(function(){beep(1046,.1,'triangle',.05)},110);
+  if(V.deu){float(V.x,V.y-26,null,'Oi de novo!');return}V.deu=true;var f=bmS().f[V.k];if(!f)return;f[2]=(f[2]||0)+1;f[3]=today();var L=BMK[V.k].vi,g=L[Math.floor(Math.random()*L.length)];add(g[0],g[1]);SFX.harvest();popItem(ITEMS[g[0]].ic,V.x,V.y-12);gain(8,0,V.x,V.y-24);save();
+  toast('O '+BMK[V.k].n+' voltou para dizer oi e deixou '+g[1]+' '+bmPl(ITEMS[g[0]].n.toLowerCase(),g[1])+'!',4200)},8,10)}
+/* ================= DE PERTO: tirar os espinhos, limpar, pôr a faixa, dar comida e soltar ================= */
+var BME=null;
+function bmAbre(modo){var p=bmS().p;if(!p||!BMOK||BME)return;popClose();closePanel();var o=$('fzBm');if(!o){o=document.createElement('div');o.id='fzBm';o.className='fz-ov fz-petv';o.innerHTML='<div class="fz-ptc"><canvas></canvas><div class="fz-ptn"></div><button class="fz-x" data-b="sai" aria-label="Fechar">×</button></div><div class="fz-ptp"></div>';root.appendChild(o);
+  var c=o.querySelector('canvas');c.addEventListener('pointerdown',function(e){e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}bmDedo(e,1)});c.addEventListener('pointermove',function(e){bmDedo(e,2)});['pointerup','pointercancel'].forEach(function(v){c.addEventListener(v,function(){if(BME)BME.dedo=null})});
+  o.addEventListener('click',function(e){var b=e.target.closest('[data-b]');if(b&&!b.disabled)bmBotao(b.dataset.b,b)})}
+ var B=BMK[p.k];BME={p:p,B:B,el:o,cv:o.querySelector('canvas'),modo:modo,ps:modo==='cura'?'tira':modo==='comida'?(p.e===2?'troca':'come'):'volta',t:0,sT:0,ult:performance.now(),q:modo==='comida'?0:3,part:[],pt:B.pt.map(function(a){return{x:a[0],y:a[1],on:1}}),su:[[34,28],[45,33],[40,22],[52,27],[24,24]].map(function(a){return{x:a[0],y:a[1],v:3}}),faixa:modo==='comida'&&p.e===2?1:0,feliz:0,ax:0,fl:false,pisca:2};
+ if(modo!=='cura'){BME.su=[];BME.pt=[]}o.classList.add('on');bmTam();bmUI();requestAnimationFrame(bmLoop)}
+function bmFecha(){var E=BME;if(!E)return;BME=null;E.el.classList.remove('on');hud();bmMenu()}
+function bmTam(){var E=BME,b=E.el.querySelector('.fz-ptc').getBoundingClientRect(),cw=Math.max(80,Math.floor(b.width)),ch=Math.max(80,Math.floor(b.height)),z=Math.max(2,Math.min(10,Math.floor(cw/86),Math.floor(ch/66)));if(E.z===z&&E.cw===cw&&E.ch===ch)return;E.z=z;E.cw=cw;E.ch=ch;E.W=Math.ceil(cw/z);E.H=Math.ceil(ch/z);E.cv.width=E.W;E.cv.height=E.H;E.cv.style.width=E.W*z+'px';E.cv.style.height=E.H*z+'px';E.x=E.cv.getContext('2d');E.x.imageSmoothingEnabled=false;E.fundo=null;E.gy=E.H-Math.max(8,Math.min(26,Math.round((E.H-56)*.36)));E.x0=Math.round((E.W-72)/2)+2}
+/* passo a passo no painel de baixo */
+function bmUI(){var E=BME;if(!E)return;var B=E.B,n=B.n,h='',nm=E.el.querySelector('.fz-ptn');nm.innerHTML='<b>'+n+'</b>';
+ function bola(L,i){return'<div class="fz-bmp">'+L.map(function(l,j){return'<span class="'+(j<i?'ok':j===i?'on':'')+'"><i style="background-image:url('+ic(l[0])+')"></i>'+l[1]+'</span>'}).join('')+'</div>'}
+ var P=[['bm_i_t',B.m==='e'?'Espinhos':'Carrapichos'],['bm_i_l','Limpar'],['bm_i_f','Faixa']];
+ if(E.modo==='cura'){var i={tira:0,limpa:1,faixa:2,fim:3}[E.ps],tx={tira:(B.m==='e'?'Ele pisou em uns espinhos':'Ele se enroscou em uns carrapichos')+'. Toque em cada um para tirar.',limpa:'Agora passe o pano: esfregue o dedo nas manchas de barro.',faixa:'Toque na patinha que brilha para pôr a faixa.',fim:'Já está melhor! Agora é comer e descansar.'}[E.ps];h=bola(P,i)+'<p>'+tx+'</p>'+(E.ps==='fim'?'<div class="fz-ptg"><button class="fz-btn" data-b="leva">Levar para o abrigo</button></div>':'')}
+ else if(E.modo==='comida'){if(E.ps==='troca')h='<p>A patinha está quase boa. Toque na faixa para tirar.</p>';
+  else if(E.ps==='come'){var L=B.co.filter(function(k){return ITEMS[k]}),tem=L.filter(function(k){return(S.inv[k]||0)>=2});h='<p>'+(tem.length?'Escolha a comida dele. Cada refeição leva 2.':'Você precisa de 2 de um destes no Armazém. Ele espera sem pressa.')+'</p><div class="fz-ptg fz-bmc">'+L.map(function(k){var q=S.inv[k]||0;return'<button class="fz-btn sm fz-ptb" data-b="come" data-k="'+k+'"'+(q<2?' disabled':'')+'><img alt="" src="'+ic(k)+'"><span>'+ITEMS[k].n+'</span><small>tem '+(q>999?'999+':q)+'</small></button>'}).join('')+'</div>'}
+  else if(E.ps==='mastiga')h='<p>Que fome! Ele está comendo tudo.</p>';
+  else h='<p>'+(E.p.e===3?'Barriguinha cheia e patinha boa. Depois desta soneca, ele volta para a mata.':'Barriguinha cheia. Agora ele vai dormir. Volte daqui a '+BMH+' horas.')+'</p><div class="fz-ptg"><button class="fz-btn" data-b="sai">Deixar descansar</button></div>'}
+ else if(E.ps==='volta')h='<p>Ele sarou! Está na hora de voltar para casa.</p><div class="fz-ptg"><button class="fz-btn" data-b="solta">Soltar na mata</button></div>';
+ else if(E.ps==='anda')h='<p>'+(E.co?'Ele olhou para trás antes de ir. Acho que foi um obrigado.':'Boa viagem, amigo!')+'</p>';
+ else h='<p><b>'+(E.nova?'Novo amigo da mata!':'Ele voltou para casa!')+'</b></p><p>'+B.d+'</p><p>+'+fmtN(E.pg)+' moedas. De vez em quando ele volta para visitar.</p><div class="fz-ptg"><button class="fz-btn" data-b="sai">Até logo!</button></div>';
+ E.el.querySelector('.fz-ptp').innerHTML=h;bmTam()}
+/* desenhos dos passos, 16x16 */
+var _icBm=iconURL;iconURL=function(k){var u={bm_i_t:'espinho',bm_i_l:'pano',bm_i_f:'faixa'}[k];if(u&&BME&&u==='espinho'&&BME.B.m==='c')u='carrapicho';if(!u||!BMG[u])return _icBm.apply(this,arguments);var s=BMG[u],z=s.width<8?2:1;return mk(16,16,function(x){x.imageSmoothingEnabled=false;x.drawImage(s,(16-s.width*z)>>1,(16-s.height*z)>>1,s.width*z,s.height*z)}).toDataURL()};
+function bmBotao(b,el){var E=BME;if(!E)return;
+ if(b==='sai'){bmFecha();return}
+ if(b==='leva'){bmFecha();toast('O '+E.B.n+' está no abrigo da mata, perto da casa. Leve comida para ele.',4200);return}
+ if(b==='come'&&E.ps==='come'){var k=el.dataset.k;if((S.inv[k]||0)<2||E.B.co.indexOf(k)<0)return;S.inv[k]-=2;E.k=k;E.ps='mastiga';E.sT=0;E.p.e++;E.p.t=now()+BMH*36e5;bmMarca();save();hud();SFX.plant();bmUI();return}
+ if(b==='solta'&&E.ps==='volta'){E.ps='anda';E.sT=0;bmSolta(E);beep(523,.09,'triangle',.05);bmUI()}}
+/* a recompensa é gravada na hora em que ele sai: fechar no meio da cena não perde nada */
+function bmSolta(E){var b=bmS(),k=E.p.k,f=b.f[k],m=f?200:E.B.pr;E.nova=!f;E.pg=m;b.f[k]=f?[f[0]+1,f[1],f[2]||0,f[3]||'']:[1,today(),0,today()];b.p=null;b.n=now()+BMESP;bmMarca();S.coins+=m;gain(E.nova?40:15,0);
+ if(bmN(S)===BMS.length&&!b.v){b.v=1;S.coins+=BMSEIS;setTimeout(function(){toast('Os seis bichos da mata são seus amigos! +'+fmtN(BMSEIS)+' moedas.',6000);SFX.up()},9000)}save();hud()}
+/* ---------- dedo ---------- */
+function bmDedo(e,f){var E=BME;if(!E)return;var b=E.cv.getBoundingClientRect(),x=(e.clientX-b.left)/E.z,y=(e.clientY-b.top)/E.z,ox=bmX(E),oy=E.gy-46;if(f===1)E.dedo=[x,y];else if(!E.dedo)return;var a=E.dedo;E.dedo=[x,y];
+ if(E.modo==='cura'&&E.ps==='tira'&&f===1){var m=null,md=9;E.pt.forEach(function(p){if(!p.on)return;var d=Math.hypot(ox+p.x-x,oy+p.y-y);if(d<md){md=d;m=p}});if(!m)return;m.on=0;E.alivio=.5;bmSai(ox+m.x,oy+m.y,'es');beep(660+Math.random()*120,.06,'triangle',.06);if(E.pt.every(function(p){return!p.on})){E.ps='limpa';bmUI()}return}
+ if(E.modo==='cura'&&E.ps==='limpa'){var an=Math.hypot(x-a[0],y-a[1]);if(an<.4)return;E.su.forEach(function(s){if(s.v>0&&Math.hypot(ox+s.x-x,oy+s.y-y)<9){s.g=(s.g||0)+Math.min(an,6);if(s.g>12){s.g=0;s.v--;bmSai(x,y,'bo');beep(900+Math.random()*160,.03,'sine',.03);if(!s.v)E.alivio=.4}}});if(E.su.every(function(s){return s.v<=0})){E.ps='faixa';E.dedo=null;bmUI()}return}
+ var pa=E.B.pa;if(f===1&&Math.hypot(ox+pa[0]+pa[2]/2-x,oy+pa[1]+2-y)<13){
+  if(E.ps==='faixa'){E.ps='fim';E.faixa=1;E.q=2;E.feliz=2;bmFesta(ox+30,oy+16);SFX.up();E.p.e=1;E.p.t=now();bmMonta();bmMarca();save();bmUI()}
+  else if(E.ps==='troca'){E.ps='come';E.faixa=0;E.feliz=1.2;bmSai(ox+pa[0]+3,oy+pa[1],'fa');beep(700,.07,'triangle',.05);bmFesta(ox+30,oy+16);bmUI()}}}
+function bmSai(x,y,k){var n=k==='bo'?2:1;for(var i=0;i<n;i++)BME.part.push({k:k,x:x+(k==='bo'?(Math.random()-.5)*8:0),y:y,vx:(Math.random()-.5)*16+(k==='es'?8:0),vy:k==='bo'?-8:-30,g:k==='bo'?0:90,v:k==='bo'?.7:.8,t:0})}
+function bmFesta(x,y){for(var i=0;i<5;i++)BME.part.push({k:'co',x:x+(i-2)*9,y:y+Math.random()*6,vx:(i-2)*3,vy:-11-Math.random()*6,g:0,v:1.3,t:-i*.09})}
+/* ---------- quadro a quadro ---------- */
+function bmLoop(){var E=BME;if(!E)return;requestAnimationFrame(bmLoop);var n=performance.now(),dt=Math.min(.1,(n-E.ult)/1000);if(dt<1/32)return;E.ult=n;E.t+=dt;E.sT+=dt;try{bmTam();bmAnda(dt);bmDes()}catch(e){console.warn('Fazendinha: erro recuperado bichos de perto',e&&e.stack||e)}}
+function bmX(E){return E.x0+Math.round(E.ax)}
+function bmAnda(dt){var E=BME;['feliz','alivio'].forEach(function(k){if(E[k]>0)E[k]-=dt});E.pisca-=dt;if(E.pisca<-.15)E.pisca=1.8+Math.random()*2.5;
+ E.part=E.part.filter(function(p){p.t+=dt;if(p.t<0)return true;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;return p.t<p.v});
+ if(E.modo==='cura')E.q=E.alivio>0?1:E.ps==='tira'?(E.pisca<0?1:3):E.ps==='fim'?(E.feliz>0?2:E.pisca<0?1:0):E.dedo&&E.ps==='limpa'?1:E.pisca<0?1:0;
+ else if(E.modo==='comida'){if(E.ps==='mastiga'){E.q=FXCALMO?4:4+Math.floor(E.sT*4)%2;if(Math.floor(E.sT*3)!==E.nh){E.nh=Math.floor(E.sT*3);beep(240+Math.random()*90,.03,'square',.02)}if(E.sT>3.2){E.ps='fim';E.feliz=2.5;E.sT=0;bmFesta(bmX(E)+20,E.gy-34);bmUI()}}else if(E.ps==='fim')E.q=E.sT<2.4?2:10+(FXCALMO?0:Math.floor(E.sT/.8)%2);else E.q=E.feliz>0?2:E.pisca<0?1:0}
+ else{var s=E.sT;if(E.ps==='volta')E.q=E.pisca<0?1:0;else if(E.ps==='anda'){/* anda um pouco, para, olha para trás, e entra na mata */
+   var v=E.B.k==='jabuti'?15:24,d1=E.W*.12,t1=d1/v,t2=t1+2.6,an=3+(FXCALMO?0:Math.floor(s*8)%4)+3;if(s<t1){E.q=an;E.ax=-v*s}else if(s<t2){E.ax=-d1;E.fl=true;E.q=s>t1+.7&&s<t1+2?2:0;if(s>t1+.7&&!E.co){E.co=1;bmUI();bmFesta(bmX(E)+44,E.gy-36);beep(784,.09,'triangle',.05);setTimeout(function(){beep(1046,.12,'triangle',.05)},130)}}
+   else{E.fl=false;E.q=an;E.ax=-d1-v*1.15*(s-t2);if(bmX(E)<-74){E.ps='fim';E.sT=0;SFX.up();if(E.nova&&!FXCALMO&&typeof confetti==='function')confetti();bmUI()}}}}}
+/* fundo: beira da mata, ou dentro do abrigo. Cores chapadas, no mesmo tamanho de pixel do bicho */
+function bmFundo(){var E=BME,no=isNight(),ab=E.modo==='comida',c=E.W+'x'+E.H+no+ab;if(E.fundo&&E.fk===c)return E.fundo;E.fk=c;var W=E.W,H=E.H,hz=E.gy-15,rn=function(a,b){var s=Math.sin(a*127.1+b*311.7)*43758.5;return s-Math.floor(s)};
+ return E.fundo=mk(W,H,function(x){var i,j,a,b;function R(c,a,b,w,h){x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)}
+  function copa(cx,cy,r,c){x.fillStyle=c;for(var j=-r;j<=r;j++){var w=Math.round(Math.sqrt(r*r-j*j));x.fillRect(Math.round(cx)-w,Math.round(cy)+j,w*2,1)}}
+  if(ab){var t1=no?'#3a2416':'#8a4f24',t2=no?'#2c1a10':'#6e3c1a',t3=no?'#50321e':'#a4662e';R(t1,0,0,W,H);for(i=-3;i<W;i+=13){R(i%2?t2:t1,i,0,12,hz);R('#2e1a10',i+12,0,1,hz);R(t3,i,0,1,hz);if(rn(i,1)<.6)R(t2,i+4,10+rn(i,2)*(hz-22),4,2)}R('#2e1a10',0,Math.round(hz*.42),W,1);R(t3,0,Math.round(hz*.42)+1,W,4);R('#2e1a10',0,Math.round(hz*.42)+5,W,1);
+   /* janela com a mata lá fora */a=Math.round(W*.72);b=Math.max(4,Math.round(hz*.12));if(hz>50){R('#2e1a10',a-1,b-1,18,18);R(t3,a,b,16,16);R(no?'#1a2450':'#8ad0f4',a+2,b+2,12,12);R(no?'#12402f':'#2c7a40',a+2,b+9,12,5);R(t3,a+7,b+2,2,12)}
+   R('#2e1a10',0,hz,W,1);var p=no?['#8a6420','#a87c2a','#c89a3c']:['#d49a1c','#f5cf3a','#fff2a0'];R(p[1],0,hz+1,W,H-hz);for(i=0;i<W*(H-hz)/16;i++){a=Math.floor(rn(i,5)*W);b=hz+2+Math.floor(rn(i,6)*(H-hz-2));j=rn(i,7);R(p[j<.55?0:2],a,b,j<.5?3:2,1);if(j<.3)R(p[0],a+3,b-1,1,1)}}
+  else{R(no?'#0c2a2c':'#22693b',0,0,W,hz);
+   /* três camadas de copas e troncos, da mais funda à mais perto, com um claro no meio */
+   [[no?'#103634':'#34833b',.30,9,3],[no?'#0c2a2c':'#17503a',.46,8,2]].forEach(function(l,n){for(i=-4;i<W+8;i+=n?17:13){a=i+rn(i,n)*6;R(n?(no?'#1c1814':'#3a2a24'):(no?'#16282a':'#2a5a3a'),a,hz*.3,l[3]+2,hz*.7)}for(i=-4;i<W+8;i+=7)copa(i+rn(i,n+9)*4,hz*l[1]*(.35+rn(i,n+3)*.6),l[2],l[0])});
+   for(i=0;i<W;i+=5)copa(i,hz+1-rn(i,20)*3,4,no?'#0f3a33':'#17503a');
+   R(no?'#28603c':'#55a33a',0,hz,W,H-hz);R(no?'#1e4c34':'#34833b',0,hz,W,1);for(i=0;i<W;i++){a=Math.floor(rn(i,30)*3);R(no?'#1e4c34':'#34833b',i,hz,1,a+1)}
+   for(j=0;j<3;j++){a=W*(.15+j*.36);for(i=-3;i<4;i++){b=Math.round(Math.sqrt(1-i*i/12)*13);R(no?'#2f6e40':'#7ec433',a-b,hz+7+j*3%5+i,b*2,1)}}
+   for(i=0;i<W*(H-hz)/70;i++){a=Math.floor(rn(i,8)*W);b=hz+4+Math.floor(rn(i,9)*(H-hz-5));if(i%7===3&&b>E.gy+3){R('#ffffff',a-1,b,3,1);R('#ffffff',a,b-1,1,3);R('#f5cf3a',a,b,1,1)}else{R(no?'#1e4c34':'#34833b',a,b,1,2);R(no?'#1e4c34':'#34833b',a+2,b,1,2);R(no?'#1e4c34':'#34833b',a+1,b+1,1,1)}}
+   /* raios de luz em degraus */
+   x.fillStyle=no?'rgba(160,200,255,.07)':'rgba(255,242,160,.14)';[[.25,9],[.62,13]].forEach(function(r){for(j=0;j<E.gy+4;j++)x.fillRect(Math.round(W*r[0]+j*.35),j,r[1],1)})}})}
+function bmCoS(x,X,Y){['.k.k.','kcbbk','kbbbk','.kbk.','..k..'].forEach(function(l,j){for(var i=0;i<5;i++)if(l[i]!=='.'){x.fillStyle={k:'#2e1a10',b:'#f0506a',c:'#ffc0c0'}[l[i]];x.fillRect(X+i,Y+j,1,1)}})}
+function bmDes(){var E=BME,x=E.x,k=E.B.k,oy=E.gy-46,ox=bmX(E),im=BMG[k+E.q],m=E.B.m==='e'?BMG.espinho:BMG.carrapicho,pa=E.B.pa,t=E.t;x.setTransform(1,0,0,1,0,0);x.drawImage(bmFundo(),0,0);
+ if(E.modo==='solta'){x.drawImage(BMG.moita,-6,E.gy-31);x.drawImage(BMG.moita,E.W-20,E.gy-31)}
+ if(E.modo==='solta'&&E.ps==='fim'){bmPart(x);x.drawImage(BMG.moita,-14,E.gy-12);return}
+ /* sombra em dois degraus */
+ x.fillStyle='rgba(20,30,30,.3)';x.fillRect(ox+14,E.gy-3,46,3);x.fillRect(ox+18,E.gy-4,38,5);
+ if(E.fl){x.save();x.translate(ox+72,0);x.scale(-1,1);x.drawImage(im,0,oy);x.restore()}else x.drawImage(im,ox,oy);
+ if(E.q<10){
+  E.su.forEach(function(s){if(s.v<=0||!bmTem(im,s.x,s.y))return;var r=s.v;x.fillStyle='#543826';x.fillRect(ox+s.x-r,oy+s.y-1,r*2+1,3);x.fillRect(ox+s.x-r+1,oy+s.y-2,r*2-1,5);x.fillStyle='#74502f';x.fillRect(ox+s.x-r+1,oy+s.y-1,r,1)});
+  E.pt.forEach(function(p,i){if(!p.on)return;var d=FXCALMO?0:Math.floor(t*3+i)%2;x.drawImage(m,ox+p.x-3,oy+p.y-5-d)});
+  if(E.faixa&&E.q<6){var a=ox+pa[0],b=oy+pa[1];x.fillStyle='#2e1a10';x.fillRect(a-1,b-1,pa[2]+2,6);x.fillStyle='#ffffff';x.fillRect(a,b,pa[2],4);x.fillStyle='#e6c890';x.fillRect(a,b+3,pa[2],1);x.fillStyle='#3f8a35';x.fillRect(a+2,b,2,3);x.fillStyle='#6cc04a';x.fillRect(a+2,b+1,1,1)}
+  if(E.ps==='faixa'||E.ps==='troca'){var g=FXCALMO?1:Math.floor(t*4)%3,cx=ox+pa[0]+(pa[2]>>1),cy=oy+pa[1]+2,r=7+g;x.fillStyle='#fff2a0';[[0,-1],[0,1],[-1,0],[1,0]].forEach(function(d){x.fillRect(cx+d[0]*r-(d[0]?0:2),cy+d[1]*r-(d[1]?0:2),d[0]?1:4,d[1]?1:4)});if(E.ps==='faixa')x.drawImage(BMG.faixa,cx-7,cy-26-g)}}
+ if(E.modo==='comida'&&(E.ps!=='fim'||E.sT<2.4)){var hx=ox-(E.ps==='mastiga'?7:9);x.drawImage(E.ps==='mastiga'?BMG.vazia:BMG.cheia,hx,E.gy-6);if(E.ps==='mastiga'&&E.sT<2.6){var f=itIm(E.k);if(f){x.save();x.beginPath();x.rect(hx,E.gy-22,18,20);x.clip();x.drawImage(f,hx+1,E.gy-18+Math.floor(E.sT*3),16,16);x.restore();x.drawImage(BMG.vazia,0,4,18,5,hx,E.gy-2,18,5)}}}
+ if(E.ps==='limpa'&&E.dedo)x.drawImage(BMG.pano,Math.round(E.dedo[0])-7,Math.round(E.dedo[1])-6);
+ if(E.ps==='limpa'&&!E.dedo&&E.su[0]){var o=FXCALMO?0:Math.round(Math.sin(t*4)*6);x.drawImage(BMG.pano,ox+36+o,oy+20)}
+ if(E.ps==='fim'&&E.q>9)for(var j=0;j<2;j++){var u=(t*.5+j*.5)%1;if(!FXCALMO||j)bmZz(x,ox+10+Math.round(u*6),E.gy-24-Math.round(u*12),j)}
+ bmPart(x);if(E.modo==='solta')x.drawImage(BMG.moita,-14,E.gy-12)}
+function bmZz(x,X,Y,g){var n=g?5:4;x.fillStyle='#2e1a10';x.fillRect(X-1,Y-1,n+2,n+2);x.fillStyle='#ffffff';x.fillRect(X,Y,n,1);x.fillRect(X,Y+n-1,n,1);for(var i=1;i<n-1;i++)x.fillRect(X+n-1-i,Y+i,1,1)}
+function bmPart(x){BME.part.forEach(function(p){if(p.t<0)return;var X=Math.round(p.x),Y=Math.round(p.y);if(p.k==='co')bmCoS(x,X-2,Y-2);else if(p.k==='es')x.drawImage(BME.B.m==='e'?BMG.espinho:BMG.carrapicho,X-3,Y-3);else if(p.k==='fa')x.drawImage(BMG.faixa,X-7,Y-5);else{x.fillStyle='#bfe6ff';x.fillRect(X-1,Y-1,3,3);x.fillStyle='#ffffff';x.fillRect(X-1,Y-1,1,1)}})}
+/* a mancha de barro só aparece onde há corpo */
+function bmTem(im,x,y){var d=im._d||(im._d=im.getContext('2d').getImageData(0,0,72,48).data);return[[x-3,y],[x+3,y],[x,y-2],[x,y+2]].every(function(p){return d[(p[1]*72+p[0])*4+3]>0})}
+/* ================= PAINEL: quem está no abrigo e os amigos já soltos ================= */
+var _rpBm=renderPanel;renderPanel=function(){if(panel!=='mata')return _rpBm.apply(this,arguments);var b=bmS(),p=b.p,f=b.f,n=bmN(S),h,B;$('fzPTitle').textContent='Amigos da mata';
+ if(p){B=BMK[p.k];var pr=bmPronto(p),tx=!p.e?'Está na beira da mata, com a patinha machucada.':!pr?'Dormindo no abrigo. Acorda em '+fmt((p.t-now())/1000)+'.':p.e===3?'Sarou! Pode voltar para a mata.':p.e===2?'Hora de trocar a faixa e comer.':'Está com fome.';
+  h='<div class="fz-hc ok fz-bmh"><img alt="" src="'+BMG[p.k+(!p.e?3:pr?0:10)].toDataURL()+'"><div><b>'+B.n+'</b><p>'+tx+'</p></div></div><div class="fz-bmb" role="img" aria-label="Etapa '+(p.e+1)+' de 4">'+['Socorro','Comida','Faixa','Soltar'].map(function(t,i){return'<span class="'+(i<p.e?'ok':i===p.e?'on':'')+'">'+t+'</span>'}).join('')+'</div>'+(pr||!p.e?'<button class="fz-btn wide" data-b="ir">'+(p.e?'Ir ao abrigo':'Ir até ele')+'</button>':'')}
+ else h='<div class="fz-hc ok"><b>Tudo calmo na mata</b><p>'+(n?'Quando outro bicho precisar de ajuda, um balão com a cruz verde aparece na beira da mata.':'De vez em quando um bicho aparece na beira da mata precisando de ajuda.')+'</p></div>';
+ h+='<p class="fz-p small" style="text-align:center"><b>'+n+' de '+BMS.length+'</b> amigos. Eles vivem soltos e voltam para visitar.</p><div class="fz-insg fz-bmg">'+BMS.map(function(q){var a=f[q.k];return'<div class="fz-insi'+(a?' ok':'')+'" data-k="'+q.k+'"'+(a?' role="button" tabindex="0"':'')+'><img alt="" src="'+BMG[q.k+0].toDataURL()+'"'+(a?'':' class="so"')+'><b>'+(a?q.n:'???')+'</b><small>'+(a?(a[2]?a[2]+(a[2]>1?' visitas':' visita'):'Solto na mata'):'Ainda não apareceu')+'</small></div>'}).join('')+'</div><p class="fz-p small">Na vida real, não pegue nem alimente bicho da mata. Se ele estiver ferido, fique longe e ligue para os Bombeiros, no 193.</p>';
+ $('fzBody').innerHTML=h;$('fzPCoins').textContent=fmtMoeda(S.coins);var i=$('fzBody').querySelector('[data-b=ir]');if(i)i.onclick=function(){closePanel();bmVai()};
+ $('fzBody').querySelectorAll('.fz-insi.ok').forEach(function(el){el.onclick=function(){var q=BMK[el.dataset.k],a=f[q.k];zoomVer({campo:1,src:bmGr(q.k),t:q.n,s:'Solto '+(a[0]>1?a[0]+' vezes':'1 vez')+' · '+(a[2]||0)+(a[2]===1?' visita':' visitas'),d:q.d})}})};
+function bmGr(k){return mk(222,222,function(x){x.imageSmoothingEnabled=false;x.drawImage(BMG[k+2],3,40,216,144)}).toDataURL()}
+/* ---------- botão no Menu, com aviso quando há algo para fazer ---------- */
+function bmMenu(){var mn=document.querySelector('.fz-menu'),b=$('fzMata');if(!mn||!BMOK)return;if(!b){b=document.createElement('button');b.className='fz-mb';b.id='fzMata';b.title='Bichos da mata';b.innerHTML='<img alt="" src="'+ic('x_bm_pata')+'"><span>Bichos da mata</span><em style="display:none"></em>';mn.appendChild(b);b.onclick=function(){openPanel('mata')}}
+ var ok=S&&AUTH&&!VISIT&&S.lv>=BMLV,p=ok&&S.bm&&S.bm.p,q=p&&(!p.e||bmPronto(p))?1:0,e=b.querySelector('em');if(ok)delete b.dataset.fora;else b.dataset.fora='1';if(e.textContent!==String(q||'')){e.textContent=q||'';e.style.display=q?'':'none'}}
+var _hdBm=hudNow;hudNow=function(){var r=_hdBm.apply(this,arguments);try{bmMenu()}catch(e){}return r};
+/* ---------- tutorial, guia e novidade ---------- */
+TUTS.mata={ic:'x_bm_pata'};
+if(typeof tutMais==='function')tutMais('mata',{t:'Bichos da mata',q:'olivia',n:'Olivia',p:[
+ [function(){return BMG.tamandua0},'Alguém precisa de ajuda','De vez em quando um bicho da mata aparece com a patinha machucada. Ele espera você, sem pressa.'],
+ [function(){return BMG.abrigo},'Cuide no abrigo','Tire os espinhos, limpe e ponha a faixa. Depois dê comida e deixe dormir. Em 3 cuidados ele sara.'],
+ [function(){return BMG.lobo2},'Amigo solto','Bicho da mata é livre: quando sarar, solte. Ele volta de vez em quando para visitar e deixa uma lembrança.']],
+ cx:function(){return SCENE==='fora'&&!panel&&!BME&&!!(S.bm&&S.bm.p)},onde:'Procure o balão com a cruz verde na beira da mata.',
+ faz:function(){var p=S.bm&&S.bm.p;if(!p||p.e)return null;return{t:'Toque nele, ou siga a seta, para ajudar.',w:function(){return[p.x*TS+8,p.y*TS-18]},ok:function(){return p.e>0}}},
+ pr:['2 cenouras e 2 batatas para a primeira refeição',function(){add('cenoura',2);add('batata',2)}]});
+if(typeof guiaMais==='function')guiaMais({id:'mata',cap:'colecao',ic:'x_bm_pata',n:'Cuidar dos bichos da mata',r:'Seis bichos para ajudar e soltar',p:['Um bicho aparece na <b>beira da mata</b>, com um balão de cruz verde. Tire os espinhos, limpe e ponha a faixa. No abrigo, dê comida duas vezes, com '+BMH+' horas de soneca depois de cada uma.','Quando sarar, <b>solte na mata</b>. A primeira vez de cada bicho paga moedas, e ele volta para visitar com uma lembrança.'],lv:BMLV,tut:'mata',ir:['Ver os amigos',function(){openPanel('mata')}],fez:function(){return bmN(S)>0},ag:function(){var p=S.bm&&S.bm.p;return p&&(!p.e||bmPronto(p))?'Tem bicho esperando você':''}});
+NOVS.unshift(['mata','x_bm_pata','Bichos da mata','Um tamanduá, um tatu e outros bichos podem precisar de ajuda na beira da mata. Cuide, solte e eles voltam para visitar.','Na beira da mata, a partir do nível 3']);NOVV='2026-12-23mata';
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
