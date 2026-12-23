@@ -8082,10 +8082,9 @@ function pTam(){var E=PET,b=E.el.querySelector('.fz-ptc').getBoundingClientRect(
  if(E.z===z&&E.cw===cw&&E.ch===ch)return;E.z=z;E.cw=cw;E.ch=ch;E.W=Math.ceil(cw/z);E.H=Math.ceil(ch/z);E.cv.width=E.W;E.cv.height=E.H;E.cv.style.width=E.W*z+'px';E.cv.style.height=E.H*z+'px';E.x=E.cv.getContext('2d');E.fundo=null}
 /* chão e fundo: quintal da fazenda ou sala, na hora do jogo; mesmos pixels grandes e cores chapadas */
 function pHz(){return Math.max(20,pPar(pBase()-66))}
-function pFundo(){var E=PET,casa=SCENE==='casa',n=isNight(),k=E.W+'x'+E.H+casa+n;if(E.fundo&&E.fk===k)return E.fundo;E.fk=k;var W=Math.ceil(E.W/2),H=Math.ceil(E.H/2),hz=pHz()/2,gy=Math.round(pBase()/2),rn=function(a,b){var s=Math.sin(a*127.1+b*311.7)*43758.5;return s-Math.floor(s)};
+function pFundo(){var E=PET,casa=SCENE==='casa',n=isNight(),k=E.W+'x'+E.H+casa+n;if(E.fundo&&E.fk===k)return E.fundo;E.fk=k;var W=Math.ceil(E.W/2),H=Math.ceil(E.H/2),hz=pHz()/2,gy=Math.round(pBase()/2),ex=casa?gy-11:hz+7,rn=function(a,b){var s=Math.sin(a*127.1+b*311.7)*43758.5;return s-Math.floor(s)};H+=ex;E.desce=ex*2;
  var m=mk(W,H,function(x){var i,j,a,b;function R(c,a,b,w,h){x.fillStyle=c;x.fillRect(a,b,w,h)}
   if(casa){var hp=gy-12;R('#ecd4a4',0,0,W,hp);for(i=3;i<W;i+=8)R('#e2c690',i,0,1,hp);R('#8a4f24',0,hp-3,W,3);R('#c07c3c',0,hp-3,W,1);R('#dca066',0,hp,W,H-hp);for(j=0;hp+j*5<H;j++){R('#b87840',0,hp+j*5+4,W,1);for(i=(j*11)%19;i<W;i+=19)R('#b87840',i,hp+j*5,1,4)}
-   for(j=-5;j<=5;j++){a=Math.round(Math.sqrt(1-j*j/30)*Math.min(W*.44,26));R(Math.abs(j)>4?'#7a1a26':'#c8323c',Math.round(W/2)-a,gy+j,a*2,1);if(Math.abs(j)<4){b=Math.max(2,a-4);R('#f5cf3a',Math.round(W/2)-b,gy+j,1,1);R('#f5cf3a',Math.round(W/2)+b-1,gy+j,1,1)}}
    if(hp>26){a=Math.round(W*.74);b=Math.max(4,hp-30);R(PCTO,a-1,b-1,14,16);R('#c07c3c',a,b,12,14);R(n?'#24326a':'#9fd6f2',a+1,b+1,10,12);if(n){R('#fff2a0',a+3,b+3,1,1);R('#fff2a0',a+8,b+8,1,1)}R('#c07c3c',a+5,b+1,1,12);R('#c07c3c',a+1,b+6,10,1)}}
   else{R(n?'#1a2450':'#7cc4f4',0,0,W,hz);R(n?'#26346a':'#a8dcf8',0,Math.floor(hz*.55),W,hz);
    if(n)for(i=0;i<16;i++)R('#fff3d6',Math.floor(rn(i,1)*W),Math.floor(rn(i,2)*hz*.6),1,1);else[[.06,.3],[.62,.16]].forEach(function(c){a=Math.round(c[0]*W);b=Math.round(c[1]*hz)+1;R('#ffffff',a+2,b,6,1);R('#ffffff',a,b+1,11,2)});
@@ -8094,6 +8093,11 @@ function pFundo(){var E=PET,casa=SCENE==='casa',n=isNight(),k=E.W+'x'+E.H+casa+n
    for(i=0;i<Math.round(W*(H-hz)/60);i++){a=Math.floor(rn(i,8)*W);b=hz+4+Math.floor(rn(i,9)*(H-hz-5));if(i%6===4&&!n){R('#ffffff',a,b-1,1,3);R('#ffffff',a-1,b,3,1);R('#f5cf3a',a,b,1,1)}else{R(n?'#25582f':'#5fa82e',a,b,1,2);R(n?'#25582f':'#5fa82e',a+2,b,1,2)}}
    var c1=n?'#5a4438':'#c88a50',c2=n?'#3c2c28':'#9a5e30';[-3,1].forEach(function(q){R(PCTO,0,hz+q-1,W,4);R(c1,0,hz+q,W,2)});for(i=-1;i<W;i+=10){R(PCTO,i,hz-6,5,12);R(c1,i+1,hz-5,3,10);R(c2,i+3,hz-5,1,10)}}});
  return E.fundo=mk(W*2,H*2,function(x){x.imageSmoothingEnabled=false;x.drawImage(m,0,0,W*2,H*2)})}
+/* câmera: com o pet deitado ela olha de cima, e a cerca ou a parede sai da tela; o tapete da casa acompanha o pet */
+function pNoChao(){var E=PET;return E.st==='deit'||E.st==='indo'||E.st==='truque'&&E.tr==='rola'&&E.sT<1.12}
+function pCamera(x){var E=PET,F=pFundo(),k=E.ed?0:E.cam||0;k=k*k*(3-2*k);x.drawImage(F,0,-pPar(E.desce*k));if(SCENE!=='casa')return;
+ var cx=Math.round(E.W/4),cy=Math.round(pBase()/2-19*k),ry=Math.round(5+19*k),rx=Math.min(E.W/2*.47,26+4*k),L=function(j,r){return Math.abs(j)>r?0:Math.round(Math.sqrt(1-j*j/(r*r*1.2))*rx)},j,a,b,c;
+ for(j=-ry;j<=ry;j++){a=L(j,ry);x.fillStyle=Math.abs(j)>ry-1?'#7a1a26':'#c8323c';x.fillRect((cx-a)*2,(cy+j)*2,a*4,2);if(Math.abs(j)<ry-1){b=Math.max(2,a-4);c=k>0?Math.max(1,b-Math.max(0,(Math.abs(j)<ry-2?L(Math.abs(j)+1,ry)-4:0))):1;x.fillStyle='#f5cf3a';x.fillRect((cx-b)*2,(cy+j)*2,c*2,2);x.fillRect((cx+b-c)*2,(cy+j)*2,c*2,2)}}}
 function pBase(){var E=PET;return E.H-Math.max(8,Math.min(22,Math.round((E.H-88)*.3)))}
 /* ---------- sons ---------- */
 var PRON=null;
@@ -8144,7 +8148,7 @@ function pTruque(k){var E=PET,q=PTRU.filter(function(z){return z.k===k})[0];if(!
 /* ---------- quadro a quadro ---------- */
 function pLoop(){if(!PET)return;requestAnimationFrame(pLoop);var E=PET,n=performance.now(),dt=Math.min(.1,(n-E.ult)/1000);if(dt<1/40)return;E.ult=n;E.t+=dt;try{pTam();if(E.ed)pDesPinta();else{pPasso(dt);pDesenha()}}catch(e){try{console.warn('erro recuperado pet',e&&e.stack||e)}catch(_){}}}
 function pPasso(dt){var E=PET,t=E.t,D=E.d;E.sT+=dt;['festa','ergue','boop','agarra','come','pega'].forEach(function(k){if(E[k]>0)E[k]-=dt});var mexe=E.dedo&&E.zona&&E.modo==='mao';E.af=Math.max(0,E.af-dt*(mexe?.25:.9));E.quieto+=dt;
- E.pisca-=dt;if(E.pisca<-.14)E.pisca=1.8+Math.random()*3;
+ E.cam=Math.max(0,Math.min(1,(E.cam||0)+(pNoChao()?dt:-dt)*3.4));E.pisca-=dt;if(E.pisca<-.14)E.pisca=1.8+Math.random()*3;
  if(E.st==='indo'&&E.sT>.42){E.st='deit';E.sT=0;pCoracoes(2,E.W/2,E.org[1]+20)}
  if(E.st==='volta'&&E.sT>.3){E.st='senta';E.sT=0;E.barr=0}
  if(E.st==='deit'&&E.quieto>4.5&&!E.dedo)pLevanta();
@@ -8164,7 +8168,7 @@ function pRostoAgora(){var E=PET,D=E.d,z=E.zona,at=E.af>.15,ca=D.t==='cat',o='ab
  if(E.st==='truque'){if(E.tr==='canta'){o='fecha';b=Math.floor(E.sT*2.1)%2||E.sT<.4?'aberta':'sorri'}else if(E.tr==='beijo'){o=E.sT>.5&&E.sT<1.3?'fecha':'aberto';b=E.sT>.5&&E.sT<1.3?'lingua':'sorri'}else{o='feliz';b='aberta'}}
  return{parte:'cab',olho:o,boca:b,mv:mv,ox:o==='aberto'?E.ox:0,oy:o==='aberto'?E.oy:0}}
 function pVira(x,im,ox,oy,dx,dy,g){if(!g){x.drawImage(im,ox+dx,oy+dy);return}x.save();x.translate(ox+QW,oy+QH);x.scale(-1,-1);x.drawImage(im,dx,dy);x.restore()}
-function pDesenha(){var E=PET,x=E.x,W=E.W,H=E.H,t=E.t,D=E.d,gy=pBase(),ox=pPar(W/2)-QCX,oy=pPar(gy-QCH),F=pFundo();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;x.drawImage(F,0,0);E.org=[ox,oy];var R=pRostoAgora(),ani=E.d.t==='dog',feliz=E.af>.15||E.festa>0||E.traz>0||E.modo==='bola',q;
+function pDesenha(){var E=PET,x=E.x,W=E.W,H=E.H,t=E.t,D=E.d,gy=pBase(),ox=pPar(W/2)-QCX,oy=pPar(gy-QCH);x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;pCamera(x);E.org=[ox,oy];var R=pRostoAgora(),ani=E.d.t==='dog',feliz=E.af>.15||E.festa>0||E.traz>0||E.modo==='bola',q;
  q=Math.round(Math.sin(t*(ani?(feliz?14:4):(E.zona==='rabo'&&E.af>.1?13:1.9)))*2);
  if(E.st==='longe')pLonge(x,gy);
  else if(E.st==='deit'){var at=E.af>.15,yy=oy+2;E.org=[ox,yy];[[0,2]].forEach(function(p,i){x.globalAlpha=.3;[[{parte:'corpo',deit:1,q:0,chute:0},0,0],[{parte:'cab',olho:'fecha',boca:'fecha',deit:1},0,2]].forEach(function(f){pVira(x,pSil(f[0]),ox+p[0],yy+p[1],f[1],f[2],1)})});x.globalAlpha=1;pVira(x,pFig({parte:'rabo',deit:1,q:Math.round(q/2)}),ox,yy,0,0,1);pVira(x,pFig({parte:'tras',deit:1}),ox,yy,0,0,1);var am=E.agarra>0?2:at?Math.floor(t*4)%2:0;pVira(x,pFig({parte:'corpo',deit:1,q:am,chute:ani&&at&&E.zona==='barriga'&&Math.floor(t*11)%2?1:0}),ox,yy,0,0,1);R.deit=1;R.ox=-R.ox;R.oy=-R.oy;pVira(x,pFig(R),ox,yy,0,2,1)}
@@ -8245,7 +8249,7 @@ function pPincel(x,y,f){var E=PET,d=E.ed;if(d.aba!=='pincel'){return}var V=pVist
  if(f===1){pVolta();if(!E.d.T)E.d.T=new Uint8Array(PW*PH*2);else E.d.T=E.d.T.slice();d.u=[a,b];if(d.ft==='balde'){pBalde(a,b);d.u=null}else pCarimbo(a,b);pLimpa();beep(880,.02,'sine',.02)}
  else if(f===2&&d.u){var n=Math.max(Math.abs(a-d.u[0]),Math.abs(b-d.u[1]));for(var i=1;i<=n;i++)pCarimbo(Math.round(d.u[0]+(a-d.u[0])*i/n),Math.round(d.u[1]+(b-d.u[1])*i/n));if(n){d.u=[a,b];pLimpa()}}
  else if(f===0){d.u=null;var um=E.d.T&&E.d.T.some(function(v){return v});if(!um)E.d.T=null;var bt=E.el.querySelector('[data-b=desf]');if(bt)bt.disabled=!d.vol.length;bt=E.el.querySelector('[data-b=limpa]');if(bt)bt.disabled=!um}}
-function pDesPinta(){var E=PET,x=E.x,V=pVista(),pin=E.ed.aba==='pincel',ox=pPar((E.W-V.w)/2)-V.x,oy=pin?pPar((E.H-V.h)/2)-V.y:pPar(pBase()-QCH);if(!pin&&oy<-V.y)oy=Math.max(oy,pPar(E.H-QH));x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;x.drawImage(pFundo(),0,0);E.vo=[ox,oy];E.org=[ox,oy];if(!pin){pSombra(x,ox+QCX,oy+QCH-3,30)}
+function pDesPinta(){var E=PET,x=E.x,V=pVista(),pin=E.ed.aba==='pincel',ox=pPar((E.W-V.w)/2)-V.x,oy=pin?pPar((E.H-V.h)/2)-V.y:pPar(pBase()-QCH);if(!pin&&oy<-V.y)oy=Math.max(oy,pPar(E.H-QH));x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;pCamera(x);E.vo=[ox,oy];E.org=[ox,oy];if(!pin){pSombra(x,ox+QCX,oy+QCH-3,30)}
  var d=E.d,sv=d.r;if(pin)d.r={};E.pisca-=.03;if(E.pisca<-.14)E.pisca=2.5+Math.random()*2;try{x.drawImage(pFig({parte:'rabo',pin:pin}),ox,oy);x.drawImage(pFig({parte:'tras',pin:pin}),ox,oy);x.drawImage(pFig({parte:'corpo',pin:pin}),ox,oy);x.drawImage(pFig({parte:'cab',olho:!pin&&E.pisca<0?'fecha':'aberto',boca:'sorri',pin:pin}),ox,oy)}finally{d.r=sv}}
 /* ---------- ligação com o jogo ---------- */
 petMenu=function(p){var q=p.src||p,L_=[['Fazer carinho',function(){petPet(p)}],['Personalizar',function(){pAbre(q,'edita')}],['Mudar nome',function(){curPet=S.pets.indexOf(q);openPanel('pet')}],['Mudar modelo',function(){curPet=S.pets.indexOf(q);openPanel('petfur')}]];if(q.v==='husky')L_.pop();popMenu(p.x,p.y-18,esc(q.n||PETS_N[q.t]),L_)};
