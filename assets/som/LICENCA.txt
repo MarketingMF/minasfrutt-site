@@ -25,3 +25,11 @@ Instrumentos: FluidR3 GM, de Frank Wen, licença MIT (permite uso comercial). Te
  OTHER DEALINGS IN THE SOFTWARE.
 
 fliperama.mp3: melodia e sons próprios da Fazendinha, sem instrumento de terceiros.
+
+Sons da natureza (pasta nat/), recortados e emendados a partir das versões do aplicativo Blanket (github.com/rafaelmardojai/blanket):
+- rio.mp3: "Stream", de gluckose, freesound.org/people/gluckose/sounds/333987, CC0 (domínio público).
+- mar.mp3: "Waves", de Luftrum, freesound.org/people/Luftrum/sounds/48412, editado por Porrumentzio, licença Creative Commons Atribuição (CC BY). Alterado: recorte, emenda, volume e filtro de graves.
+- passaros.mp3: "Birds", de kvgarlic, freesound.org/people/kvgarlic/sounds/156826, editado por Porrumentzio, CC0.
+- vento.mp3: "Wind", de felix.blume, freesound.org/people/felix.blume/sounds/217506, editado por Porrumentzio, CC0.
+- grilos.mp3: "Crickets Chirping At Night", de Lisa Redfern, soundbible.com/2083, domínio público.
+- fogueira.mp3: "Fireplace", de ezwa, soundbible.com/1543, domínio público.

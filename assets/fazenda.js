@@ -181,7 +181,10 @@ function key(x,y){return x+','+y}
 function add(k,q){S.inv[k]=(S.inv[k]||0)+q}
 
 /* ================= SOM (WebAudio leve) ================= */
-var AC=null;function beep(f,d,type,vol){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.value=vol||.04;o.connect(g);g.connect(AC.destination);var t=AC.currentTime;g.gain.setValueAtTime(vol||.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+(d||.1));o.start(t);o.stop(t+(d||.1))}catch(e){}}
+/* volumes do aparelho (música, natureza, efeitos), de 0 a 100 */
+var VOLS={m:100,n:70,e:100},SOMG=null;try{var vo_=JSON.parse(localStorage.getItem('fz-vol')||'{}');for(var vk_ in VOLS)if(vo_[vk_]>=0&&vo_[vk_]<=100)VOLS[vk_]=+vo_[vk_]}catch(e){}
+function somSai(){if(!SOMG||SOMG.context!==AC){SOMG=AC.createGain();SOMG.connect(AC.destination)}SOMG.gain.value=VOLS.e/100;return SOMG}
+var AC=null;function beep(f,d,type,vol){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.value=vol||.04;o.connect(g);g.connect(somSai());var t=AC.currentTime;g.gain.setValueAtTime(vol||.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+(d||.1));o.start(t);o.stop(t+(d||.1))}catch(e){}}
 var SFX={hoe:function(){var j=.93+Math.random()*.14;beep(140*j,.07,'triangle',.06);beep(95*j,.05,'square',.03)},plant:function(){var j=.93+Math.random()*.14;beep(520*j,.06);beep(780*j,.06)},water:function(){var j=.93+Math.random()*.14;beep(900*j,.05,'sine',.05);setTimeout(function(){beep(1200*j,.05,'sine',.04)},50)},
  harvest:function(){var j=.94+Math.random()*.12;beep(660*j,.06);setTimeout(function(){beep(990*j,.08)},60)},coin:function(){beep(1320,.05);setTimeout(function(){beep(1760,.07)},50)},up:function(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,.12,'square',.05)},i*90)})},bad:function(){beep(180,.12,'sawtooth',.04)}};
 
@@ -2953,7 +2956,7 @@ var _tapUso=tap;tap=function(cx,cy){if(USO&&!VIAG){if(USO.k==='cozinha'){toast('
 var _dsUso=decoSprite;decoSprite=function(p,t,night){var c=CATK[p.k];if(c&&p.k==='x_fogaoc')return xa('fogaoc');if(c&&p.k==='x_banheira')return xa('banheira');if(c&&p.k==='x_rede')return xa('rede');return _dsUso.apply(this,arguments)};
 
 /* ================= VIAGENS: ônibus na fazenda, trem na estação da vila, cena animada ================= */
-function sndNoise(d,f,vol){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);for(var i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);var s=AC.createBufferSource();s.buffer=b;var fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=.8;var g=AC.createGain();g.gain.value=vol;s.connect(fl);fl.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
+function sndNoise(d,f,vol){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);for(var i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);var s=AC.createBufferSource();s.buffer=b;var fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=.8;var g=AC.createGain();g.gain.value=vol;s.connect(fl);fl.connect(g);g.connect(somSai());s.start()}catch(e){}}
 function sndApito(){[0,420].forEach(function(dl,j){setTimeout(function(){[523,659,784].forEach(function(f){beep(f*(j?1:1.01),j?1.1:.32,'triangle',.035)});sndNoise(j?1.1:.32,2400,.05)},dl)});setTimeout(function(){sndNoise(1.6,500,.06)},1700)}
 function sndBuzina(){[0,330].forEach(function(dl){setTimeout(function(){beep(392,.22,'square',.035);beep(494,.22,'square',.03)},dl)})}
 estacao=function(){dlg('estacao','Ponto de ônibus da fazenda','O ônibus da Viação Minas Frutt leva até a vila e até a floresta. O trem para a praia agora sai da estação da vila.',[['🚌 Ônibus para a vila · 10 moedas',function(){viagem('onibus','cidade',10)}],['🌲 Ônibus para a floresta · 20 moedas',function(){viagem('onibus','floresta',20)}],['Ficar na fazenda',null]])};
@@ -8059,9 +8062,9 @@ function pFundo(){var E=PET,casa=SCENE==='casa',n=isNight(),k=E.W+'x'+E.H+casa+n
 function pBase(){var E=PET;return E.H-Math.max(8,Math.min(22,Math.round((E.H-88)*.3)))}
 /* ---------- sons ---------- */
 var PRON=null;
-function pRonco(v,cao){if(!S.sound||!AC&&!v){if(PRON)PRON.g.gain.value=0;return}try{if(!AC){beep(1,.01,'sine',.0001);if(!AC)return}if(!PRON||PRON.ac!==AC){if(!v)return;var o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.type='sawtooth';o.frequency.value=27;f.type='lowpass';f.frequency.value=520;g.gain.value=0;l.frequency.value=.75;lg.gain.value=0;l.connect(lg);lg.connect(g.gain);o.connect(f);f.connect(g);g.connect(AC.destination);o.start();l.start();PRON={ac:AC,o:o,g:g,lg:lg,f:f}}
+function pRonco(v,cao){if(!S.sound||!AC&&!v){if(PRON)PRON.g.gain.value=0;return}try{if(!AC){beep(1,.01,'sine',.0001);if(!AC)return}if(!PRON||PRON.ac!==AC){if(!v)return;var o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.type='sawtooth';o.frequency.value=27;f.type='lowpass';f.frequency.value=520;g.gain.value=0;l.frequency.value=.75;lg.gain.value=0;l.connect(lg);lg.connect(g.gain);o.connect(f);f.connect(g);g.connect(somSai());o.start();l.start();PRON={ac:AC,o:o,g:g,lg:lg,f:f}}
   var t=AC.currentTime;PRON.o.frequency.setTargetAtTime(cao?38:27,t,.1);PRON.f.frequency.setTargetAtTime(cao?240:520,t,.1);PRON.g.gain.setTargetAtTime(v*(cao?.05:.13),t,.18);PRON.lg.gain.setTargetAtTime(v*(cao?.02:.05),t,.18)}catch(e){}}
-function pVoz(t,j){if(!S.sound)return;try{beep(1,.01,'sine',.0001);if(!AC)return;var n=AC.currentTime,L=t==='cat'?[[0,620,980,560,.34]]:j==='uivo'?[[0,320,560,420,.8]]:[[0,360,430,170,.1],[.17,340,410,160,.11]];L.forEach(function(q){var o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter(),a=n+q[0],d=q[4]*(j==='nota'?1.3:1),k=j==='nota'?[1,1.26,1.5,2][Math.floor(Math.random()*4)]:.95+Math.random()*.1;o.type=t==='cat'?'triangle':'sawtooth';f.type='lowpass';f.frequency.value=t==='cat'?2600:1100;o.frequency.setValueAtTime(q[1]*k,a);o.frequency.linearRampToValueAtTime(q[2]*k,a+d*.35);o.frequency.linearRampToValueAtTime(q[3]*k,a+d);g.gain.setValueAtTime(.0001,a);g.gain.linearRampToValueAtTime(t==='cat'?.09:.1,a+d*.15);g.gain.linearRampToValueAtTime(.0001,a+d);o.connect(f);f.connect(g);g.connect(AC.destination);o.start(a);o.stop(a+d+.03)})}catch(e){}}
+function pVoz(t,j){if(!S.sound)return;try{beep(1,.01,'sine',.0001);if(!AC)return;var n=AC.currentTime,L=t==='cat'?[[0,620,980,560,.34]]:j==='uivo'?[[0,320,560,420,.8]]:[[0,360,430,170,.1],[.17,340,410,160,.11]];L.forEach(function(q){var o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter(),a=n+q[0],d=q[4]*(j==='nota'?1.3:1),k=j==='nota'?[1,1.26,1.5,2][Math.floor(Math.random()*4)]:.95+Math.random()*.1;o.type=t==='cat'?'triangle':'sawtooth';f.type='lowpass';f.frequency.value=t==='cat'?2600:1100;o.frequency.setValueAtTime(q[1]*k,a);o.frequency.linearRampToValueAtTime(q[2]*k,a+d*.35);o.frequency.linearRampToValueAtTime(q[3]*k,a+d);g.gain.setValueAtTime(.0001,a);g.gain.linearRampToValueAtTime(t==='cat'?.09:.1,a+d*.15);g.gain.linearRampToValueAtTime(.0001,a+d);o.connect(f);f.connect(g);g.connect(somSai());o.start(a);o.stop(a+d+.03)})}catch(e){}}
 /* silhueta escura, para a sombra */
 function pSil(o){var E=PET,k='s'+JSON.stringify(o);if(E.fig[k])return E.fig[k];var f=pFig(o);return E.fig[k]=mk(QW,QH,function(x){x.drawImage(f,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#0f3a33';x.fillRect(0,0,QW,QH)})}
 /* recado dentro da cena: os avisos da fazenda ficam por trás dela */
@@ -10056,6 +10059,144 @@ var _cdPs=cidDraw;cidDraw=function(objs){var r=_cdPs.apply(this,arguments);if(MO
  PSV.forEach(function(p){if(p[4]>x1||p[4]+p[2]<cam.x||p[5]>y1||p[5]+p[3]<cam.y)return;objs.push({b:p[6]-2,f:function(){X.drawImage(PSVI,p[0],p[1],p[2],p[3],p[4],p[5],p[2],p[3]);if(N){X.globalAlpha=al;X.drawImage(N,p[0],p[1],p[2],p[3],p[4],p[5],p[2],p[3]);X.globalAlpha=1}}})});return r};
 /* placa de obra vira imagem pronta, para o boneco aparecer através dela como nas outras coisas */
 var PSPL=null,_obPs=obPlaca;obPlaca=function(x,y){if(!PSPL){if(!A.obra||!(A.obra.naturalWidth||A.obra.width))return _obPs(x,y);PSPL=mk(27,28,function(g){var X0=X;g.imageSmoothingEnabled=false;X=g;try{_obPs(13,27)}finally{X=X0}})}X.drawImage(PSPL,x-13,y-27)};
+/* ================= AMBIENTAÇÃO: rio, mar e natureza atrás da música, modo Relaxar, boas-vindas da noite e momentos raros =================
+   Sons: gravações reais em assets/som/nat (autores e licenças em assets/som/LICENCA.txt). Cada cenário baixa só os seus.
+   natQuer() diz o que se ouve em cada lugar; a água nunca some do mapa e cresce perto da beira. Volumes ficam no aparelho (fz-vol), fora do save. */
+var NATT={"rio":36,"mar":44,"passaros":40,"grilos":40,"vento":11,"fogueira":21},NTS={b:{},w:{},f:{},n:{},u:{},g:null,lp:null},NATK=1,NATAG={},NATV=1;
+/* volume de cada som em relação ao arquivo, todos gravados no mesmo volume: a música toca em volta de -33 LUFS e a água no fundo uns 10 dB abaixo dela */
+var NATG={rio:.19,mar:.24,passaros:.1,grilos:.055,vento:.12,fogueira:.13};
+function volFat(k){var p=k==='n'?.7:1;return Math.min(1,VOLS[k]/100)/p}
+function volSalva(){lsSet('fz-vol',JSON.stringify(VOLS));if(AC){var t=AC.currentTime;if(MUS.on&&MUS.g)MUS.g.gain.setTargetAtTime(.9*volFat('m'),t,.1);if(SOMG)SOMG.gain.value=volFat('e');natTick()}}
+/* ---------- onde há água ---------- */
+function natAgua(){var k=SCENE+(SCENE==='fora'?MW:'');if(NATAG[k])return NATAG[k];var L=[],x,y,i;
+ if(SCENE==='fora'||SCENE==='floresta'&&FLO){var w=function(x,y){return SCENE==='fora'?terr(x,y)==='w':!!FLO.agua[y]&&FLO.agua[y].charAt(x)==='w'};
+  for(y=1;y<MH-1;y++)for(x=1;x<MW-1;x++)if(w(x,y))L.push([x*TS+8,y*TS+8,w(x-1,y)&&w(x+1,y)&&w(x,y-1)&&w(x,y+1)?1:0])}
+ else{var p=ckPontos(SCENE);if(!p)return[];for(i=0;i<p.length;i++)L.push([p[i][0],p[i][1],1])}
+ if(L.length)NATAG[k]=L;return L}
+function natPerto(L,x,y){var m=1e9;for(var i=0;i<L.length;i++){var a=L[i][0]-x,b=L[i][1]-y,d=a*a+b*b;if(d<m)m=d}return Math.sqrt(m)}
+/* de 0 (longe) a 1 (na beira), em curva suave */
+function natCurva(d,r){var u=1-Math.min(1,Math.max(0,d-20)/r);return u*u*(3-2*u)}
+/* de onde se ouve: do boneco ou, no modo Relaxar, do meio da tela */
+function natOuv(){return RLX&&RLX.anda?[cam.x+VW/cam.z/2,cam.y+VH/cam.z/2]:[F.x,F.y]}
+function natQuer(){var q={},m=musTema(),h=gHr(),noite=isNight(),ch=CKE.chuva>.1,dia=h>=5.5&&h<18.6&&!ch,o=natOuv(),d;
+ if(!S||otAbre()||/^(entrada|viagem|merg_|fliperama|pedido|casamento|festa|treno|mina)/.test(m)||$('fzCeu')&&$('fzCeu').style.display==='flex')return q;
+ if(typeof MARV==='function'&&MARV()||SCENE==='mar'){q.mar=1.5;q.vento=.3+CKE.vento*.7;return q}
+ if(SCENE==='casa'||MOR){if(MOR&&MOR.lj)return q;if(noite&&!ch)q.grilos=.5;else if(dia)q.passaros=.4;q.abafa=1;return q}
+ if(SCENE==='fora'||SCENE==='floresta')q.rio=1+.9*natCurva(natPerto(natAgua(),o[0],o[1]),150);
+ else if(SCENE==='praia'||SCENE==='ilha')q.mar=1+.8*natCurva(natPerto(natAgua(),o[0],o[1]),130);
+ else if(SCENE==='cidade'&&typeof CID!=='undefined'&&CID.fonte)q.rio=1.4*natCurva(Math.hypot((CID.fonte[0]+1.5)*TS-o[0],(CID.fonte[1]+1.5)*TS-o[1]),110);
+ if(SCENE==='serra'){q.vento=.75+CKE.vento*.7}else{if(dia)q.passaros=SCENE==='floresta'?1.2:SCENE==='praia'?.5:1;if(noite&&!ch)q.grilos=SCENE==='praia'?.5:1;if(CKE.vento>.3)q.vento=CKE.vento}
+ if(SCENE==='fora'&&noite&&typeof FZC!=='undefined'){d=natCurva(Math.hypot(FZC.fogo.x-o[0],FZC.fogo.y-o[1]),90);if(d>.02)q.fogueira=d*1.3}
+ return q}
+/* ---------- tocar ---------- */
+function natPega(k){if(NTS.b[k]||NTS.w[k]||NTS.f[k]&&Date.now()<NTS.f[k])return;NTS.w[k]=1;fetch('/assets/som/nat/'+k+'.mp3?v='+NATV).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(musDec).then(function(b){delete NTS.w[k];NTS.b[k]=b;NTS.u[k]=Date.now()}).catch(function(){delete NTS.w[k];NTS.f[k]=Date.now()+45e3})}
+function natLiga(k){var b=NTS.b[k],s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;s.loopStart=.25;s.loopEnd=.25+NATT[k];g.gain.value=0;s.connect(g);g.connect(NTS.lp);s.start(AC.currentTime+.02,.25+Math.random()*(NATT[k]-1));NTS.n[k]={s:s,g:g}}
+function natDesliga(k){var n=NTS.n[k];if(!n)return;delete NTS.n[k];try{n.s.stop();n.s.disconnect();n.g.disconnect()}catch(e){}}
+function natTick(){if(!S||!AC||AC.state!=='running'||document.hidden)return;
+ if(!NTS.g){NTS.lp=AC.createBiquadFilter();NTS.lp.type='lowpass';NTS.lp.frequency.value=15000;NTS.g=AC.createGain();NTS.g.gain.value=1;NTS.lp.connect(NTS.g);NTS.g.connect(AC.destination)}
+ var v=S.sound?volFat('n'):0,q=v?natQuer():{},t=AC.currentTime,n=Date.now();
+ NTS.g.gain.setTargetAtTime(v*NATK*(MUD_.d?1.35:1),t,.6);NTS.lp.frequency.setTargetAtTime(q.abafa?900:15000,t,.4);if(MUS.rainG)MUS.rainG.gain.setTargetAtTime(.035*volFat('n')*NATK,t,.3);
+ for(var k in NATT){var a=q[k]||0;if(a>.01){NTS.u[k]=n;if(!NTS.b[k])natPega(k);else if(!NTS.n[k])natLiga(k)}
+  if(NTS.n[k])NTS.n[k].g.gain.setTargetAtTime(a*NATG[k],t,a?.9:.6);
+  /* 6 s calado para de tocar; 30 s calado sai da memória */
+  if(!(a>.01)&&NTS.u[k]&&n-NTS.u[k]>6000)natDesliga(k);if(!(a>.01)&&NTS.b[k]&&!NTS.n[k]&&n-NTS.u[k]>3e4)delete NTS.b[k]}
+ NTS.q=q}
+setInterval(function(){try{natTick();mudTick()}catch(e){}},300);
+/* ---------- a música descansa: 3 voltas do tema (pelo menos 3 minutos), 1 minuto só de natureza, e volta do começo ---------- */
+var MUD=null,MUD_={d:0,k:'',t:0},MUDP=60,MUDT=180;
+var _msAmb=musStart;musStart=function(){var on=MUS.on,r=_msAmb.apply(this,arguments);if(!on&&MUS.on){MUS.g.gain.value=.9*volFat('m');MUD=AC.createGain();try{MULP.disconnect();MULP.connect(MUD);MUD.connect(MUS.m)}catch(e){MULP.connect(MUS.m);MUD=null}MUD_={d:0,k:'',t:0}}return r};
+function mudTick(){if(!MUD||!MUS.on||!AC||AC.state!=='running')return;var t=AC.currentTime,q=NTS.q||{},tem=(q.rio||q.mar||q.passaros||q.grilos||q.vento)&&!q.abafa&&volFat('n')>0&&volFat('m')>0;
+ if(MUC!==MUD_.k){MUD_={d:0,k:MUC,t:t};MUD.gain.cancelScheduledValues(t);MUD.gain.setTargetAtTime(1,t,.3);return}if(!MUC)return;
+ if(!MUD_.d){if(tem&&t-MUD_.t>=Math.max(MUDT,MUT[MUC]*3)){MUD_.d=1;MUD_.t=t;MUD.gain.setTargetAtTime(0,t,2)}}
+ else if(!tem||t-MUD_.t>=MUDP){var k=MUC;MUD_={d:0,k:k,t:t};MUD.gain.cancelScheduledValues(t);MUD.gain.setValueAtTime(0,t);if(MUA[k])musToca(k);MUD.gain.setTargetAtTime(1,t+.1,2.2)}}
+/* ---------- barras de volume no Menu > Ajustes ---------- */
+function volHTML(){return'<div class="fz-vols">'+[['m','Música'],['n','Natureza'],['e','Efeitos']].map(function(q){return'<label><span>'+q[1]+'</span><input type="range" min="0" max="100" step="10" value="'+VOLS[q[0]]+'" data-vol="'+q[0]+'" aria-label="Volume: '+q[1]+'" style="--v:'+VOLS[q[0]]+'%"><b>'+VOLS[q[0]]+'</b></label>'}).join('')+'</div>'}
+root.addEventListener('input',function(e){var i=e.target,k=i&&i.dataset&&i.dataset.vol;if(!k)return;VOLS[k]=+i.value;i.style.setProperty('--v',i.value+'%');i.parentNode.querySelector('b').textContent=i.value;volSalva()});
+root.addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.vol==='e')beep(660,.08,'triangle',.05)});
+/* ================= MODO RELAXAR: o boneco senta, os menus somem e a câmera passeia pelo mapa ================= */
+var RLX=null,RLXT=0,RLXF=[];
+(function(){var m=document.querySelector('.fz-menu');if(!m)return;var b=document.createElement('button');b.className='fz-mb';b.id='fzRelax';b.title='Relaxar';b.innerHTML='<img src="/assets/img/fz/ui/relaxar.png?v=1" alt=""><span>Relaxar</span>';m.appendChild(b);b.onclick=function(){rlxCard()};
+ var o=document.createElement('div');o.className='fz-ov';o.id='fzRlxC';o.innerHTML='<div class="fz-card mini"><div class="fz-ph"><b>Relaxar</b><button type="button" class="fz-x" data-x aria-label="Fechar">×</button></div><p class="fz-p">Só olhe e escute. A câmera passeia sozinha e a energia volta aos poucos. Um toque na tela traz você de volta.</p><p class="fz-p"><b>Desligar sozinho</b></p><div class="fz-rlxt">'+[0,15,30,60].map(function(n){return'<button type="button" class="fz-btn ghost" data-m="'+n+'">'+(n?n+' min':'Não')+'</button>'}).join('')+'</div><button type="button" class="fz-btn wide" data-ok>Começar</button></div>';root.appendChild(o);
+ function pinta(){o.querySelectorAll('[data-m]').forEach(function(b){var s=+b.dataset.m===RLXT;b.setAttribute('aria-pressed',s);b.classList.toggle('ghost',!s)})}
+ o.addEventListener('click',function(e){var b=e.target.closest('button');if(e.target===o||b&&b.hasAttribute('data-x')){o.classList.remove('on');return}if(!b)return;if(b.dataset.m!==undefined){RLXT=+b.dataset.m;pinta();return}o.classList.remove('on');rlxAbre(RLXT)});
+ rlxCard=function(){var n=rlxNao();if(n){toast(n);return}menuAbre(false);pinta();o.classList.add('on')};
+ var c=document.createElement('div');c.id='fzRlx';c.className='fz-rlxc';c.innerHTML='<i></i><p></p>';root.appendChild(c);
+ ['pointerdown','pointerup','touchstart','touchend','wheel'].forEach(function(ev){c.addEventListener(ev,function(e){e.stopPropagation()},{passive:true})});
+ c.addEventListener('click',function(e){e.stopPropagation();if(RLX&&performance.now()-RLX.t0>900)rlxFecha()});
+ addEventListener('keydown',function(e){if(RLX&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();rlxFecha()}},true)})();
+function rlxCard(){}
+function rlxNao(){if(!S)return'Entre na fazenda primeiro.';if(VISIT)return'Volte para a sua fazenda para relaxar.';if(SCENE==='casa'||SCENE==='mina'||SCENE==='mar'||MOR)return'Vá para um lugar ao ar livre para relaxar.';if(F.swim)return'Saia da água primeiro.';if(typeof trOn==='function'&&trOn())return'Desça do trator primeiro.';if(FISHING||MODE||VIAG||MRG||S.gcarry||S.carry!=null||typeof CENA!=='undefined'&&CENA||NOEL&&NOEL.cam||typeof trenoMus==='function'&&trenoMus())return'Termine o que está fazendo primeiro.';return''}
+/* por onde a câmera passa: água e cantinhos, um longe do outro, sempre indo para o mais perto */
+function rlxRota(){var c=[],L=natAgua(),i,p=[F.x,F.y-10],r=[],mx=VW/cam.z/2,my=VH/cam.z/2;function pos(q){return[clamp(q[0],Math.min(mx,WW/2),Math.max(WW-mx,WW/2)),clamp(q[1],Math.min(my,WH/2),Math.max(WH-my,WH/2))]}
+ if(SCENE==='fora')c.push([FZC.banco.x,FZC.banco.y],[FZC.fogo.x,FZC.fogo.y],[FZC.pier.x,FZC.pier.y],HOUSE_R?[HOUSE_R.x+HOUSE_R.w/2,HOUSE_R.y+HOUSE_R.h]:[F.x,F.y],[(FIELD.x+FIELD.w/2)*TS,(FIELD.y+FIELD.h/2)*TS]);
+ if(SCENE==='cidade')VBANCO.forEach(function(b){c.push([b[0],b[1]-10])});if(SCENE==='serra')for(i=1;i<5;i++)c.push([WW*(i%2?.3:.7),WH*i/5]);
+ RLXP.forEach(function(f){try{c=c.concat(f()||[])}catch(e){}});for(i=0;i<L.length;i+=Math.max(1,Math.floor(L.length/14)))c.push(L[i]);c=c.map(pos);var a=pos(p);
+ while(c.length&&r.length<7){c=c.filter(function(q){return Math.hypot(q[0]-a[0],q[1]-a[1])>70&&!r.some(function(s){return Math.hypot(q[0]-s[0],q[1]-s[1])<70})});if(!c.length)break;c.sort(function(q,s){return Math.hypot(q[0]-a[0],q[1]-a[1])-Math.hypot(s[0]-a[0],s[1]-a[1])});a=c.shift();r.push(a)}
+ r.push(pos(p));return r}
+/* outros pacotes: RLXS.push({s:'fora',pode:function(){...},senta:function(){...}}) dá um lugar de sentar (o último que pode vale; senta() preenche USO, como fzSenta); RLXP.push(function(){return[[x,y]...]}) põe pontos no passeio da câmera */
+var RLXS=[],RLXP=[];
+/* onde sentar: tronco da fogueira de noite, píer de dia, banco na vila; nos outros lugares, no chão seco mais perto da água */
+function rlxSenta(){for(var i=RLXS.length-1;i>=0;i--)try{if(RLXS[i].s===SCENE&&RLXS[i].pode()){RLXS[i].senta();if(USO)return}}catch(e){}
+ if(SCENE==='fora'){if(isNight()&&CKE.chuva<.1){var p=FZC.tor[0];fzSenta('tor',p[0],p[1]+10,'side',0,'');USO.pp.esq=false}else if(CKE.chuva>.1)fzSenta('banco',FZC.banco.x,FZC.banco.y-1,'down',0,'');else fzSenta('pier',FZC.pier.x+4,FZC.pier.y+4,'down',0,'');return}
+ if(SCENE==='cidade'){vbancoSenta(VBANCO.slice().sort(function(a,b){return Math.hypot(a[0]-F.x,a[1]-F.y)-Math.hypot(b[0]-F.x,b[1]-F.y)})[0]);return}
+ var L=natAgua().filter(function(q){return Math.hypot(q[0]-F.x,q[1]-F.y)<420}),m=null,md=1e9,fx=Math.floor(F.x/TS),fy=Math.floor(F.y/TS);
+ if(L.length)for(var y=fy-18;y<=fy+18;y++)for(var x=fx-14;x<=fx+14;x++){if(x<2||y<3||x>=MW-2||y>=MH-2||blocked(x,y)||blocked(x-1,y)||blocked(x+1,y)||insAgua(x*TS+8,y*TS+8))continue;var d=Math.abs(natPerto(L,x*TS+8,y*TS+8)-26)*2+Math.hypot(x-fx,y-fy)*2;if(d<md){md=d;m=[x,y]}}
+ USO={k:'senta',pp:{k:'dc253',rlx:1},t:0,mont:MONT};MONT=null;if(m){F.x=m[0]*TS+8;F.y=m[1]*TS+10}F.dir='down';F.flip=false;F.q=[];F.t=null;F.moving=false}
+var _usAmb=usoStep;usoStep=function(dt){if(!USO||!USO.pp||!USO.pp.rlx)return _usAmb.apply(this,arguments);if(!RLX){usoSai();return}USO.t+=dt;F.q=[];F.t=null;if(S&&S.en&&USO.t%4<dt)enGanha(1,'descanso')};
+var _uxAmb=usoSai;usoSai=function(){if(!USO||!USO.pp||!USO.pp.rlx)return _uxAmb.apply(this,arguments);if(USO.mont)MONT=USO.mont;USO=null;F.q=[];F.t=null};
+function rlxAbre(min){var n=rlxNao();if(n||RLX){if(n)toast(n);return}bvFecha();closePanel();popClose();
+ RLX={t0:performance.now(),sc:SCENE,ox:F.x,oy:F.y,min:min||0,fim:min?Date.now()+min*6e4:0,anda:0,i:0,p:0,av:[]};if(USO)usoSai();RLX.ox=F.x;RLX.oy=F.y;
+ var c=$('fzRlx');c.className='fz-rlxc on escuro';c.querySelector('p').textContent=min?'Desliga em '+min+' minutos. Toque para voltar.':'Toque na tela para voltar.';root.classList.add('fz-rlx');rlxTela(1);
+ setTimeout(function(){if(!RLX)return;rlxSenta();RLX.r=rlxRota();centerOn(F.x,F.y-10);RLX.c=[cam.x+VW/cam.z/2,cam.y+VH/cam.z/2];RLX.p=7;RLX.anda=1;c.classList.remove('escuro')},520);
+ setTimeout(function(){if(RLX)c.classList.add('calmo')},6500)}
+function rlxFecha(){var R=RLX;if(!R)return;RLX=null;NATK=1;rlxTela(0);if(AC&&AC.state!=='running'&&S.sound)AC.resume();if(MUS.g&&MUS.on)MUS.g.gain.setTargetAtTime(.9*volFat('m'),AC.currentTime,.5);if(USO)usoSai();if(SCENE===R.sc){F.x=R.ox;F.y=R.oy;F.q=[];F.t=null;FOLLOW=true}
+ $('fzRlx').className='fz-rlxc';root.classList.remove('fz-rlx');hud();R.av.forEach(function(a){toast(a[0],a[1])})}
+/* tela acesa enquanto passeia, se o aparelho deixar */
+function rlxTela(on){try{if(!on){RLXF.forEach(function(w){w.release()});RLXF=[];return}if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){if(RLX&&!RLX.noite)RLXF.push(w);else w.release()},function(){})}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&RLX&&!RLX.noite)rlxTela(1)});
+/* a câmera desliza a 14 pixels por segundo, saindo e chegando devagar, e para 7 s em cada lugar; em "reduzir movimento" fica no boneco */
+var _cfAmb=camFollow;camFollow=function(dt){if(!RLX)return _cfAmb.apply(this,arguments);if(SCENE!==RLX.sc||VIAG||typeof CENA!=='undefined'&&CENA){rlxFecha();return}
+ if(RLX.fim)rlxFim();if(!RLX||!RLX.anda||FXCALMO||RLX.noite)return;if(RLX.p>0){RLX.p-=dt;RLX.v=0;return}var a=RLX.r[RLX.i%RLX.r.length],dx=a[0]-RLX.c[0],dy=a[1]-RLX.c[1],d=Math.hypot(dx,dy);if(d<1.2){RLX.i++;RLX.p=7;return}
+ RLX.v=Math.min((RLX.v||0)+dt*5,14,3+d*.35);var s=Math.min(d,RLX.v*dt);RLX.c[0]+=dx/d*s;RLX.c[1]+=dy/d*s;cam.x=RLX.c[0]-VW/cam.z/2;cam.y=RLX.c[1]-VH/cam.z/2;clampCam()};
+/* no fim do tempo: 25 s para o som sumir e a tela escurecer */
+function rlxFim(){var f=RLX.fim-Date.now(),k=Math.max(0,Math.min(1,f/25e3));if(k>=1||RLX.noite)return;var c=$('fzRlx');c.classList.add('noite');c.querySelector('i').style.opacity=Math.round((1-k)*16)/16;NATK=k;if(MUS.on&&MUS.g)MUS.g.gain.setTargetAtTime(.9*volFat('m')*k,AC.currentTime,.3);
+ if(k<=0){RLX.noite=1;c.classList.add('fim');c.querySelector('p').textContent='Boa noite. Toque para voltar.';rlxTela(0);save();setTimeout(function(){if(RLX&&RLX.noite&&AC)try{AC.suspend()}catch(e){}},900)}}
+/* sem nomes de lugar por cima do cenário enquanto passeia */
+var _xnAmb=xNome;xNome=function(){if(!RLX)return _xnAmb.apply(this,arguments)};
+var _fpAmb=fpsAlvo;fpsAlvo=function(){var f=_fpAmb.apply(this,arguments);return RLX?RLX.noite?2:Math.min(OTECO?15:30,Math.max(f,15)):f};
+/* o que o jogo quer dizer espera a pessoa voltar */
+var _toAmb=toast;toast=function(t,ms){if(!t)return;var q=RLX||BVS;if(!q)return _toAmb.apply(this,arguments);if(/Toque na tela para levantar/.test(t))return;if(!q.av.some(function(a){return a[0]===t}))q.av.push([t,ms]);if(q.av.length>3)q.av.shift()};
+/* ================= BOAS-VINDAS DA NOITE: quem entra depois das 18h vê as luzes acenderem, uma vez por noite ================= */
+var BVS=null,BVT0=Date.now(),BVH=0,BVF=['Que bom que você chegou. Aqui ninguém tem pressa.','A fazenda estava esperando você. Pode respirar fundo.','Acendemos as luzes para você chegar.','O dia já passou. Agora é só escutar o rio.','Tudo em paz por aqui. O resto fica para amanhã.','Sente um pouco. A noite cuida da fazenda.','Descansar também faz parte do dia na roça.'];
+function bvNoite(){var d=new Date(Date.now()-6*36e5);return(AUTH?AUTH.u:'')+d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
+function bvPode(){var h=gHr();return S&&AUTH&&(h>=18||h<5)&&!VISIT&&SCENE==='fora'&&!otAbre()&&!panel&&!MODE&&!VIAG&&!RLX&&!BVS&&!FISHING&&!CENA&&!(NOEL&&NOEL.cam)&&S.lv>=2&&S.coach===99&&!root.querySelector('.fz-ov.on,.fz-dlg.on,.fz-tut,.fz-pxr.on')&&lsGet('fz-bv')!==bvNoite()}
+function bvAbre(){lsSet('fz-bv',bvNoite());BVS={t0:performance.now(),av:[]};var d=Math.floor(Date.now()/864e5),e=$('fzBv');if(!e){e=document.createElement('div');e.id='fzBv';e.className='fz-bv';root.appendChild(e);e.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b&&BVS&&performance.now()-BVS.t0<1200)return;bvFecha();if(b&&b.dataset.r)rlxCard()})}
+ e.innerHTML='<div class="fz-bvc"><h3>'+(gHr()<19&&gHr()>12?'Boa tarde!':'Boa noite!')+'</h3><p>'+BVF[(CKE.chuva>.1?4:d)%BVF.length]+'</p><div><button type="button" class="fz-btn ghost" data-r="1">Relaxar</button><button type="button" class="fz-btn">Entrar na fazenda</button></div></div>';e.classList.add('on');root.classList.add('fz-rlx');centerOn(F.x,F.y-10);
+ if(!FXCALMO)[523,659,784].forEach(function(f,i){setTimeout(function(){if(BVS)beep(f,1.4,'sine',.02)},700+i*420)})}
+function bvFecha(){var b=BVS;if(!b)return;BVS=null;$('fzBv').classList.remove('on');if(!RLX)root.classList.remove('fz-rlx');b.av.forEach(function(a){toast(a[0],a[1])})}
+setInterval(function(){try{if(Date.now()-BVT0<9e4&&!document.hidden&&bvPode())bvAbre()}catch(e){}},700);
+document.addEventListener('visibilitychange',function(){if(document.hidden)BVH=Date.now();else if(BVH&&Date.now()-BVH>2*36e5)BVT0=Date.now()});
+/* as luzes da fazenda acendem aos poucos, da casa para fora */
+var _llAmb=lightsList;lightsList=function(night){var L=_llAmb.apply(this,arguments);if(!BVS||FXCALMO)return L;var p=Math.floor((performance.now()-BVS.t0-500)/420);if(p>=8)return L;var n=Math.ceil(L.length*Math.max(0,p)/8);/* em 8 levas: o mapa de luz é refeito a cada mudança */var h=HOUSE_R||F;return L.slice().sort(function(a,b){return Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y)}).slice(0,Math.max(0,n))};
+/* ================= MOMENTOS RAROS PERTO DA ÁGUA: sem prêmio e sem aviso, só para quem está olhando =================
+   peixe que salta, vaga-lumes que se juntam na beira e estrela cadente. Um por vez, a cada 90 a 200 s (25 a 55 s no modo Relaxar). */
+var MRR=null,MRRT=0,MRRP=['.....111....','11.11333111.','1311333333p1','.13333333331','131144444441','11.11444111.','.....111....'],MRRC={1:'#4a2414',3:'#f09a38',4:'#ffe2a0',p:'#1a1020'};
+function mrrSom(L,v){if(!S.sound)return;L.forEach(function(q){setTimeout(function(){if(MRR)beep(q[0],q[2]||.9,'sine',v*volFat('n'))},q[1])})}
+function mrrVe(m){return natAgua().filter(function(p){return p[2]&&azVe(p[0],p[1],-m)&&!(SCENE==='floresta'&&flmPonte(p[0],p[1]))&&!(SCENE==='fora'&&fzMadeira(Math.floor(p[0]/TS),Math.floor(p[1]/TS)))})}
+function mrrNasce(k){var n=isNight(),t=performance.now(),L,o=[];if(!/^(fora|floresta|praia|ilha|cidade|serra)$/.test(SCENE)||MOR||VISIT||FXCALMO)return false;L=mrrVe(18);
+ if(L.length&&CKE.raio<.4)o.push('peixe');if(L.length&&n&&CKE.chuva<.1&&SCENE!=='praia')o.push('vaga');if(n&&CKE.nuvem<.5&&CKE.chuva<.1)o.push('estrela');if(k&&o.indexOf(k)<0||!o.length)return false;k=k||o[Math.floor(Math.random()*o.length)];
+ var p=L.length?L[Math.floor(Math.random()*L.length)]:null;MRR={k:k,t:t,s:SCENE,p:p,d:Math.random()<.5?-1:1,x:.45+Math.random()*.45,y:.06+Math.random()*.16};
+ if(k==='peixe')setTimeout(function(){try{sndNoise(.22,1400,.03*volFat('n')/Math.max(.1,volFat('e')))}catch(e){}},780);if(k==='vaga')mrrSom([[784,900],[988,1500],[1175,2100],[1568,2900]],.012);if(k==='estrela')mrrSom([[1568,0,.5],[1319,160,.5],[1047,320,.6],[784,520,1.2]],.014);return true}
+function mrrDraw(){if(!MRR)return;var t=performance.now(),e=(t-MRR.t)/1000,z=cam.z*DPR,p=MRR.p,g=Math.floor(e*15)/15,i,n=isNight(),W=FXP.rampa.agua;if(MRR.s!==SCENE||e>(MRR.k==='vaga'?11:MRR.k==='peixe'?1.9:1.3)){MRR=null;return}
+ X.save();X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));X.imageSmoothingEnabled=false;
+ if(MRR.k==='peixe'){var x0=Math.round(p[0]),y0=Math.round(p[1]),d=MRR.d,V=.8;X.globalAlpha=n?.75:1;
+  if(g<V){var u=g/V,x=Math.round(x0+(u-.5)*22*d),y=Math.round(y0-Math.sin(u*Math.PI)*17),inc=u<.35?-1:u>.65?1:0;MRRP.forEach(function(l,j){for(var c=0;c<12;c++){var q=l.charAt(c);if(q==='.')continue;fxPx(MRRC[q],x+(c-6)*d,y+j-3+(c>8?2*inc:c>5?inc:c<3?-inc:0),1,1)}});X.globalAlpha=.35;fxPx('#0a3a66',x-3,y0+1,7,1)}
+  X.globalAlpha=n?.6:.9;[[0,-1],[V,1]].forEach(function(q){var r=g-q[0],xx=x0+11*d*q[1];if(r<0||r>.9)return;if(r<.4)for(i=0;i<5;i++)fxPx(W[3],Math.round(xx+(i-2)*(1+r*9)),Math.round(y0-Math.sin(Math.min(1,r/.4)*Math.PI)*(5+i%3*2)),1,1);fxAnel(xx,y0,2+Math.floor(r*11),W[3],r>.45)})}
+ else if(MRR.k==='vaga'){var s=e<3?e/3:e>8?Math.max(0,1-(e-8)/3):1,tq=Math.floor(e*8)/8;s=s*s*(3-2*s);for(i=0;i<16;i++){var a=i*2.4+tq*(.35+i%3*.12),R=(1-s)*(46+i*4)+7+i%5*4;x=Math.round(p[0]+Math.cos(a)*R);y=Math.round(p[1]-14+Math.sin(a)*R*.6);var b=Math.sin(tq*2.2+i*1.9);if(b<-.55)continue;X.globalAlpha=.4*Math.min(1,e,11-e);fxPx('#a8cd38',x-1,y,3,1);fxPx('#a8cd38',x,y-1,1,3);X.globalAlpha=Math.max(0,Math.min(1,e,11-e));fxPx(b>.2?'#fff6b0':'#d6f08a',x,y,1,1);if(SCENE!=='cidade'){X.globalAlpha*=.3;fxPx('#d6f08a',x,Math.round(2*p[1]-y),1,1)}}}
+ else{var vw=VW/cam.z,vh=VH/cam.z,ex=Math.round(cam.x+vw*MRR.x-g*105),ey=Math.round(cam.y+vh*MRR.y+g*48),f=g<.2?g/.2:g>.9?Math.max(0,1-(g-.9)/.4):1;for(i=0;i<26;i++){X.globalAlpha=f*(1-Math.floor(i/5)/5.5);fxPx(i<3?'#ffffff':i<11?'#dfe9ff':'#8fb4e8',ex+i*2,ey-Math.round(i*.92),2,1)}X.globalAlpha=f;fxPx('#ffffff',ex-1,ey-1,1,3);fxPx('#ffffff',ex-2,ey,3,1)}
+ X.restore();X.globalAlpha=1}
+var _drAmb=draw;draw=function(){var r=_drAmb.apply(this,arguments),t=performance.now();try{if(!MRRT)MRRT=t+6e4;if(!MRR&&t>MRRT&&!panel&&!MRG&&!CV&&S){MRRT=t+(mrrNasce()?RLX?25e3+Math.random()*3e4:9e4+Math.random()*11e4:8e3)}else if(RLX&&MRRT-t>55e3)MRRT=t+12e3;if(MRR){mrrDraw();X.setTransform(DPR,0,0,DPR,0,0)}}catch(e){MRR=null}return r};
+if(typeof guiaMais==='function')guiaMais({id:'relaxar',cap:'passeio',ic:'x_bonf0',n:'Relaxar',r:'Só olhar e escutar a fazenda',p:['No <b>Menu</b>, toque em <b>Relaxar</b>: o boneco senta, a câmera passeia pelo mapa e a energia volta aos poucos, dentro do limite do dia. Dá para escolher um tempo para desligar sozinho.','Os volumes da música, da natureza e dos efeitos ficam no fim do Menu.'],ir:['Relaxar agora',function(){closePanel();rlxCard()}]});
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
@@ -10289,15 +10430,15 @@ var RECSUB={};(function(){function pr(k){var it=ITEMS[k];return it?(it.p0!=null?
 /* ================= CADERNO: menu único por assunto, tela principal enxuta e relógio do cantinho =================
    Botão novo do jogo: basta criar um .fz-mb em .fz-menu (com img, span e, se quiser, em de contagem). Ele entra sozinho no menu, em "Vila e amigos". */
 (function(){var mn=document.querySelector('.fz-menu'),mb=$('fzMenuMain');if(!mn||!mb)return;var P=document.createElement('div');P.id='fzMn';P.className='fz-mn';root.appendChild(P);
-var SEC=[['Na fazenda',['fzShop','fzInv','fzCad','fzDecor']],['Tarefas',['fzOrders','fzMis','fzDia','fzGame']],['Vila e amigos',['fzVis','fzMural','fzNeg','fzHist']],['Você',['fzPf','fzFotoMb','fzHelp','fzAcct']]],
+var SEC=[['Na fazenda',['fzShop','fzInv','fzCad','fzDecor']],['Tarefas',['fzOrders','fzMis','fzDia','fzGame']],['Vila e amigos',['fzVis','fzMural','fzNeg','fzHist']],['Você',['fzRelax','fzPf','fzFotoMb','fzHelp','fzAcct']]],
  NOME={fzHelp:'Guia',fzAcct:'Conta',fzMaster:'Master',fzGoField:'Ir à horta'},IC={fzHelp:87,fzAcct:83},AJ=['fzSnd','__eco','__shk','fzSeason','fzFull'],AJIC={__eco:61,fzSnd:80,__shk:84,fzSeason:86,fzFull:82},DENTRO=['fzDecor','fzShop','fzInv'];
 function lista(){var usados={},r=SEC.map(function(s){return[s[0],s[1].slice()]});r.forEach(function(s){s[1].forEach(function(k){usados[k]=1})});
  mn.querySelectorAll('.fz-mb').forEach(function(b){if(b!==mb&&b.id&&!usados[b.id])r[2][1].push(b.id)});if(AUTH&&AUTH.master)r[3][1].push('fzMaster');
- if(root.classList.contains('fz-inside'))r=[['Na fazenda',DENTRO],r[3]];else if(root.classList.contains('fz-mundo'))r[0][1]=r[0][1].filter(function(k){return k!=='fzDecor'});return r}
+ if(root.classList.contains('fz-inside'))r=[['Na fazenda',DENTRO],[r[3][0],r[3][1].filter(function(k){return k!=='fzRelax'})]];else if(root.classList.contains('fz-mundo'))r[0][1]=r[0][1].filter(function(k){return k!=='fzDecor'});return r}
 function item(k){var e=$(k);if(!e||e.dataset.fora)return'';var im=e.querySelector('img'),sp=e.querySelector('span'),em=e.querySelector('em'),n=em&&em.style.display!=='none'&&/^[1-9]\d*$/.test(em.textContent)&&k!=='fzInv'?+em.textContent:0;
  return'<button type="button" data-p="'+k+'"'+(e.disabled?' disabled':'')+'><i>'+(IC[k]?pxiHTML(IC[k]):im&&im.src?'<img alt="" src="'+im.src+'">':'')+'</i><span>'+esc(NOME[k]||(sp?sp.textContent:e.title||''))+'</span>'+(n?'<em>'+(n>99?'99+':n)+'</em>':'')+'</button>'}
 function ajuste(k){if(k==='__eco')return'<button type="button" data-p="__eco" aria-pressed="'+OTECO+'" aria-label="Economia de bateria"'+(OTECO?'':' class="off"')+'><i>'+pxiHTML(AJIC.__eco)+'</i><span>Poupar bateria: '+(OTECO?'sim':'não')+'</span></button>';var t=k==='fzSnd'?'Som: '+(S.sound?'sim':'não'):k==='__shk'?'Tremor: '+(S.noShake?'não':'sim'):k==='fzSeason'?'Estação':'Tela cheia',off=(k==='fzSnd'&&!S.sound)||(k==='__shk'&&S.noShake);return'<button type="button" data-p="'+k+'"'+(off?' class="off"':'')+'><i>'+pxiHTML(k==='fzSnd'&&!S.sound?81:AJIC[k])+'</i><span>'+t+'</span></button>'}
-function pinta(){var bd=P.querySelector('.fz-mnb'),st=bd?bd.scrollTop:0;P.innerHTML='<div class="fz-mnc" role="dialog" aria-label="Menu"><div class="fz-mnh"><b>Menu</b><button type="button" class="fz-x" data-x aria-label="Fechar">×</button></div><div class="fz-mnb">'+lista().map(function(s){var h=s[1].map(item).join('');return h?'<div class="fz-mnsec"><h4>'+s[0]+'</h4><div class="fz-mng">'+h+'</div></div>':''}).join('')+'<div class="fz-mnsec aj"><h4>Ajustes</h4><div class="fz-mng fz-mns">'+AJ.map(ajuste).join('')+'</div></div></div></div>';if(st)P.querySelector('.fz-mnb').scrollTop=st}
+function pinta(){var bd=P.querySelector('.fz-mnb'),st=bd?bd.scrollTop:0;P.innerHTML='<div class="fz-mnc" role="dialog" aria-label="Menu"><div class="fz-mnh"><b>Menu</b><button type="button" class="fz-x" data-x aria-label="Fechar">×</button></div><div class="fz-mnb">'+lista().map(function(s){var h=s[1].map(item).join('');return h?'<div class="fz-mnsec"><h4>'+s[0]+'</h4><div class="fz-mng">'+h+'</div></div>':''}).join('')+'<div class="fz-mnsec aj"><h4>Ajustes</h4><div class="fz-mng fz-mns">'+AJ.map(ajuste).join('')+'</div>'+volHTML()+'</div></div></div>';if(st)P.querySelector('.fz-mnb').scrollTop=st}
 menuAbre=function(on){on=!!on;if(on===P.classList.contains('on'))return;if(on){if(typeof irFecha==='function'&&$('fzGoP'))irFecha();var sb=$('fzSeedBar');if(sb)sb.classList.remove('aberto');pinta()}P.classList.toggle('on',on);mb.setAttribute('aria-expanded',on);try{beep(on?660:520,.03,'triangle',.03)}catch(e){}};
 mb.onclick=function(e){e.stopPropagation();menuAbre(!P.classList.contains('on'))};mb.insertAdjacentHTML('afterbegin','<img class="fz-mbic" alt="" src="/assets/img/fz/m_book.png?v=2">');
 P.addEventListener('click',function(e){var x=e.target.closest('[data-p]'),k=x&&x.dataset.p;if(k==='__eco'){otEco();pinta();return}if(k==='__shk'){S.noShake=!S.noShake;save();pinta();return}if(k==='fzSnd'){$(k).click();pinta();return}if(x||e.target===P||e.target.closest('[data-x]'))menuAbre(false);if(x&&$(k))$(k).click()});
