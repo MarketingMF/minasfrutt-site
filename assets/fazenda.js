@@ -12941,6 +12941,113 @@ tutMais('bjar',{t:'Jardim das borboletas',q:'jordania',n:'Jordânia',p:[
  cx:function(){return SCENE==='fora'&&!panel&&!MODE&&!BJN&&bjPlantas().length>0},onde:'Coloque uma planta na fazenda e eu mostro o primeiro passo.',
  faz:function(){var p=bjPlantas().filter(function(p){return bjSede(bjPasso(p))})[0];if(!p)return null;return{t:'Toque na sua planta para regar.',w:[p.x*TS+8,(p.y+1)*TS-10],ok:function(){return!bjSede(p.bj)||S.place.indexOf(p)<0}}},
  pr:['um empurrãozinho: sua muda já vai florir',function(){var p=bjPlantas().filter(function(p){return p.bj&&p.bj.e===0&&p.bj.a})[0];if(p){p.bj.t=now()-bjDur(bjDe(p),0,p.bj.f);bjPasso(p)}}]});
+/* ================= REPRODUÇÃO DAS ABELHAS: balão de mel pronto, família, realeira, nascimento da rainha e enxame novo =================
+   A família de cada colmeia cresce com o tempo. Cheia, ela pode criar uma realeira (ovo, larva, fechada) e dali nasce uma rainha igual à mãe.
+   O cruzamento entre duas colmeias também passa pela realeira: a espécie sorteada só aparece no nascimento.
+   Save: p.ab.fm (início da família), p.ab.fv (aviso de cheia já visto), p.rl={e,t,d horas,c cruzada} na colmeia; S.abr={n nascidas}; S.api.q[i].fe (família da rainha guardada).
+   Vai dentro de S.place, sem mudar o servidor. Nada morre: tudo espera o jogador. Folha: ui/rainha.png (120x48). */
+var ABRF=[10,14,18,24,30]/* horas para a família encher */,ABRC=[2,3,4,5,6]/* horas da realeira */,ABRX=4/* horas da realeira cruzada, igual para todas para não contar a surpresa */;
+var ABRM=[{mel:2},{meljatai:2},{melmandacaia:3},{melurucu:3},{melurucu:3,geleiareal:1}]/* alimento da realeira */;
+var ABRN=['Ovo','Larva','Fechada','Rainha'],ABIM=new Image(),ABP={},ABV=null,ABN=null;
+function abPeca(i){if(!ABIM.complete||!ABIM.width)return null;return ABP[i]||(ABP[i]=i==='co'?mk(14,9,function(x){x.drawImage(ABIM,34,34,14,9,0,0,14,9)}):mk(24,32,function(x){x.drawImage(ABIM,i*24,0,24,32,0,0,24,32)}))}
+function abUrl(i){var c=abPeca(i);return c?ABP['u'+i]||(ABP['u'+i]=c.toDataURL()):''}
+ABIM.onload=function(){SP.abNas=mk(16,16,function(x){x.drawImage(ABIM,0,32,16,16,0,0,16,16)});SP.abFam=mk(16,16,function(x){x.drawImage(ABIM,16,32,16,16,0,1,16,16)});delete ICON.abNas;delete ICON.abFam};
+ABIM.src=asrc('/assets/img/fz/ui/rainha.png?v=1');
+/* ---------- contas ---------- */
+function abFam(p){var a=p.ab,t=now();if(!a||!BEES[a.e])return 0;if(!(a.fm>0)||a.fm>t){if(VISIT)return 0;a.fm=t}return Math.min(1,(t-a.fm)/(ABRF[a.e]*36e5))}
+/* s: 0 ovo, 1 larva, 2 fechada, 3 pronta para nascer (dias reais da rainha: 3, 5 e 8) */
+function abCel(p){var r=p&&p.rl;if(!r||!BEES[r.e])return null;var t=now();if(!(r.t>0)||r.t>t)r.t=t;if(!(r.d>0&&r.d<=24))r.d=ABRX;var f=Math.min(1,(t-r.t)/(r.d*36e5));return{e:r.e,f:f,c:!!r.c,s:f>=1?3:f>=.5?2:f>=.1875?1:0,falta:(1-f)*r.d*3600}}
+function abTemMel(e){var m=ABRM[e];return Object.keys(m).every(function(k){return(S.inv[k]||0)>=m[k]})}
+function abPede(e){var m=ABRM[e];return Object.keys(m).map(function(k){return m[k]+' '+ITEMS[k].n.toLowerCase()}).join(' e ')}
+function abVazia(p){var m=null,mb=1e9;apHives().forEach(function(q){if(q===p||q.ab||q.rl)return;var d=p?Math.hypot(q.x-p.x,q.y-p.y):0;if(d<mb){mb=d;m=q}});return m}
+function abRealeira(p,e,c){var pr=!(S.abr&&S.abr.n)&&!apHives().some(function(q){return q.rl});S.abr=S.abr||{n:0};p.rl={e:e,t:now(),d:pr?.2:c?ABRX:ABRC[e]};if(c)p.rl.c=1}
+/* ---------- o que o balão mostra: nascimento, depois mel, depois família cheia (some quando o jogador abre a colmeia) ---------- */
+function abAviso(p){if(!p.ab)return'';var c=abCel(p);if(c&&c.s===3)return'abNas';if(apFrac(p)>=1)return ITEMS.mel.ic;return!c&&!p.ab.fv&&abFam(p)>=1?'abFam':''}
+/* ---------- colher tocando na colmeia ---------- */
+function abColhe(p){if(!p.ab||apFrac(p)<1)return false;var B=BEES[p.ab.e],a={},x=p.x*TS+8,y=(p.y+1)*TS,k,n=0;for(k in S.inv)a[k]=S.inv[k];gsVira(x,y-4);if(!apColher(p))return false;
+ F.anim={k:'co',t:0,d:320};particles(x,y-14,FXP.rampa.ouro[2],8);particles(x,y-10,FXP.rampa.ouro[1],5);
+ for(k in S.inv){var d=S.inv[k]-(a[k]||0);if(d>0&&ITEMS[k]){float(x,y-44-n*11,ITEMS[k].ic,'+'+d+' '+ITEMS[k].n);n++}}save();hud();return true}
+function abVai(p,fn){var s=nearFree(p.x,p.y+1);enqueue(s[0],s[1],function(){if(S.place.indexOf(p)>=0)fn()},8,6)}
+function abToca(p){abVai(p,function(){var c=abCel(p);if(c&&c.s===3){abNasce(p);return}if(p.ab&&apFrac(p)>=1){abColhe(p);return}APX=S.place.indexOf(p);APSEL=-1;openPanel('api')})}
+function abAcha(w){var i,L=apHives(),p;for(i=L.length-1;i>=0;i--){p=L[i];if((!p.ab||abAviso(p))&&Math.abs(w.x-p.x*TS-8)<=10&&w.y>=(p.y+1)*TS-42&&w.y<(p.y+1)*TS-22)return p}i=placedHit(w);p=i>=0?S.place[i]:null;return p&&p.k==='x_api'?p:null}
+var _vtAb=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!VISIT&&!MODE&&S){var p=abAcha(w);if(p){abToca(p);return true}}return _vtAb.apply(this,arguments)};
+/* ---------- mapa: balão e enxame voando ---------- */
+var _voAb=vidaObjs;vidaObjs=function(objs){var r=_voAb.apply(this,arguments);if(SCENE!=='fora'||!S)return r;var t=performance.now();
+ if(!VISIT&&!MODE)apHives().forEach(function(p){if(!p.ab||!azVe(p.x*TS+8,p.y*TS,40))return;var s=abAviso(p);if(s)objs.push({b:(p.y+1)*TS+.5,vida:function(){bubble(p.x*TS+8,(p.y+1)*TS-23+Math.round(FXCALMO?0:Math.sin(t/250)),s)}})});
+ if(ABV){var V=ABV,I=APQ[V.e];V.t+=Math.min(.1,(t-V.u)/1000);V.u=t;if(V.t>V.d+1.2||VISIT||!I){ABV=null;return r}
+  for(var i=0;i<16;i++)(function(i){var u=(V.t-i*.07)/V.d;if(u<=0||u>=1)return;var s=u*u*(3-2*u),w=Math.sin(u*Math.PI),a=t/140+i*2.4,x=Math.round(V.x0+(V.x1-V.x0)*s+Math.cos(a)*(i?9:2)*w),y=V.y0+(V.y1-V.y0)*s+Math.sin(a*.8)*(i?3:1)*w,z=Math.round(8+22*w+Math.sin(a*1.3)*(i?6:1)*w);if(!azVe(x,y-z,16))return;
+   objs.push({b:y,vida:function(){var g=Math.round(y);fxPx('rgba(8,40,30,.2)',x-3,g-1,6,2);X.drawImage(I[(Math.floor(t/55)+i)%4+(V.x1<V.x0?6:0)],x-7,g-z-9);if(!i){fxPx(FXP.rampa.ouro[2],x-3,g-z-7,1,2);fxPx(FXP.rampa.ouro[2],x-1,g-z-8,1,3);fxPx(FXP.rampa.ouro[2],x+1,g-z-7,1,2)}}})})(i)}
+ return r};
+/* ---------- painel da colmeia ---------- */
+function abCartao(p){var c=abCel(p),e=p.ab?p.ab.e:0,h='<div class="fz-hc fz-abr"><b>Reprodução</b>';
+ if(c){h+='<p>'+(c.s===3?'A realeira está tremendo. Está na hora!':['A rainha pôs um ovo na realeira.','A larva está comendo geleia real.','A realeira fechou. Lá dentro ela está virando rainha.'][c.s]+' Nasce em '+fmt(Math.ceil(c.falta/60)*60).trim()+'.')+(c.c?' Ela veio de um cruzamento: a espécie é surpresa.':' Vai ser uma '+BEES[c.e].n.toLowerCase()+'.')+'</p><div class="fz-abs">'+ABRN.map(function(n,i){return'<span class="'+(i===c.s?'on':i<c.s?'ok':'')+'"><img src="'+abUrl(i)+'" alt=""><small>'+n+'</small></span>'}).join('')+'</div><i class="fz-pb"><em style="width:'+Math.round(c.f*100)+'%"></em></i>'+(c.s===3?'<button class="fz-btn wide" data-ab="nasce">Ver nascer</button>':'');return h+'</div>'}
+ var f=abFam(p);
+ if(f<1)return h+'<p>A família está crescendo. Quando a colmeia encher, ela pode criar uma rainha nova sozinha, sem precisar de outra colmeia.</p><i class="fz-pb"><em style="width:'+Math.round(f*100)+'%"></em></i><p class="fz-small">Colmeia cheia em '+fmt(Math.ceil((1-f)*ABRF[e]*60)*60).trim()+'.</p></div>';
+ var ok=abTemMel(e);return h+'<p>A colmeia está cheia! As abelhas podem criar uma realeira e dela nasce outra '+BEES[e].n.toLowerCase()+'. Depois a família recomeça a crescer.</p><p class="fz-abm">'+Object.keys(ABRM[e]).map(function(k){var n=S.inv[k]||0,q=ABRM[e][k];return'<span class="'+(n>=q?'':'no')+'"><img src="'+ic(ITEMS[k].ic)+'" alt="">'+ITEMS[k].n+' '+Math.min(n,999)+'/'+q+'</span>'}).join('')+'</p><button class="fz-btn wide" data-ab="cria" '+(ok?'':'disabled')+'>'+(ok?'Criar realeira':'Falta mel para alimentar a larva')+'</button></div>'}
+var _rpAb=renderPanel;renderPanel=function(){var B0=$('fzBody'),mesmo=panel==='api'&&B0&&B0.querySelector('.fz-abr'),st=mesmo?B0.scrollTop:0,r=_rpAb.apply(this,arguments);if(panel!=='api')return r;var B=$('fzBody'),p=S.place[APX];if(!p||p.k!=='x_api')return r;var c=abCel(p),o=B.querySelector('.fz-hc.ok');
+ if(p.ab||c){if(o)o.insertAdjacentHTML('afterend',abCartao(p));else B.insertAdjacentHTML('afterbegin',abCartao(p));if(p.ab&&!p.ab.fv&&!c&&abFam(p)>=1)p.ab.fv=1}
+ [].slice.call(B.querySelectorAll('.fz-hc')).forEach(function(q){var b=q.querySelector('b');if(!b||b.textContent.indexOf('Cruzar rainhas')<0)return;q.style.marginTop='10px';if(c)[].slice.call(q.querySelectorAll('.fz-small,.fz-sws')).forEach(function(e){e.remove()});q.insertAdjacentHTML('beforeend','<p class="fz-small">'+(c?'Esta colmeia já tem uma realeira. Espere a rainha nascer para cruzar de novo.':'A rainha cruzada também nasce na realeira, em '+ABRX+'h.')+'</p>')});
+ var t=B.querySelector('[data-a="apret"]');if(t&&c)t.remove();
+ B.querySelectorAll('[data-ab]').forEach(function(e){e.onclick=function(){if(e.dataset.ab==='nasce')abNasce(p);else abCria(p)}});if(mesmo)B.scrollTop=st;return r};
+setInterval(function(){if(panel==='api'&&!document.hidden&&S&&S.place[APX]&&!($('fzTutF')&&$('fzTutF').style.display==='block'))renderPanel()},10000);
+function abCria(p){var e=p.ab&&p.ab.e;if(e==null||p.rl||abFam(p)<1||!abTemMel(e))return;var m=ABRM[e];for(var k in m){S.inv[k]-=m[k];if(!S.inv[k])delete S.inv[k]}abRealeira(p,e);p.ab.fm=now();delete p.ab.fv;SFX.plant();toast('Realeira criada! A rainha nova nasce em '+fmt(p.rl.d*3600).trim()+'.',3500);save();hud();renderPanel()}
+/* cruzar: mesmo preço, descanso, sorteio e garantia de antes; agora a rainha nasce na realeira */
+var _vaAb=vidaAct;vidaAct=function(d){var a=d&&d.a,p=S.place[APX];
+ if(a==='apcruza'){var o=S.place[+d.i];if(!p||!p.ab||!o||!o.ab||o===p||S.coins<APCR)return true;if(p.rl){toast('Esta colmeia já tem uma realeira.');return true}var t=now();if((p.ab.cz||0)>t||(o.ab.cz||0)>t)return true;
+  S.coins-=APCR;var base=Math.max(p.ab.e,o.ab.e),e=rarCruza(p.ab.e,o.ab.e);S.apP=S.apP||0;if(e<=base&&base<4){S.apP++;if(S.apP>=5)e=base+1}if(e>base)S.apP=0;p.ab.cz=t+APCD;o.ab.cz=t+APCD;abRealeira(p,e,1);if(e>base)p.rl.up=1;
+  SFX.plant();toast('Cruzamento feito! A rainha nasce em '+fmt(p.rl.d*3600).trim()+'.',3500);save();hud();renderPanel();return true}
+ if(a==='apret'&&p&&p.rl){toast('Espere a rainha nova nascer.');return true}
+ /* a rainha guardada leva junto o tanto que a família já cresceu */
+ var Q=S.api&&S.api.q,fe=a==='apret'&&p&&p.ab?abFam(p):0,g=a==='apput'&&Q?Q[+d.i]:null,v=p&&!p.ab,r=_vaAb.apply(this,arguments);
+ if(fe>0&&Q&&Q.length&&!p.ab){Q[Q.length-1].fe=Math.round(fe*1000)/1000;save()}
+ if(v&&p.ab){p.ab.fm=now()-Math.max(0,Math.min(1,g&&+g.fe||0))*ABRF[p.ab.e]*36e5;save();tutEspera('abrep',1200)}
+ return r};
+/* guardar a colmeia nas decorações: a rainha volta para as reservas (antes ela sumia) */
+var _dcAb=decoAct;decoAct=function(d){if(d==='store'&&SCENE==='fora'&&SEL!=null&&SEL!=='house'){var p=PL()[SEL];if(p&&p.k==='x_api'){if(p.rl){toast('Tem uma rainha para nascer aqui. Espere ela sair para guardar a colmeia.',3500);return}if(p.ab){S.api=S.api||{q:[]};S.api.q.push({e:p.ab.e,fe:Math.round(abFam(p)*1000)/1000});delete p.ab;toast('A rainha foi para as rainhas guardadas.')}}}return _dcAb.apply(this,arguments)};
+/* ---------- nascimento: três toques na realeira ---------- */
+(function(){var o=document.createElement('div');o.className='fz-ov fz-pr fz-abn';o.id='fzAbN';o.innerHTML='<div class="fz-card" role="dialog" aria-live="polite"><b class="fz-prt"></b><div class="fz-prc"><canvas width="144" height="104" aria-hidden="true"></canvas><div class="fz-prd"><b></b><small></small></div></div><div class="fz-prb"></div></div>';root.appendChild(o);
+ o.addEventListener('click',function(e){var N=ABN;if(!N)return;var b=e.target.closest('button'),r=b&&b.dataset.abn;if(r==='sair'||r==='guarda')abnFecha();else if(r==='enxame')abEnxame();else if(r==='toca'||e.target.closest('.fz-prc'))abnToca()});
+ addEventListener('keydown',function(e){if(!ABN||e.key!=='Escape')return;e.stopImmediatePropagation();if(ABN.f!==2)abnFecha()},true)})();
+function abNasce(p){var c=abCel(p);if(!c||c.s!==3||ABN||VISIT)return;closePanel();popClose();var im=new Image();im.src=rtUrl('abelha'+c.e);/* f: 0 esperando os toques, 2 saindo, 3 apresentada */ABN={p:p,e:c.e,im:im,f:0,tq:0,t:0,tt:0,bal:0,u:performance.now(),pt:[]};abnTexto();$('fzAbN').classList.add('on');requestAnimationFrame(abnLaco)}
+function abnFecha(){var N=ABN;ABN=null;$('fzAbN').classList.remove('on');if(N&&N.f>=3){if(!N.enx)toast('A rainha foi para as rainhas guardadas. Toque numa colmeia para usar.',3500);rtNova('abelha',N.e,'Nova espécie na colmeia!')}hud()}
+function abnTexto(){var N=ABN,o=$('fzAbN'),b=BEES[N.e],d=o.querySelector('.fz-prd'),v=N.f===3&&abVazia(N.p);o.querySelector('.fz-prt').textContent=N.f<3?'A realeira está abrindo':N.up?'Raridade nova!':'Nasceu uma rainha!';
+ d.querySelector('b').textContent=N.f===3?'Rainha '+b.n.replace('Abelha ',''):N.f?'':'Toque na realeira';d.querySelector('small').innerHTML=N.f===3?RARN[N.e]+' · faz '+ITEMS[b.out].n.toLowerCase()+'<br>'+(v?'Tem uma colmeia vazia esperando por ela.':'Compre outra colmeia na Loja para formar um enxame novo.'):N.f?'':['Com calma: três toques e ela sai.','Mais dois toques.','Só mais um!'][N.tq];
+ o.querySelector('.fz-prb').innerHTML=N.f===3?(v?'<button class="fz-btn sm ghost" data-abn="guarda">Guardar</button><button class="fz-btn sm" data-abn="enxame">Formar enxame</button>':'<button class="fz-btn sm" data-abn="guarda">Guardar a rainha</button>'):N.f?'<button class="fz-btn sm" disabled>Abrindo...</button>':'<button class="fz-btn sm ghost" data-abn="sair">Depois</button><button class="fz-btn sm" data-abn="toca">Tocar</button>'}
+function abnToca(){var N=ABN;if(!N||N.f)return;N.tq++;N.bal=.5;beep(300+N.tq*90,.05,'triangle',.05);for(var i=0;i<6&&!FXCALMO;i++)N.pt.push({x:62+i*4,y:70,vx:(i-2.5)*14,vy:-20-i%3*12,c:['#f5cf3a','#d49a1c'][i%2],a:.7});if(N.tq<3){abnTexto();return}
+ /* a rainha entra no save antes da animação */
+ var p=N.p,c=abCel(p);if(!c||c.s!==3){abnFecha();return}N.up=!!p.rl.up;N.q={e:c.e};S.api=S.api||{q:[]};S.api.q.push(N.q);delete p.rl;S.abr=S.abr||{n:0};S.abr.n=(S.abr.n||0)+1;gain(10+c.e*6,0);save();
+ N.f=2;N.t=0;SFX.up();abnTexto();if(FXCALMO){N.f=3;N.t=9;abnTexto()}}
+function abEnxame(){var N=ABN,Q=S.api.q,v=N&&N.f===3&&abVazia(N.p),i=N?Q.indexOf(N.q):-1;if(!v||i<0){abnFecha();return}Q.splice(i,1);v.ab={e:N.e,t:now(),fm:now()};save();N.enx=1;var p=N.p;
+ if(!FXCALMO){var a=apPorta(p),b=apPorta(v),d=Math.hypot(a.x-b.x,a.y-b.y);ABV={e:N.e,x0:a.x,y0:a.y,x1:b.x,y1:b.y,t:0,d:Math.max(2,Math.min(6,d/45)),u:performance.now()}}
+ abnFecha();SFX.up();toast('O enxame novo se mudou para a colmeia vazia!',3500)}
+function abnLaco(ts){var N=ABN;if(!N)return;requestAnimationFrame(abnLaco);if(ts-N.u<33)return;var dt=Math.min(.1,(ts-N.u)/1000);N.u=ts;N.t+=dt;N.tt+=dt;if(N.bal>0)N.bal-=dt;if(N.f===2&&N.t>2.2){N.f=3;N.t=0;abnTexto()}abnPinta(N,dt)}
+/* favo calmo ao fundo, em três tons claros, mais escuro na beira */
+function abnFundo(){return ABP.fundo||(ABP.fundo=mk(144,104,function(x){x.fillStyle='#c98a2a';x.fillRect(0,0,144,104);var H=[3,5,7,8,8,8,8,7,5,3];for(var l=-1;l<8;l++)for(var c=-1;c<10;c++){var X0=c*18+(l&1?9:0),Y0=l*16,d=Math.hypot((X0+8-72)/80,(Y0+9-52)/62),q=d<.55?['#ffe9a0','#fff4c8']:d<.95?['#fbd878','#ffe9a0']:['#eebc52','#fbd878'];
+ H.forEach(function(h,j){x.fillStyle=j<2?q[1]:q[0];x.fillRect(X0+8-h,Y0+j*2-1,h*2,2)})}}))}
+function abnPinta(N,dt){var x=$('fzAbN').querySelector('canvas').getContext('2d'),R=Math.round,t=N.t,i,c;if(!ABIM.width)return;x.imageSmoothingEnabled=false;x.drawImage(abnFundo(),0,0);
+ if(N.f<3){var sx=FXCALMO?0:N.f===2&&t<.6?[0,-2,2,-2][Math.floor(t*20)%4]:N.bal>0?[0,-2,2,-2,2,0][Math.floor((.5-N.bal)*20)%6]:N.tt%1.6>1.3?[2,-2,0][Math.floor((N.tt%1.6-1.3)*10)%3]:0,ab=N.f===2&&t>.6,sobe=N.f===2&&t>1.3?-R((t-1.3)*(t-1.3)*90)*2:0;
+  c=abPeca(ab?4:3);if(c)x.drawImage(c,0,0,24,32,48+sx,8+sobe,48,64);
+  if(ab&&N.im.width){/* sai pequena da boca da realeira e depois aparece inteira */if(t<1.5){var y=R((40+Math.min(1,(t-.6)/.7)*14)/2)*2;x.drawImage(N.im,t*12&1?144:0,0,144,88,36,y-22,72,44)}else abnRainha(x,N,R(Math.max(0,2-t)*8)*2)}
+  if(ab&&!N.fa){N.fa=1;for(i=0;i<20;i++)N.pt.push({x:72+(Math.random()-.5)*24,y:46,vx:(Math.random()-.5)*90,vy:-30-Math.random()*50,c:['#f5cf3a','#fff2a0','#ffffff','#d49a1c'][i%4],a:.8+Math.random()*.6})}}
+ else{x.fillStyle='rgba(255,255,255,.55)';for(var q=0;q<8;q++){var an=q*Math.PI/4+(FXCALMO?0:Math.floor(N.tt*6)*.08);for(var r=44;r<68;r+=4)x.fillRect(R((72+Math.cos(an)*r)/2)*2,R((54+Math.sin(an)*r*.75)/2)*2,2,2)}abnRainha(x,N,FXCALMO?0:R(Math.sin(N.tt*2.4))*2)}
+ N.pt=N.pt.filter(function(p){p.a-=dt;p.vy+=70*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.a<=0)return false;x.fillStyle=p.c;x.fillRect(R(p.x/2)*2,R(p.y/2)*2,2,2);return true})}
+/* o retrato da espécie, com a coroa na cabeça */
+function abnRainha(x,N,dy){if(!N.im.width)return;x.drawImage(N.im,FXCALMO||N.tt*10&1?0:144,0,144,88,0,14+dy,144,88);var c=abPeca('co');if(c)x.drawImage(c,0,0,14,9,ABRO[0],ABRO[1]+dy,28,18)}
+var ABRO=[20,22];
+/* ---------- ao abrir o jogo ---------- */
+setTimeout(function abOi(){if(!S||!AUTH||VISIT||panel||ovOn()||coachOn()||BVS){setTimeout(abOi,6000);return}var L=apHives().filter(function(p){return p.ab||p.rl}),n=0,m=0;if(!L.length)return;L.forEach(function(p){var c=abCel(p);if(c&&c.s===3)n++;if(p.ab&&apFrac(p)>=1)m++});
+ if(n)toast(n>1?n+' rainhas estão prontas para nascer nas colmeias!':'Uma rainha está pronta para nascer na colmeia!',4000);else if(m)toast(m>1?'O mel de '+m+' colmeias está pronto para colher.':'O mel da colmeia está pronto para colher.',3500);tutEspera('abrep',2500)},19000);
+/* ---------- guia, novidade e tutorial ---------- */
+guiaMais({id:'abrep',cap:'faz',ic:'x_beeic',n:'Reproduzir as abelhas',r:'Família, realeira e enxame novo',p:['Quando o <b>balão de mel</b> aparecer em cima da colmeia, toque nela para colher na hora.','A família cresce sozinha. Com a colmeia cheia, toque nela e escolha <b>Criar realeira</b>. Isso gasta um pouco do mel da própria espécie.','Do ovo sai a larva, a realeira fecha e nasce uma rainha. Se houver uma colmeia vazia, ela sai com o enxame e se muda para lá.','Para tentar uma espécie mais rara, cruze as rainhas de duas colmeias.'],lv:4,fez:function(){return!!(S.abr&&S.abr.n)}});
+NOVS.unshift(['abrep','x_beeic','Reprodução das abelhas','O balão avisa quando o mel está pronto, e um toque colhe. A família cresce, cria uma realeira e nasce uma rainha com enxame novo.','Fazenda → toque na colmeia']);NOVV='2026-12-23ab';
+function abTutP(){return apHives().filter(function(p){return p.ab&&!p.rl})[0]}
+tutMais('abrep',{t:'Reprodução das abelhas',q:'ingrid',n:'Ingrid',p:[
+ [function(){return itIm('mel')},'Mel pronto','Apareceu o balão de mel? Toque na colmeia e ele vai direto para o Armazém.'],
+ [function(){return abPeca(1)},'A realeira','Com a colmeia cheia, as abelhas criam uma rainha nova. Ela começa como ovo e vira larva.'],
+ [function(){return SP.abNas},'Enxame novo','Quando a rainha nasce, parte da família vai com ela para uma colmeia vazia.']],
+ cx:function(){return SCENE==='fora'&&!MODE&&!ABN&&!!abTutP()&&(!panel||panel==='api')},onde:'Coloque uma rainha numa colmeia e eu mostro o primeiro passo.',
+ faz:function(){var p=abTutP();if(!p)return null;return{t:'Toque na colmeia para ver a família dela.',w:[p.x*TS+8,(p.y+1)*TS-10],ok:function(){return panel==='api'||S.place.indexOf(p)<0}}},
+ pr:['uma família cheia: sua colmeia já pode criar uma rainha',function(){var p=panel==='api'&&S.place[APX]&&S.place[APX].ab?S.place[APX]:abTutP();if(p&&p.ab){p.ab.fm=now()-ABRF[p.ab.e]*36e5-1000;if(panel==='api')renderPanel()}}]});
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */

@@ -1863,3 +1863,8 @@ html.fz-imm #fzRoot .fz-coach.lock{box-shadow:0 0 0 80px rgba(20,30,15,.28)}
 #fzRoot .fz-bjg .fz-insi img{width:48px;height:40px}#fzRoot .fz-bjg .fz-insi small{font-size:12px;color:var(--ui-tx)}
 #fzRoot .fz-bjn .fz-prd small i{font-style:normal}
 @media(max-height:480px){#fzRoot .fz-bjf{display:grid;grid-template-columns:200px 1fr;column-gap:12px;align-content:center}#fzRoot .fz-bjf .fz-bji{grid-row:1/6;height:120px}#fzRoot .fz-bjf>b{align-self:end}}
+/* reprodução das abelhas */
+#fzRoot .fz-abr{margin-top:10px}#fzRoot .fz-abr .fz-btn{margin-top:8px}#fzRoot .fz-abr .fz-pb{margin:8px 0 4px}
+#fzRoot .fz-abs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}#fzRoot .fz-abs span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;height:92px;border:8px solid;border-image:var(--ui-bar) 4 fill/8px round;image-rendering:pixelated;opacity:.6}#fzRoot .fz-abs span.ok{opacity:1}#fzRoot .fz-abs span.on{opacity:1;border-image-source:var(--ui-on)}#fzRoot .fz-abs span.on small{color:#fff}
+.fz-abs img{image-rendering:pixelated;width:48px;height:64px;margin:auto}#fzRoot .fz-abs small{font:12px/14px FzPixel,monospace;color:var(--ui-tx)}
+#fzRoot .fz-abm{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px}.fz-abm span{display:inline-flex;align-items:center;gap:4px;font-weight:700}.fz-abm span.no{color:#a02818}.fz-abm img{width:32px;height:32px;image-rendering:pixelated}
