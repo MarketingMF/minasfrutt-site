@@ -484,7 +484,7 @@ function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(
   if(o.ghost){var gc=CATK[GHOST.k],gi=decoSprite({k:GHOST.k,r:GHOST.r,tk:GHOST.tk},t,false),gfo=foot({k:GHOST.k,r:GHOST.r}),gw=gfo.w,gh=gfo.h,ok=canPlace(GHOST.k,GHOST.x,GHOST.y,GHOST.mv?GHOST.mv.i:-1);X.fillStyle=ok?'rgba(120,230,120,.35)':'rgba(240,80,60,.4)';X.fillRect(GHOST.x*TS,(GHOST.y-gh+1)*TS,gw*TS,gh*TS);if(gi){X.globalAlpha=.75;at(gi,(GHOST.x+gw/2)*TS,(GHOST.y+1)*TS,GHOST.fl);X.globalAlpha=1}return}
   if(o.an){var a=o.an,D=ANIMALS[a.k],ready=!a.bb&&a.r&&t>=a.r,hungry=!a.bb&&!a.r,fr=Math.floor(t/(a.mv?150:420)+a.ph*3)%4,im6=animIm(a,a.k==='pato'?Math.floor(t/220+a.ph*3)%4:fr,a.mv);
    if(!im6)return;var small=a.k==='galinha'||a.k==='pato',r6=at(im6,a.x,a.y+(small?1:4),a.fl);CLICK.push({r:r6,o:{an:a}});
-   if(ready&&small){if(a._ex==null){a._ex=a.x+(a.fl?5:-5);a._ey=a.y+3}var ei=itIm(D.out);if(ei){X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(a._ex,a._ey,4,1.5,0,0,7);X.fill();X.drawImage(ei,Math.round(a._ex-5),Math.round(a._ey-10+Math.sin(t/300+a.ph)*.6),10,10)}CLICK.push({r:{x:a._ex-8,y:a._ey-13,w:16,h:16},o:{an:a,ovo:1}})}else if(ready)bubble(a.x,r6.y+(small?2:8),ITEMS[D.out].ic);else if(hungry)bubble(a.x,r6.y+(small?2:8),anComidaIc(a.k));if(!ready)a._ex=null;if(a.ra>0)anRarDraw(a,r6,t);return}
+   if(ready&&!PTPOS[a.k])bubble(a.x,r6.y+(small?2:8),ITEMS[D.out].ic);else if(hungry)bubble(a.x,r6.y+(small?2:8),anComidaIc(a.k));if(!ready)a._ex=null;if(a.ra>0)anRarDraw(a,r6,t);return}
   if(o.farmer&&FISHING){var FG=FISHING,fd=FG.dir,fk=FG.st==='cast'?'fc_'+fd+Math.min(14,Math.floor(FG.t/80)):FG.st==='wait'?'fwt_'+fd+(Math.floor(t/200)%4):(FG.st==='bite'||FG.st==='reel')?'fk_'+fd+(Math.floor(t/90)%8):'fg_'+fd+Math.min(3,Math.floor(FG.t/220)),ff=A[SKP+fk],fo=FZ_FOFF[SKP+fk.replace(/\d+$/,'')]||[0,0];X.fillStyle='rgba(30,50,20,.18)';X.beginPath();X.ellipse(F.x,F.y,5,2,0,0,7);X.fill();
    if(ff){if(FG.flip){X.save();X.translate(Math.round(F.x),0);X.scale(-1,1);X.drawImage(ff,-32+fo[0],Math.round(F.y-41+fo[1]));X.restore()}else X.drawImage(ff,Math.round(F.x-32+fo[0]),Math.round(F.y-41+fo[1]))}
    if(FG.st==='bite'){var ex=F.x,ey=F.y-30+Math.round(bob);X.fillStyle='#3b2412';X.fillRect(ex-4,ey-12,9,13);X.fillStyle='#ffd23a';X.fillRect(ex-3,ey-11,7,11);X.fillStyle='#c0261c';X.fillRect(ex-1,ey-9,3,5);X.fillRect(ex-1,ey-3,3,2)}return}
@@ -1673,7 +1673,7 @@ function tipCheck(){if(!AUTH||VISIT||coachOn())return;var T=S.tips||{};
  var n=Object.keys(S.inv).reduce(function(a,k){return a+S.inv[k]},0);
  if(!T.armazem&&n>0)tip('armazem','A colheita da horta vai para os caixotes. Ovos, leite e frutas vão para o Armazém.',{el:'#fzInv'});
  if(!T.pedido&&S.orders.some(canFill))tip('pedido','Você já pode entregar um pedido! Abra os Pedidos.',{el:'#fzOrders'});
- if(!T.animal&&S.animals.length){var an=S.animals[0];tip('animal','Toque no animal para dar ração. Depois, toque de novo para coletar.',{an:an})}
+ if(!T.animal&&S.animals.length){var an=S.animals[0];tip('animal','Toque no animal ou no cocho para dar comida. Depois, recolha tudo no ponto de coleta do cercado.',{an:an})}
  
  var nx=EXP[S.size+1],sz=fieldSize(),cnt=Object.keys(S.crops).length;if(!T.ampliar&&nx&&S.lv>=nx.lv&&S.coins>=nx.c&&cnt>=sz[0]*sz[1]-1)tip('ampliar','Sua horta está cheia! Você já pode ampliar para '+SIZES[S.size+1][0]+'×'+SIZES[S.size+1][1]+' canteiros na Loja.',{el:'#fzShop'},['Ampliar',function(){openPanel('loja','horta')}])}
 
@@ -8568,7 +8568,7 @@ F('faz','horta','cenoura','Plantar e colher','Are, plante, regue e colha',['Pegu
 F('faz','ampliar',59,'Aumentar a horta','Mais canteiros para plantar',['A horta começa pequena e cresce em várias etapas. Cada etapa pede um nível e moedas.','Na mesma aba ficam mais caixotes para guardar a colheita.'],{lv:2,ir:['Abrir a Loja',guP('loja','horta')],fez:function(){return S.size>0}});
 F('faz','adubo','adubo','Fazer adubo','Colheita melhor e mais rápida',['O adubo dá mais qualidade à planta e faz crescer mais rápido.','Você compra pronto no Hortifruti ou faz em casa, no <b>Minhocário</b>.'],{lv:function(){return MACH.minhocario.lv},ir:['Ver máquinas',guP('loja','maquinas')],fez:function(){return(S.mach||[]).some(function(m){return m.k==='minhocario'})}});
 F('faz','aspersor','aspIc','Regar sem esforço','O aspersor rega sozinho',['Compre na <b>Ferraria do Gabriel</b>, na vila. Ele rega os canteiros em volta.','O tanque de água esvazia: quando estiver baixo, toque no aspersor para encher. Dá para melhorar até o nível 5, e ele passa a alcançar mais longe.'],{lv:function(){return DADOS.aspersor.lv},fez:function(){return(S.spr||[]).length>0||Object.keys(S.spr||{}).length>0}});
-F('faz','bichos',69,'Criar bichos','Ovos, leite, lã e mais',['Compre o cercado e o bicho na Loja. Eles comem o que você planta: o balão em cima de cada um mostra o que ele quer.','Alimentou? Depois de um tempo, toque de novo para pegar o produto. Sem comida da horta, dá para comprar ração.'],{lv:function(){return guMenor(ANIMALS)},ir:['Ver bichos',guP('loja','animais')],fez:function(){return S.animals.length>0||guCq('alimentar')}});
+F('faz','bichos',69,'Criar bichos','Ovos, leite, lã e mais',['Compre o cercado e o bicho na Loja. Eles comem o que você planta: o balão em cima de cada um mostra o que ele quer.','Alimentou? Depois de um tempo, o produto aparece no <b>ponto de coleta</b> do cercado: um toque recolhe tudo. Um toque no <b>cocho</b> alimenta todos. Sem comida da horta, dá para comprar ração.','No painel do cercado, melhore o ponto para guardar até 3 produtos por bicho.'],{lv:function(){return guMenor(ANIMALS)},ir:['Ver bichos',guP('loja','animais')],fez:function(){return S.animals.length>0||guCq('alimentar')}});
 F('faz','filhotes',5,'Ter filhotes','A família do cercado cresce',['Com 2 adultos alimentados e espaço no cercado, toque no cercado e escolha <b>Ter um filhote</b>.','Pintinhos e patinhos começam como ovo chocando. O filhote cresce sozinho e depois passa a produzir.'],{lv:function(){return guMenor(ANIMALS)},fez:function(){return!!S.criaT}});
 F('faz','arvores','i_laranja','Plantar árvores','Frutas de tempos em tempos',['Compre a muda na Loja e escolha o lugar. De tempos em tempos a árvore dá fruta: toque para colher.','São laranjeira, goiabeira, macieira e bananeira, e cada uma libera em um nível.'],{lv:function(){return guMenor(TREES)},ir:['Ver mudas',guP('loja','arvores')],fez:function(){return S.trees.length>0}});
 F('faz','cozinha','i_bolo','Cozinhar','Pratos que dão energia e efeitos',['Compre o <b>Fogão</b> na Loja e use ingredientes da horta, dos bichos e da mercearia do Hortifruti.','Cada prato enche energia. Alguns deixam você mais rápido, dão sorte na pesca ou ajudam a vender melhor. As receitas ficam no Perfil.'],{lv:function(){return MACH.fogao.lv},ir:['Ver máquinas',guP('loja','maquinas')],fez:function(){return(S.mach||[]).some(function(m){return m.k==='fogao'})}});
@@ -10957,6 +10957,87 @@ addEventListener('keydown',function(e){if(!root.classList.contains('fz-cidon')||
 var _boCidP=boot;boot=function(){var r=_boCidP.apply(this,arguments);CIDPB=1;setTimeout(cidpVe,0);return r};
 $('fzSpGo')&&$('fzSpGo').addEventListener('click',function(){setTimeout(cidpVe,0)});
 setInterval(function(){try{cidpVe()}catch(e){}},250);
+/* ================= COLETA DOS ANIMAIS E PORTÃO DO CERCADO =================
+   Cada cercado tem um ponto de coleta (ninhos, latão, cesto): o produto vai para lá e um toque recolhe tudo. O cocho alimenta todos com um toque.
+   Save: S.pens[k].cl = nível do ponto (falta = 1); a.g = produtos que o bicho já deixou além do que está pronto. a.r continua igual.
+   Nível 1 guarda 1 por bicho, 2 guarda 2, 3 guarda 3. Preço: 2x e 5x o do cercado. */
+var PTL={galinha:[0,'Ninhos do galinheiro','no ninho'],pato:[1,'Ninho dos patos','no ninho'],vaca:[2,'Latão de leite','no latão'],cabra:[3,'Latão da cabra','no latão'],ovelha:[4,'Cesto de lã','no cesto'],porco:[5,'Caixa de trufas','na caixa']},PTP=[0,0,2,5],PTPOS={},PTGT={},PTIM=new Image();
+PTIM.onload=function(){for(var k in PTL)for(var e=0;e<4;e++)(function(l,e){A['x_pt'+l+'_'+e]=mk(32,24,function(x){x.drawImage(PTIM,e*32,l*24,32,24,0,0,32,24)})})(PTL[k][0],e)};PTIM.src=asrc('/assets/img/fz/ui/coleta.png?v=1');
+function ptSt(){return VISIT?VISIT.S:S}
+function ptNv(k){var p=(ptSt().pens||{})[k];return Math.max(1,Math.min(3,p&&p.cl||1))}
+function ptTem(a){return a.bb?0:(a.g||0)+(a.r&&now()>=a.r?1:0)}
+function ptBichos(k){return(ptSt().animals||[]).filter(function(a){return a&&a.k===k})}
+function ptN(k){return ptBichos(k).reduce(function(s,a){return s+ptTem(a)},0)}
+function ptCabe(k){return ptBichos(k).filter(function(a){return!a.bb}).length*ptNv(k)}
+/* lugar: na cerca de baixo, à direita; se já houver decoração ali, o primeiro lugar livre */
+function ptAcha(k){var P=PENS[k],oc={};(ptSt().place||[]).forEach(function(p){var f=foot(p);if(f.flat)return;for(var j=0;j<f.h;j++)for(var i=0;i<f.w;i++)oc[(p.x+i)+','+(p.y-j)]=1});
+ function liv(x,y){var q=x+','+y;return!oc[q]&&!PENB[q]&&WALK0[y].charAt(x)!=='#'&&terr(x,y)!=='w'}
+ for(var y=P.y+P.h-1;y>P.y+1;y--)for(var i=0;i<P.w-1;i++){var x=P.x+(i<3?P.w-4+i:P.w-2-i);if(x<P.x+(y===P.y+P.h-1?4:0))continue;if(liv(x,y)&&liv(x+1,y)&&(liv(x,y-1)||liv(x+1,y-1)))return{x:x,y:y,px:liv(x,y-1)?x:x+1}}
+ return null}
+var _rbPt=rebuildPens;rebuildPens=function(){_rbPt.apply(this,arguments);PTPOS={};for(var k in PENS){if(!PTL[k]||penState(k)!=='ok')continue;var p=ptAcha(k);if(!p)continue;PTPOS[k]=p;PENB[p.x+','+p.y]=1;PENB[(p.x+1)+','+p.y]=1}};
+/* recolhe tudo do cercado de uma vez; com o silo cheio, o resto fica esperando. Passa pelo toque de sempre, com o bônus dos raros e as missões */
+var _atPt=animalTap;
+function ptPega(k){if(VISIT)return 0;var L=ptBichos(k).filter(function(a){return ptTem(a)>0}),o=ANIMALS[k].out,i0=S.inv[o]||0,n=0,cheio=false;if(!L.length)return 0;
+ var _f=float,_s=save,_h=hud,_sh=SFX.harvest,_v=gsVira,_g=gsGesto;float=save=hud=SFX.harvest=gsVira=gsGesto=function(){};
+ try{for(var i=0;i<L.length&&!cheio;i++){var a=L[i];a._lv=0;while(ptTem(a)>0){if(invTot()>=siloCap()){cheio=true;break}
+  if(a.r&&now()>=a.r){_atPt(a);if(a.r)break}else{var r0=a.r;a.r=1;_atPt(a);var foi=!a.r;a.r=r0;if(!foi)break;a.g--;if(!a.g)delete a.g}n++}}}
+ finally{float=_f;save=_s;hud=_h;SFX.harvest=_sh;gsVira=_v;gsGesto=_g}
+ if(n){var p=PTPOS[k],wx=p?(p.x+1)*TS:F.x,wy=p?p.y*TS:F.y-10;SFX.harvest();gsVira(wx,wy+8);gsGesto('gc',.45);for(i=0;i<Math.min(5,n);i++)popItem(ITEMS[o].ic,wx+(i-2)*4,wy);float(wx,wy-8,ITEMS[o].ic,'+'+((S.inv[o]||0)-i0)+' '+ITEMS[o].n);save();hud()}
+ if(cheio)siloSem();return n}
+function ptAnda(k,fn){var p=PTPOS[k];if(!p){fn();return}enqueue(p.px,p.y-1,fn,8,12)}
+function ptVai(k){if(!ptN(k)){toast(PTL[k][1]+': nada pronto ainda.');return}ptAnda(k,function(){ptPega(k)})}
+/* cocho: um toque alimenta quem está com fome */
+function ptCocho(k){var P=PENS[k],fome=ptBichos(k).filter(function(a){return!a.bb&&!a.r});if(!ptBichos(k).length){openPen(k);return}if(!fome.length){toast('Ninguém está com fome agora.');return}
+ enqueue(P.x+1,P.y+P.h-2,function(){var n=0,f=0,c0=S.coins;ptBichos(k).forEach(function(a){if(a.bb||a.r)return;if(anDarComida(a,true)||anRacao(a))n++;else f++});var wx=(P.x+2)*TS,wy=(P.y+P.h-1)*TS;
+  if(n){SFX.plant();gsVira(wx,wy+8);gsGesto('gc',.45);float(wx,wy-8,anComidaIc(k),n+(n>1?' alimentados':' alimentado'));if(S.coins<c0)toast('Faltou comida da horta: a ração custou '+(c0-S.coins)+' moedas.',3400)}
+  if(f)toast(f+(f>1?' ficaram':' ficou')+' com fome: falta comida da horta ou moedas.');save();hud()},8,12)}
+/* tocar num bicho que já tem produto leva ao ponto de coleta */
+animalTap=function(a){if(!VISIT&&a&&a.r&&ptTem(a)>0&&now()>=a.r&&PTPOS[a.k]){ptVai(a.k);return}return _atPt.apply(this,arguments)};
+var _vtPt=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!VISIT&&!MODE){var k=inPen(Math.floor(w.x/TS),Math.floor(w.y/TS));if(k&&PTL[k]&&penState(k)==='ok'){
+  var P=PENS[k],p=PTPOS[k],b=(P.y+P.h)*TS;
+  if(p&&w.x>=p.x*TS-5&&w.x<(p.x+2)*TS+5&&w.y>=(p.y+1)*TS-28&&w.y<(p.y+1)*TS+5){ptVai(k);return true}
+  if(w.x>=(P.x+1)*TS-5&&w.x<(P.x+3)*TS+5&&w.y>=b-22&&w.y<b+5){ptCocho(k);return true}
+  var best=null,bd=20;ptBichos(k).forEach(function(a){var d=Math.hypot(w.x-a.x,w.y-(a.y-5));if(d<bd){bd=d;best=a}});
+  if(best){var a=best;if(a.bb||a.r){animalTap(a);return true}a._pa=Date.now()+4000;enqueue(Math.floor(a.x/TS),Math.floor(a.y/TS),function(){a._pa=0;if(!a.r)animalTap(a)},0,12);return true}}}
+ return _vtPt.apply(this,arguments)};
+/* o bicho leva o produto até o ponto; com o ponto melhorado, volta a ter fome e pode produzir de novo */
+var _wdPt=wander;wander=function(dt){_wdPt(dt);if(VISIT||SCENE!=='fora')return;var t=now(),mud=false;S.animals.forEach(function(a){if(a._pa&&a._pa>Date.now()){a.tx=a.x;a.ty=a.y;a.mv=false}
+  if(a.bb)return;var pr=a.r&&t>=a.r;if(a.r&&!pr)a._es=1;else if(pr){if(a._es){a._es=0;if(PTPOS[a.k])a._lv=Date.now()+9000}if((a.g||0)<ptNv(a.k)-1){a.g=(a.g||0)+1;a.r=0;mud=true}}
+  if(a._lv){var p=PTPOS[a.k];if(!p||!ptTem(a)){a._lv=0;return}var gx=(p.x+1)*TS+((a.ph||0)%1-.5)*16,gy=p.y*TS-1,dx=gx-a.x,dy=gy-a.y,d=Math.hypot(dx,dy);
+   if(d<3||Date.now()>a._lv){a._lv=0;a.tx=undefined;popItem(ITEMS[ANIMALS[a.k].out].ic,(p.x+1)*TS,p.y*TS+4)}else{var s=Math.min(d,20*dt);a.x+=dx/d*s;a.y+=dy/d*s;a.tx=gx;a.ty=gy;a.mv=true;a.fl=dx>0}}});if(mud)save()};
+/* desenho: ponto, balão do cocho e portão que abre para quem chega */
+function ptPerto(k){var g=PENS[k].gate,x=(g[0]+1)*TS,y=(g[1]+.6)*TS;function pt(q){return q&&Math.abs(q.x-x)<24&&Math.abs(q.y-y)<26}return pt(F)?2:(ptSt().pets||[]).some(pt)?1:0}
+var _voPt=vidaObjs;vidaObjs=function(objs){_voPt(objs);if(SCENE!=='fora')return;var cx0=cam.x-48,cx1=cam.x+VW/cam.z+48,cy0=cam.y-48,cy1=cam.y+VH/cam.z+48;
+ Object.keys(PTL).forEach(function(k){var P=PENS[k];if(!P||penState(k)!=='ok'||(P.x+P.w)*TS<cx0||P.x*TS>cx1||(P.y+P.h)*TS<cy0||P.y*TS>cy1)return;var g=P.gate,p=PTPOS[k];
+  objs.push({b:(g[1]+1)*TS-6,vida:function(){var G=PTGT[k]||(PTGT[k]={o:0,t:0}),q=ptPerto(k),n=Date.now();if(q){if(!G.o&&q>1&&!VISIT)beep(170,.06,'triangle',.03);G.o=1;G.t=n}else if(G.o&&n-G.t>500)G.o=0;
+   var im=xa(G.o?'fgm_o':'fgm');if(im)trFura(g[0]*TS-8,g[1]*TS,g[0]*TS+40,(g[1]+1)*TS,function(){X.drawImage(im,g[0]*TS-8,g[1]*TS)})}});
+  if(p)objs.push({b:(p.y+1)*TS,vida:function(){var n=0,lev=0;ptBichos(k).forEach(function(a){n+=ptTem(a);if(a._lv)lev++});var v=Math.max(0,n-lev),c=Math.max(1,ptCabe(k)),nv=ptNv(k),e=!v?0:v>=c?3:v*2>=c?2:1,im=xa('pt'+PTL[k][0]+'_'+e),x=p.x*TS,y=(p.y+1)*TS-22;if(!im)return;
+   X.fillStyle='rgba(30,50,20,.28)';X.fillRect(x+2,y+22,28,1);X.fillRect(x+1,y+21,30,1);X.drawImage(im,x,y);
+   for(var i=1;i<nv;i++){X.fillStyle='#2e1a10';X.fillRect(x+10+i*4,y+17,4,4);X.fillStyle=nv===3?'#f5cf3a':'#eef3f8';X.fillRect(x+11+i*4,y+18,2,2)}
+   if(v&&!VISIT){var top=y+(e===3?0:4);bubble(x+16,top,ITEMS[ANIMALS[k].out].ic);var tx=String(v);X.font='bold 6px Montserrat,sans-serif';var w=mtw(tx)+4;X.fillStyle=v>=c?'#c8323c':'#3b2412';X.fillRect(x+22,top-20,w,8);X.fillStyle='#fff';X.textAlign='center';X.fillText(tx,x+22+w/2,top-14)}}});
+  if(!VISIT){var fo=ptBichos(k).filter(function(a){return!a.bb&&!a.r}).length;if(fo)objs.push({b:(P.y+P.h)*TS+1,vida:function(){bubble((P.x+2)*TS,(P.y+P.h)*TS-12,anComidaIc(k))}})}})};
+/* painel do cercado */
+function ptPreco(k,nv){return PENC[k].c*PTP[nv]}
+function ptMelhora(k){var nv=ptNv(k)+1,p=S.pens&&S.pens[k];if(VISIT||!p||nv>3||penState(k)!=='ok')return;var c=ptPreco(k,nv);if(S.coins<c)return;S.coins-=c;p.cl=nv;SFX.up();toast(PTL[k][1]+' no nível '+nv+': agora guarda '+nv+' por bicho.',3600);save();hud();renderPanel()}
+var _rpPt=renderPen;renderPen=function(){var h=_rpPt.apply(this,arguments),k=curPen;if(!PTL[k]||penState(k)!=='ok')return h;var n=ptN(k),c=ptCabe(k),nv=ptNv(k),it=ITEMS[ANIMALS[k].out];
+ h=h.replace(/<p class="fz-p small fz-penhint">[\s\S]*?<\/p>/,'').replace(/<em>Toque nele no cercado<\/em>/g,'<em>'+PTL[k][2].charAt(0).toUpperCase()+PTL[k][2].slice(1)+'</em>');
+ var im=xa('pt'+PTL[k][0]+'_'+(n?3:0)),m=nv<3?ptPreco(k,nv+1):0;
+ return'<div class="fz-hc ok fz-pthc" style="margin-bottom:10px"><b>'+(im?'<img src="'+im.toDataURL()+'" alt="" style="width:64px;height:48px;float:left;margin:-6px 8px 0 -4px;image-rendering:pixelated">':'')+PTL[k][1]+' · nível&nbsp;'+nv+'</b><p>'+it.n+': <span style="font-weight:700">'+n+' de '+c+'</span> '+PTL[k][2]+'. '+(nv<3?'No nível '+(nv+1)+' guarda '+(nv+1)+' por bicho.':'Guarda 3 por bicho, o máximo.')+'</p><div style="clear:both;display:flex;flex-wrap:wrap;gap:6px;padding-top:6px"><button class="fz-btn sm" data-a="ptir" '+(n?'':'disabled')+'>Ir recolher</button>'+(m?'<button class="fz-btn sm" data-a="ptup" '+(S.coins<m?'disabled':'')+'>Melhorar · '+fmtMoeda(m)+'</button>':'')+'</div></div>'+h};
+var _asPt=animStatus;animStatus=function(a){var s=_asPt(a);if(s[0]==='pronto')s[1]=ITEMS[ANIMALS[a.k].out].n+' '+PTL[a.k][2]+(a.g?' · '+ptTem(a)+' guardados':'');else if(a.g)s[1]+=' · '+a.g+' '+PTL[a.k][2];return s};
+var _vaPt=vidaAct;vidaAct=function(d){if(d.a==='ptir'){var k=curPen;closePanel();ptVai(k);return true}if(d.a==='ptup'){ptMelhora(curPen);return true}
+ /* vender o bicho não perde o que ele já deixou no ponto */
+ if(d.a==='ansellok'){var a=S.animals[+d.i],n=a?ptTem(a):0,r=_vaPt.apply(this,arguments);if(n&&S.animals.indexOf(a)<0){add(ANIMALS[a.k].out,n);toast('O que ele deixou no ponto de coleta foi para o Armazém: '+n+'.',3200);save()}return r}
+ return _vaPt.apply(this,arguments)};
+if(DADOS.auto&&DADOS.auto.col)DADOS.auto.col.d='Recolhe sozinho o que as máquinas terminarem, direto para o Armazém. Os produtos dos animais ficam no ponto de coleta do cercado.';
+tutMais('coleta',{t:'Ponto de coleta',q:'cida',n:'Dona Cida',p:[
+ [function(){var i=xa('pt0_3');return i?i.toDataURL():''},'Tudo num lugar só','Os bichos levam ovos, leite, lã e trufas para o ponto de coleta do cercado. Um toque nele recolhe tudo.'],
+ [function(){return ic('dc63')},'O cocho alimenta todos','Um toque no cocho dá comida para todos os que estão com fome.'],
+ [function(){var i=xa('pt4_3');return i?i.toDataURL():''},'Cabe mais','No painel do cercado, melhore o ponto para guardar 2 e depois 3 produtos por bicho.']],
+ cx:function(){return SCENE==='fora'&&!panel&&!MODE&&Object.keys(PTPOS).some(function(k){return ptN(k)>0})},onde:'Quando um bicho deixar algo no ponto de coleta, eu mostro.',
+ faz:function(){var m=null,mb=1e9;for(var k in PTPOS)if(ptN(k)){var p=PTPOS[k],d=Math.hypot((p.x+1)*TS-F.x,p.y*TS-F.y);if(d<mb){mb=d;m=k}}var q=PTPOS[m];return{t:'Toque aqui para recolher tudo de uma vez.',w:[(q.x+1)*TS,q.y*TS-14],ok:function(){return!ptN(m)}}},
+ pr:['6 milhos para os seus bichos',tutDa('milho',6)]});
+setInterval(function(){if(!S||!AUTH||VISIT||SCENE!=='fora'||S.tutp&&S.tutp.coleta||TUTQ||TUTF||!tutLivre())return;for(var k in PTPOS){var P=PENS[k];if(ptN(k)&&Math.abs(F.x-(P.x+P.w/2)*TS)<P.w*TS/2+40&&Math.abs(F.y-(P.y+P.h/2)*TS)<P.h*TS/2+48){tutChama('coleta');return}}},1500);
+NOVS.unshift(['coleta','ovo','Ponto de coleta nos cercados','Ovos, leite, lã e trufas agora ficam num lugar só. Um toque recolhe tudo, um toque no cocho alimenta todos, e os cercados ganharam portão.','Vá até um cercado e toque no ninho, latão ou cesto']);NOVV='2026-12-23coleta';
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
