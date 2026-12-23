@@ -12762,6 +12762,185 @@ tutMais('roda',{t:'Roda de viola',fixo:1,q:'elder',n:'Elder',p:[
  faz:function(){return{t:'Escolha a primeira música e toque comigo.',el:'#fzBody [data-rv^="toca"]',solto:1,ok:function(){return RVFZ&&!RV}}},
  pr:['um pão de queijo para a roda',tutDa('paodequeijo',1)]});
 var _opRv=openPanel;openPanel=function(p){var r=_opRv.apply(this,arguments);if(p==='roda'&&panel==='roda')setTimeout(function(){if(panel==='roda')tutChama('roda')},250);return r};
+/* ================= JARDIM DAS BORBOLETAS: planta, ovo, lagarta, casulo e a borboleta solta na fazenda =================
+   12 borboletas do Brasil, cada uma com a planta que a lagarta dela come. A planta é uma decoração (bj_*) que o jogador põe onde quiser.
+   Save: S.place[i].bj={e:etapa,a:regada,t:início,n:nascidas} (vai junto na visita, sem mudar o servidor); S.bjd[k]={n,d} é o álbum; S.bjg[k] guarda a etapa de planta recolhida.
+   Nada morre nem se perde: sem água a etapa só espera. Folha: ui/jardim.png (288x230). */
+var BJ=[
+ {k:'capuchinha',fl:'Capuchinha',n:'Borboleta-da-couve',ci:'Ascia monuste',r:0,c:400,lv:2,h:13,d:'A lagarta come capuchinha e couve. Voa cedo, assim que o sol esquenta.'},
+ {k:'cassia',fl:'Cássia-amarela',n:'Gema',ci:'Phoebis philea',r:0,c:600,lv:3,h:20,d:'Amarela como gema de ovo, com uma pincelada laranja na asa.'},
+ {k:'maracuja',fl:'Flor de maracujá',n:'Pingos-de-prata',ci:'Agraulis vanillae',r:0,c:800,lv:4,h:18,d:'Por baixo da asa ela tem manchas que brilham como prata.'},
+ {k:'oficial',fl:'Oficial-de-sala',n:'Monarca-do-sul',ci:'Danaus erippus',r:0,c:1000,lv:5,h:23,d:'A planta deixa a lagarta com gosto ruim, e os passarinhos aprendem a não comer.'},
+ {k:'gervao',fl:'Gervão-roxo',n:'Olho-de-pavão',ci:'Junonia evarete',r:1,c:1800,lv:7,h:22,d:'Os olhos nas asas assustam quem chega perto.'},
+ {k:'jacobinia',fl:'Jacobínia',n:'Escarlate',ci:'Anartia amathea',r:1,c:2200,lv:8,h:20,d:'Gosta de tomar sol de asas abertas, pertinho do chão.'},
+ {k:'manaca',fl:'Manacá-de-cheiro',n:'Borboleta-do-manacá',ci:'Methona themisto',r:1,c:2600,lv:10,h:20,d:'Tem janelas transparentes nas asas. A lagarta só come manacá.'},
+ {k:'ruelia',fl:'Ruélia-azul',n:'Malaquita',ci:'Siproeta stelenes',r:2,c:5000,lv:12,h:21,d:'Verde como a pedra que dá nome a ela.'},
+ {k:'limoeiro',fl:'Limoeiro em flor',n:'Rabo-de-andorinha',ci:'Papilio thoas',r:2,c:6000,lv:14,h:21,d:'A lagarta imita titica de passarinho para ninguém querer comer.'},
+ {k:'crindiuva',fl:'Crindiúva',n:'Oitenta-e-oito',ci:'Diaethria clymena',r:2,c:7000,lv:16,h:20,d:'Parece que alguém escreveu 88 na asa dela.'},
+ {k:'caete',fl:'Caeté-vermelho',n:'Borboleta-coruja',ci:'Caligo beltrao',r:3,c:14000,lv:18,h:23,noite:1,d:'Só passeia do fim da tarde ao amanhecer. O olho na asa lembra uma coruja.'},
+ {k:'aldrago',fl:'Aldrago',n:'Azulão-da-mata',ci:'Morpho menelaus',r:3,c:20000,lv:20,h:22,d:'O azul não é tinta: é a luz batendo nas escamas da asa.'}];
+var BJA=[0,1,2,3,4,5,7,6,8,9,10,11]/* linha do desenho */,BJK={},BJH=[1.5,1.5,3,3],BJF=[1,1.6,2.4,4],BJP=[300,1200,3000,8000],BJTUDO=15000,BJMAX=3,BJRN=['Comum','Incomum','Rara','Raríssima'];
+var BJIM=new Image(),BJQ=[],BJC={},BJU={},BJV={L:[],al:[],ck:0,u:0,idle:0},BJX=null,BJABA='flor',BJN=null;
+BJ.forEach(function(b,i){b.i=BJA[i];BJK[b.k]=b;var c={k:'bj_'+b.k,n:b.fl,g:'bjar',c:b.c,c0:Math.round(b.c/6),lv:b.lv};CATK[c.k]=c;CATL.push(c)});
+(function(){for(var i=0;i<CATG.length&&CATG[i][0]!=='jardim';i++);CATG.splice(i+1,0,['bjar','Borboletas'])})();
+/* recortes da folha */
+function bjRec(q,i){return q==='G'?[i%6*48,(i/6|0)*40,48,40]:q==='F'?[i*24,80,24,28]:q==='B'?[i*24,108,24,28]:q==='L'?[i%6*48,160+(i/6|0)*16,48,16]:q==='C'?[i*24,192,24,30]:[0,0,1,1]}
+function bjPeca(q,i,som){var k=q+i+(som?'s':'');if(BJC[k])return BJC[k];if(!BJQ.length)return null;var r=bjRec(q,i);return BJC[k]=mk(r[2],r[3],function(x){x.drawImage(BJIM,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);if(som){x.globalCompositeOperation='source-in';x.fillStyle='#6b4220';x.fillRect(0,0,r[2],r[3])}})}
+function bjUrl(q,i,som){var k=q+i+(som?'s':'');if(BJU[k])return BJU[k];var c=bjPeca(q,i,som);return c?BJU[k]=c.toDataURL():''}
+BJIM.onload=function(){for(var i=0;i<12;i++){BJQ.push([]);for(var q=0;q<3;q++)BJQ[i].push((function(i,q){return mk(16,12,function(x){x.drawImage(BJIM,i%6*48+q*16,136+(i/6|0)*12,16,12,0,0,16,12)})})(i,q))}
+ BJ.forEach(function(b){SP['bj_'+b.k]=bjPeca('F',b.i);delete ICON['bj_'+b.k];SP['bjC'+b.k]=mk(16,16,function(x){x.drawImage(BJIM,b.i*24+16,222,8,8,4,4,8,8)})});delete CGIC.bjar};
+BJIM.src=asrc('/assets/img/fz/ui/jardim.png?v=1');
+/* ---------- etapas ---------- */
+function bjDe(p){return p&&typeof p.k==='string'&&p.k.indexOf('bj_')===0?BJK[p.k.slice(3)]:null}
+function bjNasc(k){if(VISIT){var m=0;(S.place||[]).forEach(function(p){if(p.k==='bj_'+k&&p.bj)m=Math.max(m,Math.min(BJMAX,+p.bj.n||0))});return m}var d=S.bjd&&S.bjd[k];return d?Math.max(0,Math.min(BJMAX,+d.n||0)):0}
+function bjTotal(){return BJ.filter(function(b){return bjNasc(b.k)>0}).length}
+function bjDur(b,e,f){return BJH[e]*BJF[b.r]*36e5*(f?.1:1)}
+/* e: 0 muda, 1 ovo, 2 lagarta, 3 casulo, 4 pronta para nascer, 5 família completa. O casulo não precisa de água. */
+function bjPasso(p){var b=bjDe(p),q,t=now();if(!b)return null;q=p.bj;if(!q||typeof q!=='object'){q=p.bj={e:0,a:0,t:0};if(!VISIT&&!bjTotal()&&!(S.place||[]).some(function(o){return o!==p&&o.bj&&o.bj.f}))q.f=1}
+ q.e=Math.max(0,Math.min(5,Math.floor(+q.e)||0));if(!(q.t>=0))q.t=0;if(q.t>t)q.t=t;
+ if(!VISIT){var n=bjNasc(b.k);if((q.n||0)!==n)q.n=n;if(n>=BJMAX&&q.e>0&&q.e<4)q.e=5;else if(n<BJMAX&&q.e===5){q.e=1;q.a=0;q.t=0}}
+ for(var i=0;i<4&&q.e<4;i++){if(!q.a){if(VISIT||!(S.rain>t))break;q.a=1;q.t=t}var d=bjDur(b,q.e,q.f);if(t-q.t<d)break;q.t+=d;q.e++;q.a=q.e===3?1:0;if(q.e===1&&bjNasc(b.k)>=BJMAX)q.e=5}
+ return q}
+function bjSede(q){return!!q&&q.e<3&&!q.a}
+function bjFrac(b,q){return q.e>3?1:q.a?Math.max(0,Math.min(1,(now()-q.t)/bjDur(b,q.e,q.f))):0}
+function bjPlantas(){return(S.place||[]).filter(bjDe)}
+/* desenho da planta com o que está nela; a lagarta passeia e o casulo pronto balança */
+function bjFig(b,q,t){var e=q.e,f=0,ky;if(e===0)f=bjFrac(b,q)>.5?1:0;else if(e===2)f=FXCALMO?1:[0,1,2,3,3,2,1,0][Math.floor(t/420)%8];else if(e===4)f=FXCALMO?0:[0,1,0,2,0,0,0,0,0,0][Math.floor(t/120)%10];
+ ky='p'+b.i+'_'+e+'_'+f;if(BJC[ky])return BJC[ky];if(!BJQ.length)return null;
+ return BJC[ky]=mk(24,28,function(x){x.fillStyle='rgba(8,40,30,.28)';x.fillRect(e?4:7,25,e?16:10,2);x.fillRect(e?6:9,24,e?12:6,4);if(e===0){x.drawImage(bjPeca('B',f),0,0);return}x.drawImage(bjPeca('F',b.i),0,0);
+  if(e===1)[[8,18],[11,20],[13,17]].forEach(function(o){x.fillStyle='#2e1a10';x.fillRect(o[0]-1,o[1]-1,4,4);x.fillStyle='#fff3d6';x.fillRect(o[0],o[1],2,2);x.fillStyle='#e6c890';x.fillRect(o[0]+1,o[1]+1,1,1)});
+  else if(e===2)x.drawImage(BJIM,b.i*24,222,13,8,3+f*2,15,13,8);
+  else if(e===3||e===4)x.drawImage(BJIM,b.i*24+16,222,8,8,9+[0,-1,1][f],14,8,8)})}
+var _dsBj=decoSprite;decoSprite=function(p,t){var b=bjDe(p);if(!b)return _dsBj.apply(this,arguments);if(!BJQ.length)return null;if(p.x==null||MODE==='place'&&!p.bj)return bjPeca('F',b.i);return bjFig(b,bjPasso(p),t||0)};
+/* recolher e pôr de novo não perde a etapa */
+var _daBj=decoAct;decoAct=function(d){var p=d==='store'&&SEL!=null&&SEL!=='house'?PL()[SEL]:null,k=d==='ok'&&GHOST&&!GHOST.mv?GHOST.k:'',n=PL().length;
+ if(bjDe(p)&&p.bj){var G=S.bjg=S.bjg||{};bjPasso(p);(G[p.k]=G[p.k]||[]).push(p.bj)}
+ var r=_daBj.apply(this,arguments);
+ if(k&&k.indexOf('bj_')===0&&PL().length===n+1){var o=PL()[n],g=S.bjg&&S.bjg[k];if(g&&g.length)o.bj=g.pop();bjPasso(o);BJV.ck=0;save();if(!(S.tips&&S.tips.tut_bjar))tutEspera('bjar',500)}return r};
+function bjRega(p){var b=bjDe(p),q=bjPasso(p);if(!b||!bjSede(q)||VISIT)return false;q.a=1;q.t=now();var x=p.x*TS+8,y=(p.y+1)*TS;gsVira(x,y-4);F.anim={k:'fa',t:0,d:560};F.hold=Math.max(F.hold||0,.4);SFX.water();particles(x,y-8,C.waterL,9);particles(x,y-4,'#ffffff',3);float(x,y-26,null,'Regada!');gain(1,0);
+ toast([b.fl+' regada. A flor abre em ',"O ovo vai virar lagarta em ",'A lagarta vai virar casulo em '][q.e]+fmt(bjDur(b,q.e,q.f)/1000).trim()+'.',3200);save();return true}
+function bjVai(p,fn){var s=nearFree(p.x,p.y+1);enqueue(s[0],s[1],function(){if(S.place.indexOf(p)>=0)fn()},8,6)}
+var _vtBj=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!MODE&&S){
+  var pi=placedHit(w),p=pi>=0?S.place[pi]:null,b=bjDe(p);
+  if(b&&!VISIT){bjVai(p,function(){var q=bjPasso(p);if(bjSede(q))bjRega(p);else if(q.e===4)bjNasce(p);else{BJX=p;BJABA='flor';openPanel('bjar')}});return true}
+  if(!p&&!inFieldAll(Math.floor(w.x/TS),Math.floor(w.y/TS)))for(var i=0;i<BJV.L.length;i++){var o=BJV.L[i];if((o.st==='voa'||o.st==='ombro')&&Math.hypot(w.x-o.x,w.y-(o.y-o.z-4))<9){bjOi(o);return true}}}
+ return _vtBj.apply(this,arguments)};
+var _tpBj=tap;tap=function(cx,cy){if(VISIT&&SCENE==='fora'&&!MODE){var w=toWorld(cx,cy),pi=placedHit(w),b=bjDe(S.place&&S.place[pi]);if(b){popClose();var n=bjNasc(b.k);toast(b.fl+(n?': '+n+' '+b.n+(n>1?' nasceram aqui.':' nasceu aqui.'):': ainda esperando a primeira borboleta.'),3000);return}}return _tpBj.apply(this,arguments)};
+/* toque numa borboleta solta: ela dá uma volta e solta corações */
+function bjOi(o){for(var i=0;i<5;i++)FXA.P.push({x:o.x+i*3-6,y:o.y-o.z-6,vx:(i-2)*9,vy:-20-i%2*8,c:FXP.rampa.amor[i%2?1:2],a:.8,_g:1});beep(1180,.05,'sine',.04);setTimeout(function(){beep(1560,.06,'sine',.035)},70);toast(o.b.n+(VISIT?'':': nasceu no seu jardim e vive solta aqui.'),2400);if(o.st==='voa')o.oi=1.2}
+/* ---------- borboletas soltas ---------- */
+function bjChuva(){return CKE.chuva>.15||S.rain>now()}
+function bjAcorda(b){if(bjChuva())return false;var h=gHr();return b.noite?h>=16.5||h<7:h>=6&&h<18.5}
+function bjAlvos(){var r=[];bjPlantas().forEach(function(p){var b=bjDe(p),q=p.bj;if(q&&q.e>0)r.push({x:p.x*TS+8,y:(p.y+1)*TS,z:b.h-2,k:b.k})});
+ (S.place||[]).forEach(function(p){if(/^(flower\d|fl_\w+|rose|bluefl|orfl|bush_f|dc22|dc11)$/.test(p.k))r.push({x:p.x*TS+8,y:(p.y+1)*TS,z:9})});
+ if(typeof FAZ!=='undefined'&&FAZ.F)FAZ.F.forEach(function(f){r.push({x:f[0],y:f[1],z:7})});
+ for(var k in S.crops){var c=S.crops[k];if(c.c==='girassol'&&!c.p&&cropState(c).ready){var g=kxy(k);r.push({x:g[0]*TS+8,y:g[1]*TS+15,z:17})}}return r}
+function bjEscolhe(o,casa){var T=BJV.al,C=T.filter(function(a){return a.k===o.b.k}),m=null,mb=1e9;if(!T.length)return null;if(C.length&&(casa||Math.random()<.25))return C[o.j%C.length];var longe=Math.random()<.2;for(var i=0;i<(longe?1:10);i++){var a=T[Math.random()*T.length|0],d=Math.hypot(a.x-o.x,a.y-o.y);if(a===o.a||BJV.L.some(function(v){return v!==o&&v.a&&v.a.x===a.x&&v.a.y===a.y}))d+=900;if(d<mb){mb=d;m=a}}return m}
+function bjVoa(o,x,y,z,fim){o.x0=o.x;o.y0=o.y;o.z0=o.z;o.x1=x;o.y1=y;o.z1=z;var d=Math.hypot(x-o.x,y-o.y);o.t=0;o.d=Math.max(1.2,d/(o.b.r===3?30:25));o.alt=Math.min(26,8+d*.12);o.st='voa';o.fim=fim}
+function bjSegue(o){var ac=bjAcorda(o.b),a=bjEscolhe(o,!ac);if(!a){a={x:clamp(o.x+(Math.random()-.5)*160,20,WW-20),y:clamp(o.y+(Math.random()-.5)*110,70,WH-20),z:12};ac=true}o.a=a;bjVoa(o,a.x+(o.j-1)*3+(ac?Math.random()*4-2:0),a.y+.6,a.z-(ac?0:7+o.j*2),ac?'pousa':'dorme')}
+function bjLista(t){if(t<BJV.ck)return;BJV.ck=t+900;BJV.al=bjAlvos();var V={},L=[];BJV.L.forEach(function(o){V[o.id]=o});
+ BJ.forEach(function(b){var n=bjNasc(b.k);for(var j=0;j<n;j++){var id=(VISIT?VISIT.u:'')+b.k+j,o=V[id];if(!o){o={id:id,b:b,j:j,x:F.x,y:F.y,z:10,s:Math.random()*50,t:0,d:0,st:'pousa'};var a=bjEscolhe(o,true)||BJV.al[0];if(!a){o.x=(BJV.L.length*97+j*60)%WW;o.y=WH/2;o.a=null}else{if(bjAcorda(b)&&j&&BJV.al.length>1)a=BJV.al[Math.random()*BJV.al.length|0];o.a=a;o.x=a.x+(j-1)*3;o.y=a.y+.6;o.z=a.z-(bjAcorda(b)?0:7+j*2)}o.st=bjAcorda(b)?'pousa':'dorme';o.d=1+Math.random()*6}L.push(o)}});BJV.L=L}
+function bjAnda(o,dt,t){o.t+=dt;var ac=bjAcorda(o.b);if(o.oi>0)o.oi-=dt;
+ if(o.st==='voa'){var u=Math.min(1,o.t/o.d),w=Math.sin(u*Math.PI),k=o.t*2.6+o.s;if(o.fim==='ombro'){o.x1=F.x;o.y1=F.y+.7}
+  var x=o.x0+(o.x1-o.x0)*u+Math.sin(k)*9*w;o.fl=x<o.x;o.x=x;o.y=o.y0+(o.y1-o.y0)*u+Math.cos(k*.7)*5*w;o.z=o.z0+(o.z1-o.z0)*u+o.alt*w+Math.sin(k*2.3)*3*w+(o.oi>0?Math.sin(o.oi*8)*5:0);
+  if(u<1)return;o.st=o.fim;o.t=0;o.d=3+Math.random()*7;if(o.st==='ombro'&&!BJV.disse){BJV.disse=1;toast(o.b.n+' pousou em você! Fique parado para ela não ir embora.',3200)}return}
+ if(o.st==='ombro'){o.x=F.x;o.y=F.y+.7;if(BJV.idle<1||!ac||o.t>14){o.y=F.y;bjSegue(o)}return}
+ if(o.st==='dorme'){if(ac&&o.t>o.j*2+1)bjSegue(o);return}
+ if(!ac||o.t>o.d)bjSegue(o)}
+function bjParado(){return!F.moving&&!F.t&&!F.q.length&&!panel&&!MODE&&!FISHING&&!MONT&&!F.swim&&!DORME&&!VISIT&&!USO}
+function bjPinta(o,t,luz){var I=BJQ[o.b.i];if(!I)return;var q=o.st==='voa'?[0,1,2,1][Math.floor(t/85+o.s)%4]:o.st==='dorme'?2:FXCALMO?0:[0,0,0,1,2,2,1,0][Math.floor(t/280+o.s)%8],x=Math.round(o.x),g=Math.round(o.y),y=g-Math.round(o.z);
+ if(o.st==='voa'&&!luz)fxPx('rgba(8,40,30,.2)',x-3,g-1,6,2);X.drawImage(I[q],x-7,y-10)}
+var _voBj=vidaObjs;vidaObjs=function(objs){var r=_voBj.apply(this,arguments);if(SCENE!=='fora'||!S||BJQ.length<12)return r;var t=performance.now(),dt=Math.min(.1,(t-(BJV.u||t))/1000);BJV.u=t;bjLista(t);
+ BJV.idle=bjParado()?BJV.idle+dt:0;
+ if(BJV.idle>6&&!FXCALMO&&!BJV.L.some(function(o){return o.st==='ombro'||o.fim==='ombro'&&o.st==='voa'})){BJV.idle=1;var m=null,mb=110;BJV.L.forEach(function(o){if(o.st==='dorme'||!bjAcorda(o.b))return;var d=Math.hypot(o.x-F.x,o.y-F.y);if(d<mb){mb=d;m=o}});if(m&&Math.random()<.6){m.a=null;bjVoa(m,F.x,F.y+.7,23,'ombro')}}
+ BJV.L.forEach(function(o){if(FXCALMO){if(o.st==='voa'){o.x=o.x1;o.y=o.y1;o.z=o.z1;o.st=o.fim==='dorme'?'dorme':'pousa';o.t=0}else if(!bjAcorda(o.b)!==(o.st==='dorme'))bjSegue(o)}else bjAnda(o,dt,t);if(azVe(o.x,o.y-o.z,16))objs.push({b:o.y+(o.st==='voa'?0:.4),vida:function(){bjPinta(o,t)}})});
+ /* balão: gota quando quer água, casulo quando vai nascer */
+ if(!VISIT&&!MODE)bjPlantas().forEach(function(p){if(!azVe(p.x*TS+8,p.y*TS,40))return;var b=bjDe(p),q=bjPasso(p),s=bjSede(q)?'drop':q.e===4?'bjC'+b.k:'';if(s)objs.push({b:(p.y+1)*TS+.5,vida:function(){bubble(p.x*TS+8,(p.y+1)*TS-(q.e?b.h+4:13)+Math.round(FXCALMO?0:Math.sin(t/250)),s)}})});
+ return r};
+/* de noite a borboleta-coruja aparece por cima do escuro */
+var _vgBj=vidaGlow;vidaGlow=function(t){var r=_vgBj.apply(this,arguments);if(SCENE!=='fora'||!BJV.L.length||!isNight())return r;var z=cam.z*DPR,p=performance.now();X.save();X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));
+ BJV.L.forEach(function(o){if(!o.b.noite||o.st==='dorme'||!azVe(o.x,o.y-o.z,12))return;X.globalAlpha=.65;bjPinta(o,p,true);X.globalAlpha=1});X.restore();return r};
+/* ---------- nascimento: três toques no casulo ---------- */
+(function(){var o=document.createElement('div');o.className='fz-ov fz-pr fz-bjn';o.id='fzBjN';o.innerHTML='<div class="fz-card" role="dialog" aria-live="polite"><b class="fz-prt"></b><div class="fz-prc"><canvas width="144" height="104" aria-hidden="true"></canvas><div class="fz-prd"><b></b><small></small></div></div><div class="fz-prb"></div></div>';root.appendChild(o);
+ o.addEventListener('click',function(e){var N=BJN;if(!N)return;var b=e.target.closest('button'),r=b&&b.dataset.bj;if(r==='sair'){bjnFecha();return}if(r==='solta'){N.f=4;N.t=0;bjnTexto();beep(880,.05,'sine',.04);beep(1320,.08,'sine',.03);if(FXCALMO)bjnFecha();return}if(r==='toca'||e.target.closest('.fz-prc'))bjnToca()});
+ addEventListener('keydown',function(e){if(!BJN||e.key!=='Escape')return;e.stopImmediatePropagation();if(BJN.f<1||BJN.f===3)bjnFecha()},true)})();
+function bjNasce(p){var b=bjDe(p),q=bjPasso(p);if(!b||!q||q.e!==4||BJN||VISIT)return;closePanel();popClose();/* f: 0 esperando os toques, 2 saindo, 3 aberta, 4 voando */BJN={p:p,b:b,f:0,tq:0,t:0,tt:0,u:performance.now(),pt:[],bal:0};bjnTexto();$('fzBjN').classList.add('on');requestAnimationFrame(bjnLaco)}
+function bjnFecha(){var N=BJN;BJN=null;$('fzBjN').classList.remove('on');BJV.ck=0;if(N&&N.f>=3)hud()}
+function bjnTexto(){var N=BJN,o=$('fzBjN'),b=N.b,f=N.f,d=o.querySelector('.fz-prd'),nv=N.pr;o.querySelector('.fz-prt').textContent=f<3?'O casulo está abrindo':nv?'Nasceu uma espécie nova!':'Nasceu mais uma!';
+ d.querySelector('b').textContent=f>=3?b.n:f===2?'':'Toque no casulo';d.querySelector('small').innerHTML=f>=3?'<i>'+b.ci+'</i> · '+BJRN[b.r]+(nv?'<br>+'+fmtMoeda(nv)+' moedas':''):f===2?'':['Com calma: três toques e ela sai sozinha.','Mais dois toques.','Só mais um!'][N.tq];
+ o.querySelector('.fz-prb').innerHTML=f===3?'<button class="fz-btn sm" data-bj="solta">Soltar na fazenda</button>':f<2?'<button class="fz-btn sm ghost" data-bj="sair">Depois</button><button class="fz-btn sm" data-bj="toca">Tocar</button>':'<button class="fz-btn sm" disabled>'+(f===4?'Voando...':'Abrindo...')+'</button>'}
+function bjnToca(){var N=BJN;if(!N||N.f)return;N.tq++;N.bal=.5;beep(300+N.tq*90,.05,'triangle',.05);if(N.tq<3){bjnTexto();return}
+ bjGanha(N);N.f=2;N.t=0;SFX.up();bjnTexto();if(FXCALMO){N.f=3;N.t=9;bjnTexto()}}
+/* o ganho entra no save antes da animação */
+function bjGanha(N){var b=N.b,D=S.bjd=S.bjd||{},n=bjNasc(b.k),h=new Date();if(!n){N.pr=BJP[b.r];S.coins+=N.pr;D[b.k]={n:1,d:h.getDate()+'/'+(h.getMonth()+1)}}else D[b.k].n=Math.min(BJMAX,n+1);gain(n?5:12+b.r*12,0);
+ N.p.bj={e:n+1>=BJMAX?5:1,a:0,t:0,n:n+1};
+ if(!S.bjp&&bjTotal()>=BJ.length){S.bjp=1;S.coins+=BJTUDO;var ja=(S.skins||[]).indexOf('rp:asaborb')>=0;if(!ja)(S.skins=S.skins||['','Farm']).push('rp:asaborb');setTimeout(function(){toast('Jardim completo! +'+fmtMoeda(BJTUDO)+' moedas'+(ja?'.':' e as Asas de borboleta no seu guarda-roupa.'),6000)},2600)}save();hud()}
+function bjnLaco(n){var N=BJN;if(!N)return;requestAnimationFrame(bjnLaco);var dt=(n-N.u)/1000;if(dt<.03)return;dt=Math.min(.08,dt);N.u=n;N.t+=dt;N.tt+=dt;if(N.bal>0)N.bal-=dt;bjnPinta(N,dt);if(N.f===2&&N.t>3){N.f=3;N.t=0;bjnTexto()}else if(N.f===4&&N.t>1.3)bjnFecha()}
+/* cenário: zoom num arbusto. Folhas claras e apagadas no meio (atrás do casulo), escuras e nítidas nas bordas. Grade de 2 px */
+function bjnFolha(x,cx,cy,an,L,W,c){var s=Math.sin(an),o=Math.cos(an),m=Math.ceil(L/2)+2;function den(i,j){var u=(i*o+j*s)/L+.5,v=-i*s+j*o;if(u<0||u>1)return 0;var w=W/2*Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.75);return Math.abs(v)<=w?(Math.abs(v)<.5&&u<.88?3:v<0?1:2):0}
+ for(var j=-m;j<=m;j++)for(var i=-m;i<=m;i++){var d=den(i,j),k=d?c[d]:c[0]&&(den(i-1,j)||den(i+1,j)||den(i,j-1)||den(i,j+1))?c[0]:null;if(k){x.fillStyle=k;x.fillRect((cx+i)*2,(cy+j)*2,2,2)}}}
+/* cada linha: contorno, lado claro, lado escuro, nervura; do meio para a borda */
+var BJNF=[[[0,'#a3d68a','#98ce82','#aedd95'],[0,'#8cc878','#80bd6f','#9ad184'],[0,'#6bb05c','#5da053','#7dbd69'],['#2c6a3c','#4a9a48','#3d8640','#68b355'],['#17432f','#357a3a','#2a6635','#52993f']],
+ [[0,'#4a6a9a','#446292','#5272a2'],[0,'#3f5c8c','#395483','#486695'],[0,'#33507a','#2d4770','#3c5a85'],['#152846','#28456a','#223c5e','#345479'],['#0e1c34','#1f3a58','#1a314d','#2b4a69']]];
+function bjnFundo(b){var k='bg'+(b.noite?1:0);if(BJC[k])return BJC[k];var no=b.noite?1:0,P=BJNF[no];return BJC[k]=mk(144,104,function(x){var i,j,sd=7,r=function(){sd=(sd*16807)%2147483647;return sd/2147483647},L=[];x.fillStyle=no?'#40608f':'#90cb7c';x.fillRect(0,0,144,104);
+ for(j=0;j<8;j++)for(i=0;i<8;i++){var cx=i*10+(j%2?5:0)+Math.round(r()*4-2),cy=j*8-2+Math.round(r()*4-2),d=Math.min(1,Math.hypot((cx-36)/40,(cy-25)/31));L.push([d+r()*.12,cx,cy,d])}
+ L.sort(function(a,b){return a[0]-b[0]}).forEach(function(f){var n=Math.max(0,Math.min(4,Math.floor(f[0]*4.8-.7)));bjnFolha(x,f[1],f[2],Math.PI/2+(f[1]-36)/36*-.9+(r()-.5)*1.5,14+n*1.6+r()*3,8+n*.8+r()*1.5,P[n])});
+ /* galho */
+ for(i=0;i<144;i+=2){var y=4+Math.round(Math.sin(i/30))*2;x.fillStyle=no?'#120c14':'#2e1a10';x.fillRect(i,y-2,2,8);x.fillStyle=no?'#4a3440':'#8a4f24';x.fillRect(i,y,2,4);x.fillStyle=no?'#6b4c50':'#c07c3c';x.fillRect(i,y,2,2)}
+ [[5,5,2.1],[12,6,1.2],[60,6,1.9],[67,5,1]].forEach(function(q){bjnFolha(x,q[0],q[1]+3,q[2],14,8,P[3])})})}
+/* partículas: pólen na luz, folhinhas caindo; de noite, vaga-lumes */
+function bjnPart(N,x,dt,frente){var i,p,no=N.b.noite,R=Math.round;if(!N.ar){N.ar=[];var n=FXCALMO?10:typeof OTECO!=='undefined'&&OTECO?14:26;for(i=0;i<n;i++)N.ar.push({x:Math.random()*144,y:Math.random()*104,s:Math.random()*6.3,v:3+Math.random()*5,g:i%3===0?1:0,f:!no&&i%9===4?1:0})}
+ for(i=0;i<N.ar.length;i++){p=N.ar[i];if(!frente&&!FXCALMO){p.s+=dt*(p.f?2.4:1.3);p.x+=Math.sin(p.s)*(p.f?14:5)*dt;p.y+=(p.f?13:-p.v)*dt;if(p.y<-4){p.y=106;p.x=Math.random()*144}if(p.y>108){p.y=-4;p.x=Math.random()*144}}
+  if(!!p.g!==!!frente)continue;var X0=R(p.x/2)*2,Y0=R(p.y/2)*2,br=.5+.5*Math.sin(p.s*1.7);
+  if(p.f){var a=Math.sin(p.s)>0?2:-2;x.fillStyle='#2a6635';x.fillRect(X0-2,Y0,6,2);x.fillStyle='#c9ec7a';x.fillRect(X0,Y0-(a>0?2:0),4,2);continue}
+  if(no){if(br<.25)continue;x.fillStyle='rgba(214,240,110,'+(br>.7?.3:.15)+')';x.fillRect(X0-2,Y0,6,2);x.fillRect(X0,Y0-2,2,6);x.fillStyle=br>.6?'#f4ffb0':'#c6dc5c'}else x.fillStyle=br>.75?'#ffffff':br>.35?'#fff6b8':'#e2ef94';x.fillRect(X0,Y0,2,2);if(!no&&p.g&&br>.85){x.fillStyle='rgba(255,255,255,.55)';x.fillRect(X0-2,Y0,6,2);x.fillRect(X0,Y0-2,2,6)}}}
+function bjnPinta(N,dt){var c=$('fzBjN').querySelector('canvas'),x=c.getContext('2d'),b=N.b,R=Math.round,t=N.t;if(!BJQ.length)return;x.imageSmoothingEnabled=false;x.clearRect(0,0,144,104);x.drawImage(bjnFundo(b),0,0);bjnPart(N,x,dt,false);
+ var C=bjPeca('C',b.i),G=bjPeca('G',b.i),sx=0;if(N.f===0&&!FXCALMO)sx=N.bal>0?[0,-2,2,-2,2,0][Math.floor((.5-N.bal)*20)%6]:N.tt%1.6>1.3?[2,-2,0][Math.floor((N.tt%1.6-1.3)*10)%3]:0;
+ var ab=N.f===0?0:N.f===2?Math.min(1,t/.6):1,cy=8;
+ if(N.f<3){x.save();if(ab>0)x.globalAlpha=Math.max(.0,1-Math.max(0,t-1.4)/.8);
+  /* casca: abre ao meio, em dois lados inteiros */
+  var g=R(ab*5)*2;x.drawImage(C,0,3,12,27,48+sx-g,cy+3,24,54);x.drawImage(C,12,3,12,27,72+sx+g,cy+3,24,54);x.restore();
+  if(N.tq>0&&N.f===0){x.fillStyle='#2e1a10';[[72,30],[70,32],[72,34],[74,36]].forEach(function(q){x.fillRect(q[0]+sx,q[1],2,2)});if(N.tq>1){x.fillStyle='#fff3d6';[[72,38],[70,40],[72,42],[74,44],[72,46]].forEach(function(q){x.fillRect(q[0]+sx,q[1],2,2)})}}}
+ if(N.f>=2){/* as asas saem amassadas e crescem em degraus */
+  var a=N.f===2?Math.max(0,Math.min(1,(t-.9)/1.7)):1,dg=Math.floor(a*8)/8,s=N.f===2?.14+.86*dg:FXCALMO?1:[1,1,1,.8,.5,.3,.5,.8][Math.floor(N.tt*(N.f===4?22:6))%8],w=Math.max(2,R(22*s)),h=R(40*(N.f===2?.55+.45*dg:1)),y0=N.f===2?R(40-22*Math.min(1,t/1.4)):18,x0=72;
+  if(N.f===4){var u=Math.min(1,t/1.2);x0=R(72+Math.sin(u*7)*16*u+u*46);y0=R(18-u*u*110)}else if(N.f===3&&!FXCALMO)y0+=R(Math.sin(N.tt*2.4)*2);
+  if(N.f===3||N.f===2&&a>.9){x.fillStyle='rgba(255,242,160,.35)';for(var q=0;q<8;q++){var an=q*Math.PI/4+Math.floor(N.tt*6)*.08;for(var r=30;r<52;r+=4)x.fillRect(R((72+Math.cos(an)*r)/2)*2,R((y0+38+Math.sin(an)*r*.8)/2)*2,2,2)}}
+  if(N.f>2||t>.35){x.drawImage(G,0,0,22,40,x0-4-w*2,y0+(40-h),w*2,h*2);x.drawImage(G,26,0,22,40,x0+4,y0+(40-h),w*2,h*2);x.drawImage(G,22,0,4,40,x0-4,y0,8,80)}
+  if(N.f===2&&t>.9&&!N.fa){N.fa=1;for(q=0;q<(typeof OTECO!=='undefined'&&OTECO?12:22);q++)N.pt.push({x:72+(Math.random()-.5)*30,y:46,vx:(Math.random()-.5)*80,vy:-30-Math.random()*50,c:['#f5cf3a','#fff2a0','#ffffff','#ff9ac6'][q%4],a:.8+Math.random()*.6})}}
+ N.pt=N.pt.filter(function(p){p.a-=dt;p.vy+=70*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.a<=0)return false;x.fillStyle=p.c;x.fillRect(R(p.x/2)*2,R(p.y/2)*2,2,2);return true});bjnPart(N,x,dt,true)}
+/* ---------- janela: a flor e o álbum ---------- */
+var _rpBj=renderPanel;renderPanel=function(){if(panel==='bjar'){bjPainel();return}_rpBj.apply(this,arguments);if(panel==='loja'&&sub==='deco'&&CATF==='bjar')bjLoja()};
+function bjEtapa(b,q){var n=bjNasc(b.k);if(bjSede(q))return'Está com sede. Regue para continuar.';if(q.e===4)return'O casulo está tremendo. Está na hora!';if(q.e===5)return'As três borboletas desta planta já moram na fazenda. Agora é só curtir a vista.';return['A muda está crescendo.','Uma borboleta pôs ovos na folha.','A lagarta está comendo folha sem parar.','Dentro do casulo ela está virando borboleta.'][q.e]+' Faltam '+fmt((1-bjFrac(b,q))*bjDur(b,q.e,q.f)/1000).trim()+'.'}
+function bjPainel(){var B=$('fzBody'),h='',p=BJX,b=p&&S.place.indexOf(p)>=0?bjDe(p):null;if(!b)BJABA='album';$('fzPTitle').textContent='Jardim das borboletas';
+ if(b)h+='<div class="fz-tabs"><button data-bjp="flor" class="'+(BJABA==='flor'?'on':'')+'">Esta planta</button><button data-bjp="album" class="'+(BJABA==='album'?'on':'')+'">Álbum</button></div>';
+ if(BJABA==='flor'){var q=bjPasso(p),n=bjNasc(b.k),f=bjFrac(b,q),et=q.e>4?5:q.e;
+  h+='<div class="fz-hc ok fz-bjf"><div class="fz-bji"><img src="'+(q.e===2?bjUrl('L',b.i):q.e===3||q.e===4?bjUrl('C',b.i):q.e===5?bjUrl('G',b.i):q.e?bjUrl('F',b.i):bjUrl('B',f>.5?1:0))+'" alt="" class="e'+q.e+'"></div><b>'+b.fl+'</b><p>'+bjEtapa(b,q)+'</p>'+(q.e<4?'<i class="fz-pb"><em style="width:'+Math.round(f*100)+'%"></em></i>':'')+(bjSede(q)?'<button class="fz-btn wide" data-bjp="rega">Regar</button>':q.e===4?'<button class="fz-btn wide" data-bjp="nasce">Ver nascer</button>':'')+'</div>';
+  h+='<div class="fz-bjs">'+[['B',1,'Muda'],['F',b.i,'Ovo'],['L',b.i,'Lagarta'],['C',b.i,'Casulo'],['G',b.i,'Adulta']].map(function(s,i){var on=i===Math.min(4,et),ve=i<4||n>0;return'<span class="'+(on?'on':i<et?'ok':'')+'"><img src="'+bjUrl(s[0],s[1],!ve)+'" alt=""><small>'+s[2]+'</small></span>'}).join('')+'</div>';
+  h+='<p class="fz-p small">'+(n?'<b>'+b.n+'</b>: '+n+' de '+BJMAX+' na fazenda. ':'Esta planta atrai uma borboleta <b>'+BJRN[b.r].toLowerCase()+'</b>. ')+'Cada etapa pede uma rega. A chuva também rega. Se você demorar, ela espera.</p>'}
+ else{var t=bjTotal();h+='<p class="fz-p small" style="text-align:center"><b>'+t+' de '+BJ.length+'</b> espécies nasceram na sua fazenda.'+(S.bjp?' Jardim completo!':' Complete o álbum e ganhe '+fmtMoeda(BJTUDO)+' moedas e as Asas de borboleta.')+'</p><div class="fz-insg fz-bjg">';
+  BJ.forEach(function(b){var n=bjNasc(b.k);h+='<div class="fz-insi'+(n?' ok zz':'')+'" data-bjk="'+b.k+'"><img src="'+bjUrl('G',b.i,!n)+'" alt=""><b>'+(n?b.n:'???')+'</b><small>'+(n?n+' de '+BJMAX+' soltas':'Plante '+b.fl.toLowerCase())+'</small><i class="r'+(b.r+1)+'"></i></div>'});
+  h+='</div><button class="fz-btn wide" data-bjp="loja" style="margin-top:10px">Comprar plantas na Loja</button>'}
+ B.innerHTML=h;$('fzPCoins').textContent=fmtMoeda(S.coins);
+ B.querySelectorAll('[data-bjp]').forEach(function(e){e.onclick=function(){var a=e.dataset.bjp;if(a==='rega'){closePanel();bjVai(p,function(){bjRega(p)})}else if(a==='nasce')bjNasce(p);else if(a==='loja'){CATF='bjar';openPanel('loja','deco')}else{BJABA=a;renderPanel();B.scrollTop=0}}});
+ B.querySelectorAll('.fz-insi.ok').forEach(function(e){e.onclick=function(){var b=BJK[e.dataset.bjk],d=S.bjd[b.k];zoomVer({campo:1,src:bjUrl('G',b.i),t:b.n,s:BJRN[b.r]+' · nasceu em '+esc(d.d||'?'),d:b.d+' Nome científico: '+b.ci+'.'})}})}
+function bjLoja(){var B=$('fzBody'),l=B.querySelector('.fz-lhint');if(l)l.textContent='Cada planta atrai uma borboleta diferente. Coloque na grama, regue e espere ela nascer.';
+ B.querySelectorAll('.fz-card2 [data-a=dbuy][data-k^=bj_]').forEach(function(e){var b=BJK[e.dataset.k.slice(3)],s=e.closest('.fz-card2').querySelector('small'),n=bjNasc(b.k);if(s)s.textContent=(n?'Atrai a '+b.n:'Atrai uma borboleta '+BJRN[b.r].toLowerCase())+'. Tem '+decoCount('bj_'+b.k)+'.'})}
+/* a janela da planta anda sozinha enquanto está aberta */
+setInterval(function(){if(panel==='bjar'&&BJABA==='flor'&&!document.hidden){var B=$('fzBody');if(B&&BJX&&S&&S.place.indexOf(BJX)>=0&&BJX.bj&&BJX.bj.e<4&&!($('fzTutF')&&$('fzTutF').style.display==='block'))renderPanel()}},5000);
+/* atalho no Perfil, aba dos insetos */
+var _pfBj=renderPerfil;renderPerfil=function(){_pfBj.apply(this,arguments);if(PFSUB!=='ins')return;var g=$('fzBody').querySelector('.fz-insg');if(!g)return;var b=document.createElement('button');b.className='fz-btn wide';b.style.marginBottom='10px';b.textContent='Jardim das borboletas: '+bjTotal()+' de '+BJ.length;b.onclick=function(){BJX=null;openPanel('bjar')};g.parentNode.insertBefore(b,g)};
+/* ao abrir o jogo: avisa que há casulo pronto ou planta com sede */
+setTimeout(function bjAviso(){if(!S||!AUTH||VISIT||panel||ovOn()||coachOn()||BVS){setTimeout(bjAviso,6000);return}var L=bjPlantas(),n=0,s=0;L.forEach(function(p){var q=bjPasso(p);if(q.e===4)n++;else if(bjSede(q))s++});if(n)toast(n>1?n+' casulos estão prontos para abrir no seu jardim!':'Um casulo está pronto para abrir no seu jardim!',4000);else if(s)toast(s>1?s+' plantas do jardim das borboletas estão com sede.':'Uma planta do jardim das borboletas está com sede.',3500)},14000);
+/* ---------- guia, novidade e tutorial ---------- */
+guiaMais({id:'bjar',cap:'colecao',ic:'bj_oficial',n:'Criar borboletas',r:'12 espécies do Brasil, soltas na fazenda',p:['Na Loja, em Decoração, abra <b>Borboletas</b> e escolha uma planta. Cada uma atrai uma espécie. Coloque na grama e regue quando aparecer a gota.','Primeiro abre a flor, depois vem o ovo, a lagarta e o casulo. Quando o casulo tremer, toque nele para ver a borboleta nascer.','Ela fica solta na fazenda, visita as flores, dorme de noite e às vezes pousa em você. Dá para ter 3 de cada. Nada se perde se você ficar uns dias sem entrar.'],lv:2,ir:['Ver o álbum',function(){BJX=null;openPanel('bjar')}],fez:function(){return bjPlantas().length>0||bjTotal()>0}});
+NOVS.unshift(['bjar','bj_oficial','Jardim das borboletas','Plante flores que atraem 12 borboletas do Brasil. Elas nascem do casulo e ficam soltas na sua fazenda.','Loja → Decoração → Borboletas']);NOVV='2026-12-23bj';
+tutMais('bjar',{t:'Jardim das borboletas',q:'jordania',n:'Jordânia',p:[
+ [function(){return bjPeca('F',3)},'Cada flor, uma borboleta','A lagarta só come a planta dela. Por isso cada planta atrai uma espécie diferente.'],
+ [function(){return bjPeca('L',3)},'Ovo, lagarta e casulo','Regue quando aparecer a gota. Cada etapa pede uma rega só, e a chuva também vale.'],
+ [function(){return bjPeca('G',3)},'Solta na fazenda','Quando o casulo tremer, toque nele. A borboleta nasce e fica voando pela sua fazenda.']],
+ cx:function(){return SCENE==='fora'&&!panel&&!MODE&&!BJN&&bjPlantas().length>0},onde:'Coloque uma planta na fazenda e eu mostro o primeiro passo.',
+ faz:function(){var p=bjPlantas().filter(function(p){return bjSede(bjPasso(p))})[0];if(!p)return null;return{t:'Toque na sua planta para regar.',w:[p.x*TS+8,(p.y+1)*TS-10],ok:function(){return!bjSede(p.bj)||S.place.indexOf(p)<0}}},
+ pr:['um empurrãozinho: sua muda já vai florir',function(){var p=bjPlantas().filter(function(p){return p.bj&&p.bj.e===0&&p.bj.a})[0];if(p){p.bj.t=now()-bjDur(bjDe(p),0,p.bj.f);bjPasso(p)}}]});
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
