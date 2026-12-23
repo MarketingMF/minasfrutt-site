@@ -1649,3 +1649,8 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 .fz-prb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 @media(max-height:460px){#fzRoot .fz-pr .fz-card{width:min(540px,100%)}.fz-prc{display:flex;align-items:center;gap:8px}.fz-prc canvas{margin:0;flex:none}.fz-prd{flex:1;min-width:0}}
 @media(min-width:900px) and (min-height:700px){#fzRoot .fz-pr .fz-card{width:500px}.fz-prc canvas{width:432px;height:312px}}
+/* onde você mora: primeira tela de quem ainda não escolheu */
+#fzRoot .fz-cidp{z-index:9999}#fzRoot .fz-cidp .fz-card{max-width:420px}#fzRoot .fz-cidp h2{margin:4px 0 6px}
+#fzRoot .fz-cidp .fz-cidg{gap:8px;margin:10px 0}#fzRoot .fz-cidp .fz-cidg button{font-size:16px;line-height:18px;min-height:52px}
+#fzRoot.fz-cidon>*:not(canvas):not(.fz-cidp):not(.fz-splash),#fzRoot.fz-cidon>*:not(canvas):not(.fz-cidp):not(.fz-splash) *{visibility:hidden!important;pointer-events:none!important}
+@media(max-height:500px){#fzRoot .fz-cidp .fz-card{max-width:600px}#fzRoot .fz-cidp .fz-cidg{grid-template-columns:1fr 1fr 1fr;margin:6px 0}#fzRoot .fz-cidp h2{font-size:24px;line-height:26px;margin:0 0 2px}#fzRoot .fz-cidp .fz-p{margin:2px 0}}

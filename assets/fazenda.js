@@ -340,6 +340,8 @@ function act(tx,ty,free){
  if(tool==='enxada')toast('Terra pronta. Escolha Sementes para plantar.');else if(tool==='regador')toast('Plante algo antes de regar.');
 }
 function fmt(s){s=Math.max(0,Math.round(s));if(s>=3600){var hh=Math.floor(s/3600),mm=Math.floor(s%3600/60);return hh+'h'+(mm?' '+mm+'min':'')}return s>=60?Math.floor(s/60)+'min '+(s%60?s%60+'s':''):s+'s'}
+/* tempo sem chuva entre uma chuva e outra: 6 a 12 min em dia de chuva ou tempestade, 10 a 20 nos outros. CHVQ: chuva que caiu com o jogo fechado, sem aviso */
+var CHVQ=0;function chvSeca(m){return(m?rnd(360,720):rnd(600,1200))*1000}
 function tickWorld(dt){
  var ms=dt*1000,t=now();
  var SPC=sprCover();for(var k in S.crops){var c=S.crops[k],cr0=CROPS[c.c],dur=cr0.t*1000;if(c.p)continue;if((S.rain>t||SPC[k])&&c.w<1&&c.g/dur>=c.w-1e-4){c.w=nextW(c);c.d=0;if(SPC[k]&&!(S.rain>t)){SPRT[SPC[k]]=t;aspGasta(SPC[k],SPC)}}
@@ -353,10 +355,10 @@ function tickWorld(dt){
  if(t>S.pestT){S.pestT=t+rnd(45,90)*1000;var scare=false,cat=Math.random()<petScares();
   var ks=Object.keys(S.crops).filter(function(k){return!S.crops[k].p&&!scareProt(k)});
   if(VISIT)return;if(cat&&ks.length&&!scare&&S.lv>=2&&S.pets&&S.pets[0]){toast(S.pets[0].n+' espantou um passarinho!',2200)}if(ks.length&&!scare&&!cat&&S.lv>=2){var kk=ks[rnd(0,ks.length-1)];S.crops[kk].p=1;S.crops[kk].pt=t;toast('Um passarinho está bicando sua horta!',3000);SFX.bad();tip('passaro','Passarinho na horta! Toque nele rápido para espantar.',{crop:kk,until:function(){return!S.crops[kk]||!S.crops[kk].p}})}}
- var wq_=climaHoje(),molh_=wq_==='chuva'||wq_==='tempestade';if(!S.rainNext)S.rainNext=t+rnd(240,420)*1000;if(molh_&&!(S.rain>t)&&S.rainNext-t>150000)S.rainNext=t+20000;if(!molh_&&S.rainNext-t<300000&&!(S.rain>t)&&wq_!=='sol')S.rainNext=t+rnd(600,1200)*1000;
- if(t>S.rainNext){S.rainIni=t;S.rain=t+(molh_?rnd(240,420):rnd(60,120))*1000;S.rainNext=t+(molh_?rnd(60,150):rnd(600,1200))*1000;toast(wq_==='tempestade'?'Tempestade! Ela rega a horta, mas segura lá dentro.':'Chuva! A horta está sendo regada.',3500);tip('chuva','Chuva! Ela rega a horta para você.')}
+ var wq_=climaHoje(),molh_=wq_==='chuva'||wq_==='tempestade';if(!S.rainNext)S.rainNext=t+rnd(240,420)*1000;if(S.rain>t&&S.rainNext<S.rain)S.rainNext=S.rain+chvSeca(molh_);if(molh_&&!(S.rain>t)&&S.rainNext-t>720000)S.rainNext=t+20000;if(!molh_&&S.rainNext-t<300000&&!(S.rain>t)&&wq_!=='sol')S.rainNext=t+rnd(600,1200)*1000;
+ if(t>S.rainNext){S.rainIni=t;S.rain=t+(molh_?rnd(240,420):rnd(60,120))*1000;S.rainNext=S.rain+chvSeca(molh_);if(!CHVQ)toast(wq_==='tempestade'?'Tempestade! Ela rega a horta, mas segura lá dentro.':'Chuva! A horta está sendo regada.',3500);if(!CHVQ)tip('chuva','Chuva! Ela rega a horta para você.')}
 }
-function offline(){var el=Math.min(now()-S.last,1000*60*60*24);if(el>2000){var lf_=el/1000;while(lf_>0){var st_=Math.min(lf_,300);tickWorld(st_);lf_-=st_}var m=Math.round(el/60000);if(m>=1)toast('Bem-vindo de volta! Sua fazenda cresceu por '+fmt(el/1000)+'.',4000)}}
+function offline(){var el=Math.min(now()-S.last,1000*60*60*24);if(el>2000){var lf_=el/1000,rn_=S.rainIni,rv_=S.rain>now();CHVQ=el>3e5?1:0;try{while(lf_>0){var st_=Math.min(lf_,300);tickWorld(st_);lf_-=st_}if(CHVQ&&!rv_&&S.rainIni!==rn_&&!VISIT){var mo_=/^(chuva|tempestade)$/.test(climaHoje());S.rain=now()-1;S.rainNext=S.rain+chvSeca(mo_)}}finally{CHVQ=0}var m=Math.round(el/60000);if(m>=1)toast('Bem-vindo de volta! Sua fazenda cresceu por '+fmt(el/1000)+'.',4000)}}
 
 /* animais */
 function animalTap(a){var D=ANIMALS[a.k],t=now(),wx=a.x,wy=a.y-8;
@@ -5762,9 +5764,9 @@ function ceuAgora(t){var c=cidMinha();if(!c)return null;if(t)return ceuAcha(c,t)
 function ceuAcha(c,t){var G=ceuGuarda()[c];if(!G||!G.l)return null;for(var i=G.l.length-1;i>=0;i--){var x=G.l[i];if(t>=x[0]&&t<x[1])return{k:x[2],f:x[3],g:x[4],c:c}}return null}
 function ceuTela(){if(panel==='perfil'||panel==='clima')renderPanel();if(S)hud()}
 function ceuFrase(){var n=ceuAgora();return n?CEUI[n.k]+' '+CEUN[n.k]+(n.g!=null?', '+n.g+'\u00a0graus':''):''}
-function cidEscolhe(k){if(VISIT||!AUTH)return;S.cid=S.cid||{};if(k&&CEUC[k])S.cid[AUTH.u]=k;else delete S.cid[AUTH.u];CIDAB=false;CEUB=0;CEUE=0;CEUM.t=0;cidMinha();save();SFX.coin();toast(k?'Você mora em '+CEUC[k].n+'. O céu da fazenda vai ficar igual ao de lá.':'O céu voltou a ser o do jogo.',3500);ceuBusca();ceuTela()}
-function cidHtml(){var c=cidMinha(),fr=ceuFrase(),h='<div class="fz-cid"><div class="fz-cidt"><div><b>Onde você mora</b><small>'+(c?CEUC[c].n+(fr?' · '+fr:CEUP?' · vendo o céu...':' · sem previsão agora, vale o céu do jogo'):'Escolha sua cidade para ver o céu dela na fazenda.')+'</small></div><button class="fz-btn sm" data-cid="abre">'+(CIDAB?'Fechar':c?'Trocar':'Escolher')+'</button></div>';
- if(CIDAB){h+='<div class="fz-cidg">';for(var k in CEUC)h+='<button data-cid="'+k+'" class="'+(k===c?'on':'')+'">'+CEUC[k].n+'</button>';if(c)h+='<button data-cid="nada">Usar o céu do jogo</button>';
+function cidEscolhe(k){if(VISIT||!AUTH)return;S.cid=S.cid||{};if(!CEUC[k])k='';S.cid[AUTH.u]=k||'outra';lsSet('fz-cidu:'+AUTH.u,k||'outra');CIDAB=false;CEUB=0;CEUE=0;CEUM.t=0;cidMinha();save();SFX.coin();toast(k?'Você mora em '+CEUC[k].n+'. O céu da fazenda vai ficar igual ao de lá.':'Combinado! Sua fazenda fica com o céu do jogo.',3500);ceuBusca();ceuTela()}
+function cidHtml(){var c=cidMinha(),fr=ceuFrase(),h='<div class="fz-cid"><div class="fz-cidt"><div><b>Onde você mora</b><small>'+(c?CEUC[c].n+(fr?' · '+fr:CEUP?' · vendo o céu...':' · sem previsão agora, vale o céu do jogo'):cidResp()?'Outra cidade · vale o céu do jogo':'Escolha sua cidade para ver o céu dela na fazenda.')+'</small></div><button class="fz-btn sm" data-cid="abre">'+(CIDAB?'Fechar':cidResp()?'Trocar':'Escolher')+'</button></div>';
+ if(CIDAB){h+='<div class="fz-cidg">';for(var k in CEUC)h+='<button data-cid="'+k+'" class="'+(k===c?'on':'')+'">'+CEUC[k].n+'</button>';h+='<button data-cid="nada" class="'+(cidResp()==='outra'?'on':'')+'">Outra cidade</button>';
   h+='</div><small>Muda só o céu. A horta segue o clima do jogo. Quem visita você não vê sua cidade.</small><small>Previsão: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, resumida pelo jogo.</small>'}
  return h+'</div>'}
 var _rpfCid=renderPerfil;renderPerfil=function(){_rpfCid.apply(this,arguments);var B=$('fzBody'),p=B&&B.querySelector('.fz-pfh');if(!p||VISIT||!AUTH||B.querySelector('.fz-cid'))return;p.insertAdjacentHTML('afterend',cidHtml());
@@ -5780,7 +5782,7 @@ function ceuAviso(){var n=ceuAgora();if(!n||!CEUMOL[n.k]||VISIT||SCENE!=='fora'|
 setInterval(function(){if(S&&AUTH){ceuBusca();ceuAviso()}},20000);setTimeout(function(){if(S&&AUTH)ceuBusca()},3000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&S&&AUTH)ceuBusca()});
 NOVS.unshift(['cidade','','O céu da sua cidade','Diga onde você mora e o céu da fazenda fica igual ao de lá: sol, chuva, neblina e tempestade. A horta continua com o clima do jogo.','Menu → Perfil → Onde você mora']);NOVV='2026-12-22c';
-TUTS.cidade={t:'O céu da sua cidade',ic:'',p:[['🏡','Diga onde você mora','No Perfil, escolha sua cidade. Quem visita sua fazenda não vê essa escolha.'],['🌧️','Mesmo céu, outra horta','Se chover aí, chove no céu da fazenda. Essa chuva não rega: para a horta vale a previsão do painel Clima.']]};
+TUTS.cidade={t:'O céu da sua cidade',ic:'',p:[['🏡','Diga onde você mora','No Perfil você vê e troca a sua cidade. Quem visita sua fazenda não vê essa escolha.'],['🌧️','Mesmo céu, outra horta','Se chover aí, chove no céu da fazenda. Essa chuva não rega: para a horta vale a previsão do painel Clima.']]};
 /* ligação com o desenho. Com o pacote de clima (climaVisual) basta trocar a origem (adiado: funciona em qualquer ordem); sem ele, os desenhos antigos recebem o céu da cidade */
 setTimeout(function(){if(typeof climaVisual==='function'){var CEUV={sol:{},nublado:{nuvem:.6},chuva:{chuva:1,nuvem:.75,vento:.15,molhado:1},tempestade:{chuva:1,nuvem:1,raio:1,vento:.8,molhado:1},neblina:{neblina:1,nuvem:.3},vento:{vento:1,nuvem:.12},calor:{calor:1}};
  var ceuReal=function(){var n=ceuAgora();if(!n)return null;var v=CEUV[n.k],o={chuva:0,nuvem:0,raio:0,vento:0,calor:0,neblina:0,molhado:0};for(var q in v)o[q]=v[q]*(q==='nuvem'?1:n.f);if(n.k==='calor'&&isNight())o.calor=0;return o};
@@ -10484,7 +10486,7 @@ tutMais('ilha',{q:'gus',n:'Seu Nelson',cx:function(){return SCENE==='ilha'&&!pan
 tutMais('televisao',{q:'brenda',n:'Brenda',cx:function(){return panel==='tv'},onde:'Ligue a televisão da sua casa e eu mostro o primeiro passo.',
  faz:function(){var c=tvCanal();return{t:'Toque em Próximo para mudar de canal.',el:'#fzBody [data-tv=prox]',ok:function(){return tvCanal()!==c}}},pr:['um suco para o sofá',tutDa('suco',1)]});
 tutMais('cidade',{q:'ze',n:'Seu Zé',cx:function(){return panel==='perfil'&&!!document.querySelector('#fzBody .fz-cid')},onde:'Abra o seu Perfil e eu mostro o primeiro passo.',
- faz:function(){if(cidMinha())return null;return{t:'Toque em Escolher e marque a sua cidade.',el:CIDAB?'#fzBody .fz-cidg':'#fzBody [data-cid=abre]',ok:function(){if(CIDAB)this.el='#fzBody .fz-cidg button';return!!cidMinha()}}},pr:['3 estacas de bambu para os dias de vento',tutDa('estacas',3)]});
+ faz:function(){if(cidResp())return null;return{t:'Toque em Escolher e marque a sua cidade.',el:CIDAB?'#fzBody .fz-cidg':'#fzBody [data-cid=abre]',ok:function(){if(CIDAB)this.el='#fzBody .fz-cidg button';return!!cidResp()}}},pr:['3 estacas de bambu para os dias de vento',tutDa('estacas',3)]});
 tutMais('festacid',{q:'rita',n:'Rita',cx:function(){return fcCid()&&!!fcAgora()},onde:'Em dia de festa, vá até a vila e eu mostro o primeiro passo.',gu:'festas',
  faz:function(){return{t:'Toque na peça da festa, no meio do largo.',w:[FCM[0],FCM[1]-40],h:46,ok:function(){var o=$('fzFesta');return!!o&&o.classList.contains('on')}}},pr:['um bolo de festa',tutDa('bolo',1)]});
 tutMais('obras2',{q:'luciano',n:'Luciano',cx:function(){return SCENE==='cidade'&&!MOR&&!VISIT&&(!panel||panel==='negocios')},onde:'Quando estiver na vila, eu mostro o primeiro passo.',gu:'obras',
@@ -10937,6 +10939,24 @@ var _noPrc=newOrder;newOrder=function(){var o=_noPrc.apply(this,arguments),d=0;f
 function prcPed(){if(!PRCOK||!S||VISIT||S.prcV)return;S.prcV=1;(S.orders||[]).forEach(function(o){var v=0;if(!o||!o.it)return;for(var k in o.it)v+=o.it[k]*((ITEMS[k]&&ITEMS[k].p)||0);v=Math.round(v*1.5+5);if(v>(o.c||0))o.c=v})}
 var _migPrc=migrate;migrate=function(){_migPrc.apply(this,arguments);prcPed()};
 NOVS.unshift(['precos1','','Pescar compensa mais','Peixes, produtos dos bichos, frutas das árvores, conchas e madeira valem mais. Quanto mais raro o peixe, maior o aumento.','Armazém']);NOVV='2026-12-23precos';
+/* ================= CIDADE PRIMEIRO: quem ainda não disse onde mora responde antes de qualquer outra tela =================
+   Vale para jogador novo e antigo. S.cid[usuario] guarda a cidade ou 'outra' (mora fora das cinco: fica o céu do jogo).
+   A cópia em 'fz-cidu:usuario' evita perguntar de novo se o save do servidor for mais velho que a resposta.
+   Teste que abre o jogo: S.cid={novo:'outra'} antes, senão esta tela cobre tudo. ================= */
+var CIDPB=0,CIDPT=0;
+function cidResp(){var v=AUTH&&S&&S.cid&&S.cid[AUTH.u];return v==='outra'||CEUC[v]?v:''}
+function cidpFalta(){if(!CIDPB||!S||!AUTH||VISIT||cidResp())return false;var v=lsGet('fz-cidu:'+AUTH.u);if(v==='outra'||CEUC[v]){S.cid=S.cid||{};S.cid[AUTH.u]=v;CEUM.t=0;save();return false}return true}
+function cidpVe(){var e=$('fzCidP'),a=$('fzAuth'),q=cidpFalta()&&!otAbre()&&!(a&&a.classList.contains('on')),on=!!e&&e.classList.contains('on');var m=root.classList.contains('fz-cidon');if(q===on&&q===m)return;
+ if(!q){if(e)e.classList.remove('on');root.classList.remove('fz-cidon');return}
+ if(!e){e=document.createElement('div');e.id='fzCidP';e.className='fz-ov fz-cidp';var h='<div class="fz-card center" role="dialog" aria-modal="true" aria-labelledby="fzCidPT"><h2 id="fzCidPT">Onde você mora?</h2><p class="fz-p">O céu da sua fazenda vai ficar igual ao da sua cidade.</p><div class="fz-cidg">';for(var k in CEUC)h+='<button type="button" data-cid="'+k+'">'+CEUC[k].n+'</button>';
+  e.innerHTML=h+'<button type="button" data-cid="outra">Outra cidade</button></div><p class="fz-p small">Muda só o céu: a horta segue o clima do jogo. Quem visita você não vê sua cidade. Dá para trocar no Perfil.</p></div>';root.appendChild(e);
+  e.addEventListener('click',function(ev){var b=ev.target.closest('[data-cid]');if(!b||performance.now()-CIDPT<450)return;cidEscolhe(b.dataset.cid);BVT0=Date.now();cidpVe()})}
+ CIDPT=performance.now();root.classList.add('fz-cidon');e.classList.add('on')}
+/* o teclado do jogo espera a resposta; Tab e Enter continuam valendo nos botões */
+addEventListener('keydown',function(e){if(!root.classList.contains('fz-cidon')||/^(Tab|Enter| )$/.test(e.key))return;e.stopImmediatePropagation()},true);
+var _boCidP=boot;boot=function(){var r=_boCidP.apply(this,arguments);CIDPB=1;setTimeout(cidpVe,0);return r};
+$('fzSpGo')&&$('fzSpGo').addEventListener('click',function(){setTimeout(cidpVe,0)});
+setInterval(function(){try{cidpVe()}catch(e){}},250);
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
