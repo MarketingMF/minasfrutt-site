@@ -25,3 +25,5 @@
 .ct-lj{display:block;width:100%;text-align:left;border:2px solid var(--ln);background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;font:inherit;cursor:pointer;color:var(--esc)}.ct-lj small{display:block;color:var(--mute);font-size:13px}.ct-lj.on{border-color:var(--vesc);background:#eef6dc}.ct-lj:disabled{opacity:.55;cursor:not-allowed}
 body.ct-lock{overflow:hidden}
 @media(max-width:700px){.ct-hero{padding:96px 0 18px}.ct-tools{top:60px}.ct-grid{grid-template-columns:repeat(2,1fr);gap:10px}.ct-b{padding:10px}.ct-b h3{font-size:14px}.ct-b p{display:none}.ct-pr b{font-size:17px}.ct-q button{width:32px;height:32px}.ct-como{grid-template-columns:1fr}}
+/* loja presa ao aparelho: o botão vira letreiro */
+.ct-loja.fixa{cursor:default}.ct-loja.fixa i{display:none}#ctTrocaLoja[hidden]{display:none}
