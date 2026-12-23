@@ -491,7 +491,7 @@ function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(
   if(o.farmer){var dd=F.dir==='down'?'s':F.dir==='up'?'n':'e',fs;
    if(F.anim&&F.anim.t<F.anim.d){var nfr=F.anim.k==='fa'?8:F.anim.k==='fsw'?10:(F.anim.k==='fsu'||F.anim.k==='fso')?3:6;fs=A[SKP+F.anim.k+'_'+dd+Math.min(nfr-1,Math.floor(F.anim.t/F.anim.d*nfr))]}
    if(!fs)fs=fzBase(dd,t,true);
-   if(fs){if(F.swim){if(fs._sw){at(fs,F.x,F.y+9,F.flip)}else{X.save();X.beginPath();X.rect(F.x-20,F.y-40,40,36);X.clip();at(fs,F.x,F.y+12,F.flip);X.restore()}X.strokeStyle='rgba(255,255,255,.7)';X.lineWidth=1;var rp=(t/400)%1;X.beginPath();X.ellipse(F.x,F.y-3,6+rp*5,2+rp*1.5,0,0,7);X.stroke()}else{X.fillStyle='rgba(30,50,20,.18)';X.beginPath();X.ellipse(F.x,F.y,MONT?9:5,2,0,0,7);X.fill();var moy=montDraw(at,t,F.x,F.y,F.dir,F.flip,F.moving);montRider(at,fs,moy);espadaFx(at)}}}
+   if(fs){if(F.swim){if(fs._sw){at(fs,F.x,F.y+9,F.flip)}else{X.save();X.beginPath();X.rect(F.x-20,F.y-40,40,36);X.clip();at(fs,F.x,F.y+12,F.flip);X.restore()}X.strokeStyle='rgba(255,255,255,.7)';X.lineWidth=1;var rp=(t/400)%1;X.beginPath();X.ellipse(F.x,F.y-3,6+rp*5,2+rp*1.5,0,0,7);X.stroke()}else{X.fillStyle=USO?'rgba(0,0,0,0)':'rgba(30,50,20,.18)';X.beginPath();X.ellipse(F.x,F.y,MONT?9:5,2,0,0,7);X.fill();var moy=montDraw(at,t,F.x,F.y,F.dir,F.flip,F.moving);montRider(at,fs,moy);espadaFx(at)}}}
  });
  if(AOK&&AMB.ready&&!isNight()){AMB.birds.forEach(function(b){var bi=b.st==='sit'?A.crow:A['crowf'+Math.floor(t/90)%5];if(bi)at(bi,b.x,b.y+(b.st==='sit'?4:10),b.fl)});
   AMB.bf.forEach(function(b){var im=A['bf'+b.c+'_'+(Math.floor(t/70+b.p)%7)];if(im)X.drawImage(im,Math.round(b.x-8),Math.round(b.y-8))})}
@@ -5686,7 +5686,7 @@ var AZR={vila:.8,fazenda:.75,praia:.5,serra:.55},AZA={fazenda:['#4fb4d8','#c4f0f
 /* chaminés acesas: [x, y] no mapa da vila */
 var AZC=[[127,72],[560,86],[702,115],[606,100],[63,226],[256,257],[36,409],[451,414],[797,93],[988,88],[1088,98],[1230,92],[798,237],[988,232],[1087,242],[1322,223],[844,441],[942,445],[1234,448]];
 function azK(){if(SCENE==='fora'){var k='fazenda_'+ASEA;return AZD[k]?k:null}if(typeof MOR!=='undefined'&&MOR)return null;return AZD[AZN[SCENE]]?AZN[SCENE]:null}
-function azCarrega(k){if(!AZD[k]||AZI[k])return;var o=AZI[k]={};['chao','borda'].concat(/^mina/.test(k)?[]:['copas','sombra']).forEach(function(p){var i=new Image();if(p==='chao'&&k.indexOf('fazenda_')===0)i.onload=function(){if(k==='fazenda_'+ASEA)drawBG()};i.src=asrc('/assets/img/fz/cena/'+(k==='vila'?'obras/':'')+k+'_'+p+'.png?v='+(k.indexOf('fazenda_')===0?2:1));o[p]=i})}
+function azCarrega(k){if(!AZD[k]||AZI[k])return;var o=AZI[k]={};['chao','borda'].concat(/^mina/.test(k)?[]:['copas','sombra']).forEach(function(p){var i=new Image();if(p==='chao'&&k.indexOf('fazenda_')===0)i.onload=function(){if(k==='fazenda_'+ASEA)drawBG()};i.src=asrc('/assets/img/fz/cena/'+(k==='vila'?'obras/':'')+k+'_'+p+'.png?v='+(k.indexOf('fazenda_')===0?p==='chao'?3:2:1));o[p]=i})}
 function azImg(k,p){var i=AZI[k]&&AZI[k][p];return i&&i.complete&&i.naturalWidth?i:null}
 azCarrega('fazenda_'+ASEA);
 ['vila','praia','serra','mina_1'].forEach(function(k,i){setTimeout(function(){azCarrega(k)},9000+i*2500)});
