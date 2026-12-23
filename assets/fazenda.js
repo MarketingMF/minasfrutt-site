@@ -4274,7 +4274,7 @@ setTimeout(function(){try{clChip()}catch(e){}},1500);
  mn.addEventListener('click',function(e){var t=e.target.closest('.fz-mb');if(t&&t!==b)setTimeout(function(){menuAbre(false)},60)});
  cv.addEventListener('pointerdown',function(){if(mn.classList.contains('ab')&&!MENUAUTO)menuAbre(false)})})();
 var MENUAUTO=false;function menuAbre(on){var mn=document.querySelector('.fz-menu');if(!mn)return;mn.classList.toggle('ab',!!on);if(!on)MENUAUTO=false;try{beep(on?660:520,.03,'triangle',.03)}catch(e){}}
-setInterval(function(){var n=0;['fzOrdN','fzMisN','fzPfN'].forEach(function(id){var e=$(id);if(e&&e.style.display!=='none'){var v=parseInt(e.textContent,10);if(v>0)n+=v}});var m=$('fzMenuN');if(m){m.textContent=n;m.style.display=n?'':'none'}
+setInterval(function(){var n=0;['fzOrdN','fzMisN','fzPfN','fzCqN'].forEach(function(id){var e=$(id);if(e&&e.style.display!=='none'){var v=parseInt(e.textContent,10);if(v>0)n+=v}});var m=$('fzMenuN');if(m){m.textContent=n;m.style.display=n?'':'none'}
  /* dica apontando para um botão do menu: abre o menu sozinho enquanto ela está na tela */
  var mn=document.querySelector('.fz-menu');if(!mn)return;var alvo=null;try{if(TIPC&&TIPC.tg&&TIPC.tg.el)alvo=document.querySelector(TIPC.tg.el)}catch(e){}
  if(alvo&&alvo.closest('.fz-menu')&&alvo.id!=='fzMenuMain'){if(!mn.classList.contains('ab')){mn.classList.add('ab');MENUAUTO=true}}else if(MENUAUTO){mn.classList.remove('ab');MENUAUTO=false}},600);
@@ -8650,7 +8650,7 @@ F('colecao','campo',39,'Registrar no diário','Bichos, paisagens e momentos',['V
 F('colecao','ceu',66,'Olhar o céu','Constelações, planetas e a Lua',['Coloque o <b>Telescópio</b> na fazenda e use de noite. Ligue as estrelas para completar cada constelação.'],{lv:guCat('x_telescopio'),tut:'telescopio',ir:guDeco('lazer'),fez:function(){return!!(S.ceu&&S.ceu.d&&Object.keys(S.ceu.d).length)}});
 F('colecao','fliperama','arc_voo','Jogar fliperama','Quatro jogos, cada um com recorde',['Compre as máquinas na Loja e coloque onde quiser. Toque para jogar. As partidas rendem moedas até o limite do dia.'],{lv:guCat('arc_pega'),ir:guDeco('lazer'),fez:function(){return guCq('arcade')}});
 F('colecao','salada',33,'Jogar Salada de Frutas','Uma partida rápida',['Pegue as frutas com o cesto e fuja das lagartas. A sua melhor pontuação fica guardada.'],{lv:2,ir:['Jogar',function(){closePanel();openMini()}],fez:function(){return(S.best||0)>0}});
-F('colecao','conquistas',42,'Ganhar conquistas','Medalhas e títulos',['Quase tudo o que você faz conta para uma conquista. Elas dão <b>títulos</b> para usar no seu nome.'],{ir:guPf('cq'),fez:function(){return!!(S.cq&&Object.keys(S.cq.g||{}).length)}});
+F('colecao','conquistas',42,'Ganhar conquistas','Medalhas e títulos',['Quase tudo o que você faz conta para uma conquista. Cada medalha paga <b>moedas</b>: pegue o prêmio na tela Conquistas.','Elas também dão <b>títulos</b>, que você escolhe no Perfil.'],{ag:function(){var n=cqFila().length;return n?(n>1?n+' prêmios de conquista para pegar':'1 prêmio de conquista para pegar'):''},ir:['Ver conquistas',guP('conquistas')],fez:function(){return!!(S.cq&&Object.keys(S.cq.g||{}).length)}});
 F('colecao','receitas','i_torta','Completar as receitas','Veja o que falta cozinhar',['O Perfil guarda as receitas do fogão e mostra os ingredientes de cada uma.'],{lv:function(){return MACH.fogao.lv},ir:guPf('rec')});
 /* ---------- do seu jeito ---------- */
 F('jeito','casa',11,'Reformar a casa','Da Casinha à Sede mineira',['Entre em casa, coloque móveis e aumente aos poucos. São 6 tamanhos, cada um com mais cômodos e mais lugar para máquinas.','Deitar na cama, tomar banho e usar a lareira recuperam energia.'],{tut:'casa56',ir:['Ver a casa',guP('casa')],fez:function(){return S.house&&S.house.lv>1}});
@@ -10840,7 +10840,7 @@ var _rpAmi=renderPanel;renderPanel=function(){if(panel==='amigos'){amiTela();ret
 (function(){var mn=document.querySelector('.fz-menu');if(!mn||$('fzAmi'))return;var b=document.createElement('button');b.className='fz-mb';b.id='fzAmi';b.title='Amigos';b.dataset.fora=1;b.style.display='none';b.innerHTML='<img alt="" id="fzAmiIc"'+(AMIU.abraco?' src="'+AMIU.abraco+'"':'')+'><span>Amigos</span><em id="fzAmiN" style="display:none"></em>';var pf=$('fzPf');if(pf&&pf.nextSibling)mn.insertBefore(b,pf.nextSibling);else mn.appendChild(b);
  b.onclick=function(){openPanel('amigos');amiAtualiza();setTimeout(function(){tutAbrir('amigos')},300)}})();
 /* o número vermelho do botão Menu soma os pedidos e as caixas */
-setInterval(function(){var e=$('fzAmiN'),m=$('fzMenuN');if(!e||!m||e.style.display==='none')return;var n=0;['fzOrdN','fzMisN','fzPfN','fzAmiN'].forEach(function(id){var x=$(id);if(x&&x.style.display!=='none'){var v=parseInt(x.textContent,10);if(v>0)n+=v}});if(m.textContent!==String(n))m.textContent=n;m.style.display=''},500);
+setInterval(function(){var e=$('fzAmiN'),m=$('fzMenuN');if(!e||!m||e.style.display==='none')return;var n=0;['fzOrdN','fzMisN','fzPfN','fzCqN','fzAmiN'].forEach(function(id){var x=$(id);if(x&&x.style.display!=='none'){var v=parseInt(x.textContent,10);if(v>0)n+=v}});if(m.textContent!==String(n))m.textContent=n;m.style.display=''},500);
 
 /* ---------- na visita e na lista de vizinhos ---------- */
 /* botão pronto para qualquer lista de jogadores (vizinhos, online): basta colocar amiBotao(nome) no HTML */
@@ -12411,6 +12411,119 @@ if(typeof tutMais==='function')tutMais('mata',{t:'Bichos da mata',q:'olivia',n:'
  pr:['2 cenouras e 2 batatas para a primeira refeição',function(){add('cenoura',2);add('batata',2)}]});
 if(typeof guiaMais==='function')guiaMais({id:'mata',cap:'colecao',ic:'x_bm_pata',n:'Cuidar dos bichos da mata',r:'Seis bichos para ajudar e soltar',p:['Um bicho aparece na <b>beira da mata</b>, com um balão de cruz verde. Tire os espinhos, limpe e ponha a faixa. No abrigo, dê comida duas vezes, com '+BMH+' horas de soneca depois de cada uma.','Quando sarar, <b>solte na mata</b>. A primeira vez de cada bicho paga moedas, e ele volta para visitar com uma lembrança.'],lv:BMLV,tut:'mata',ir:['Ver os amigos',function(){openPanel('mata')}],fez:function(){return bmN(S)>0},ag:function(){var p=S.bm&&S.bm.p;return p&&(!p.e||bmPronto(p))?'Tem bicho esperando você':''}});
 NOVS.unshift(['mata','x_bm_pata','Bichos da mata','Um tamanduá, um tatu e outros bichos podem precisar de ajuda na beira da mata. Cuide, solte e eles voltam para visitar.','Na beira da mata, a partir do nível 3']);NOVV='2026-12-23mata';
+/* ================= CONQUISTAS COM PRÊMIO: o jogador pega as moedas em Menu > Conquistas =================
+   Antes a medalha pagava sozinha. Agora ela fica esperando em S.cq.p (campo novo; S.cq.g continua sendo a lista das ganhas).
+   Medalha que já tinha sido paga não entra em S.cq.p, então nada é pago duas vezes e o save antigo não precisa de conversão.
+   Conquista nova: CQ.push({id,n,ic,k ou f,t:[bronze,prata,ouro,(diamante)],d}) e, se quiser, CQX[id]=[grupo,figura]. Sem isso ela vai para Coleções. */
+var CQV=[300,1000,3000,10000];
+CQV.forEach(function(v,i){if(!TIER[i])TIER[i]=['Diamante','🏆',v,150];TIER[i][2]=v});
+var CQG=[['perto','Quase lá'],['roca','Fazenda'],['fora','Aventura'],['vila','Vila'],['cole','Coleções']],CQAB='perto',CQCOR=['bronze','prata','ouro','diamante'];
+(function(){function q(id,n,ic,t,d,f){var o={id:id,n:n,ic:ic,t:t,d:d};if(typeof f==='function')o.f=f;else o.k=f||id;CQ.push(o)}
+ function nk(o){return Object.keys(o||{}).length}
+ /* medalha de diamante nas que já existiam e ainda têm até onde ir */
+ var D={colher:6000,regar:12000,pescar:2000,minerar:6000,monstros:1600,alimentar:6000,produzir:4000,pedido:1200,cortar:2000,banca:4000,ajuda:600,protege:80,arcade:800,nivel:30,boneco:150,treno:500};
+ CQ.forEach(function(a){if(D[a.id]&&a.t.length===3)a.t.push(D[a.id])});
+ var c=CQ.filter(function(a){return a.id==='campo'})[0];if(c&&c.t.length===3&&DIA.length>c.t[2]+9)c.t.push(DIA.length);
+ q('dias','Todo dia na roça','🌞',[3,15,60,180],'Dias diferentes em que você jogou');
+ q('plantar','Semeador','🌱',[50,300,1500,6000],'Sementes plantadas');
+ q('cultura','Horta variada','🌻',[6,12,18],'Tipos de planta que você já colheu',function(s){return Object.keys(s.mast||{}).filter(function(k){return CROPS[k]}).length});
+ q('gigante','Colheita gigante','🌟',[1,8,30,100],'Plantas gigantes colhidas',function(s){return s.gigN||0});
+ q('pragas','Xô, praga','🐛',[10,60,250,1000],'Pragas espantadas da horta');
+ q('terra','Dono da terra','🌳',[2,5,8,10],'Ampliações da horta',function(s){return s.size||0});
+ q('curral','Curral cheio','🐓',[3,12,24,40],'Animais morando na fazenda',function(s){return(s.animals||[]).length});
+ q('recolher','Cesta cheia','🧺',[50,300,1500,6000],'Ovos, leite, lã e trufas recolhidos');
+ q('casa','Casa dos sonhos','🏡',[2,4,6],'Nível da casa',function(s){return s.house&&s.house.lv||1});
+ q('andar','Fundo da mina','⛏️',[10,30,60,120],'Andar mais fundo a que você chegou',function(s){return s.mina&&s.mina.max||0});
+ q('reliquia','Caçador de relíquias','🔍',[1,5,10],'Relíquias achadas nos baús da mina',function(s){return nk(s.relq)});
+ q('mergulho','Mergulhador','🌊',[10,60,250,800],'Colheitas no fundo do lago e do mar');
+ q('altomar','Lobo do mar','🌊',[10,60,250,1000],'Peixes pescados em alto-mar');
+ q('presente','Coração aberto','🎁',[5,30,120,400],'Presentes dados aos moradores da vila');
+ q('obras','Construtor da vila','🔨',[1,3,6],'Obras da vila prontas',function(s){var n=now();return Object.keys(s.obv||{}).filter(function(k){var o=s.obv[k];return o&&o.e&&n>=o.e}).length});
+ q('amigos','Amigo de verdade','💗',[3,15,40,80],'Corações somados com os seus amigos',function(s){return((s.ami&&Array.isArray(s.ami.l))?s.ami.l:[]).reduce(function(t,f){return t+amiN(+f.p||0)},0)});
+ q('encomenda','Palavra cumprida','📋',[3,20,80,250],'Encomendas especiais entregues');
+ q('fortuna','Pé-de-meia','💰',[5000,50000,500000,5000000],'Maior patrimônio em moedas que você já teve',function(s){return s.riq&&s.riq.max||0});
+ q('festas','Festeiro','🎉',[1,5,12,21],'Lembranças de festas diferentes',function(s){return nk(s.fesL)});
+ q('petamigo','Melhor amigo do pet','🐾',[2,5,10],'Corações do seu pet mais querido',function(s){return(s.pets||[]).reduce(function(m,p){return Math.max(m,pAm(p))},0)});
+ q('estilo','Cheio de estilo','🎨',[3,20,60,150],'Roupas e acessórios comprados',function(s){var u={};(s.skins||[]).forEach(function(k){if(k&&k!=='Farm')u[k]=1});return nk(u)});
+ q('enfeite','Decorador','🏠',[15,60,150,300],'Enfeites colocados na fazenda e na casa',function(s){return(s.place||[]).length+((s.casa&&s.casa.place)||[]).length})})();
+/* grupo e figura de cada uma (figura do próprio jogo) */
+var CQX={dias:['roca','r_girassol'],colher:['roca','r_cenoura'],plantar:['roca','r_trigo'],regar:['roca','px:18'],cultura:['roca','r_berinjela'],gigante:['roca','r_abobora'],pragas:['roca','px:71'],terra:['roca','r_batata'],protege:['roca','px:21'],alimentar:['roca','px:69'],curral:['roca','i_leite'],recolher:['roca','i_ovo'],produzir:['roca','i_geleia'],casa:['roca','px:11'],
+ pescar:['fora','px:72'],altomar:['fora','x_ps_o_marlim'],mergulho:['fora','x_mg_mascara'],minerar:['fora','px:73'],andar:['fora','x_minecart'],monstros:['fora','px:75'],reliquia:['fora','x_mn_coroa'],cortar:['fora','px:74'],boneco:['fora','px:25'],treno:['fora','x_nv_floco'],
+ pedido:['vila','px:34'],encomenda:['vila','px:53'],banca:['vila','px:33'],presente:['vila','px:9'],obras:['vila','px:17'],ajuda:['vila','px:44'],amigos:['vila','px:4'],fortuna:['vila','px:32'],
+ nivel:['cole','px:0'],insetos:['cole','x_ib_monarch'],campo:['cole','px:13'],ceu:['cole','px:66'],segredos:['cole','x_egi_trevo'],festas:['cole','px:49'],petamigo:['cole','px:57'],estilo:['cole','x_ropa'],enfeite:['cole','x_fei_flores'],arcade:['cole','px:41']};
+function cqGr(a){return(CQX[a.id]||['cole'])[0]}
+function cqFig(a){var k=(CQX[a.id]||[])[1]||'',m=/^px:(\d+)$/.exec(k);if(m)return pxiHTML(+m[1]);if(k&&(A[k]||SP[k]))return'<img src="'+ic(k)+'" alt="">';var v=PXI[String(a.ic).replace(/\uFE0F/g,'')];return typeof v==='number'?pxiHTML(v):pxiHTML(42)}
+function cqMed(n){return'<img src="'+ic(n<0?'x_nv_mv':n>2?'x_cq_m3':'x_nv_m'+n)+'" alt="'+(n<0?'Sem medalha':'Medalha de '+CQCOR[n])+'">'}
+(function(){var i=new Image();i.onload=function(){A.x_cq_m3=mk(16,16,function(x){x.drawImage(i,0,0)});delete ICON.x_cq_m3;if(panel==='conquistas')renderPanel()};i.src=asrc('/assets/img/fz/ui/conquistas.png?v=1')})();
+/* ---------- ganhar: marca a medalha e deixa o prêmio esperando ---------- */
+function cqPend(){var Q=cqSt();if(!Q.p||typeof Q.p!=='object')Q.p={};return Q.p}
+function cqPag(key){var m=/^(.+)([0-3])$/.exec(key),a=m&&CQ.filter(function(q){return q.id===m[1]})[0];return a&&TIER[+m[2]]?{a:a,i:+m[2],key:key}:null}
+function cqFila(){var L=[];for(var k in cqPend()){var p=cqPag(k);if(p)L.push(p)}return L.sort(function(x,y){return y.i-x.i})}
+cqNivel=function(a,st){var Q=cqSt(st),n=-1;for(var i=0;i<4;i++)if(Q.g[a.id+i])n=i;return n};
+cqCheck=function(){if(VISIT||!AUTH||!S)return;var Q=cqSt(),P=cqPend(),nv=[];
+ if(Q.dd!==today()){Q.dd=today();Q.c.dias=(Q.c.dias||0)+1;save()}
+ CQ.forEach(function(a){var v=cqVal(a);for(var i=0;i<a.t.length&&i<4;i++){var key=a.id+i;if(v>=a.t[i]&&!Q.g[key]){Q.g[key]=today();P[key]=1;nv.push(cqPag(key))}}});
+ if(!nv.length)return;if(Q.tit)S.tit=cqTitTxt(Q.tit);SFX.up();var m=nv.reduce(function(t,p){return t+TIER[p.i][2]},0);
+ toast(nv.length===1?'Conquista: '+nv[0].a.n+', '+CQCOR[nv[0].i]+'! Pegue '+fmtN(m)+' moedas em Menu, Conquistas.':nv.length+' medalhas novas! Pegue '+fmtN(m)+' moedas em Menu, Conquistas.',5000);
+ save();cqSelo();if(panel==='conquistas'&&!CQR)renderPanel()};
+/* conquistas que olham o estado do jogo (casa, horta, animais) são conferidas de tempos em tempos */
+setInterval(function(){if(!document.hidden&&!CQR)try{cqCheck()}catch(e){}},15000);
+var _mpCqp=mprog;mprog=function(k,q){if(k==='pescar'&&SCENE==='mar'&&!VISIT&&S){var c=cqSt().c;c.altomar=(c.altomar||0)+(q||1)}return _mpCqp.apply(this,arguments)};
+var _mcCqp=mrgColhe;mrgColhe=function(){if(!VISIT&&S){var c=cqSt().c;c.mergulho=(c.mergulho||0)+1}return _mcCqp.apply(this,arguments)};
+var _enCqp=encEntrega;encEntrega=function(){var a=S.enc,r=_enCqp.apply(this,arguments);if(a&&!S.enc)cqAdd('encomenda');return r};
+/* ---------- botão no menu, com o número de prêmios ---------- */
+(function(){var mn=document.querySelector('.fz-menu');if(!mn||$('fzCq'))return;var m=document.createElement('button');m.className='fz-mb';m.id='fzCq';m.title='Conquistas: medalhas que pagam moedas';m.innerHTML='<img alt="" id="fzCqIc"><span>Conquistas</span><em id="fzCqN" style="display:none"></em>';mn.appendChild(m);m.onclick=function(){openPanel('conquistas')};
+ function pinta(){try{$('fzCqIc').src=mk(16,16,function(x){x.drawImage(PXIMG,43%8*16,Math.floor(43/8)*16,16,16,0,0,16,16)}).toDataURL()}catch(e){}}if(PXIMG.complete&&PXIMG.naturalWidth)pinta();else PXIMG.addEventListener('load',pinta)})();
+function cqSelo(){var e=$('fzCqN');if(!e||!S||VISIT)return;var n=cqFila().length;e.textContent=n;e.style.display=n?'':'none'}
+setTimeout(cqSelo,3000);
+/* ---------- a tela ---------- */
+function cqProx(a){var n=cqNivel(a);return n+1<Math.min(4,a.t.length)?n+1:-1}
+function cqLinha(a){var n=cqNivel(a),i=cqProx(a),v=cqVal(a),pd=cqFila().filter(function(p){return p.a===a})[0],alvo=i<0?a.t[a.t.length-1]:a.t[i];
+ return'<li class="fz-cqi'+(i<0?' fim':'')+'"><span class="fg">'+cqFig(a)+'</span><span><b>'+a.n+'</b><small>'+a.d+'</small>'+(pd?'<small class="pr">'+TIER[pd.i][0]+': pegue '+fmtN(TIER[pd.i][2])+' moedas</small>':i<0?'<small class="pr">Todas as medalhas ganhas</small>':'<i class="fz-pb"><em style="width:'+Math.min(100,Math.floor(v/alvo*100))+'%"></em></i><small class="pr">'+fmtN(Math.min(v,alvo))+' de '+fmtN(alvo)+'</small><small class="pr">'+TIER[i][0]+': '+fmtN(TIER[i][2])+' moedas</small>')+'</span>'+(pd?'<button class="fz-btn sm" data-a="cq_pega" data-k="'+pd.key+'">Pegar</button>':'<span class="md">'+cqMed(n)+'</span>')+'</li>'}
+function renderConq(){cqCheck();var P=cqFila(),n=[0,0,0,0],tot=0,h='';$('fzPTitle').textContent='Conquistas';
+ CQ.forEach(function(a){tot+=Math.min(4,a.t.length);for(var i=0;i<4;i++)if(cqSt().g[a.id+i])n[i]++});
+ h+='<div class="fz-cqs">'+n.map(function(q,i){return'<span>'+cqMed(i)+'<b>'+q+'</b></span>'}).join('')+'</div><p class="fz-p small fz-cqt">'+(n[0]+n[1]+n[2]+n[3])+' de '+tot+' medalhas. Cada uma paga moedas e experiência.</p>';
+ if(P.length){var m=P.reduce(function(t,p){return t+TIER[p.i][2]},0);h+='<p class="fz-p"><b>Prêmios para pegar</b></p>';if(P.length>1)h+='<button class="fz-btn wide fz-cqall" data-a="cq_tudo">Pegar tudo: '+fmtN(m)+' moedas</button>';
+  h+='<ul class="fz-list">'+P.slice(0,4).map(function(p){return'<li class="fz-cqi"><span class="md">'+cqMed(p.i)+'</span><span><b>'+p.a.n+'</b><small>'+TIER[p.i][0]+': '+fmtN(TIER[p.i][2])+' moedas</small></span><button class="fz-btn sm" data-a="cq_pega" data-k="'+p.key+'">Pegar</button></li>'}).join('')+'</ul>';if(P.length>4)h+='<p class="fz-p small fz-cqt">E mais '+(P.length-4)+' esperando por você.</p>'}
+ h+='<div class="fz-tabs fz-cqa">'+CQG.map(function(g){return'<button data-a="cq_aba" data-g="'+g[0]+'" class="'+(CQAB===g[0]?'on':'')+'">'+g[1]+'</button>'}).join('')+'</div>';
+ var L;if(CQAB==='perto'){L=CQ.filter(function(a){return cqProx(a)>=0}).map(function(a,j){return{a:a,j:j,r:cqVal(a)/a.t[cqProx(a)]}}).sort(function(x,y){return y.r-x.r||x.j-y.j}).slice(0,6).map(function(q){return q.a});h+='<p class="fz-p small fz-cqt">'+(L.length?'As que faltam menos para você ganhar.':'Você ganhou todas as medalhas do jogo!')+'</p>'}
+ else L=CQ.filter(function(a){return cqGr(a)===CQAB});
+ pnBind(h+'<ul class="fz-list">'+L.map(cqLinha).join('')+'</ul>');cqSelo()}
+var _rpCqp=renderPanel;renderPanel=function(){if(panel==='conquistas'){var cc=$('fzClChip');if(cc)cc.style.display='none';renderConq();return}return _rpCqp.apply(this,arguments)};
+var _daCqp=doAction;doAction=function(d){var a=d&&d.a;if(a==='cq_aba'){CQAB=d.g;renderPanel();return}if(a==='cq_pega'){cqPega([d.k]);return}if(a==='cq_tudo'){cqPega(cqFila().map(function(p){return p.key}));return}if(a==='cq_abre'){openPanel('conquistas');return}return _daCqp.apply(this,arguments)};
+/* ---------- Perfil: a aba agora serve para escolher o título ---------- */
+var _rfCqp=renderPerfil;renderPerfil=function(){_rfCqp.apply(this,arguments);var B=$('fzBody'),t=B&&B.querySelector('.fz-tabs [data-s="cq"]');if(!t)return;t.innerHTML=pxiHTML(42)+' Título';var g=B.querySelector('.fz-cqg');if(PFSUB!=='cq'||!g)return;
+ var p=g.previousElementSibling,Q=cqSt(),L=CQ.filter(function(a){return cqNivel(a)>=0}),n=cqFila().length;if(p&&p.classList.contains('fz-p'))p.innerHTML=L.length?'Escolha uma conquista para usar como título. Ele aparece para quem visita a sua fazenda.':'Ganhe a sua primeira medalha para usar um título. Ele aparece para quem visita a sua fazenda.';
+ g.insertAdjacentHTML('beforebegin','<button class="fz-btn wide fz-cqall" data-a="cq_abre">'+(n?'Conquistas: '+n+(n>1?' prêmios':' prêmio')+' para pegar':'Ver todas as conquistas')+'</button>');
+ g.innerHTML=L.map(function(a){var u=Q.tit===a.id;return'<div class="fz-cq got'+(u?' uso':'')+'"><span class="fz-cqd">'+cqFig(a)+cqMed(cqNivel(a))+'</span><b>'+a.n+'</b>'+(u?'<button class="fz-btn sm ghost" data-a="pf_tit" data-i="">Tirar título</button>':'<button class="fz-btn sm" data-a="pf_tit" data-i="'+a.id+'">Usar título</button>')+'</div>'}).join('');
+ B.querySelectorAll('.fz-cqall,.fz-cqg [data-a]').forEach(function(b){b.onclick=function(){doAction(b.dataset)}})};
+/* ---------- pegar: a medalha cai, os raios abrem e as moedas pulam ---------- */
+var CQR=null;
+(function(){var o=document.createElement('div');o.className='fz-ov fz-pr';o.id='fzCqR';o.innerHTML='<div class="fz-card" role="dialog" aria-live="polite"><b class="fz-prt"></b><div class="fz-prc"><canvas width="144" height="104" aria-hidden="true"></canvas><div class="fz-prd"><b></b><small></small></div></div><div class="fz-prb"><button class="fz-btn sm">Oba!</button></div></div>';root.appendChild(o);
+ o.addEventListener('click',function(e){if(!CQR)return;if(e.target.closest('button')){cqFecha();return}if(CQR.t<1.6)CQR.t=1.6});
+ addEventListener('keydown',function(e){if(!CQR||e.repeat)return;if(e.key==='Escape'){e.stopImmediatePropagation();cqFecha()}},true)})();
+/* moedas e experiência entram no save antes da animação: fechar o jogo no meio não perde nada */
+function cqPega(K){if(VISIT||CQR)return;var P=cqPend(),L=[],m=0,xp=0;K.forEach(function(k){var p=P[k]&&cqPag(k);if(!p)return;delete P[k];L.push(p);m+=TIER[p.i][2];xp+=TIER[p.i][3]});if(!L.length){renderPanel();return}
+ S.coins+=m;gain(xp,0);saveNow();hud();cqSelo();L.sort(function(x,y){return y.i-x.i});
+ CQR={L:L,m:m,xp:xp,t:FXCALMO?9:0,u:performance.now(),rot:0,pt:[],ch:[],im:L.slice(0,5).map(function(p){return A[p.i>2?'x_cq_m3':'x_nv_m'+p.i]}),v:-1};
+ var o=$('fzCqR');o.querySelector('.fz-prt').textContent=L.length>1?L.length+' medalhas!':L[0].a.n;o.querySelector('.fz-prd small').textContent=(L.length>1?'E mais '+fmtN(xp)+' de experiência':'Medalha de '+CQCOR[L[0].i]+' · +'+fmtN(xp)+' xp');o.classList.add('on');cqTexto();cqQuadro();var b=o.querySelector('button');if(b)b.focus({preventScroll:true})}
+function cqFecha(){CQR=null;$('fzCqR').classList.remove('on');if(panel==='conquistas')renderPanel()}
+function cqTexto(){var R=CQR,f=Math.max(0,Math.min(1,(R.t-.5)/.9)),v=Math.round(R.m*Math.floor(f*12)/12);if(v===R.v)return;R.v=v;$('fzCqR').querySelector('.fz-prd b').textContent='+'+fmtN(v)+' moedas'}
+function cqQuadro(){var R=CQR;function q(n){if(CQR!==R)return;var dt=(n-R.u)/1000;if(dt<.03){requestAnimationFrame(q);return}dt=Math.min(.06,Math.max(0,dt));R.u=n;R.t+=dt;cqTexto();cqDesenha(R,dt);requestAnimationFrame(q)}cqDesenha(R,0);requestAnimationFrame(q)}
+function cqDesenha(R,dt){var x=$('fzCqR').querySelector('canvas').getContext('2d'),t=R.t,B=Math.round,mo=SP.i_coin;x.imageSmoothingEnabled=false;x.clearRect(0,0,144,104);
+ if(t>.42){R.rot+=FXCALMO?0:dt*.35;prRaios(x,Math.floor(R.rot*24)/24,Math.min(50,(t-.42)*150))}
+ if(t>.42&&!R.som){R.som=1;SFX.up();if(!FXCALMO)for(var i=0,N=(typeof FXPOUCO==='function'&&FXPOUCO())?8:16;i<N;i++){var a=-Math.PI*(.2+.6*Math.random()),s=90+Math.random()*60;R.pt.push({x:72,y:56,vx:Math.cos(a)*s,vy:Math.sin(a)*s,d:i*.045,ch:88+(i%3)*3-(i%2)})}}
+ /* monte de moedas no chão: as que já pousaram */
+ if(FXCALMO&&!R.ch.length)for(i=0;i<12;i++)R.ch.push([22+i*9,88+(i%3)*3]);
+ R.pt=R.pt.filter(function(p){if(p.d>0){p.d-=dt;return true}p.vy+=230*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<9||p.x>135){p.x=Math.max(9,Math.min(135,p.x));p.vx*=-.4}if(p.vy>0&&p.y>=p.ch){R.ch.push([p.x,p.ch]);if(R.ch.length%3===1)beep(1180+R.ch.length*22,.05,'square',.025);return false}return true});
+ /* medalhas: a melhor no meio, as outras em volta */
+ var u=Math.min(1,t/.42),y0=u<1?-B(80*(1-u*u)):t<.6?B(4*Math.sin((t-.42)/.18*Math.PI)):0,ps=[[72,38,3],[34,50,2],[110,50,2],[16,70,1],[128,70,1]];
+ for(i=R.im.length-1;i>=0;i--){var m=R.im[i],p=ps[i],z=p[2],yy=p[1]+(i?B((1-Math.min(1,Math.max(0,(t-.3-i*.1)/.3)))*-90):y0);if(m)x.drawImage(m,p[0]-8*z,yy-8*z,16*z,16*z)}
+ R.ch.concat(R.pt.filter(function(p){return p.d<=0}).map(function(p){return[p.x,p.y]})).forEach(function(c){x.drawImage(mo,B(c[0])-8,B(c[1])-8)});
+ if(t>1&&!FXCALMO)for(i=0;i<4;i++){var k=(t*.8+i*.27)%1.1;if(k<.36){var w=[[46,20],[98,14],[104,40],[42,54]][i],l=k<.12||k>.24?1:3;x.fillStyle='#ffffff';x.fillRect(w[0]-l,w[1],l*2+1,1);x.fillRect(w[0],w[1]-l,1,l*2+1)}}}
+/* ---------- tutorial do Perfil e novidade ---------- */
+if(TUTS.perfil){TUTS.perfil.p[0]=['🏅','Conquistas','Medalhas de bronze, prata, ouro e diamante. Cada uma paga moedas: pegue o prêmio em Menu, Conquistas.'];TUTS.perfil.p[1]=['🎖️','Seu título','Na aba Título, escolha uma conquista para usar. Ela aparece para quem visita a sua fazenda.']}
+NOVS.unshift(['conquistas','x_nv_m2','Conquistas que pagam','Agora são '+CQ.length+' conquistas, com medalhas de bronze, prata, ouro e diamante. Cada medalha rende de '+fmtN(CQV[0])+' a '+fmtN(CQV[3])+' moedas, e é você que pega o prêmio.','Menu → Conquistas']);NOVV='2026-12-23conq';
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
@@ -12656,7 +12769,7 @@ var RECSUB={};(function(){function pr(k){var it=ITEMS[k];return it?(it.p0!=null?
 /* ================= CADERNO: menu único por assunto, tela principal enxuta e relógio do cantinho =================
    Botão novo do jogo: basta criar um .fz-mb em .fz-menu (com img, span e, se quiser, em de contagem). Ele entra sozinho no menu, em "Vila e amigos". */
 (function(){var mn=document.querySelector('.fz-menu'),mb=$('fzMenuMain');if(!mn||!mb)return;var P=document.createElement('div');P.id='fzMn';P.className='fz-mn';root.appendChild(P);
-var SEC=[['Na fazenda',['fzShop','fzInv','fzCad','fzAves','fzDecor']],['Tarefas',['fzOrders','fzMis','fzDia','fzGame']],['Vila e amigos',['fzVis','fzMural','fzNeg','fzHist']],['Você',['fzRoupaMb','fzRelax','fzPf','fzFotoMb','fzHelp','fzAcct']]],
+var SEC=[['Na fazenda',['fzShop','fzInv','fzCad','fzAves','fzDecor']],['Tarefas',['fzOrders','fzMis','fzDia','fzGame']],['Vila e amigos',['fzVis','fzMural','fzNeg','fzHist']],['Você',['fzCq','fzRoupaMb','fzRelax','fzPf','fzFotoMb','fzHelp','fzAcct']]],
  NOME={fzHelp:'Guia',fzAcct:'Conta',fzMaster:'Master',fzGoField:'Ir à horta'},IC={fzHelp:87,fzAcct:83},AJ=['fzSnd','__eco','__shk'].concat(FZSH?[]:['fzFull'],COARSE?['fzVira']:[],'fzSeason'),AJIC={__eco:61,fzSnd:80,__shk:84,fzSeason:86,fzFull:82},DENTRO=['fzDecor','fzShop','fzInv'];
 function lista(){var usados={},r=SEC.map(function(s){return[s[0],s[1].slice()]});r.forEach(function(s){s[1].forEach(function(k){usados[k]=1})});
  mn.querySelectorAll('.fz-mb').forEach(function(b){if(b!==mb&&b.id&&!usados[b.id])r[2][1].push(b.id)});if(AUTH&&AUTH.master)r[3][1].push('fzMaster');
