@@ -8220,7 +8220,15 @@ var _pdP=petDraw;petDraw=function(p){var r=_pdP.apply(this,arguments);if(p.src)p
 var _tiP=tapInside;tapInside=function(w){if(!MODE&&!VISIT)for(var i=IPETS.length-1;i>=0;i--){var r=IPETS[i]._r;if(r&&Math.abs(w.x-r.x-r.w/2)<10&&w.y>=r.y+8&&w.y<r.y+r.h){petMenu(IPETS[i]);return}}return _tiP.apply(this,arguments)};
 document.addEventListener('keydown',function(e){if(PET&&e.key==='Escape'){if(PET.ed)pSaiEd(false);else pFecha();e.stopPropagation()}},true);
 addEventListener('resize',function(){if(PET)PET.z=0});
-return{abre:pAbre,fecha:pFecha,chave:pcChave,get aberto(){return PET},itens:PROUPA,truques:PTRU,faixas:PAMN}})();
+/* tutorial do pet (TUTORIAIS COM MORADORES): abre na primeira visita de perto e a Olivia dá um petisco grátis */
+function pGratis(fn){return function(){var g=S.ptgr>0&&!VISIT,c=S.coins,r;if(g)S.coins+=PPRE;var a=S.coins;r=fn.apply(this,arguments);if(g){if(S.coins<a){delete S.ptgr;save()}else S.coins=c;hud()}return r}}
+pPegaPetisco=pGratis(pPegaPetisco);pCome=pGratis(pCome);
+var _puTf=pUI;pUI=function(){var r=_puTf.apply(this,arguments);if(S&&S.ptgr>0&&PET&&!PET.vis&&!PET.ed){var s=PET.el.querySelector('[data-b="m:petisco"] small');if(s)s.textContent='Grátis'}return r};
+var _paTf=pAbre;pAbre=function(p,modo){var r=_paTf.apply(this,arguments);if(modo!=='edita'&&!VISIT)setTimeout(function(){if(PET&&!PET.ed)tutChama('pets')},500);return r};
+/* cabeça do pet na tela, retrato feliz e quantos carinhos já teve hoje: para o passo a passo */
+var pTut={cabeca:function(){var P=PET,q=P.cv.getBoundingClientRect(),o=P.org||[P.W/2-QCX,P.H/2];return[q.left+(o[0]+QCX)*P.z,q.top+(o[1]+QHY+8)*P.z]},retrato:function(){var g=pMaskN(pMonta(PET.d,{olho:'feliz',boca:'aberta'}));return mk(PW,36,function(x){x.drawImage(g,0,2,PW,36,0,0,PW,36)})},
+ hoje:function(){var a=pHoje(PET.p);return[(a.c||0)+(a.b||0),(a.c||0)>=PDIA.c&&!!PET.dedo]},atualiza:function(){if(PET&&!PET.ed)pUI()}};
+ return{tut:pTut,abre:pAbre,fecha:pFecha,chave:pcChave,get aberto(){return PET},itens:PROUPA,truques:PTRU,faixas:PAMN}})();
 NOVS.unshift(['pets','','Carinho e visual do seu pet','Veja o pet de perto e passe o dedo nele: na cabeça ele fecha os olhos, na barriga ele deita. Mude orelha, rabo, cores e manchas, desenhe na pelagem e escolha entre 28 roupas e acessórios.','Toque no seu pet']);NOVV='2026-12-22pets';
 function otSom(){if(!AC)return;try{if(document.hidden||!S.sound){if(AC.state==='running')AC.suspend()}else if(AC.state!=='running'&&AC.state!=='closed')AC.resume()}catch(e){}}
 document.addEventListener('visibilitychange',otSom);$('fzSnd').addEventListener('click',function(){setTimeout(otSom,900)});
@@ -10363,6 +10371,146 @@ var _cfFa=colFazenda;colFazenda=function(){var r=_cfFa.apply(this,arguments);if(
 setTimeout(function(){if(typeof RLXS!=='undefined'&&RLXS.push)RLXS.push({s:'fora',pode:function(){return faAcha()!==null},senta:function(){var p=faAcha();if(!p)return;var q=usoPos(p);USO={k:p.k==='x_fa_rede'?'rede':'senta',pp:p,t:0};F.x=q.x;F.y=q.y+.5;F.dir='down';F.q=[];F.t=null}});if(typeof RLXP!=='undefined'&&RLXP.push)RLXP.push(function(){return SCENE==='fora'?[[960,120],[900,470],[FZ_MAP.home[0]*TS,FZ_MAP.home[1]*TS]]:[]})},0);
 function faAcha(){var L=(S&&S.place)||[];for(var i=0;i<L.length;i++)if(L[i].k==='x_fa_rede')return L[i];for(i=0;i<L.length;i++)if(L[i].k==='x_fa_cad')return L[i];return null}
 if(typeof guiaMais==='function')guiaMais({id:'aconchego',cap:'faz',ic:'x_fa_cad',n:'Descansar com o pet',r:'Rede, cadeira de balanço e bancos',p:['Compre a <b>Cadeira de balanço</b> ou a <b>Rede de varanda</b> na loja de decoração e toque nela para descansar. Seu pet vem deitar do lado. Também dá para sentar no banco perto da cachoeira.']});
+/* ================= TUTORIAIS COM MORADORES: cartões, fazer junto e um item de ajuda =================
+   Cada tutorial de TUTS pode ter: q = morador que apresenta (retrato em pt/), n = nome dele,
+   cx() = o lugar certo está aberto, faz() = o passo para fazer junto {t: texto, el: botão ou w: [x,y] no mapa, ok: já fez} ou null,
+   onde = onde o passo aparece, pr = [texto do prêmio, função que entrega].
+   tutChama(id) abre na primeira vez; tutAbrir(id,true) reabre pelo Guia. S.tutp[id]: 1 = prêmio entregue, 2 = passo pulado.
+   Mecânica nova: escrever o TUTS dela com esses campos e chamar tutChama onde ela começa. */
+var TUTF=null,TUTQ='';
+function tutQuem(T){return T.q&&PTK[T.q]?'<div class="fz-tutq"><i style="background-image:url(/assets/img/fz/pt/'+T.q+'.png?v=5)"></i><b>'+T.n+'</b></div>':''}
+function tutFig(v){if(typeof v==='function')v=v()||'';if(v&&v.toDataURL)v=v.toDataURL();return/^data:/.test(v)?'<img src="'+v+'" alt="">':/^(x_|i_)/.test(v)?'<img src="'+ic(v)+'" alt="">':v}
+function tutVivo(){var o=$('fzTut');return!!o&&o.classList.contains('on')}
+var _taTf=tutAbrir;tutAbrir=function(id,force){var T=TUTS[id];if(!T||VISIT&&!T.vis||!T.q)return _taTf.apply(this,arguments);S.tips=S.tips||{};if(!force&&S.tips['tut_'+id])return;S.tips['tut_'+id]=1;save();if(force&&S.tutp&&S.tutp[id]===2)delete S.tutp[id];TUTF=null;tutfUI();
+ var o=$('fzTut');if(!o){o=document.createElement('div');o.id='fzTut';o.className='fz-tut';root.appendChild(o)}var i=0;
+ function pinta(){var p=T.p[i],u=i===T.p.length-1;o.innerHTML='<div class="fz-tutc fz-tutm" role="dialog" aria-label="'+T.t+'"><div class="fz-tuth"><b>'+T.t+'</b><span>'+(i+1)+'/'+T.p.length+'</span></div><div class="fz-tutr">'+tutQuem(T)+'<div class="fz-tuti">'+tutFig(p[0])+'</div></div><h4>'+p[1]+'</h4><p>'+p[2]+'</p><div class="fz-tutd">'+T.p.map(function(_,k){return'<i class="'+(k===i?'on':'')+'"></i>'}).join('')+'</div><div class="fz-tutb">'+(i?'<button class="fz-btn sm ghost" data-t="v">Voltar</button>':'<button class="fz-btn sm ghost" data-t="x">Pular</button>')+'<button class="fz-btn sm" data-t="n">'+(u?'Vamos lá!':'Próximo')+'</button></div></div>';o.classList.add('on')}
+ o.onclick=function(e){var b=e.target.closest('[data-t]');if(!b)return;var a=b.dataset.t;
+  if(a==='v'){i=Math.max(0,i-1);pinta()}else if(a==='x'){o.classList.remove('on');tutPula(id)}
+  else if(i<T.p.length-1){i++;pinta();beep(880,.03,'triangle',.03)}else{o.classList.remove('on');beep(1046,.05,'triangle',.04);tutJunto(id,true)}};pinta()};
+function tutPula(id){S.tutp=S.tutp||{};if(S.tutp[id]!==1)S.tutp[id]=2;TUTF=null;tutfUI();save()}
+/* primeira vez: cartões. Já viu e ainda não fez o passo (fechou o jogo no meio): só o passo */
+function tutChama(id){var T=TUTS[id];if(!T||!S||!AUTH||VISIT||coachOn()||tutVivo()||TUTF&&TUTF.id===id)return;if(BVS||RLX){TUTQ=id;return}if(!(S.tips&&S.tips['tut_'+id]))tutAbrir(id);else if(!(S.tutp&&S.tutp[id]))tutJunto(id)}
+function tutJunto(id,avisa){var T=TUTS[id];if(!T.faz){tutPremio(id);return}TUTF={id:id,f:null,vez:0};if(avisa&&!T.cx())toast(T.onde,4200);tutPasso()}
+function tutPremio(id){var T=TUTS[id];TUTF=null;tutfUI();S.tutp=S.tutp||{};if(S.tutp[id]===1||!T.pr){toast('Muito bem! Agora é com você.',2600);return}S.tutp[id]=1;T.pr[1]();SFX.up();hud();save();toast('Muito bem! '+T.n+' deu '+T.pr[0]+'.',4600)}
+function tutPasso(){var U=TUTF;if(!U)return;if(!S||!AUTH||VISIT){TUTF=null;tutfUI();return}var T=TUTS[U.id];if(U.f&&U.f.solto&&U.f.ok()){tutPremio(U.id);return}if(tutVivo()||BVS||RLX||!T.cx()){U.f=U.f&&T.fixo?U.f:null;tutfUI(true);return}
+ if(!U.f){U.f=T.faz();if(!U.f){tutPremio(U.id);return}if(U.f.ini)U.f.ini()}
+ if(U.f.ok()){tutPremio(U.id);return}var d=$('fzDlg');tutfUI(!!U.f.w&&(!!d&&d.classList.contains('on')||ovOn()))}
+/* balão e seta por cima de qualquer tela; não bloqueiam o toque */
+function tutfUI(some){var c=$('fzTutF');if(!TUTF||!TUTF.f||some){if(c&&c.style.display!=='none')c.style.display='none';root.classList.remove('fz-tutfz');return}
+ if(!c){c=document.createElement('div');c.id='fzTutF';c.className='fz-coach fz-tutf';c.innerHTML='<div class="fz-cb"><p></p><div><button class="fz-btn sm ghost">Pular</button></div></div><i class="fz-tuta"></i>';c.querySelector('button').onclick=function(){if(TUTF)tutPula(TUTF.id)};root.appendChild(c)}
+ root.classList.add('fz-tutfz');stw(c,'display','block');var f=TUTF.f,b=c.firstChild,a=c.lastChild,R=root.getBoundingClientRect(),W=Math.min(272,R.width-24);txw(c.querySelector('p'),f.t);stw(b,'width',W+'px');
+ var x,y,h=0,e=f.el&&document.querySelector(f.el),H=b.offsetHeight||110,p=f.w&&(typeof f.w==='function'?f.w():f.w);
+ if(e&&e.getClientRects().length){if(!TUTF.vez){TUTF.vez=1;e.scrollIntoView({block:'center'})}var q=e.getBoundingClientRect();x=q.left-R.left+q.width/2;y=q.top-R.top;h=q.height}
+ else if(f.tela){p=f.tela();x=p[0]-R.left;y=p[1]-R.top}
+ else if(p){x=(p[0]-cam.x)*cam.z;y=(p[1]-cam.y)*cam.z}
+ else{stw(a,'display','none');stw(b,'left',Math.round((R.width-W)/2)+'px');stw(b,'top',Math.round(R.height*.2)+'px');return}
+ /* alvo fora da tela: a seta fica na beira e aponta para o lado dele */
+ var d='b',x1=x,y1=y-36;if(!h){if(x<24){d='e';x1=22;y1=y-14}else if(x>R.width-24){d='d';x1=R.width-22;y1=y-14}else if(y<150){d='c';y1=y+(f.h||18)*cam.z}else if(y>R.height-110)y1=R.height-150;var eb=0;if(x1>R.width-190)['fzEn','fzClChip'].forEach(function(k){var u=$(k);if(u&&u.getClientRects().length)eb=Math.max(eb,u.getBoundingClientRect().bottom-R.top+12)});y1=Math.max(112,eb,Math.min(R.height-150,y1))}
+ else if(y<H+60){d='c';y1=y+h+8}
+ if(h&&f.lado){d='d';x1=q.left-R.left-20;y1=y+h/2-14}
+ stw(a,'display','');if(a.dataset.d!==d)a.dataset.d=d;stw(a,'left',Math.round(x1-14)+'px');stw(a,'top',Math.round(y1)+'px');
+ var by=d==='c'?y1+36:y1-H-10;if(f.lado)by=y1+38;else if(d==='e'||d==='d')by=y1-H-14;if(by<8)by=y1+40;by=Math.max(8,Math.min(R.height-H-8,by));
+ stw(b,'left',Math.round(Math.max(12,Math.min(R.width-W-12,x1-W/2)))+'px');stw(b,'top',Math.round(by)+'px')}
+setInterval(function(){try{if(TUTF)tutPasso();else if(TUTQ)tutFila()}catch(e){TUTF=null;tutfUI();console.warn('Fazendinha: erro recuperado tutorial',e&&e.stack||e)}},150);
+/* na chegada a um lugar: espera a tela ficar livre */
+function tutLivre(){var d=$('fzDlg');return!!S&&!!AUTH&&!VISIT&&!coachOn()&&!ovOn()&&!panel&&!VIAG&&!MODE&&!TIPC&&!tutVivo()&&!TUTF&&!ELV&&!BVS&&!RLX&&!(d&&d.classList.contains('on'))}
+function tutFila(){var q=TUTQ;if(!q)return;if(!TUTS[q].cx()){TUTQ='';return}if(!tutLivre())return;TUTQ='';tutChama(q)}
+function tutEspera(id,ms){if(!S||VISIT||S.tutp&&S.tutp[id])return;setTimeout(function(){if(S&&!VISIT)TUTQ=id},ms||900)}
+/* boas-vindas da noite: esperam o tutorial acabar */
+var _bvTf=bvPode;bvPode=function(){return!tutVivo()&&!TUTF&&!TUTQ&&_bvTf.apply(this,arguments)};
+/* enquanto o passo está na tela, a dica comum espera a vez */
+var _tuTf=tipUI;tipUI=function(){if(tutVivo()||TUTF&&TUTF.f){var c=$('fzTip');if(c&&c.style.display!=='none')c.style.display='none';return}return _tuTf.apply(this,arguments)};
+function tutDa(k,q){return function(){add(k,q)}}
+function tutAndou(n){var x=F.x,y=F.y;return function(){return Math.hypot(F.x-x,F.y-y)>n*TS}}
+function tutMais(id,o){var T=TUTS[id];if(!T)T=TUTS[id]={};for(var k in o)T[k]=o[k];try{var g=guDe(o.gu||id);if(g)g.tut=id}catch(e){}}
+
+/* ---------- seis tutoriais novos ---------- */
+tutMais('trator',{t:'Trator e horta grande',q:'elder',n:'Elder',p:[
+ [function(){return trIc('t')},'Dirija pela horta',FZPC?'Clique onde quer ir, segure o botão para guiar ou use as setas do teclado. O trator trabalha por onde passa.':'Toque onde quer ir ou segure o dedo para guiar. O trator trabalha por onde passa.'],
+ [function(){return trIc('c')},'Três peças','A colheitadeira vem junto. A adubadeira e a plantadeira ficam no painel do trator, e o botão da peça troca uma pela outra.'],
+ ['🌻','Combustível','Cada canteiro gasta um pouco do tanque. Encha com milho, girassol ou moedas: toque em Tanque.'],
+ ['🌱','Horta maior','Na Loja, aba Horta, o terreno cresce até 32×21 canteiros. Quanto maior a horta, mais o trator ajuda.']],
+ cx:function(){return trOn()&&SCENE==='fora'&&!panel},onde:'Suba no trator e eu mostro o primeiro passo.',
+ faz:function(){var z=fieldSize();return{t:'Toque num canteiro e o trator vai até lá. Para ele percorrer tudo, use o botão Sozinho.',w:[(FIELD.x+z[0]/2)*TS,(FIELD.y+z[1]/2)*TS],ok:(function(a){return function(){return a()||!!TR.auto}})(tutAndou(2))}},
+ pr:['o tanque do trator cheio',function(){S.tr.f=TRN.tq;trBar()}]});
+tutMais('agc1',{t:"Caixa d'água",q:'leila',n:'Leila',p:[
+ [function(){return SP.agc1},'A chuva enche','Cada chuva enche a caixa. Quanto mais milímetros, mais água guardada.'],
+ [function(){return hrIc(3)},'Os canos levam','A água vai sozinha até os aspersores da horta. Se a caixa secar, encha os aspersores com o Regador, de graça.'],
+ [function(){return SP.agc3},'Três níveis','De madeira, de tijolo e de metal. A caixa fica perto da horta, e você pode mudar o lugar dela quando quiser.']],
+ cx:function(){return!!S.agc&&(panel==='agc'||!panel&&SCENE==='fora'&&!MODE)},onde:"Quando você tiver a caixa d'água, eu mostro o primeiro passo.",
+ faz:function(){if(!agcObj())return panel==='agc'?{t:'Toque aqui e escolha um lugar perto da horta.',el:'#fzBody [data-a=agcpoe]',ok:function(){return!!agcObj()||!!MODE}}:{t:"Toque num aspersor e abra a Caixa d'água para colocar a sua.",ok:function(){return panel==='agc'}};
+  if(panel==='agc')return{t:'Feche esta janela para ver os canos que saem da caixa.',el:'#fzPanel .fz-x',ok:function(){return!panel}};
+  var p=agcObj();return{t:'Toque na caixa para ver quanta água ela tem.',w:[(p.x+1)*TS,(p.y-1.5)*TS],ok:function(){return panel==='agc'}}},
+ pr:['um pouco de água para a sua caixa',function(){agcPoe(Math.round(agcT()*.2))}]});
+tutMais('aspersor',{t:'Aspersor com tanque',q:'gabriel',n:'Gabriel',p:[
+ [function(){return hrIc(1)},'Rega sozinho','Ele rega os canteiros em volta, até com o jogo fechado. Cada planta regada gasta um pouco do tanque.'],
+ ['💧','Encha de graça','Use o Regador nele ou o botão Encher o tanque. A chuva também ajuda um pouco.'],
+ [function(){return hrIc(5)},'Cinco níveis','Com moedas e minérios da mina ele melhora, da madeira ao cristal. Alcança mais canteiros e o tanque dura mais.']],
+ cx:function(){return panel==='aspersor'||!panel&&!MODE&&SCENE==='fora'&&Object.keys(S.spr||{}).length>0},onde:'Coloque um aspersor na horta e eu mostro o primeiro passo.',
+ faz:function(){if(panel==='aspersor'){var k=ASPK;return aspAg(k)<ASPN[aspNv(k)].t?{t:'Toque aqui para encher o tanque. É grátis!',el:'#fzBody [data-a=aspench]',ok:function(){return aspAg(k)>=ASPN[aspNv(k)].t}}:{t:'A barra azul mostra o tanque, e ele está cheio. Pode fechar a janela.',el:'#fzPanel .fz-x',ok:function(){return!panel}}}
+  var m=null,mb=1e9;Object.keys(S.spr).forEach(function(k){var p=k.split(','),d=Math.hypot(p[0]*TS+8-F.x,p[1]*TS+8-F.y);if(d<mb){mb=d;m=p}});
+  return{t:'Toque no aspersor para ver o tanque dele.',w:[m[0]*TS+8,m[1]*TS+2],ini:function(){if(tool==='aspersor'||tool==='regador')setTool('mao')},ok:function(){return panel==='aspersor'}}},
+ pr:['todos os seus aspersores cheios',function(){for(var k in S.spr)if(typeof S.spr[k]==='object')S.spr[k].a=ASPN[aspNv(k)].t;if(panel==='aspersor')renderPanel()}]});
+tutMais('pets',{t:'Carinho no seu pet',q:'olivia',n:'Olivia',p:[
+ ['❤️','Faça carinho','Passe o dedo na cabeça, no queixo ou na barriga. Ele fecha os olhos quando gosta!'.replace('dedo',FZPC?'mouse':'dedo')],
+ [function(){return PETX.aberto?PETX.tut.retrato():'🐾'},'Amizade','Carinho, brincadeira e petisco enchem os corações. Com eles, o pet aprende truques e ganha roupas.'],
+ ['🎨','Do seu jeito','Em Personalizar você muda pelo, orelhas, manchas e roupas, e ainda pinta com o pincel.']],
+ cx:function(){var P=PETX.aberto;return!!P&&!P.vis&&!P.ed},onde:'Toque no seu pet e eu mostro o primeiro passo.',
+ faz:function(){var P=PETX.aberto,c=PETX.tut.hoje()[0];return{t:FZPC?'Clique na cabeça dele, segure e mexa devagar.':'Passe o dedo na cabeça dele, para lá e para cá.',tela:PETX.tut.cabeca,ok:function(){if(PETX.aberto!==P)return false;var h=PETX.tut.hoje();return h[0]>c||h[1]}}},
+ pr:['um petisco grátis para o seu pet',function(){S.ptgr=1;PETX.tut.atualiza()}]});
+tutMais('fliperama',{t:'Fliperama',q:'thiago',n:'Thiago',p:[
+ [function(){var a=aget('arc_voo');return a},'Quatro jogos','Cada máquina é um jogo. Coloque onde quiser na fazenda e toque para jogar.'],
+ ['🪙','Vale moedas','As partidas rendem até 250 moedas por dia, somando todas as máquinas. Depois disso, é só pela diversão.'],
+ ['🏅','Medalhas','Cada jogo guarda o seu recorde e tem medalha de bronze, prata e ouro.']],
+ cx:function(){return!!AR.st},onde:'Toque numa máquina de fliperama e eu mostro o primeiro passo.',
+ faz:function(){return AR.st==='abre'||AR.st==='fim'?{t:'As regras estão na tela. Toque em Jogar quando quiser começar.',el:'#fzArcGo',ok:function(){return AR.st==='conta'||AR.st==='joga'}}:null},
+ pr:['um pão de queijo para o lanche',tutDa('paodequeijo',1)]});
+tutMais('energia',{t:'Energia',q:'isabela',n:'Dra. Isabela',p:[
+ ['⚡','O que gasta','Mina, pesca, cortar árvores e trenó gastam energia. Cuidar da horta é grátis.'],
+ [function(){return ic(ITEMS.doce.ic)},'O que recupera','A barra enche sozinha com o tempo. Comer, dormir, nadar e tomar tônico ajudam, cada um com um limite por dia.'],
+ ['⭐','Subir de nível','Quando você sobe de nível, a barra enche na hora.']],
+ cx:function(){return!panel&&!!($('fzEn')&&$('fzEn').getClientRects().length)&&!ovOn()},onde:'Feche as janelas e eu mostro o primeiro passo.',
+ faz:function(){ENTUT=0;return{t:'Toque na barra para ver o que ainda dá para recuperar hoje.',el:'#fzEn',lado:1,solto:1,ok:function(){return!!ENTUT}}},
+ pr:['um tônico de energia',tutDa('tonico',1)]});
+var ENTUT=0;
+
+/* ---------- os oito que existiam e não abriam sozinhos ---------- */
+tutMais('elevador',{q:'amarildo',n:'Amarildo',cx:function(){return!!ELV},onde:'Abra o elevador da mina e eu mostro o primeiro passo.',gu:'mina',
+ faz:function(){return{t:'Escolha um andar e o elevador leva você.',el:'#fzElev .fz-elg button:not([disabled])',ok:function(){return!!ELV&&ELV.st!=='esc'}}},pr:['uma chave da mina',function(){S.chv=(S.chv||0)+1;mnChip()}]});
+tutMais('ilha',{q:'gus',n:'Seu Nelson',cx:function(){return SCENE==='ilha'&&!panel},onde:'Chegando na ilha, eu mostro o primeiro passo.',
+ faz:function(){var m=null,mb=1e9;ILD.slot.forEach(function(s,i){if(i>5&&!ilTemCasa()||ilS().arv[i])return;var d=Math.hypot(s[0]-F.x,s[1]-F.y);if(d<mb){mb=d;m=s}});if(!m)return null;
+  return{t:'Toque numa cova de terra para ver as frutas que dá para plantar.',w:[m[0],m[1]-8],ok:function(){var d=$('fzDlg'),n=d&&d.classList.contains('on')&&d.querySelector('.fz-dlgn');return!!n&&n.textContent==='Pomar'}}},pr:['dois cocos',tutDa('c_coco',2)]});
+tutMais('televisao',{q:'brenda',n:'Brenda',cx:function(){return panel==='tv'},onde:'Ligue a televisão da sua casa e eu mostro o primeiro passo.',
+ faz:function(){var c=tvCanal();return{t:'Toque em Próximo para mudar de canal.',el:'#fzBody [data-tv=prox]',ok:function(){return tvCanal()!==c}}},pr:['um suco para o sofá',tutDa('suco',1)]});
+tutMais('cidade',{q:'ze',n:'Seu Zé',cx:function(){return panel==='perfil'&&!!document.querySelector('#fzBody .fz-cid')},onde:'Abra o seu Perfil e eu mostro o primeiro passo.',
+ faz:function(){if(cidMinha())return null;return{t:'Toque em Escolher e marque a sua cidade.',el:CIDAB?'#fzBody .fz-cidg':'#fzBody [data-cid=abre]',ok:function(){if(CIDAB)this.el='#fzBody .fz-cidg button';return!!cidMinha()}}},pr:['3 estacas de bambu para os dias de vento',tutDa('estacas',3)]});
+tutMais('festacid',{q:'rita',n:'Rita',cx:function(){return fcCid()&&!!fcAgora()},onde:'Em dia de festa, vá até a vila e eu mostro o primeiro passo.',gu:'festas',
+ faz:function(){return{t:'Toque na peça da festa, no meio do largo.',w:[FCM[0],FCM[1]-40],h:46,ok:function(){var o=$('fzFesta');return!!o&&o.classList.contains('on')}}},pr:['um bolo de festa',tutDa('bolo',1)]});
+tutMais('obras2',{q:'luciano',n:'Luciano',cx:function(){return SCENE==='cidade'&&!MOR&&!VISIT&&(!panel||panel==='negocios')},onde:'Quando estiver na vila, eu mostro o primeiro passo.',gu:'obras',
+ faz:function(){var m=null,mb=1e9;OBV.forEach(function(o){if(obFase(o.k)===2)return;var P=OBL[o.k],d=Math.hypot(P.x-F.x,P.y-F.y);if(d<mb){mb=d;m=P}});if(!m)return null;
+  return{t:'Siga a seta e toque no terreno da obra mais perto.',w:[m.x,m.y-20],ok:function(){return panel==='negocios'&&NGSUB==='obras'}}},pr:['10 madeiras para a obra',tutDa('madeira',10)]});
+tutMais('guardachuva',{q:'ana',n:'Ana',cx:function(){var a=$('fzAvatar');return!!(typeof AVE!=='undefined'&&AVE&&a&&a.classList.contains('on')&&a.querySelector('.fz-gc'))},onde:'Na Loja, aba Visual, toque em Mudar no guarda-chuva e eu mostro.',gu:'roupas',
+ faz:function(){var g=JSON.stringify(gcDe(AVE.av));return{t:'Toque numa cor e veja o guarda-chuva mudar.',el:gcEst(gcDe(AVE.av).m).nc?'#fzAvatar [data-g=gca]:not(.on)':'#fzAvatar [data-g=gcm]:not(.on)',ok:function(){return!!AVE&&JSON.stringify(gcDe(AVE.av))!==g}}},pr:['um chocolate quente para os dias de chuva',tutDa('chocolate',1)]});
+tutMais('casa56',{q:'gustavo',n:'Gustavo',cx:function(){return SCENE==='casa'&&!ILC&&!panel&&!MODE},onde:'Quando você entrar em casa, eu mostro o primeiro passo.',gu:'casa',
+ faz:function(){var L=(HLAY[hLv()-1]||{}).rooms||[],m=null,mb=0;L.forEach(function(r){var x=(r[0]+r[2]/2)*TS,y=(r[1]+r[3]/2+1)*TS,d=Math.hypot(x-F.x,y-F.y);if(d>mb){mb=d;m=[x,y]}});return m?{t:'Toque no chão e conheça os outros cômodos.',w:m,ok:tutAndou(4)}:null},pr:['5 tábuas para os móveis',tutDa('tabua',5)]});
+/* o texto ainda falava do visual de madeira, trocado pelo caderno de campo */
+TUTS.visual.p[0]=['📖','Caderno de campo','Menus, avisos e botões são de papel, com capa de couro e letras em pixel.'];
+
+/* ---------- onde cada um começa ---------- */
+var _tsTf=trSobe;trSobe=function(){var n=!!(S.tutp&&S.tutp.trator);if(S.tips&&!n)S.tips.trator1=1;var r=_tsTf.apply(this,arguments);if(trOn()&&!n)setTimeout(function(){if(trOn())tutChama('trator')},500);return r};
+var _opTf=openPanel;openPanel=function(p){var cid=p==='perfil'&&S&&S.tips&&S.tips.tut_perfil,r=_opTf.apply(this,arguments);if(VISIT||!S)return r;
+ var id={agc:S.agc&&'agc1',aspersor:'aspersor',tv:'televisao',perfil:cid&&'cidade'}[p];if(id)setTimeout(function(){if(panel===p&&TUTS[id].cx())tutChama(id)},300);return r};
+var _asTf=agcSobe;agcSobe=function(){var r=_asTf.apply(this,arguments);if(S.agc&&panel==='agc')setTimeout(function(){tutChama('agc1')},500);return r};
+var _spTf=sprTool;sprTool=function(){var n=Object.keys(S.spr||{}).length,r=_spTf.apply(this,arguments);if(Object.keys(S.spr||{}).length>n&&!(S.tips&&S.tips.tut_aspersor)&&!coachOn()){TIPQ=TIPQ.filter(function(q){return q.id!=='aspniveis'});S.tips.aspniveis=1;tutEspera('aspersor',700)}return r};
+var _arTf=openArcade;openArcade=function(){var r=_arTf.apply(this,arguments);if(!VISIT)setTimeout(function(){if(AR.st==='abre')tutChama('fliperama')},500);return r};
+var _enTf=enInfo;enInfo=function(){ENTUT=1;if(!VISIT&&!coachOn()&&AUTH&&!(TUTF&&TUTF.f)&&!(S.tips&&S.tips.tut_energia)){tutChama('energia');return}return _enTf.apply(this,arguments)};
+var _tiTf=tip;tip=function(id){if(id==='energia'&&AUTH&&!VISIT&&TUTS.energia){if(!(S.tips&&S.tips.tut_energia)){if(TUTQ!=='energia')tutEspera('energia',300);return}if(!(S.tutp&&S.tutp.energia))return}return _tiTf.apply(this,arguments)};
+var _elTf=elevAbre;elevAbre=function(){var r=_elTf.apply(this,arguments);if(ELV)setTimeout(function(){if(ELV&&ELV.st==='esc')tutChama('elevador')},500);return r};
+var _gcTf=gcEditor;gcEditor=function(){var r=_gcTf.apply(this,arguments);if(!VISIT)setTimeout(function(){if(TUTS.guardachuva.cx())tutChama('guardachuva')},700);return r};
+var _ehTf=enterHouse;enterHouse=function(){var r=_ehTf.apply(this,arguments);if(S.house&&S.house.lv>=5&&!ILC&&SCENE==='casa')tutEspera('casa56',900);return r};
+var _xeTf=xEnter;xEnter=function(k){if(k==='ilha'&&S&&!VISIT&&!(S.tips&&S.tips.tut_ilha)){S.tips=S.tips||{};S.tips.x_ilha=1}var r=_xeTf.apply(this,arguments);if(VISIT||!S)return r;
+ if(k==='ilha'&&SCENE==='ilha')tutEspera('ilha',900);
+ if(k==='cidade'&&SCENE==='cidade'&&!MOR)setTimeout(function(){if(!fcCid())return;if(fcAgora()&&!(S.tutp&&S.tutp.festacid))tutEspera('festacid',100);else if(S.lv>=4&&OBV.some(function(o){return obFase(o.k)!==2}))tutEspera('obras2',100)},1200);return r};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */

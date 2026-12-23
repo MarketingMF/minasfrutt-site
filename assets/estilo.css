@@ -1602,3 +1602,21 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-bv{position:absolute;inset:0;z-index:89;display:none;align-items:flex-end;justify-content:center;padding:0 14px 40px}#fzRoot .fz-bv.on{display:flex}
 #fzRoot .fz-bvc{width:100%;max-width:380px;border:16px solid;border-image:url(/assets/img/fz/ui/fr_menu.png?v=2) 8 fill/16px round;color:var(--ui-tx);text-align:center;animation:fzAbre .18s steps(4,end)}#fzRoot .fz-bvc h3{font:24px/28px FzPixel,monospace;color:var(--ui-tx);margin:0 0 6px}#fzRoot .fz-bvc p{font:16px/22px FzPixel,monospace;margin:0 0 12px}#fzRoot .fz-bvc div{display:flex;gap:8px}#fzRoot .fz-bvc .fz-btn{flex:1 1 auto;min-height:44px;font:16px FzPixel,monospace;white-space:nowrap;padding:6px 8px}
 @media(prefers-reduced-motion:reduce){#fzRoot .fz-rlxc i,#fzRoot .fz-rlxc p{transition:none}}
+
+/* tutoriais com moradores */
+#fzRoot .fz-tutm{max-width:360px;max-height:100%;overflow-y:auto}
+#fzRoot .fz-tutr{display:flex;align-items:center;justify-content:center;gap:16px;margin:4px 0 8px}
+#fzRoot .fz-tutq{width:96px;text-align:center}
+#fzRoot .fz-tutq i{display:block;width:64px;height:64px;margin:0 auto;border:2px solid #6b4220;background-color:#f3c27a;background-size:256px 128px;background-position:0 0;image-rendering:pixelated}
+#fzRoot .fz-tutq b{display:block;margin-top:4px;font-family:FzPixel,monospace;font-size:16px;font-weight:400;line-height:1;color:#7a3a10}
+#fzRoot .fz-tutm .fz-tuti{min-width:64px;margin:0}
+#fzRoot .fz-tutm .fz-tuti img{width:auto;height:64px;max-width:96px;object-fit:contain}
+#fzRoot .fz-tutf{z-index:9997}
+#fzRoot .fz-tutf .fz-cb p{margin:0 0 6px}
+#fzRoot .fz-tuta{position:absolute;width:28px;height:28px;background:url(/assets/img/fz/ui/seta_tut.png?v=1) 0 0/28px 28px no-repeat;image-rendering:pixelated;animation:fztuta 1s steps(1,end) infinite}
+#fzRoot .fz-tuta[data-d=c]{transform:rotate(180deg)}#fzRoot .fz-tuta[data-d=e]{transform:rotate(90deg)}#fzRoot .fz-tuta[data-d=d]{transform:rotate(-90deg)}
+@keyframes fztuta{0%{margin-top:0}25%{margin-top:-2px}50%{margin-top:-4px}75%{margin-top:-2px}}
+@media(prefers-reduced-motion:reduce){#fzRoot .fz-tuta{animation:none}}
+/* celular deitado: morador e desenho à esquerda, texto à direita */
+@media(max-height:480px){#fzRoot .fz-tutm{max-width:600px;display:grid;grid-template-columns:200px 1fr;grid-template-rows:auto auto 1fr auto auto;column-gap:16px}#fzRoot .fz-tutm .fz-tuth,#fzRoot .fz-tutm .fz-tutb{grid-column:1/-1}#fzRoot .fz-tutm .fz-tutr{grid-column:1;grid-row:2/5;margin:0;align-self:center;gap:8px}#fzRoot .fz-tutm h4,#fzRoot .fz-tutm>p,#fzRoot .fz-tutm .fz-tutd{grid-column:2}#fzRoot .fz-tutm .fz-tuti img{max-width:80px}}
+#fzRoot.fz-tutfz .fz-clchip{visibility:hidden}
