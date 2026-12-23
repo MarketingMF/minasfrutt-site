@@ -1003,7 +1003,7 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-carb button img{width:20px;height:20px;image-rendering:pixelated}
 #fzRoot .fz-carb em{font-style:normal;color:#2e7d22;font-size:16px}
 #fzRoot .fz-carb button:active{transform:translateY(2px)}
-#fzRoot .fz-avisos #fzClChip{order:0}#fzRoot .fz-avisos #fzCx{order:1}
+#fzRoot .fz-avisos #fzClChip{order:0}#fzRoot .fz-avisos #fzVvP{order:-1}#fzRoot .fz-avisos #fzCx{order:1}
 #fzRoot .fz-carb button{white-space:nowrap}#fzRoot .fz-carb button span{white-space:nowrap}
 
 /* ===== fonte única do jogo: FzPixel (Minecraft completada com acentos) ===== */

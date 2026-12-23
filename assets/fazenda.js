@@ -4389,7 +4389,7 @@ function carregaBar(){var b=$('fzCarB');var on=(S.carry!=null||!!S.gcarry)&&SCEN
  b.style.display=on?'':'none'}
 setInterval(function(){try{carregaBar()}catch(e){}},400);
 /* avisos pequenos (caixotes para pegar etc.) ficam empilhados à direita, embaixo do aviso do clima */
-function avisosPilha(){var P=$('fzAvisos');if(!P){P=document.createElement('div');P.id='fzAvisos';P.className='fz-avisos';root.appendChild(P)}var tp_=$('fzTip');P.style.display=(panel||(typeof ovOn==='function'&&ovOn())||MODE||VISIT||(tp_&&tp_.style.display!=='none'&&tp_.offsetWidth))?'none':'';['fzClChip','fzCx'].forEach(function(id){var e=$(id);if(e&&e.parentElement!==P)P.appendChild(e)})}
+function avisosPilha(){var P=$('fzAvisos');if(!P){P=document.createElement('div');P.id='fzAvisos';P.className='fz-avisos';root.appendChild(P)}var tp_=$('fzTip');P.style.display=(panel||(typeof ovOn==='function'&&ovOn())||MODE||VISIT||(tp_&&tp_.style.display!=='none'&&tp_.offsetWidth))?'none':'';['fzClChip','fzCx','fzVvP'].forEach(function(id){var e=$(id);if(e&&e.parentElement!==P)P.appendChild(e)})}
 setInterval(function(){try{avisosPilha()}catch(e){}},300);
 /* ===== ícones pixelados no lugar dos emojis do navegador (folha /assets/img/fz/ui/icones.png, feita no Pixelwright) ===== */
 var PXI={"✅":2,"⯪":1,"⭐":0,"🌟":0,"✨":3,"✦":3,"❤":4,"♥":4,"💕":4,"💗":4,"💖":4,"💞":5,"💔":6,"💌":7,"✉":8,"📧":8,"📩":8,"🎁":9,"💍":10,"🏡":11,"🏠":11,"🏘":11,"🏚":12,"📷":13,"📸":13,"🎥":13,"📖":14,"📚":14,"📜":15,"📰":16,"🔧":17,"⚒":17,"🛠":17,"🔨":17,"💧":18,"☁":19,"☀":20,"🌞":20,"⛅":21,"🌤":21,"🌥":21,"🌧":22,"☔":22,"⛈":23,"🌩":23,"❄":24,"⛄":25,"☃":25,"🌫":26,"🌬":27,"🍃":27,"💨":27,"🔥":28,"🌙":29,"🌑":29,"🌒":29,"🌓":29,"🌔":29,"🌕":29,"🌖":29,"🌗":29,"🌘":29,"☄":30,"🌠":30,"⚡":31,"💰":32,"💸":32,"💵":32,"🪙":32,"🧺":33,"📦":34,"📌":35,"📍":35,"⚠":36,"💡":37,"🔒":38,"🔐":38,"🔍":39,"🔎":39,"❓":40,"❔":40,"🎯":41,"🕹":41,"🏅":42,"🎖":42,"🥉":42,"🥈":42,"🏆":43,"🥇":43,"🤝":44,"💬":45,"🗨":45,"🗑":46,"💾":47,"🕐":48,"⏰":48,"⏳":48,"⌛":48,"🎉":49,"🎊":49,"😊":50,"🙂":50,"😀":50,"👋":50,"🙏":50,"💪":50,"👍":50,"😄":50,"🧪":51,"⚗":51,"☕":51,"🎨":52,"🧾":53,"📋":53,"📝":53,"🏷":54,"🔴":55,"⭕":55,"🧭":56,"🐾":57,"⛺":58,"🌱":59,"🌿":59,"🥬":59,"🌲":60,"🎄":60,"🎋":60,"🌳":60,"🍂":61,"🍁":61,"🥀":61,"🌊":62,"🏖":62,"🪐":63,"🌰":63,"🚌":64,"🚂":65,"🚆":65,"🔭":66,"🚲":67,"🐴":68,"🐎":68,"🐔":69,"🐓":69,"🦋":70,"🐛":71,"🎣":72,"⛏":73,"🪓":74,"⚔":75,"🛡":75,"🗡":75,"🛒":76,"🚪":77,"🏔":78,"⛰":78,"🐧":79,"🥕":"it:cenoura","🌻":"it:girassol","🪵":"it:madeira","🍳":"it:ovo","🫙":"it:geleia"},PXIK=Object.keys(PXI).sort(function(a,b){return b.length-a.length}),PXIRE=new RegExp('('+PXIK.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')|[\uFE0F\u200D]','gu');
@@ -6468,14 +6468,15 @@ var _dgNm=dlg;dlg=function(){var r=_dgNm.apply(this,arguments),n=$('fzDlg')&&$('
    VIVO = o que este aparelho avisa e manda (dono). VV = o que ele assiste (visitante).
    O dono só manda alguma coisa quando tem gente assistindo. O visitante mexe só na cópia da visita (S e VISIT.S), nunca no save dele nem no do dono.
    S.vivo = {usuario: 0} quando a pessoa escolheu não aparecer. Não entra em PUBK. Sem o servidor novo, tudo isto fica quieto e a visita comum continua igual. */
-var VIVO={ve:[],env:0,n:0,ev:[],t0:0,ini:null,ult:null,pt:0,voo:0,cheio:0,sig:null,sigT:0,envT:0,off:0,tem:0,av:{},an:null,anId:0,pk:null},VV=null;
+function vvOutro(k){return/^v[vq]/.test(k)}
+var VIVO={nao:{},ve:[],env:0,n:0,ev:[],t0:0,ini:null,ult:null,pt:0,voo:0,cheio:0,sig:null,sigT:0,envT:0,off:0,tem:0,av:{},an:null,anId:0,pk:null},VV=null,VP=[];
 var VVCENA={fora:'na fazenda',casa:'dentro de casa',cidade:'na vila',praia:'na praia',mina:'na mina',floresta:'na floresta',serra:'na serra',ilha:'na ilha',mar:'no mar',visita:'visitando alguém',viagem:'viajando'};
 function vvPode(){return!!(API&&AUTH&&!AUTH.local&&AUTH.u&&S&&Date.now()>VIVO.off&&!$('fzAuth').classList.contains('on'))}
 /* só aparece na tela depois que o servidor respondeu ao vivo pela primeira vez */
 function vvMostra(){return!!VIVO.tem&&vvPode()}
 function vvMeuS(){return VISIT?VISIT.own:S}
 function vvOculto(){var s=vvMeuS();return!!(s&&s.vivo&&AUTH&&s.vivo[AUTH.u]===0)}
-function vvCena(){if(VISIT)return'visita';try{if(viagemOn())return'viagem'}catch(e){}return/^[a-z]{1,12}$/.test(SCENE)?SCENE:'fora'}
+function vvCena(){if(VISIT)return'visita';if(ILC)return'ilha';try{if(viagemOn())return'viagem'}catch(e){}return/^[a-z]{1,12}$/.test(SCENE)?SCENE:'fora'}
 function vvApi(o,cb){o.usuario=AUTH.u;o.token=AUTH.tok;var fim=0,F_=function(j){if(fim)return;fim=1;clearTimeout(tm);
   /* servidor ainda sem o ao vivo: para de perguntar por 10 minutos */
   if(j&&j.ok===false&&/desconhecida/i.test(j.erro||''))VIVO.off=Date.now()+6e5;else if(j&&j.ok)vvTem();cb(j||{ok:false})},tm=setTimeout(function(){F_({ok:false})},15000);
@@ -6486,22 +6487,23 @@ function vvPing(sai){if(!vvPode()||CASA_RO)return;
  if(sai){try{fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'vivo_ping',usuario:AUTH.u,token:AUTH.tok,sai:1}),keepalive:true}).catch(function(){})}catch(e){}VIVO.pt=0;return}
  VIVO.pt=Date.now();vvApi({act:'vivo_ping',nivel:vvMeuS().lv||1,cena:vvCena(),oculto:vvOculto()?1:0},function(j){if(j.ok)vvPlateia(j.ve,j.cheio)})}
 function vvPlateia(L,cheio){L=(Array.isArray(L)?L:[]).filter(function(u){return/^[a-z0-9._]{3,20}$/.test(u)});var n=Date.now();
- L.forEach(function(u){if(VIVO.ve.indexOf(u)<0&&!(n-VIVO.av[u]<6e5))toast(u+' está vendo sua fazenda ao vivo.',3500);VIVO.av[u]=n});VIVO.ve=L;
- if(L.length&&!VIVO.env){VIVO.env=1;VIVO.cheio=1;VIVO.voo=0;VIVO.envT=0;vvZera()}if(!L.length)VIVO.env=0;if(cheio&&VIVO.env){VIVO.cheio=1;VIVO.envT=0}vvSelo()}
-function vvSelo(){var e=$('fzVvP'),n=VIVO.env&&!VISIT?VIVO.ve.length:0;if(!n){if(e)e.style.display='none';return}if(!e){e=document.createElement('button');e.id='fzVvP';e.className='fz-vvp';root.appendChild(e);e.onclick=function(){toast('Vendo sua fazenda agora: '+VIVO.ve.join(', ')+'. Eles só olham.',4000)}}
- var h='<i class="fz-vvb"></i>'+n+' vendo';if(e._h!==h){e._h=h;e.innerHTML=h}e.style.display='';
- /* logo abaixo da energia, alinhado à direita dela */var en=$('fzEn'),q=en&&en.getBoundingClientRect(),r=root.getBoundingClientRect();if(q&&q.width){var dt=r.height<500;/* deitado: ao lado, para não cobrir os botões */e.style.top=Math.round((dt?q.top:q.bottom+6)-r.top-root.clientTop)+'px';e.style.right=Math.round(r.right-(dt?q.left-6:q.right)-root.clientLeft)+'px'}}
+ /* em visita, quem me acompanha está na mesma fazenda que eu, e não na minha */
+ L.forEach(function(u){if(VISIT){if(VV&&VV.u===u&&VV.v===AUTH.u)delete VIVO.nao[u];else VIVO.nao[u]=n+22e3}if(VIVO.nao[u]>n)return;if(VIVO.ve.indexOf(u)<0&&!(n-VIVO.av[u]<6e5)&&!JT)toast(u+(jtEmCasa()?' chegou na sua fazenda.':' está com você.'),3500);VIVO.av[u]=n});VIVO.ve=L;
+ if(L.length&&!VIVO.env){VIVO.env=1;VIVO.cheio=1;VIVO.voo=0;VIVO.envT=0;vvZera()}if(!L.length&&!(VISIT&&vvLigado())&&!JT)VIVO.env=0;if(cheio&&VIVO.env){VIVO.cheio=1;VIVO.envT=0}vvSelo()}
+function vvVisitas(){var n=Date.now();return VIVO.env&&!VISIT?VIVO.ve.filter(function(u){return!(VIVO.nao[u]>n)}):[]}
+function vvSelo(){var e=$('fzVvP'),jt=JT&&!VISIT,n=jt?1:vvVisitas().length;if(!n){if(e)e.style.display='none';return}if(!e){e=document.createElement('button');e.id='fzVvP';e.className='fz-vvp';root.appendChild(e);e.onclick=function(){if(JT&&!VISIT){jtMenu();return}toast((jtEmCasa()?'Na sua fazenda agora: ':'Com você agora: ')+vvVisitas().join(', ')+'. Ninguém mexe em nada.',4000)}}
+ var h='<i class="fz-vvb"></i>'+(jt?'Com '+esc(jtCurto(JT.u)):n+(!jtEmCasa()?' com você':n===1?' visita':' visitas'));if(e._h!==h){e._h=h;e.innerHTML=h}e.style.display='';}
 
 /* ---------- dono: gravar o que faz ---------- */
 function vvMs(){return Math.round(performance.now()-VIVO.t0)}
-function vvPose(){var p={d:F.dir==='up'?'n':F.dir==='down'?'s':'e'};if(F.flip)p.f=1;if(F.moving)p.m=1;if(F.moving&&F.run)p.r=1;if(F.swim)p.w=1;if(MONT)p.o=MONT;
+function vvPose(){var p=MRG?{d:'e',f:MRG.dir<0?1:0,m:MRG.mov?1:0}:{d:F.dir==='up'?'n':F.dir==='down'?'s':'e'};if(!MRG){if(F.flip)p.f=1;if(F.moving)p.m=1}p.l=vvLug();if(JT)p.j=JT.u;if(VISIT){/* onde estou: fazenda de quem e em que parte dela */p.v=VISIT.u}{var gq=VP.filter(vpAqui).map(function(q){return q.u});if(gq.length)p.q=gq}if(F.moving&&F.run)p.r=1;if(F.swim)p.w=1;if(MONT)p.o=MONT;
  if(fzCarry())p.c=1;if(F.anim&&F.anim.t<F.anim.d){if(VIVO.an!==F.anim){VIVO.an=F.anim;VIVO.anId++}p.a=[F.anim.k.replace(/^fp.*/,'fh'),Math.round(F.anim.d),VIVO.anId]}
  if(F.pick){if(VIVO.pk!==F.pick){VIVO.pk=F.pick;VIVO.anId++;F.pick._v=VIVO.anId}p.p=[F.pick.k,F.pick.m,F.pick._v]}
  if(FISHING)p.h=[FISHING.st,FISHING.dir,FISHING.flip?1:0];if(USO&&USO.pp)p.u=[USO.k,USO.pp.k];if(DORME&&DORME.pp)p.z=[DORME.pp.k,DORME.pp.x,DORME.pp.y];return p}
-function vvZera(){VIVO.t0=performance.now();VIVO.ev=[];VIVO.ini=null;VIVO.ult=null;VIVO.sig=null;VIVO.sigT=0}
-function vvGrava(){if(!VIVO.env||document.hidden)return;var t=vvMs(),c=vvCena(),x=Math.round(F.x),y=Math.round(F.y),p=vvPose(),pj=JSON.stringify(p),u=VIVO.ult,E=VIVO.ev;
+function vvZera(){VIVO.t0=performance.now();VIVO.ev=[];VIVO.ini=null;VIVO.ult=null;VIVO.sig=null;VIVO.sigT=0;VIVO.jp=VIVO.ji=null}
+function vvGrava(){if(!VIVO.env||document.hidden)return;var t=vvMs(),c=vvCena(),x=Math.round(MRG?MRG.x:F.x),y=Math.round(MRG?MRG.y:F.y),p=vvPose(),pj=JSON.stringify(p),u=VIVO.ult,E=VIVO.ev;
  if(!VIVO.ini)VIVO.ini=[t,x,y,p,c];if(u){if(u.c!==c)E.push([t,'s',c]);if(u.x!==x||u.y!==y)E.push([t,'p',x,y]);if(u.pj!==pj)E.push([t,'e',p])}VIVO.ult={x:x,y:y,pj:pj,c:c};
- if(!VISIT&&t-VIVO.sigT>900){VIVO.sigT=t;vvDif(t,E)}if(E.length>1500)VIVO.cheio=1}
+ if(!VISIT&&t-VIVO.sigT>900){VIVO.sigT=t;vvDif(t,E)}jtGrava(t,E);if(E.length>1500)VIVO.cheio=1}
 /* o que muda sozinho a toda hora (posição dos bichos, crescimento) não conta como mudança */
 var VVSOLTO={x:1,y:1,tx:1,ty:1,mv:1,fl:1,ph:1,g:1,d:1,w:0,heart:1};
 function vvJ(v,solto){return JSON.stringify(v,function(k,q){return k.charAt(0)==='_'||k==='heart'||k==='tx'||k==='ty'||k==='mv'||(solto&&VVSOLTO[k])?undefined:q})}
@@ -6510,35 +6512,40 @@ function vvDif(t,E){var g=VIVO.sig,pri=!g;if(pri)g=VIVO.sig={c:{},t:{},k:{}};var
  for(k in c){var s=vvSigC(c[k]);if(g.c[k]!==s){g.c[k]=s;m[k]=JSON.parse(vvJ(c[k]));n++}}for(k in g.c)if(!c[k]){delete g.c[k];m[k]=0;n++}if(n&&!pri)E.push([t,'c',m]);
  m={};n=0;for(k in l)if(l[k]&&!g.t[k]){g.t[k]=1;m[k]=1;n++}for(k in g.t)if(!l[k]){delete g.t[k];m[k]=0;n++}if(n&&!pri)E.push([t,'t',m]);
  PUBK.forEach(function(q){if(q==='crops'||q==='till'||S[q]===undefined)return;var bicho=q==='animals'||q==='pets',s2=vvJ(S[q],bicho);if(g.k[q]!==s2){g.k[q]=s2;if(!pri)E.push([t,'k',q,JSON.parse(vvJ(S[q]))])}})}
-function vvManda(){if(!VIVO.env||VIVO.voo||!vvPode()||document.hidden)return;var n=Date.now(),esp=n-VIVO.envT;if(esp<3000||(!VIVO.ev.length&&!VIVO.cheio&&esp<8000)||!VIVO.ini)return;
+function vvManda(){if(!VIVO.env||VIVO.voo||!vvPode()||document.hidden)return;var n=Date.now(),esp=n-VIVO.envT;if(esp<2000||(!VIVO.ev.length&&!VIVO.cheio&&esp<6000)||!VIVO.ini)return;
+ /* começou a se mexer agora: junta um pouquinho antes de mandar, para o outro ver sem engasgo */if(!VIVO.cheio&&VIVO.ev.length&&vvMs()-VIVO.ev[0][0]<700&&esp<6000)return;
  var o={act:'vivo_manda',n:++VIVO.n,nivel:vvMeuS().lv||1,cena:vvCena(),oculto:vvOculto()?1:0};
  if(VIVO.cheio){var st=vvMeuS(),pb={};PUBK.forEach(function(k){if(st[k]!==undefined)pb[k]=st[k]});o.cheio=vvJ(pb);if(!VISIT){VIVO.sig=null;vvDif(vvMs(),[])}}
- o.ped={i:VIVO.ini,t:vvMs(),e:VIVO.ev.length>1500?[]:VIVO.ev};VIVO.ev=[];VIVO.ini=null;VIVO.envT=n;VIVO.voo=1;var ch=VIVO.cheio;VIVO.cheio=0;
+ o.ped={i:VIVO.ini,t:vvMs(),e:VIVO.ev.length>1500?[]:VIVO.ev};VIVO.ev=[];VIVO.ini=null;VIVO.envT=n;VIVO.voo=1;var ch=VIVO.cheio;if(ch)VIVO.jp=VIVO.ji=null;VIVO.cheio=0;
  vvApi(o,function(j){VIVO.voo=0;if(!j.ok){/* pedaço perdido: o próximo leva a fazenda inteira */VIVO.cheio=1;VIVO.falha=(VIVO.falha||0)+1;if(VIVO.falha>4){VIVO.env=0;VIVO.falha=0;vvSelo()}return}VIVO.falha=0;VIVO.pt=Date.now();vvPlateia(j.ve,j.cheio)})}
 
 /* ---------- visitante: assistir ---------- */
 function vvComeca(u){for(var k in USOIM)if(k.indexOf('s_vv_')===0)delete USOIM[k];VV={u:u,st:'busca',desde:0,q:[],pt:0,te:0,voo:0,prox:0,c:'fora',x:0,y:0,p:{d:'s'},F:{x:0,y:0,dir:'down',flip:false,moving:false,q:[],t:null,act:0},seg:1,vivoT:0,ini:Date.now()}}
 function vvPara(){if(!VV)return;var u=VV.u;VV=null;if(vvPode())vvApi({act:'vivo_ver',alvo:u,sai:1},function(){});vvSelo()}
 function vvLigado(){return!!(VISIT&&VV&&VV.st==='vivo')}
-function vvBusca(){var V=VV;if(!V||V.voo||V.pausa||document.hidden||Date.now()<V.prox)return;if(!vvPode()){V.st='off';vvTexto();return}V.voo=1;
- vvApi({act:'vivo_ver',alvo:V.u,desde:V.desde},function(j){if(VV!==V)return;V.voo=0;var n=Date.now();V.prox=n+3000;
+/* de 2 em 2 segundos; 3 quando nada acontece; ligando, pergunta logo de novo */
+function vvProx(V,j,ini,n){V.vaz=j.peds&&j.peds.length?0:(V.vaz||0)+1;return Math.max(n+400,ini+(j.espera?1600:V.vaz>4?3000:2000))}
+function vvBusca(){var V=VV;if(!V||V.voo||V.pausa||document.hidden||Date.now()<V.prox)return;if(!vvPode()){V.st='off';vvTexto();return}V.voo=1;var ini=Date.now();
+ vvApi({act:'vivo_ver',alvo:V.u,desde:V.desde},function(j){if(VV!==V)return;V.voo=0;var n=Date.now();V.prox=vvProx(V,j,ini,n);
   if(!j.ok){V.erros=(V.erros||0)+1;V.prox=n+6000;if(V.erros>3)vvCai(V,'off');vvTexto();return}V.erros=0;
   if(!j.on||j.lotado){vvCai(V,j.lotado?'lotado':'off');V.prox=n+25000;vvTexto();return}
-  if(j.espera){if(V.st!=='vivo')V.st='espera';vvTexto();return}
+  if(j.espera){if(V.st!=='vivo'&&V.st!=='espera'){V.st='espera';V.espT=n}vvTexto();return}
   try{vvRecebe(V,j)}catch(e){try{console.warn('ao vivo',e&&e.stack||e)}catch(_){}V.desde=0}
-  if(V.st==='vivo'&&V.c!=='fora'&&V.c!=='casa')V.prox=n+5000;vvTexto()})}
+  vvTexto()})}
 function vvCai(V,st){V.st=st;V.desde=0;V.q=[]}
 function vvNum(v,a,b){v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):0}
 function vvRecebe(V,j){var novo=V.st!=='vivo';if(j.cheio){var st=sanSave(JSON.parse(j.cheio));if(st.era!=null&&st.era!==FZ_ERA){vvCai(V,'off');return}for(var k in st)if(k!=='crops'&&k!=='till')vvChave(k,st[k],true);['crops','till'].forEach(function(q){if(st[q])S[q]=VISIT.S[q]=st[q]});vvRefaz();novo=true;V.q=[]}
- (Array.isArray(j.peds)?j.peds:[]).forEach(function(p){var n=+p.n,d=p.d||{};if(!(n>V.desde)&&!j.cheio)return;var i=d.i||[0,0,0,{},'fora'],t=vvNum(d.t,0,1e9);
+ vvPedacos(V,j,novo);if(V.desde&&V.st!=='vivo'){V.st='vivo';V.vivoT=Date.now();V.seg=1;vvChega(V);/* já começa a mandar os próprios passos, para o dono ver logo */if(!VIVO.env){VIVO.env=1;VIVO.cheio=1;VIVO.voo=0;VIVO.envT=0;vvZera()}}}
+function vvPedacos(V,j,novo){(Array.isArray(j.peds)?j.peds:[]).forEach(function(p){var n=+p.n,d=p.d||{};if(!(n>V.desde)&&!j.cheio)return;var i=d.i||[0,0,0,{},'fora'],t=vvNum(d.t,0,1e9);
   /* o relógio do dono recomeçou (saiu e voltou): recomeça também */
-  if(novo||t<V.te-1000){V.q=[];V.pt=Math.max(vvNum(i[0],0,1e9),t-3200);V.te=t;vvEstado(V,i);novo=false}
-  (Array.isArray(d.e)?d.e:[]).slice(0,2000).forEach(function(e){if(Array.isArray(e))V.q.push(e)});V.te=Math.max(V.te,t);V.desde=Math.max(V.desde,n)});
- if(V.desde&&V.st!=='vivo'){V.st='vivo';V.vivoT=Date.now();V.seg=1}}
+  if(novo||t<V.te-1000){V.q=[];V.pt=Math.max(vvNum(i[0],0,1e9),t-1500);V.te=t;vvEstado(V,i);novo=false}
+  (Array.isArray(d.e)?d.e:[]).slice(0,2000).forEach(function(e){if(Array.isArray(e))V.q.push(e)});V.te=Math.max(V.te,t);V.desde=Math.max(V.desde,n)})}
+/* quem visita aparece perto do dono, e volta para onde estava quando sai */
+function vvChega(V){if(V.chegou||!VISIT)return;V.chegou=1;if(V.c!=='fora'||SCENE!=='fora'||V.v||F.t||F.q.length)return;var tx=Math.floor(V.F.x/TS),ty=Math.floor((V.F.y-4)/TS),q=nearFree(tx+(tx>MW-8?-3:3),ty+1);if(q){F.x=q[0]*TS+8;F.y=q[1]*TS+10;F.dir='side';F.flip=F.x>V.F.x}}
 function vvEstado(V,i){V.x=V.ax=V.F.x=vvNum(i[1],0,4000);V.y=V.ay=V.F.y=vvNum(i[2],0,4000);V.at=vvNum(i[0],0,1e9);V.nt=0;vvCenaE(V,i[4]);V.F.anim=null;V.F.pick=null;V.aid=0;V.pid=0;vvPoseE(V,i[3],true)}
 function vvCenaE(V,c){V.c=/^[a-z]{1,12}$/.test(c)?c:'fora'}
 var VVDIR={n:'up',s:'down',e:'side'},VVK=/^[A-Za-z0-9_]{1,24}$/;
-function vvPoseE(V,p,mudo){p=p&&typeof p==='object'?p:{};var G=V.F;G.dir=VVDIR[p.d]||'down';G.flip=!!p.f;G.moving=!!p.m;G.run=!!p.r;G.swim=!!p.w;V.mont=p.o==='cavalo'||p.o==='bici'?p.o:null;V.carga=!!p.c;
+function vvPoseE(V,p,mudo){p=p&&typeof p==='object'?p:{};var G=V.F;G.dir=VVDIR[p.d]||'down';G.flip=!!p.f;G.moving=!!p.m;G.run=!!p.r;G.swim=!!p.w;V.mont=p.o==='cavalo'||p.o==='bici'||p.o==='trator'?p.o:null;V.v=typeof p.v==='string'?p.v.toLowerCase():'';V.l=typeof p.l==='string'&&/^[*~a-z0-9._:\/-]{3,70}$/.test(p.l)?p.l:'';V.j=typeof p.j==='string'?p.j:'';if(V.par!=null)V.c=vpAqui(V)?SCENE:'longe';V.gente=Array.isArray(p.q)?p.q.filter(function(u){return/^[a-z0-9._]{3,20}$/.test(u)&&u!==AUTH.u}).slice(0,2):[];V.carga=!!p.c;
  if(Array.isArray(p.a)&&p.a[2]!==V.aid&&VVK.test(p.a[0])){V.aid=p.a[2];G.anim={k:p.a[0],t:0,d:vvNum(p.a[1],100,3000)||500};G.pick=null;if(!mudo)vvAcao(V,p.a[0])}
  if(Array.isArray(p.p)&&p.p[2]!==V.pid&&VVK.test(p.p[0])){V.pid=p.p[2];G.pick={k:p.p[0],m:String(p.p[1]),t:now()}}
  var h=Array.isArray(p.h)&&/^(cast|wait|bite|reel|got)$/.test(p.h[0])&&/^[nse]$/.test(p.h[1])?p.h:null;if(!h)V.fi=null;else if(!V.fi||V.fi.st!==h[0])V.fi={st:h[0],dir:h[1],flip:!!h[2],t:0};
@@ -6554,64 +6561,95 @@ function vvEvento(V,e){var t=e[1];if(t==='p'){V.ax=V.x=vvNum(e[2],0,4000);V.ay=V
  else if(t==='s'){vvCenaE(V,e[2]);vvTexto()}else if(t==='c'){var m=sanSave(e[2])||{};for(var k in m){if(!/^\d+,\d+$/.test(k))continue;var a=S.crops[k];if(!m[k]){if(a&&SCENE==='fora'&&CROPS[a.c]&&cropState(a).ready){var q=kxy(k);particles(q[0]*TS+8,q[1]*TS+6,'#ffd23a',8);var it=ITEMS[a.c];float(q[0]*TS+8,q[1]*TS-8,null,it?it.n:'')}delete S.crops[k]}else if(CROPS[m[k].c]){if(!a)m[k].sq=undefined;S.crops[k]=m[k]}}}
  else if(t==='t'){var l=sanSave(e[2])||{};for(var j in l)if(/^\d+,\d+$/.test(j)){if(l[j])S.till[j]=1;else delete S.till[j]}}
  else if(t==='k')vvChave(String(e[2]),sanSave(e[3]))}
-function vvToca(dt){var V=VV;if(!V||V.st!=='vivo'||!VISIT)return;var buf=V.te-V.pt,vel=buf>20000?0:buf>9000?1.6:1;if(!vel){V.pt=V.te-4000;buf=4000;vel=1}
- var antes=V.pt;V.pt=Math.min(V.te,V.pt+dt*1000*vel);V.seco=V.pt>=V.te;var n=0;while(V.q.length&&V.q[0][0]<=V.pt&&n++<400){var e=V.q.shift();try{vvEvento(V,e)}catch(er){}}
+function vvToca(dt){if(VV&&VISIT&&VV.st==='vivo')vvAvanca(VV,dt);VP.forEach(function(P){if(P.st==='vivo')vvAvanca(P,dt)})}
+function vvAvanca(V,dt){var buf=V.te-V.pt,vel=buf>20000?0:buf>9000?1.6:V.sobra?1.15:1;
+ /* sobra de folga por 6 s: anda um tiquinho mais rápido para o atraso cair */V.mb=Math.min(V.mb==null?1e9:V.mb,buf);V.mt=(V.mt||0)+dt;if(V.mt>6){V.sobra=V.mb>700&&V.mb<1e8;V.mt=0;V.mb=buf}if(!vel){V.pt=V.te-4000;buf=4000;vel=1}
+ /* tempo em que a pessoa ficou parada não precisa ser esperado de novo */
+ if(V.q.length&&!V.F.moving&&!(V.F.anim&&V.F.anim.t<V.F.anim.d)){var px=Math.min(V.q[0][0]-270,V.te-900);if(px>V.pt)V.pt=px}
+ V.pt=Math.min(V.te,V.pt+dt*1000*vel);V.seco=V.pt>=V.te;var n=0;while(V.q.length&&V.q[0][0]<=V.pt&&n++<400){var e=V.q.shift();if(e[1]==='i'||e[1]==='r'){jtEvento(V,e);continue}if(V.par!=null&&e[1]!=='p'&&e[1]!=='e')continue;try{vvEvento(V,e)}catch(er){}}
  if(VVSUJO.occ||VVSUJO.casa||VVSUJO.pens||VVSUJO.nat||VVSUJO.av)vvRefaz();
  /* caminha de um ponto ao outro no tempo certo, sem pulos */
  var nx=null;for(var i=0;i<V.q.length&&i<40;i++)if(V.q[i][1]==='p'){nx=V.q[i];break}
  if(nx){var x1=vvNum(nx[2],0,4000),y1=vvNum(nx[3],0,4000),t0=Math.max(V.at||0,nx[0]-260),f=nx[0]>t0?(V.pt-t0)/(nx[0]-t0):1;f=Math.max(0,Math.min(1,f));if(Math.abs(x1-V.ax)+Math.abs(y1-V.ay)<48){V.x=V.ax+(x1-V.ax)*f;V.y=V.ay+(y1-V.ay)*f}}
  V.F.x=V.x;V.F.y=V.y;var pm=V.F.moving;if(V.F.anim)V.F.anim.t+=dt*1000;if(V.fi)V.fi.t+=dt*1000;V.anda=pm&&!V.seco}
-function vvDesenha(t,at){var V=VV,G=V.F;if(!A.vv_fi_s0)return;var g=[F,SKP,MONT,USO,FISHING,DORME,S.carry,GPULL],mv=G.moving,topo=0;if(V.seco)G.moving=false;
- F=G;SKP='vv_';MONT=V.mont;USO=null;FISHING=null;DORME=null;GPULL=null;try{var dd=G.dir==='down'?'s':G.dir==='up'?'n':'e',x=G.x,y=G.y,fs=null;
-  if(V.dor){var bi=decoSprite(V.dor,t,true),cx=(V.dor.x+(CATK[V.dor.k].fw||1)/2)*TS,by=(V.dor.y+1)*TS-(bi?bi.height:32),sl=A['vv_fsl_s'+(Math.floor(t/900)%2)];if(sl)X.drawImage(sl,Math.round(cx-16),Math.round(by-3));vvNome(cx,by-2);return}
+function vvDesenha(t,at){vvPinta(VV,'vv_',t,at)}
+function vvPinta(V,P,t,at){var G=V.F;if(!A[P+'fi_s0'])return;var g=[F,SKP,MONT,USO,FISHING,DORME,S.carry,GPULL],mv=G.moving,topo=0;if(V.seco)G.moving=false;
+ F=G;SKP=P;MONT=V.mont;USO=null;FISHING=null;DORME=null;GPULL=null;try{var dd=G.dir==='down'?'s':G.dir==='up'?'n':'e',x=G.x,y=G.y,fs=null;
+  if(V.dor){var bi=decoSprite(V.dor,t,true),cx=(V.dor.x+(CATK[V.dor.k].fw||1)/2)*TS,by=(V.dor.y+1)*TS-(bi?bi.height:32),sl=A[P+'fsl_s'+(Math.floor(t/900)%2)];if(sl)X.drawImage(sl,Math.round(cx-16),Math.round(by-3));vvNome(V.u,cx,by-2);return}
   X.fillStyle='rgba(30,50,20,.18)';
-  if(V.fi){var H=V.fi,fd=H.dir,fk=H.st==='cast'?'fc_'+fd+Math.min(14,Math.floor(H.t/80)):H.st==='wait'?'fwt_'+fd+(Math.floor(t/200)%4):(H.st==='bite'||H.st==='reel')?'fk_'+fd+(Math.floor(t/90)%8):'fg_'+fd+Math.min(3,Math.floor(H.t/220)),ff=A['vv_'+fk];X.fillRect(Math.round(x-5),Math.round(y-1),10,2);if(ff)at(ff,x,y+23,H.flip);vvNome(x,y-27);return}
-  if(V.uso){var im=V.uso.k==='senta'||V.uso.k==='rede'?usoSenta(V.uso.pp):V.uso.k==='banho'?A['vv_fsi_s'+(Math.floor(t/260)%4)]:V.uso.k==='cozinha'?A['vv_fcp_n'+(Math.floor(t/180)%4)]:null;if(im)at(im,x,y+(V.uso.k==='banho'?0:7),false);vvNome(x,y-26);return}
-  if(G.anim&&G.anim.t<G.anim.d){var N=G.anim.k==='fa'?8:G.anim.k==='fsw'?10:G.anim.k==='fsu'||G.anim.k==='fso'?3:6;fs=A['vv_'+G.anim.k+'_'+dd+Math.min(N-1,Math.floor(G.anim.t/G.anim.d*N))]}
-  if(!fs&&G.swim)fs=A['vv_'+(G.moving?'fsn_':'fsi_')+dd+(Math.floor(t/(G.moving?140:260))%4)];
-  if(!fs&&V.carga)fs=G.moving?A['vv_fcw_'+dd+(Math.floor(t/100)%6)]:A['vv_fci_'+dd+(Math.floor(t/250)%4)];
-  if(!fs){topo=V.c==='fora'&&gcChove()&&!MONT&&!G.pick?10:0;fs=topo?A['vv_'+(G.moving?G.run?'fur_':'fuw_':'fui_')+dd+(G.moving?Math.floor(t/(G.run?75:100))%(G.run?8:6):Math.floor(t/250)%4)]:fzBase(dd,t,false)}
+  if(V.fi){var H=V.fi,fd=H.dir,fk=H.st==='cast'?'fc_'+fd+Math.min(14,Math.floor(H.t/80)):H.st==='wait'?'fwt_'+fd+(Math.floor(t/200)%4):(H.st==='bite'||H.st==='reel')?'fk_'+fd+(Math.floor(t/90)%8):'fg_'+fd+Math.min(3,Math.floor(H.t/220)),ff=A[P+fk];X.fillRect(Math.round(x-5),Math.round(y-1),10,2);if(ff)at(ff,x,y+23,H.flip);vvNome(V.u,x,y-27);return}
+  if(V.uso){var im=V.uso.k==='senta'||V.uso.k==='rede'?usoSenta(V.uso.pp):V.uso.k==='banho'?A[P+'fsi_s'+(Math.floor(t/260)%4)]:V.uso.k==='cozinha'?A[P+'fcp_n'+(Math.floor(t/180)%4)]:null;if(im)at(im,x,y+(V.uso.k==='banho'?0:7),false);vvNome(V.u,x,y-26);return}
+  if(G.anim&&G.anim.t<G.anim.d){var N=G.anim.k==='fa'?8:G.anim.k==='fsw'?10:G.anim.k==='fsu'||G.anim.k==='fso'?3:6;fs=A[P+G.anim.k+'_'+dd+Math.min(N-1,Math.floor(G.anim.t/G.anim.d*N))]}
+  if(!fs&&G.swim)fs=A[P+(G.moving?'fsn_':'fsi_')+dd+(Math.floor(t/(G.moving?140:260))%4)];
+  if(!fs&&V.carga)fs=G.moving?A[P+'fcw_'+dd+(Math.floor(t/100)%6)]:A[P+'fci_'+dd+(Math.floor(t/250)%4)];
+  if(!fs){topo=/^(fora|cidade|praia)$/.test(V.c)&&!(SCENE==='cidade'&&MOR)&&gcChove()&&!MONT&&!G.pick?10:0;fs=topo?A[P+(G.moving?G.run?'fur_':'fuw_':'fui_')+dd+(G.moving?Math.floor(t/(G.run?75:100))%(G.run?8:6):Math.floor(t/250)%4)]:fzBase(dd,t,false)}
   if(!fs)return;if(G.swim){at(fs,x,y+9,G.flip);X.fillStyle='rgba(255,255,255,.7)';var o=5+Math.floor(t/200)%3;X.fillRect(Math.round(x-o),Math.round(y-1),3,1);X.fillRect(Math.round(x+o-3),Math.round(y-1),3,1)}
   else{var sw=MONT?9:5;X.fillRect(Math.round(x-sw),Math.round(y-1),sw*2,2);var moy=montDraw(at,t,x,y,G.dir,G.flip,G.moving);montRider(at,fs,moy);if(G.pick)pickDraw();topo+=MONT==='cavalo'?14:0}
-  vvNome(x,y-26-topo)}finally{F=g[0];SKP=g[1];MONT=g[2];USO=g[3];FISHING=g[4];DORME=g[5];GPULL=g[7];G.moving=mv}}
-function vvNome(x,y){xNome(VV.u,Math.round(x),Math.round(y))}
-function vvObjs(objs){if(vvLigado()&&VV.c===SCENE)objs.push({b:VV.dor?(VV.dor.y+1)*TS:VV.F.y+.3,vida:vvDesenha})}
+  vvNome(V.u,x,y-26-topo)}finally{F=g[0];SKP=g[1];MONT=g[2];USO=g[3];FISHING=g[4];DORME=g[5];GPULL=g[7];G.moving=mv}}
+function vvNome(u,x,y){xNome(u,Math.round(x),Math.round(y))}
+function vvObjs(objs){if(vvLigado()&&vvVe(VV))objs.push({b:VV.dor?(VV.dor.y+1)*TS:VV.F.y+(VV.mont==='trator'?7.5:.3),vida:vvDesenha});VP.forEach(function(P){if(vpAqui(P))objs.push({b:P.dor?(P.dor.y+1)*TS:P.F.y+.3,vida:function(t,at){vvPinta(P,'vq'+P.par+'_',t,at)}})})}
+/* a pessoa que eu acompanho está no mesmo lugar que eu */
+function vvVe(V){return V.l?V.l===vvLug():V.c===SCENE}
+function vvTrator(){return vvLigado()&&VV.c==='fora'&&VV.mont==='trator'}
 var _voVv=vidaObjs;vidaObjs=function(objs){_voVv.apply(this,arguments);if(SCENE==='fora')vvObjs(objs)};
-var _sfVv=stepFarmer;stepFarmer=function(dt){_sfVv.apply(this,arguments);vvToca(dt)};
-var _fpVv=fpsAlvo;fpsAlvo=function(){var f=_fpVv.apply(this,arguments);return f<=30&&f>8&&vvLigado()&&VV.anda&&VV.c===SCENE?60:f};
+var _sfVv=stepFarmer;stepFarmer=function(dt){_sfVv.apply(this,arguments);if(!MRG)vvToca(dt)};
+var _fpVv=fpsAlvo;fpsAlvo=function(){var f=_fpVv.apply(this,arguments);return f<=30&&f>8&&(vvLigado()&&VV.anda&&vvVe(VV)||VP.some(function(P){return P.anda&&vpAqui(P)}))?60:f};
 
 /* câmera: acompanha o dono até a pessoa arrastar ou andar */
-var _cfVv=camFollow;camFollow=function(dt){if(!vvLigado()||!VV.seg)return _cfVv.apply(this,arguments);if(pinch||(drag&&drag.moved)||F.moving){VV.seg=0;vvTexto();return _cfVv.apply(this,arguments)}if(VV.c!==SCENE)return;
+var _cfVv=camFollow;camFollow=function(dt){if(!vvLigado()||!VV.seg)return _cfVv.apply(this,arguments);if(pinch||(drag&&drag.moved)||F.moving){VV.seg=0;vvTexto();return _cfVv.apply(this,arguments)}if(!vvVe(VV))return;vvCentra(VV.F,dt)};
+/* andando na visita: a placa de baixo também não cobre quem anda */
+var _cfVq=camFollow;camFollow=function(dt){if(vvLigado()&&!VV.seg&&FOLLOW&&!pinch&&!(drag&&drag.moved)&&!RLX)return vvCentra(F,dt);return _cfVq.apply(this,arguments)};
+function vvCentra(G,dt){
  /* centro da parte da tela que a placa de baixo não cobre */if(!(VV.placaT>Date.now()-1000)){VV.placaT=Date.now();var b=$('fzVisit');VV.placa=b?b.offsetHeight+14:0}
- var k=Math.min(1,dt*4);cam.x+=(VV.F.x-VW/cam.z/2-cam.x)*k;cam.y+=(VV.F.y-10-(VH-VV.placa)/cam.z/2-cam.y)*k;clampCam()};
+ var k=Math.min(1,dt*4);cam.x+=(G.x-VW/cam.z/2-cam.x)*k;cam.y+=(G.y-10-(VH-VV.placa)/cam.z/2-cam.y)*k;clampCam()}
 
 /* ---------- placa da visita ---------- */
 function vvTexto(){var b=$('fzVisit');if(!b||!VISIT||!VV)return;var p=b.querySelector('.fz-vplaca');if(!p)return;var e=$('fzVvS');if(!e||e.parentNode!==p){if(e)e.remove();e=document.createElement('small');e.id='fzVvS';e.className='fz-vvs';p.appendChild(e)}
- var V=VV,vivo=V.st==='vivo',h=V.pausa?'Pausado para poupar bateria e internet':vivo?'<i class="fz-vvb"></i>Ao vivo, '+(VVCENA[V.c]||'passeando'):V.st==='busca'?'Vendo se está online...':V.st==='espera'?'<i class="fz-vvb"></i>Online, conectando...':V.st==='lotado'?'Muita gente assistindo. Tentando de novo...':'Offline. Esta é a fazenda salva';
+ var V=VV,vivo=V.st==='vivo',h=V.pausa?'Pausado para poupar bateria e internet':vivo&&V.v===AUTH.u?'<i class="fz-vvb"></i>'+(AUTH.u<V.u?'Está na sua fazenda. Vocês vão se encontrar lá':'Está na sua fazenda. Espere aqui a volta'):vivo&&V.c!=='fora'&&V.c!=='casa'?'<i class="fz-vvb"></i>Agora está '+(V.v?'visitando '+esc(V.v):VVCENA[V.c]||'passeando')+'. Você vai junto':vivo?'<i class="fz-vvb"></i>Ao vivo, '+VVCENA[V.c]:V.st==='busca'?'Vendo se está online...':V.st==='espera'?'<i class="fz-vvb"></i>'+(Date.now()-(V.espT||0)>25000?'Online, com o jogo fora da tela':'Online, conectando...'):V.st==='lotado'?'Muita gente assistindo. Tentando de novo...':'Offline. Esta é a fazenda salva';
  if(e._h!==h){e._h=h;e.innerHTML=h}var bt=$('fzVvSeg'),q=V.pausa||(vivo&&!V.seg&&V.c===SCENE);if(!q){if(bt)bt.remove();return}if(!bt){bt=document.createElement('button');bt.id='fzVvSeg';bt.className='fz-btn';b.insertBefore(bt,$('fzVisitBack'))}
  bt.textContent=V.pausa?'Continuar':'Seguir';bt.onclick=function(){if(!VV)return;if(VV.pausa){VV.pausa=0;VV.prox=0;VV.desde=0;VV.st='busca';IDLE_T=0}VV.seg=1;F.q=[];F.t=null;F.moving=false;vvTexto()}}
 /* ---------- lista de quem está online ---------- */
 var VVL={l:null,t:0,voo:0};
-function vvLista(cb){if(VVL.voo||!vvPode())return;VVL.voo=1;vvApi({act:'vivo_lista'},function(j){VVL.voo=0;VVL.t=Date.now();if(j.ok&&Array.isArray(j.lista))VVL.l=j.lista.filter(function(v){return v&&/^[a-z0-9._]{3,20}$/.test(v.u)});else if(VIVO.off>Date.now())VVL.l=null;cb&&cb(j)})}
+function vvLista(cb){if(VVL.voo||!vvPode())return;VVL.voo=1;vvApi({act:'vivo_lista'},function(j){VVL.voo=0;VVL.t=Date.now();if(j.ok&&Array.isArray(j.lista))VVL.l=j.lista.filter(function(v){return v&&/^[a-z0-9._]{3,20}$/.test(v.u)}).sort(function(a,b){/* primeiro quem está em casa */function q(v){return v.c==='fora'?0:v.c==='casa'?1:2}return q(a)-q(b)});else if(VIVO.off>Date.now())VVL.l=null;cb&&cb(j)})}
 function vvListaHtml(){var B=$('fzVOn');if(!B)return;if(!vvPode()){B.parentNode.style.display='none';return}var L=VVL.l,T=$('fzVOnT');if(!L){B.innerHTML='<li><span><span class="fz-cgal">Vendo quem está online...</span></span></li>';return}T.textContent='Online agora ('+L.length+')';
  var h=!L.length?'<li><span>Ninguém mais está jogando agora.</span></li>':L.map(function(v){return'<li><i class="fz-vvb"></i><span><b>'+esc(v.u)+'</b><small>Nível '+(Math.floor(+v.lv)||1)+', '+(VVCENA[v.c]||'passeando')+'</small></span><span class="fz-vvx" data-u="'+esc(v.u)+'"></span><button class="fz-btn sm" data-v="'+esc(v.u)+'">Ver ao vivo</button></li>'}).join('');
  if(B._h===h)return;B._h=h;B.innerHTML=h;B.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){startVisit(b.dataset.v)}})}
 var _rvVv=renderVisitPanel;renderVisitPanel=function(){_rvVv.apply(this,arguments);var ul=$('fzVL');if(!ul||!vvMostra()||$('fzVOn'))return;ul.insertAdjacentHTML('beforebegin','<div class="fz-vvon"><h4 id="fzVOnT">Online agora</h4><ul class="fz-list" id="fzVOn"></ul>'+(vvOculto()?'<p class="fz-p small">Você está escondido: ninguém vê que você está online. Mude no Perfil.</p>':'')+'<h4>Todas as fazendas</h4></div>');vvListaHtml();vvLista(vvListaHtml)};
 /* ---------- Perfil: aparecer ou não ---------- */
 var _rpfVv=renderPerfil;renderPerfil=function(){_rpfVv.apply(this,arguments);var B=$('fzBody'),p=B&&(B.querySelector('.fz-cid')||B.querySelector('.fz-pfh'));if(!p||VISIT||!vvMostra()||B.querySelector('.fz-vvc'))return;var o=vvOculto();
- p.insertAdjacentHTML('afterend','<div class="fz-cid fz-vvc"><div class="fz-cidt"><div><b>Aparecer online</b><small>'+(o?'Você está escondido. Ninguém vê que você está jogando nem assiste ao vivo.':'Os outros jogadores veem que você está online e podem assistir sua fazenda ao vivo. Eles só olham.')+'</small></div>'+chvB(!o,'Aparecer online','id="fzVvO"',{cls:'pe',so:1})+'</div></div>');
+ p.insertAdjacentHTML('afterend','<div class="fz-cid fz-vvc"><div class="fz-cidt"><div><b>Aparecer online</b><small>'+(o?'Você está escondido. Ninguém vê que você está jogando nem assiste ao vivo.':'Os outros jogadores veem que você está online e podem passear na sua fazenda ao vivo. Ninguém mexe em nada.')+'</small></div>'+chvB(!o,'Aparecer online','id="fzVvO"',{cls:'pe',so:1})+'</div></div>');
  $('fzVvO').onclick=function(){S.vivo=S.vivo||{};if(vvOculto())delete S.vivo[AUTH.u];else S.vivo[AUTH.u]=0;save();if(vvOculto()){VIVO.env=0;VIVO.ve=[];vvSelo()}vvPing();toast(vvOculto()?'Pronto, você está escondido.':'Pronto, os outros já podem ver você online.',3000);renderPanel()}};
 
+/* ---------- quem mais está nesta fazenda ----------
+   VP = até 3 pessoas para desenhar aqui. Em casa, são as que me visitam; em visita, as outras que o dono avisou.
+   Cada uma já manda o que faz (vivo_manda) e o meu jogo busca igual ao de quem assiste (vivo_ver). O servidor não muda. */
+function vpAqui(P){return!!(P&&P.st==='vivo'&&AUTH&&P.l&&P.l===vvLug())}
+function vpQuem(){if(!vvPode()||document.hidden||IDLE_T>600||CASA_RO)return[];if(VISIT)return VV&&VV.st==='vivo'?(VV.pausa?[]:VV.gente||[]):JT&&VP.some(function(P){return P.u===JT.u})?[JT.u]:[];
+ /* passeando junto: primeiro o dono, depois quem mais está com ele */
+ var L=vvVisitas();if(JT){var D=jtDono();L=[JT.u].concat(D&&D.gente||[],L)}return L.filter(function(u,i){return u!==AUTH.u&&L.indexOf(u)===i}).slice(0,3)}
+function vpVaga(){for(var i=0;VP.some(function(p){return p.par===i});)i++;for(var k in USOIM)if(k.indexOf('s_vq'+i+'_')===0)delete USOIM[k];for(k in A)if(k.indexOf('vq'+i+'_')===0)delete A[k];return i}
+function vpSinc(){var L=vpQuem(),n=Date.now();L.forEach(function(u){var P=VP.filter(function(p){return p.u===u})[0];if(P){P.visto=n;return}if(VP.length>2)return;
+  VP.push({u:u,par:vpVaga(),visto:n,st:'busca',desde:0,q:[],pt:0,te:0,voo:0,prox:0,c:'longe',x:0,y:0,v:'',s:'',F:{x:0,y:0,dir:'down',flip:false,moving:false,q:[],t:null,act:0}})});
+ /* some da lista por pouco tempo não conta como saída */
+ VP=VP.filter(function(P){/* está no jogo, mas não aqui: para de acompanhar */if(P.st==='vivo'&&!P.q.length&&!vpAqui(P)&&!jtPar(P)){P.fora=P.fora||n;if(n-P.fora>4000){VIVO.nao[P.u]=n+25e3;P.visto=0}}else P.fora=0;
+  if(n-P.visto<5000)return true;if(vvPode()&&!(VV&&VV.u===P.u))vvApi({act:'vivo_ver',alvo:P.u,sai:1},function(){});return false})}
+function vpBusca(P){var n0=Date.now();if(P.voo||n0<P.prox||P.visto<n0-1500)return;P.voo=1;vvApi({act:'vivo_ver',alvo:P.u,desde:P.desde},function(j){if(VP.indexOf(P)<0)return;P.voo=0;var n=Date.now();P.prox=vvProx(P,j,n0,n);
+  if(!j.ok){P.prox=n+6000;return}if(!j.on||j.lotado){vvCai(P,'off');P.prox=n+15000;return}if(j.espera)return;
+  try{var novo=P.st!=='vivo';if(j.cheio){var st=sanSave(JSON.parse(j.cheio)),ch=JSON.stringify([st.av,st.skin]);if(P.ch!==ch){P.ch=ch;P.av=st.av;P.skin=st.skin;P.bon=null;avBuild(st.av||avDefault(),typeof st.skin==='string'?st.skin:'','vq'+P.par+'_',function(){})}novo=true;P.q=[]}
+   if(P.st!=='vivo'&&!j.cheio){P.desde=0;return}vvPedacos(P,j,novo);if(P.desde)P.st='vivo';if(!vpAqui(P)&&!P.q.length&&!jtPar(P))P.prox=n+6000}catch(e){P.desde=0;P.st='busca'}})}
+/* volta para o lugar em que estava na própria fazenda */
+var VVPOS=null,_svVp=startVisit;startVisit=function(){if(!VISIT)VVPOS=SCENE==='fora'?[F.x,F.y,S]:null;return _svVp.apply(this,arguments)};
+var _evVp=endVisit;endVisit=function(){var era=VISIT,r=_evVp.apply(this,arguments);if(era&&!VISIT&&VVPOS&&S===VVPOS[2]&&SCENE==='fora'){F.x=VVPOS[0];F.y=VVPOS[1]}VVPOS=null;return r};
 /* ---------- relógio ---------- */
-setInterval(function(){try{if(VISIT&&!VCARR&&(!VV||VV.u!==VISIT.u)){vvPara();vvComeca(VISIT.u);vvTexto()}else if(!VISIT&&VV)vvPara();vvGrava()}catch(e){}},200);
-setInterval(function(){try{if(!vvPode()||document.hidden)return;var n=Date.now();vvManda();if(n-VIVO.pt>(IDLE_T>120?45000:20000))vvPing();
- if(VV){/* 10 minutos sem tocar na tela: para de gastar bateria e internet */if(!VV.pausa&&IDLE_T>600){VV.pausa=1;VV.st='busca';VV.q=[]}vvBusca();vvTexto()}
+setInterval(function(){try{if(VISIT&&!VCARR&&(!VV||VV.u!==VISIT.u)){vvPara();vvComeca(VISIT.u);vvTexto()}else if(!VISIT&&VV)vvPara();vpSinc();vvGrava()}catch(e){}},200);
+setInterval(function(){try{if(!vvPode()||document.hidden)return;var n=Date.now();vvManda();if(n-VIVO.pt>(IDLE_T>120?18000:9000))vvPing();
+ if(VV){/* 10 minutos sem tocar na tela: para de gastar bateria e internet */if(!VV.pausa&&IDLE_T>600){VV.pausa=1;VV.st='busca';VV.q=[]}vvBusca();vvTexto()}VP.forEach(vpBusca);
  vvSelo();if(panel==='visitar'&&$('fzPanel').classList.contains('on')&&$('fzVOn')&&n-VVL.t>15000)vvLista(vvListaHtml)}catch(e){}},500);
 document.addEventListener('visibilitychange',function(){if(document.hidden){VIVO.env=0;VIVO.ve=[];if(VV){vvCai(VV,'busca');VV.prox=0}}else VIVO.pt=0});addEventListener('pagehide',function(){vvPing(true)});
 /* a novidade e a ajuda só entram com o servidor pronto. NOVV não muda aqui: mudar depois de carregar faria a janela abrir de novo a cada entrada */
 function vvTem(){if(VIVO.tem)return;VIVO.tem=1;
-NOVS.unshift(['aovivo','','Veja quem está online','A lista de visitas mostra quem está jogando agora. Entre na fazenda e assista a pessoa plantando, regando e colhendo, com alguns segundos de atraso.','Menu → Visitar → Ver ao vivo']);
-TUTS.aovivo={t:'Veja quem está online',ic:'',p:[['🏡','Escolha quem está online','No menu Visitar, a lista de cima mostra quem está jogando agora. Toque em Ver ao vivo.'],['📷','A câmera acompanha','A tela segue a pessoa enquanto ela trabalha. Arraste para olhar em volta e toque em Seguir para voltar.'],['🔒','Você decide','No Perfil você pode deixar de aparecer online quando quiser.']]};}
+NOVS.unshift(['aovivo','','Veja quem está online','A lista de visitas mostra quem está jogando agora. Entre na fazenda: vocês se veem andando e trabalhando, e você vai junto para a vila, a praia, a mina e os outros lugares.','Menu → Visitar → Ver ao vivo']);
+TUTS.aovivo={t:'Veja quem está online',ic:'',p:[['🏡','Escolha quem está online','No menu Visitar, a lista de cima mostra quem está jogando agora. Toque em Ver ao vivo.'],['📷','Vocês se veem','A tela segue o dono, e ele também vê você andando por lá. O que cada um faz chega ao outro em alguns segundos.'],['🚌','Passeiem juntos','Quando o dono vai para a vila, a praia, a mina ou outro lugar, você vai junto, sem pagar passagem. Toque em "Com" e o nome dele, no alto, para parar.'],['🔒','Você decide','No Perfil você pode deixar de aparecer online quando quiser.']]};}
 /* ================= LOJAS POR DENTRO: Hortifruti Carinho da Terra e a matriz Minas Frutt Atacado =================
    Só andar e olhar. Comprar e vender continua no balcão, com o painel, os preços e os horários de sempre.
    Desenhos em lojas.png, feitos no Pixelwright ("Lojas: ..."). Nada disto entra no save. */
@@ -9051,8 +9089,8 @@ function mrgBoneco(){var av=S.av||avDefault(),hat=S.skin,st=avStrip('fw',av,hat)
  return{d:L,e:L.map(function(i){return mk(34,34,function(x){x.translate(34,0);x.scale(-1,1);x.drawImage(i,0,0)})}),f:[0,1,2,1].map(function(n){return mk(34,34,function(x){pinta(x,MRGFR[n],9,19);x.drawImage(b,17-(b.width>>1),20-b.height)})})}}
 /* ---------- abrir e fechar ---------- */
 function mrgPega(w,cb){if(MRGI[w]){cb();return}var i=new Image();i.onload=function(){MRGI[w]=i;cb()};i.onerror=function(){toast('Não deu para carregar o mergulho. Confira a internet e tente de novo.')};i.src=asrc('/assets/img/fz/ui/mergulho_'+w+'.png?v='+MRGV)}
-function mrgAbre(w){if(MRG||VISIT)return;avLoad(function(){mrgPega(w,function(){if(MRG)return;var b=mrgBoneco();if(!b){toast('Preparando o mergulho. Tente de novo em um instante.');return}closePanel();popClose();closeDlg();mrgEl();
- var T=MRGD[w];MRG={w:w,T:T,im:MRGI[w],Q:mrgSt(w),b:b,x:200,y:16,vx:0,vy:60,dir:1,alvo:{x:200,y:158},ar:mrgArMax(),cx:0,cy:0,t:0,fx:[],b0:0,last:performance.now(),sem:'',tec:{},it:[],noite:mrgFundo(w)||isNight(),ab:0,vis:{}};
+function mrgAbre(w){if(MRG||VISIT&&!JTM)return;avLoad(function(){mrgPega(w,function(){if(MRG)return;var b=mrgBoneco();if(!b){toast('Preparando o mergulho. Tente de novo em um instante.');return}closePanel();popClose();closeDlg();mrgEl();
+ var T=MRGD[w];MRG={w:w,T:T,im:MRGI[w],Q:mrgSt(w),b:b,pas:JTM,x:200,y:16,vx:0,vy:60,dir:1,alvo:{x:200,y:158},ar:mrgArMax(),cx:0,cy:0,t:0,fx:[],b0:0,last:performance.now(),sem:'',tec:{},it:[],noite:mrgFundo(w)||isNight(),ab:0,vis:{}};
  var L=Object.keys(MRGP).filter(function(k){return MRGP[k].w===w&&MRGP[k].lv<=S.lv});MRG.sem=L[0]||'';
  $('fzMrg').classList.add('on');root.classList.add('fz-ovon');mrgHud(true);mrgTam();mrgBand();mrgBt();for(var n=0;n<26;n++)mrgBol(200+(Math.random()-.5)*40,20+Math.random()*50,1+n%3,30+Math.random()*30);
  beep(300,.09,'sine',.05);setTimeout(function(){beep(190,.16,'sine',.05)},90);diaReg('nadar');requestAnimationFrame(mrgLoop);setTimeout(function(){if(MRG)tutAbrir('mergulho')},900)})})}
@@ -9132,9 +9170,9 @@ function mrgPasso(R,dt){R.t+=dt;if(R.fd){R.fd+=dt;if(R.fo&&R.fd>.75){R.fd=0;R.fo
  else if(R.alvo){var dx=R.alvo.x-R.x,dy=R.alvo.y-R.y,d=Math.hypot(dx,dy);if(d<4){R.alvo=null;if(R.faz){var f=R.faz;R.faz=null;R.vx=R.vy=0;f();if(!MRG)return}}else{var s=Math.min(v,d*4.5);ax=dx/d*s;ay=dy/d*s}}
  if(pausa)ax=ay=0;var e=Math.min(1,dt*5.5);R.vx+=(ax-R.vx)*e;R.vy+=(ay-R.vy)*e;R.x=Math.max(14,Math.min(386,R.x+R.vx*dt));R.y=Math.max(14,Math.min(250,R.y+R.vy*dt));if(Math.abs(R.vx)>8)R.dir=R.vx>0?1:-1;R.mov=Math.hypot(R.vx,R.vy)>13;
  /* passar por cima de planta pronta já colhe, como arrastar o dedo na horta */
- if(R.mov&&!pausa)R.T.p.forEach(function(p,i){var P=R.Q.p[i];if(P&&i<R.Q.n&&!R.faz&&Math.abs(p[0]-R.x)<9&&Math.abs(p[1]-13-R.y)<10&&mrgF(P)>=1)mrgColhe(i)});
+ if(R.mov&&!pausa&&!R.pas)R.T.p.forEach(function(p,i){var P=R.Q.p[i];if(P&&i<R.Q.n&&!R.faz&&Math.abs(p[0]-R.x)<9&&Math.abs(p[1]-13-R.y)<10&&mrgF(P)>=1)mrgColhe(i)});
  /* fôlego: gasta devagar; bolhas do fundo e a superfície devolvem. Acabou, só sobe */
- var mx=mrgArMax(),fu=mrgFundo(R.w),bo=!fu&&R.y<26||R.T.b.some(function(b){return Math.abs(b[0]-R.x)<13});if(!pausa){if(bo&&R.ar<mx){R.ar=Math.min(mx,R.ar+dt*mx*.14);if((R.bs=(R.bs||0)+dt)>.28){R.bs=0;beep(620+Math.random()*300,.04,'sine',.02)}}else R.ar-=dt*(fu?2:1)}
+ var mx=mrgArMax(),fu=mrgFundo(R.w),bo=!fu&&R.y<26||R.T.b.some(function(b){return Math.abs(b[0]-R.x)<13});if(!pausa&&!R.pas){if(bo&&R.ar<mx){R.ar=Math.min(mx,R.ar+dt*mx*.14);if((R.bs=(R.bs||0)+dt)>.28){R.bs=0;beep(620+Math.random()*300,.04,'sine',.02)}}else R.ar-=dt*(fu?2:1)}
  if(R.ar<mx*.25&&!R.av){R.av=1;mrgMsg(fu?'Fôlego acabando! Toque em Voltar para sair daqui.':'Fôlego acabando! Passe nas colunas de bolhas ou suba.')}if(R.ar>mx*.5)R.av=0;if(R.ar<=0){mrgFecha('O fôlego acabou e você subiu para respirar. Não perdeu nada.');return}
  if((R.bt=(R.bt||0)+dt)>(R.mov?.5:.85)){R.bt=0;mrgBol(R.x+(R.mov?R.dir*13:4),R.y-5,1+(Math.random()*2|0),26)}
  if((R.bc=(R.bc||0)+dt)>.24){R.bc=0;R.T.b.forEach(function(b){mrgBol(b[0]+(Math.random()-.5)*7,b[1],1+(Math.random()*3|0),44)})}
@@ -9501,7 +9539,7 @@ var _mrTr=montRider;montRider=function(at,fs){if(MONT!=='trator'||SCENE!=='fora'
 var _voTr=vidaObjs;vidaObjs=function(objs){_voTr.apply(this,arguments);
  /* no corredor, as plantas embaixo dele e da peça ficam atrás; o que está na linha de baixo continua na frente */
  if(SCENE==='fora'&&trOn()&&!VISIT&&S.tr)objs.forEach(function(o){if(o.farmer)o.b=F.y+(trV()[1]*trSinal()>0?23.5:7.5)});
- if(SCENE!=='fora'||!S||!S.tr||trOn()&&!VISIT)return;var p=trLugar();if(!p)return;objs.push({b:p[1]*TS+8,vida:function(){var x=p[0]*TS,y=p[1]*TS+8;if(!azVe(x-24,y-40,48))return;trDes(x,y,'side',false,false,null);CLICK.push({r:{x:x-24,y:y-40,w:48,h:44},o:{st:'trator'}})}})};
+ if(SCENE!=='fora'||!S||!S.tr||trOn()&&!VISIT||vvTrator())return;var p=trLugar();if(!p)return;objs.push({b:p[1]*TS+8,vida:function(){var x=p[0]*TS,y=p[1]*TS+8;if(!azVe(x-24,y-40,48))return;trDes(x,y,'side',false,false,null);CLICK.push({r:{x:x-24,y:y-40,w:48,h:44},o:{st:'trator'}})}})};
 var _llTr=lightsList;lightsList=function(night){var L=_llTr.apply(this,arguments);if(night&&SCENE==='fora'&&trOn()&&!VISIT){var v=trV();L.push({x:F.x+v[0]*52,y:F.y-8+v[1]*40,r:46,m:1},{x:F.x+v[0]*12,y:F.y-18,r:44,m:1})}return L};
 var _cxTr=cxStTap;cxStTap=function(st){if(st!=='trator')return _cxTr.apply(this,arguments);if(VISIT){toast('O trator desta fazenda.');return true}var p=trLugar();popMenu(p[0]*TS,p[1]*TS-30,'Trator',[['Dirigir',function(){var a=nearFree(p[0],p[1]+1);enqueue(a[0],a[1],trSobe,8,8)}],['Combustível e peças',function(){openPanel('trator')}]]);return true};
 /* horta grande pede centenas de adubos e sementes: o número da barra de ferramentas continua cabendo */
@@ -9854,12 +9892,12 @@ var _spGs=SPD;SPD=function(){return _spGs()*(F.t&&F.t.rap?2.1:1)};
 /* ---------- montaria: desce para trabalhar ou pescar e sobe quando volta a andar ---------- */
 var GSM=null,GSP=0;
 function gsMeu(){return MONT==='cavalo'||MONT==='bici'}
-function gsApeia(){if(!gsMeu()||SKP==='vv_'||(GSM&&!GSM.v))return;var l=F.dir==='side'?(F.flip?1:-1):1,x=F.x+l*20,y=F.y-2,T=function(x){var a=Math.floor(x/TS),b=Math.floor((F.y-4)/TS);return blocked(a,b)||(XS?false:inFieldAll(a,b))};if(T(x)&&!T(F.x-l*20))x=F.x-l*20;GSM={k:MONT,x:x,y:y,dir:'side',flip:x>F.x,s:SCENE};GSP=now()}
+function gsApeia(){if(!gsMeu()||vvOutro(SKP)||(GSM&&!GSM.v))return;var l=F.dir==='side'?(F.flip?1:-1):1,x=F.x+l*20,y=F.y-2,T=function(x){var a=Math.floor(x/TS),b=Math.floor((F.y-4)/TS);return blocked(a,b)||(XS?false:inFieldAll(a,b))};if(T(x)&&!T(F.x-l*20))x=F.x-l*20;GSM={k:MONT,x:x,y:y,dir:'side',flip:x>F.x,s:SCENE};GSP=now()}
 function gsMontDes(t,at){var g=GSM;if(!g||SCENE!==g.s)return;var m=MONT;MONT=g.k;X.fillStyle='rgba(30,50,20,.18)';X.fillRect(Math.round(g.x-8),Math.round(g.y-1),16,2);try{_mdGs(at,t,Math.round(g.x),Math.round(g.y),g.dir,g.flip,!!g.v&&g.k==='cavalo')}finally{MONT=m}}
-var _mdGs=montDraw;montDraw=function(){return GSM&&SKP!=='vv_'?0:_mdGs.apply(this,arguments)};
-var _mrGs=montRider;montRider=function(at,fs,moy){if(SKP==='vv_'||MONT==='trator')return _mrGs.apply(this,arguments);var e=(now()-GSP)/260,h=e<1&&!FXCALMO?Math.round(Math.sin(e*Math.PI)*7):0,m=MONT,y=F.y;if(GSM)MONT=null;F.y=y-h;try{return _mrGs.apply(this,arguments)}finally{MONT=m;F.y=y}};
-var _fbGs=fzBase;fzBase=function(dd,t,out){gsMonta(SKP);if(USO&&USO.k==='cozinha'&&SKP!=='vv_'&&A.av_gm_n0)return A['av_gm_n'+Math.floor(t/170)%4];if(!GSM||SKP==='vv_')return _fbGs.apply(this,arguments);var m=MONT;MONT=null;try{return _fbGs.apply(this,arguments)}finally{MONT=m}};
-var _fuGs=fzUmb;fzUmb=function(){if(SKP!=='vv_'&&now()-GSA<1100)return false;return _fuGs.apply(this,arguments)};
+var _mdGs=montDraw;montDraw=function(){return GSM&&!vvOutro(SKP)?0:_mdGs.apply(this,arguments)};
+var _mrGs=montRider;montRider=function(at,fs,moy){if(vvOutro(SKP)||MONT==='trator')return _mrGs.apply(this,arguments);var e=(now()-GSP)/260,h=e<1&&!FXCALMO?Math.round(Math.sin(e*Math.PI)*7):0,m=MONT,y=F.y;if(GSM)MONT=null;F.y=y-h;try{return _mrGs.apply(this,arguments)}finally{MONT=m;F.y=y}};
+var _fbGs=fzBase;fzBase=function(dd,t,out){gsMonta(SKP);if(USO&&USO.k==='cozinha'&&!vvOutro(SKP)&&A.av_gm_n0)return A['av_gm_n'+Math.floor(t/170)%4];if(!GSM||vvOutro(SKP))return _fbGs.apply(this,arguments);var m=MONT;MONT=null;try{return _fbGs.apply(this,arguments)}finally{MONT=m}};
+var _fuGs=fzUmb;fzUmb=function(){if(!vvOutro(SKP)&&now()-GSA<1100)return false;return _fuGs.apply(this,arguments)};
 var _sfGs=stepFarmer;stepFarmer=function(dt){gsMonta('av_');var g=GSM;
  if(g&&(!gsMeu()||g.k!==MONT||SCENE!==g.s))g=GSM=null;
  if(g&&!FISHING&&!(F.hold>0)){var vai=F.t||F.q[0];if(vai&&!vai.gs)g.v=1;if(g.v){var dx=F.x-g.x,dy=F.y-g.y,d=Math.hypot(dx,dy),s=300*dt;g.flip=dx<0;if(d<=s||d<6){GSM=null;GSP=now()}else{g.x+=dx/d*s;g.y+=dy/d*s;if(d<90){F.moving=false;if(F.anim)F.anim.t+=dt*1000;return}}}}
@@ -9871,12 +9909,12 @@ var _sfiGs=startFish;startFish=function(){var r=_sfiGs.apply(this,arguments);if(
 var _vdGs=vidaObjs;vidaObjs=function(objs){_vdGs(objs);if(GSM&&SCENE==='fora'&&!VISIT)objs.push({b:GSM.y,vida:gsMontDes})};
 var _xfGs=xFarmer;xFarmer=function(t,at){if(GSM)gsMontDes(t,at);return _xfGs.apply(this,arguments)};
 /* ---------- caixote: sobe do chão até a cabeça; na bicicleta vai no bagageiro ---------- */
-var _cdGs=cxDrawOne;cxDrawOne=function(c,x,y){if(S.carry!=null&&SKP!=='vv_'&&c===cxList()[S.carry]){var e=now()-GSC,l=F.dir==='side'?(F.flip?-1:1):0;if(MONT==='bici'&&!GSM){x=Math.round(F.x-8-l*13);y=Math.round(F.y-(l?17:F.dir==='up'?9:10))}else if(e<380){var k=e<130?0:e<250?1:2;x+=l*[10,8,3][k];y=Math.round(F.y-[12,18,27][k])}else if(GSM)y+=6}return _cdGs.call(this,c,x,y)};
+var _cdGs=cxDrawOne;cxDrawOne=function(c,x,y){if(S.carry!=null&&!vvOutro(SKP)&&c===cxList()[S.carry]){var e=now()-GSC,l=F.dir==='side'?(F.flip?-1:1):0;if(MONT==='bici'&&!GSM){x=Math.round(F.x-8-l*13);y=Math.round(F.y-(l?17:F.dir==='up'?9:10))}else if(e<380){var k=e<130?0:e<250?1:2;x+=l*[10,8,3][k];y=Math.round(F.y-[12,18,27][k])}else if(GSM)y+=6}return _cdGs.call(this,c,x,y)};
 var _gdGs=gigCarryDraw;gigCarryDraw=function(){if(!GSM)return _gdGs.apply(this,arguments);var m=MONT;MONT=null;try{return _gdGs.apply(this,arguments)}finally{MONT=m}};
 /* ---------- trator: de frente e de costas o motorista aparece inteiro da cintura para cima, e o cano sai para o lado ---------- */
 if(typeof trDes==='function'&&typeof trQ==='function'){
  var _tqGs=trQ;trQ=function(n){var im=_tqGs.apply(this,arguments);if(!im||n<4||im._gs)return im;var x=im.getContext('2d'),h=n<8?10:8,c=mk(8,h+4,function(z){z.drawImage(im,23,0,8,h,0,0,8,h);z.drawImage(im,23,h-3,8,3,0,h,8,3);z.drawImage(im,23,h-3,8,1,0,h+3,8,1)});x.clearRect(23,0,8,h);x.globalCompositeOperation='destination-over';x.drawImage(c,31,0);x.globalCompositeOperation='source-over';im._gs=1;return im};
- var GSTR=new Map(),_tdGs=trDes;trDes=function(x,y,dir,flip,mv,fs){if(!fs)return _tdGs.apply(this,arguments);var e=(now()-GSP)/260,p=(dir==='side'?0:dir==='down'?3:5)+(SKP!=='vv_'&&e<1&&!FXCALMO?Math.round(Math.sin(e*Math.PI)*6):0),k,b=fxBolota;if(p){k=GSTR.get(fs)||{};if(!k[p]){if(GSTR.size>60)GSTR.clear();k[p]=mk(fs.width,fs.height+p,function(z){z.drawImage(fs,0,0)});GSTR.set(fs,k)}fs=k[p]}
+ var GSTR=new Map(),_tdGs=trDes;trDes=function(x,y,dir,flip,mv,fs){if(!fs)return _tdGs.apply(this,arguments);var e=(now()-GSP)/260,p=(dir==='side'?0:dir==='down'?3:5)+(!vvOutro(SKP)&&e<1&&!FXCALMO?Math.round(Math.sin(e*Math.PI)*6):0),k,b=fxBolota;if(p){k=GSTR.get(fs)||{};if(!k[p]){if(GSTR.size>60)GSTR.clear();k[p]=mk(fs.width,fs.height+p,function(z){z.drawImage(fs,0,0)});GSTR.set(fs,k)}fs=k[p]}
   if(dir!=='side')fxBolota=function(a){arguments[0]=a+8;return b.apply(this,arguments)};try{return _tdGs.call(this,x,y,dir,flip,mv,fs)}finally{fxBolota=b}};
  var _tsGs=trSobe;trSobe=function(){var m=MONT;GSM=null;_tsGs.apply(this,arguments);if(MONT!==m)GSP=now()};
  var _tcGs=trDesce;trDesce=function(){var m=MONT;_tcGs.apply(this,arguments);if(MONT!==m)GSP=now()}}
@@ -10892,7 +10930,7 @@ var SCLK={horti:0,merc:1,feira:2,ferraria:3,clinica:4},SCL={b:[],v:0,u:'',im:nul
 /* linha do topo do chapéu em cada quadro de andar e correr: diz quanto o corpo sobe e desce */
 var SCLT={fw:{s:[7,7,6,7,7,6]},frn:{s:[7,8,6,6,7,8,6,6],n:[6,7,8,6,6,7,8,6],e:[7,8,7,6,6,8,6,6]}},SCLB={6:[0,1,0,0,-1,0],8:[0,1,1,0,0,-1,-1,0]};
 function sclImg(){if(SCL.im)return;var i=SCL.im=new Image();i.onload=function(){SCL.v++};i.src=asrc('/assets/img/fz/ui/sacolas.png?v=1')}
-function sclTem(){return SCL.b.length>0&&!VISIT&&SKP!=='vv_'&&(SCENE==='cidade'||SCENE==='fora')&&SCL.im&&SCL.im.naturalWidth>0}
+function sclTem(){return SCL.b.length>0&&!VISIT&&!vvOutro(SKP)&&(SCENE==='cidade'||SCENE==='fora')&&SCL.im&&SCL.im.naturalWidth>0}
 function sclTam(b){return b.n<5?0:b.n<15?1:2}
 function sclPoe(x,b,px,py){x.drawImage(SCL.im,sclTam(b)*9,(SCLK[b.k]||0)*8,9,8,px,py,9,8)}
 function sclMaior(){var b=SCL.b;return b[1]&&b[1].n>b[0].n?b[1]:b[0]}
@@ -12086,5 +12124,117 @@ pnStars=function(v){var s='',n=v/20,c=Math.round(n*2)/2;for(var i=1;i<=5;i++)s+=
 (function(){function f(){var sb=$('fzSeedBar');if(!sb)return;var on=!!(S&&S.lv<2&&(S.coach||0)===3&&tool!=='semente');if(sb.classList.contains('tut')!==on)sb.classList.toggle('tut',on)}
 var _sb=semBUpd;semBUpd=function(){_sb.apply(this,arguments);f()};var _co=coachUI;coachUI=function(){_co.apply(this,arguments);f()}})();
 COACH[7].t='Os pedidos das lojas ficam no Menu. Eles pagam bem!';COACH[8].t='Missões e prêmios do dia também ficam no Menu.';
+/* ================= IR JUNTO: quem visita acompanha o dono para todos os lugares =================
+   Cada lugar tem uma chave (vvLug): "ana:fora", "ana:fora/casa", "*:cidade/casa1", "*:mina/7", "~trem/praia/0". Ela vai em p.l, dentro da pose, e o servidor não muda.
+   Na fazenda do dono é a visita de sempre (VISIT). Fora dela, cada um está no próprio mundo e com o próprio save, e um aparece para o outro (VP).
+   JT = {u: quem eu acompanho, alvo: último lugar dele que já segui}. Só vou quando o lugar dele MUDA, e espero janela, pesca e viagem acabarem.
+   De carona num lugar que o jogador ainda não liberou (jtPas) só dá para andar e olhar: não pesca, não colhe, não minera e não libera nada. */
+var JT=null,JTA=0,JTM=0,JTC=null;
+var JTN={cidade:'a vila',praia:'a praia',mina:'a mina',floresta:'a floresta',serra:'a serra',ilha:'a ilha',mar:'o alto-mar'};
+function vvLug(){if(VIAG)return'~'+VIAG.v+'/'+VIAG.dest+'/'+(VIAG.volta?1:0);var V=MARV();if(V)return'~barco/'+V.de+'/'+V.para;
+ if(ILC)return'*:ilha/casa-'+(JTC?JTC.u:AUTH.u).toLowerCase();var m=MRG?'/mrg-'+MRG.w:'';
+ if(XSC[SCENE])return'*:'+SCENE+(SCENE==='cidade'&&MOR?'/'+MOR.id:SCENE==='mina'&&XS?'/'+XS.andar:m);return String(VISIT?VISIT.u:AUTH.u).toLowerCase()+':fora'+(SCENE==='casa'?'/casa':m)}
+function jtCurto(u){return u.length>13?u.slice(0,12)+'…':u}
+function jtBase(l){return String(l).split('/')[0]}
+function jtEmCasa(){return!VISIT&&!XSC[SCENE]&&!ILC}
+function jtDono(){if(!JT)return null;if(VISIT&&VV&&VV.u===JT.u&&VV.st==='vivo')return VV;return VP.filter(function(P){return P.u===JT.u})[0]||null}
+/* continua acompanhando mesmo em lugares diferentes: quem eu sigo, quem me segue e quem segue o mesmo dono */
+function jtPar(P){var d=VISIT?VISIT.u:JT&&JT.u;return!!(JT&&JT.u===P.u||P.j===AUTH.u||P.v===AUTH.u||d&&P.j===d)}
+/* ---------- o que vai além da pose: pedras que o dono quebrou e os móveis da casa da ilha ---------- */
+function jtGrava(t,E){if(SCENE==='mina'&&XS&&XS.rocks&&!JT){if(!XS._jr)XS._jr=XS.rocks.map(function(r){return r.x+','+r.y});var tem={};XS.rocks.forEach(function(r){tem[r.x+','+r.y]=1});var f=XS._jr.filter(function(k){return!tem[k]}),s=XS.andar+'|'+f.length;if(VIVO.jp!==s){VIVO.jp=s;if(f.length)E.push([t,'r',XS.andar,f])}}else VIVO.jp=null;
+ if(ILC&&!JTC&&S.ilha&&S.ilha.casa){var c=S.ilha.casa,o=vvJ(Object.assign({},c,{own:undefined}));if(VIVO.ji!==o){VIVO.ji=o;E.push([t,'i',JSON.parse(o)])}}}
+function jtEvento(V,e){if(e[1]==='r'){V.ped={a:+e[2]||0,l:Array.isArray(e[3])?e[3].slice(0,400):[]};jtPedras()}
+ else{var c=sanSave(e[2])||{};c.place=(Array.isArray(c.place)?c.place:[]).filter(function(m){return m&&typeof m==='object'&&CATK[m.k]&&isFinite(m.x)&&isFinite(m.y)}).slice(0,400);V.casa=c}}
+function jtPedras(){var D=jtDono(),q=D&&D.ped;if(!q||SCENE!=='mina'||!XS||XS.andar!==q.a||!XS.rocks)return;var n=XS.rocks.length;XS.rocks=XS.rocks.filter(function(r){var k=r.x+','+r.y;if(q.l.indexOf(k)<0)return true;delete XB[k];particles(r.x*TS+8,r.y*TS+8,'#a89a8a',7);return false});if(XS.rocks.length!==n)shake(.05)}
+/* ---------- carona: lugar que eu ainda não alcancei sozinho ---------- */
+function jtPas(){if(!JT||VISIT)return false;var k=VIAG?VIAG.dest:SCENE;if(k==='serra')return S.lv<5;if(k==='mar')return S.lv<8||!(barcoTem()||marGuard());if(k==='ilha')return S.lv<8;if(k==='mina')return!!XS&&XS.andar>((S.mina&&S.mina.max)||1);return false}
+function jtSoAnda(w){var tx=Math.floor(w.x/TS),ty=Math.floor(w.y/TS);if(SCENE==='mar'){tx=Math.max(27,Math.min(32,tx));ty=30}if(!(JT.av>Date.now()-15e3)){JT.av=Date.now();toast('Você veio de carona com '+JT.u+'. Aqui, por enquanto, só dá para passear.',3000)}enqueue(tx,ty,null,8,12)}
+var _xtJt=xTap;xTap=function(w){if(!jtPas())return _xtJt.apply(this,arguments);/* na mina o elevador continua valendo, para poder sair */if(SCENE==='mina'&&XS.saida&&Math.abs(w.x-XS.saida.x*TS-8)<14&&Math.abs(w.y-XS.saida.y*TS)<20)return _xtJt.apply(this,arguments);jtSoAnda(w);return true};
+var _tiJt=tapInside;tapInside=function(w){if(!JTC)return _tiJt.apply(this,arguments);var tx=Math.floor(w.x/TS),ty=Math.floor(w.y/TS);if(IN.exit&&tx===IN.exit[0]&&(ty===IN.exit[1]||ty===IN.exit[1]+1)){enqueue(IN.exit[0],IN.exit[1],function(){exitHouse()},8,8);return}if(ty>=3)enqueue(tx,ty,null,8,12)};
+function jtDela(){toast('Esta casa é de '+JTC.u+'. Aqui você só passeia.',2500)}
+var _tdJt=toggleDecor;toggleDecor=function(){if(JTC){jtDela();return}return _tdJt.apply(this,arguments)};
+var _opJt=openPanel;openPanel=function(p){if(JTC&&p==='casa'){jtDela();return}return _opJt.apply(this,arguments)};
+/* dicas e explicações ficam para quando a pessoa voltar sozinha: elas só marcam como vistas quando aparecem */
+var _tpJt=tip;tip=function(){if(JT)return;return _tpJt.apply(this,arguments)};
+var _teJt=tutEspera;tutEspera=function(){if(JT)return;return _teJt.apply(this,arguments)};
+var _ilJt=introLugar;introLugar=function(){if(JT)return;return _ilJt.apply(this,arguments)};
+var _taJt=tutAbrir;tutAbrir=function(id,f){if(!f&&(JT||MRG&&MRG.pas))return;
+ /* na visita, S é uma cópia: o que já foi visto fica marcado no save de verdade */if(!f&&VISIT){var T=VISIT.own.tips=VISIT.own.tips||{};if(T['tut_'+id])return;T['tut_'+id]=1}return _taJt.apply(this,arguments)};
+var _drJt=diaReg;diaReg=function(){if(jtPas()||MRG&&MRG.pas)return false;return _drJt.apply(this,arguments)};
+var _mcJt=marChega;marChega=function(){if(!jtPas())return _mcJt.apply(this,arguments);XS.via=null;xHud()};
+/* ---------- casa da ilha do dono: os móveis dele, sem tocar na minha casa ---------- */
+var _itJt=ilTroca;ilTroca=function(fn){if(!JTC)return _itJt.apply(this,arguments);var c=S.casa;S.casa=JTC.casa;try{return fn()}finally{S.casa=c}};
+var _plJt=PL;PL=function(){return JTC&&SCENE==='casa'&&!VISIT?JTC.casa.place:_plJt.apply(this,arguments)};
+if(typeof atCasa==='function'){var _acJt=atCasa;atCasa=function(){return JTC?JTC.casa:_acJt.apply(this,arguments)}}
+var _ehJt=exitHouse;exitHouse=function(){try{return _ehJt.apply(this,arguments)}finally{JTC=null}};
+function jtCasaIlha(u,c){JTC={u:u,casa:c};ILC=true;root.classList.remove('fz-mundo');var p=S.pets;S.pets=[];try{enterHouse()}finally{S.pets=p}if(SCENE!=='casa'){ILC=false;JTC=null;root.classList.add('fz-mundo')}}
+/* ---------- mergulhar junto ---------- */
+function jtPodeMrg(w){var M=S.merg||{};if(VISIT||!M.m)return false;var pai=MRGFU[w]?MRGFU[w].pai:w;return S.lv>=MRGLV[pai]&&(pai!=='mar'||!!M.mar)&&(!MRGFU[w]||M.cil>=MRGFU[w].cil)}
+function jtMergulha(w){if(MRG){MRG.pas=jtPodeMrg(w)?0:1;mrgVai(w);jtMrgUi();return}JTM=jtPodeMrg(w)?0:Date.now();mrgAbre(w)}
+function jtMrgUi(){var o=$('fzMrg');if(!o||!MRG)return;var v=MRG.pas?'none':'';[$('fzMrgS'),o.querySelector('.mo'),o.querySelector('.ar'),o.querySelector('[data-m=livro]')].forEach(function(e){if(e&&e.style.display!==v)e.style.display=v})}
+var _mhJt=mrgHud;mrgHud=function(){var r=_mhJt.apply(this,arguments);jtMrgUi();return r};
+var _mtJt=mrgToque;mrgToque=function(p){var R=MRG;if(!R||!R.pas)return _mtJt.apply(this,arguments);R.faz=null;R.bk=null;R.mk={x:p.x,y:p.y,t:R.t};R.alvo={x:Math.max(16,Math.min(384,p.x)),y:Math.max(16,Math.min(246,p.y))}};
+var _muJt=mrgUsa;mrgUsa=function(){if(MRG&&MRG.pas)return;return _muJt.apply(this,arguments)};
+var _meJt=mrgEntra;mrgEntra=function(){if(MRG&&MRG.pas)return;return _meJt.apply(this,arguments)};
+var _mbJt=mrgBoneco;mrgBoneco=function(){return VISIT&&!mrgBoneco.eu?jtBoneco(VISIT.own.av,VISIT.own.skin):_mbJt.apply(this,arguments)};
+function jtBoneco(av,skin){var a=S.av,k=S.skin;S.av=av||avDefault();S.skin=skin||'';try{return _mbJt()}catch(e){return null}finally{S.av=a;S.skin=k}}
+var _mpJt=mrgPasso;mrgPasso=function(R,dt){vvToca(dt);return _mpJt.apply(this,arguments)};
+var _mfJt=mrgFrente;mrgFrente=function(R,c){var L=VP.filter(vpAqui),vis={};if(vvLigado()&&vvVe(VV))L.push(VV);
+ L.forEach(function(P){if(!P.bon)P.bon=P===VV?jtBoneco(VISIT.S.av,VISIT.S.skin):P.av&&jtBoneco(P.av,P.skin);if(!P.bon)return;vis[P.u]=1;var m=P.F.moving&&!P.seco,x=Math.round(P.F.x-R.cx),y=Math.round(P.F.y-R.cy+(m?0:Math.sin(R.t*1.7+1)*1.6)),Q=m?(P.F.flip?P.bon.e:P.bon.d):P.bon.f;c.drawImage(Q[Math.floor(R.t*(m?6.5:3.4)+1)%4],x-17,y-(m?16:18));
+  var N=R.nomes=R.nomes||{},e=N[P.u];if(!e){e=N[P.u]=document.createElement('span');e.textContent=P.u;$('fzMrgF').appendChild(e)}var l=e.offsetWidth/2;e.style.transform='translate('+Math.round(Math.max(6,Math.min(R.rw-2*l-6,x*R.k-l)))+'px,'+Math.round((y-19)*R.k-20)+'px)'});
+ for(var u in R.nomes)if(!vis[u]){R.nomes[u].remove();delete R.nomes[u]}return _mfJt.apply(this,arguments)};
+var _mxJt=mrgFecha;mrgFecha=function(){var N=MRG&&MRG.nomes;if(N)for(var u in N)N[u].remove();return _mxJt.apply(this,arguments)};
+/* ---------- desenhar quem está comigo nos outros lugares ---------- */
+var _xoJt=xExtraObjs;xExtraObjs=function(objs,t,at){var r=_xoJt.apply(this,arguments);VP.forEach(function(P){if(!vpAqui(P))return;objs.push({b:P.F.y+.3,f:function(){var y=P.F.y;if(SCENE==='mar')P.F.y=y+barcoDy(P.F.x-MAR.x);try{vvPinta(P,'vq'+P.par+'_',t,at)}finally{P.F.y=y}}})});return r};
+/* ---------- ocupado: janela, pesca, viagem ou outra tela por cima do jogo ---------- */
+function jtTela(){var b=cv.getBoundingClientRect(),n=0;[[.5,.45],[.3,.6],[.7,.35]].forEach(function(q){var e=document.elementFromPoint(b.left+b.width*q[0],b.top+b.height*q[1]);if(e&&(e===cv||MRG&&e===MRGC||e.closest('#fzTip')))n++});return n>0}
+function jtOcup(){if(VIAG||MARV()||VCARR||FISHING||REEL||MODE||NVR||ELV||GPULL||pinch||drag&&drag.moved||MRG&&(MRG.indo||MRG.fd||MRG.pn))return true;if(['fzPanel','fzDlg','fzTut','fzMini','fzAuth'].some(function(i){var e=$(i);return e&&e.classList.contains('on')}))return true;return!jtTela()}
+function jtFim(tx){if(!JT)return;var u=JT.u,pas=jtPas()||JTC;JT=null;if(pas){/* sem o dono não dá para ficar num lugar que ainda não liberou */JTA=1;try{if(MRG)mrgFecha('');if(SCENE==='casa')exitHouse();if(XSC[SCENE])xExit(true)}finally{JTA=0}}if(tx)toast(tx,3500);vvSelo()}
+/* ---------- a viagem de uma chave para outra ---------- */
+function jtSaiVisita(){var V=VV,st=VISIT&&VISIT.S;JTA=1;try{if(V&&VISIT&&V.u===VISIT.u&&V.st==='vivo'){VP=VP.filter(function(P){return P.u!==V.u}).slice(0,2);var i=vpVaga(),n=Date.now(),P=Object.assign({},V,{par:i,visto:n,voo:0,prox:0,bon:null,av:st.av,skin:st.skin,ch:JSON.stringify([st.av,st.skin])});avBuild(st.av||avDefault(),st.skin||'','vq'+i+'_',function(){});VP.unshift(P);VV=null}endVisit()}finally{JTA=0}}
+function jtEntra(k,sub){var o=sub;if(k==='mina'){var n=Math.max(1,Math.floor(+sub)||1);S.mina=S.mina||{max:1};var mx=S.mina.max||1;S.mina.max=Math.max(mx,n);try{if(SCENE==='mina'){minaAndar(n);centerOn(F.x,F.y)}else xEnter('mina',n)}finally{S.mina.max=mx}if(jtPas()&&XS)XS.en=[];jtPedras();return}
+ if(k==='mar'&&!o)o={via:'mar',de:'praia'};xEnter(k,k==='mar'?o:undefined);if(k==='mar'&&XS&&!sub){XS.via=null;xHud()}}
+/* devolve 1 quando não há mais nada a fazer para chegar lá */
+function jtVai(k,D){var m=k.split('/'),b=m[0],sub=m[1]||'',eu=vvLug().split('/'),me=AUTH.u.toLowerCase();
+ if(b.charAt(0)==='~'){var v=b.slice(1),volta=m[2]==='1';
+  if(v==='barco'){if(VISIT)jtSaiVisita();if(SCENE==='mar')barcoVai(m[2]);else{jtEntra('mar',{via:m[2],de:m[1]});sndMotor()}return 1}
+  if(volta?!XSC[SCENE]:!(m[1] in JTN)||SCENE===m[1])return 1;if(!/^(trem|onibus|carro)$/.test(v))return 1;if(VISIT)jtSaiVisita();if(ILC)exitHouse();if(MOR)mExit();if(MRG)mrgFecha('');closePanel();popClose();
+  vPreload(m[1]);VIAG={v:v,t:0,dest:m[1],fx:[],dur:volta?9:10,jt:1};if(volta)VIAG.volta=true;if(v==='trem')sndApito();else sndBuzina();return 1}
+ if(b!==eu[0]){if(MRG)mrgFecha('');
+  if(b.charAt(0)==='*'){if(VISIT)jtSaiVisita();if(ILC)exitHouse();var c=b.slice(2);if(!JTN[c])return 1;if(!(VIAG&&VIAG.jt))toast(JT.u+' foi para '+JTN[c]+'. Você foi junto.',3000);jtEntra(c,c==='mina'?sub:'');return 0}
+  var u=b.split(':')[0];if(ILC)exitHouse();if(XSC[SCENE])xExit(true);if(u===me){if(VISIT)jtSaiVisita();return 0}
+  JTA=1;try{startVisit(u)}finally{JTA=0}JT.prox=Date.now()+4000;return 0}
+ var ms=eu[1]||'';if(ms===sub)return 1;
+ if(ms.indexOf('mrg-')===0&&sub.indexOf('mrg-')!==0){mrgFecha('');return 0}
+ if(sub.indexOf('mrg-')===0){var w=sub.slice(4);if(MRGD[w])jtMergulha(w);JT.prox=Date.now()+1500;return 0}
+ if(b==='*:cidade'){if(MOR)mExit();if(sub&&(MLAY[sub]||LJL[sub]))mEnter(sub);JT.prox=Date.now()+1500;return 0}
+ if(b==='*:mina'){jtEntra('mina',sub);return 0}
+ if(b==='*:ilha'){if(ILC)exitHouse();if(sub.indexOf('casa-')===0){var d=sub.slice(5);if(d===me){if(ilTemCasa())ilEntra()}else if(D.casa&&d===JT.u)jtCasaIlha(d,D.casa);else return 2}return 0}
+ if(sub==='casa'){if(SCENE!=='casa')enterHouse()}else if(SCENE==='casa')exitHouse();return 0}
+/* cheguei depois e ele já está longe da entrada: apareço perto */
+function jtPerto(D){if(MRG||jtEmCasa()||F.t||F.q.length)return;var d=Math.hypot(D.F.x-F.x,D.F.y-F.y);if(SCENE==='mar'){/* no barco: um do lado do outro */if(d<18)F.x=D.F.x-24;return}if(d>20&&d<112)return;var tx=Math.floor(D.F.x/TS),ty=Math.floor((D.F.y-4)/TS),L=d<=20?[[-1,0],[1,0],[-1,1],[1,1],[0,1],[0,-1]]:[[-2,1],[2,1],[-2,0],[2,0],[0,2],[-1,1],[1,1],[0,1],[0,-1]];/* cada visitante começa por um lado, para não ficarem um em cima do outro */
+ var h=hshS(AUTH.u)%L.length;for(var i=0;i<L.length;i++){var q=L[(i+h)%L.length],a=tx+q[0],c=ty+q[1];if(VP.some(function(P){return P!==D&&vpAqui(P)&&Math.abs(P.F.x-a*TS-8)<12&&Math.abs(P.F.y-c*TS-10)<12}))continue;if(a<1||c<1||a>=MW-1||c>=MH-1||blocked(a,c))continue;F.x=a*TS+8;F.y=c*TS+10;F.dir='side';F.flip=F.x>D.F.x;centerOn(F.x,F.y);return}}
+function jtPasso(){if(!vvPode()||CASA_RO||document.hidden)return;var n=Date.now();
+ if(VISIT&&VV&&VV.st==='vivo'&&VV.l&&(!JT||JT.u!==VV.u)){JT={u:VV.u,alvo:null,prox:0,n:0,mov:[]};vvSelo()}if(JTM&&(MRG||n-JTM>2e4))JTM=0;if(MRG&&JT&&!MRG.jt){/* cada um entra na água de um lado */MRG.jt=1;MRG.x+=46;if(MRG.alvo)MRG.alvo.x+=46}if(!JT)return;
+ if(!VISIT&&!VCARR&&!VIVO.env){VIVO.env=1;VIVO.cheio=1;VIVO.voo=0;VIVO.envT=0;vvZera()}
+ if(VIAG&&!VIAG.jt){jtFim('Você saiu do passeio com '+JT.u+'.');return}
+ var D=jtDono();if(!D||D.st!=='vivo'||!D.l){if(IDLE_T>600||VISIT||VCARR)JT.fora=0;else{JT.fora=JT.fora||n;if(n-JT.fora>30e3)jtFim(JT.u+' saiu do jogo. O passeio acabou.')}return}JT.fora=0;
+ var k=D.l,eu=vvLug(),me=AUTH.u.toLowerCase();jtPedras();
+ /* um foi visitar o outro ao mesmo tempo: quem vem antes no alfabeto volta e recebe, o outro espera */
+ if(D.j===me||!D.j&&jtBase(k)===me+':fora'){if(me<JT.u){var u=JT.u,v=VISIT;JT=null;if(v){jtSaiVisita();var P=VP[0];if(P&&P.u===u){/* a lista de visitas do servidor demora: não some da tela enquanto ela não chega */P.visto=n+15e3;P.fora=n+8e3}VIVO.pt=0;toast(u+' foi visitar você. Você voltou para se encontrarem.',4000)}vvSelo();return}JT.esp=JT.esp||n;if(n-JT.esp<20e3)return}else JT.esp=0;
+ if(k!==JT.alvo){if(eu===k){JT.alvo=k;JT.em=1;JT.n=0;JT.disse=0;jtPerto(D);return}
+  if(n<JT.prox)return;if(jtOcup()){if(!VIAG&&!MARV()&&!VCARR){if(!JT.oc)JT.oc=n;if(n-JT.oc>6000&&!JT.disse&&k.charAt(0)!=='~'&&jtBase(k)!==jtBase(eu)){JT.disse=1;var c=jtBase(k).slice(2);toast(JT.u+' foi para '+(k.charAt(0)==='*'&&JTN[c]||'a fazenda')+'. Feche a janela para ir junto.',4000)}}return}JT.oc=0;
+  /* nunca fica indo e voltando sem parar */
+  if(JT.ul!==k){JT.ul=k;JT.n=0;JT.mov=JT.mov.filter(function(t){return n-t<20e3});JT.mov.push(n);if(JT.mov.length>9){jtFim('Você parou de acompanhar '+JT.u+'.');return}}
+  if(++JT.n>12){JT.alvo=k;JT.n=0;return}JT.prox=n+500;var r=jtVai(k,D);if(!JT)return;if(r===1){JT.alvo=k;JT.em=vvLug()===k}else if(r===2)JT.n--;return}
+ /* o dono não mudou de lugar, mas eu mudei: fui embora por conta própria */
+ if(JT.em&&k.charAt(0)!=='~'&&eu.charAt(0)!=='~'&&jtBase(eu)!==jtBase(k)&&!VCARR&&n>JT.prox){JT.ido=JT.ido||n;if(n-JT.ido>700)jtFim('Você saiu do passeio com '+JT.u+'.')}else JT.ido=0}
+var _evJt=endVisit;endVisit=function(){if(!JTA)JT=null;return _evJt.apply(this,arguments)};
+var _svJt=startVisit;startVisit=function(u){if(!JTA&&JT&&JT.u!==u)JT=null;return _svJt.apply(this,arguments)};
+/* ---------- parar de acompanhar ---------- */
+DLGIC.junto=function(){var P=jtDono();return P&&P.par!=null&&A['vq'+P.par+'_fi_s0']||null};
+function jtMenu(){if(!JT)return;var pas=jtPas()||!!JTC,op=[['Continuar o passeio',null]];if(!pas)op.push(['Parar e ficar por aqui',function(){jtFim('Você parou de acompanhar.')}]);
+ op.push(['Voltar para a minha fazenda',function(){JT=null;if(MRG)mrgFecha('');if(SCENE==='casa'&&ILC)exitHouse();if(XSC[SCENE])xExit(true);vvSelo()}]);dlg('junto','Passeio','Vocês estão passeando juntos. Quando '+JT.u+' mudar de lugar, você vai também.',op)}
+setInterval(function(){try{jtPasso()}catch(e){try{console.warn('ir junto',e&&e.stack||e)}catch(_){}}},200);
 requestAnimationFrame(loop);
 })();
