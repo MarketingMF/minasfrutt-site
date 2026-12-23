@@ -9778,6 +9778,99 @@ var _diTv=drawInside;drawInside=function(){try{janPinta();comPremio()}catch(e){}
 NOVS.unshift(['televisao','tv_mad','Televisão e casa viva','Sua casa ganhou uma televisão com sete canais e a previsão do tempo da semana na sua cidade. As janelas mostram o céu de fora e quase todo móvel serve para algo.','Entre em casa → toque na TV']);NOVV='2026-12-22tv';
 TUTS.televisao={t:'Televisão e casa viva',ic:'',p:[['📰','Sete canais','Toque na TV para assistir: tempo, notícias, receita, desenho, novela, futebol e o Carinho na Mesa, das nossas lojas.'],['⛅','Previsão da semana','No Tempo na TV, escolha sua cidade para ver os próximos dias. É o tempo de verdade: a horta continua com o clima do jogo.'],['🏠','Móveis com função','Guarda-roupa e espelho trocam o visual, geladeira abre o Armazém, estante abre o guia, escrivaninha mostra os recados, cômoda guarda decorações.'],['🎁','Cômodos completos','Mobilie sala, quarto, cozinha e banheiro. Cada cômodo completo paga 500 moedas, uma vez só.']]};
 if(typeof guiaMais==='function')guiaMais({id:'televisao',cap:'jeito',ic:12,n:'Ver televisão',r:'Sete canais e a previsão da semana',p:['Entre em casa e toque na <b>TV</b>. Um dos canais mostra a previsão do tempo da sua cidade, e outro, os valores e os preços das nossas lojas.','Os móveis da casa também servem para algo: toque neles.'],tut:'televisao',ir:['Ver a casa',function(){openPanel('casa')}],fez:function(){return!!S.tv}});
+/* ================= GESTOS DO PERSONAGEM: vira para o que toca, usa as mãos, apeia para trabalhar ================= */
+/* poses montadas com quadros que o boneco já tem: gp pega no chão, gl alcança no alto, gc faz carinho ou dá comida, gj joga, gk levanta caixote, gm mexe a panela, gr rede de insetos */
+var GSPOSE={gp:['fcp0','fcp1','fcp1','fcp1','fcp0','fi0'],gl:['fcp3','fci0','fci1','fci1','fcp3','fi0'],gc:['fcp0','fcp1','fcp0','fcp1','fcp0','fcp0'],gj:['fcp3','fcp2','fci0','fcp3','fi0','fi0'],gk:['fcp1','fcp1','fcp2','fcp2','fcp3','fci0']},GSD={gp:420,gl:480,gc:640,gj:460,gk:380,gr:480};
+function gsQ(P,q,d){return A[P+q.slice(0,-1)+'_'+d+q.slice(-1)]}
+function gsMonta(P){if(!A[P+'fcp_s0']||!A[P+'fci_s0']||A[P+'gp_s0']===A[P+'fcp_s0'])return;Object.keys(GSPOSE).forEach(function(k){['s','n','e'].forEach(function(d){GSPOSE[k].forEach(function(q,i){A[P+k+'_'+d+i]=gsQ(P,q,d)})})});
+ ['s','n','e'].forEach(function(d){for(var i=0;i<6;i++)A[P+'gr_'+d+i]=A[P+'fh_'+d+i]});
+ if(P!=='av_')return;var fa=avStrip('fa',S.av,S.skin);if(fa)for(var i=0;i<4;i++)(function(i){A['av_gm_n'+i]=mk(32,32,function(x){x.drawImage(fa,(8+[2,3,4,3][i])*32,0,32,32,0,0,32,32)})})(i);gsRede()}
+/* rede: corpo da enxada sem a enxada e a rede desenhada na mão. [mão x,y, aro x,y] em quadros de 48x40 */
+var GSRD=[[24,29,24,14],[24,18,24,6],[24,19,24,7],0,[24,27,24,34],[24,28,24,35],[24,22,24,12],[24,14,24,5],[24,15,24,6],0,[24,22,24,11],[24,22,24,12],[22,30,12,20],[21,24,12,13],[21,25,12,14],0,[28,29,38,24],[28,30,38,26]];
+function gsRedeDes(x,q){var n=Math.max(Math.abs(q[2]-q[0]),Math.abs(q[3]-q[1])),i,X0=q[2],Y0=q[3];[['#2e1a10',3],['#c07c3c',1]].forEach(function(c){x.fillStyle=c[0];for(i=0;i<=n;i++)x.fillRect(Math.round(q[0]+(q[2]-q[0])*i/n)-(c[1]>1?1:0),Math.round(q[1]+(q[3]-q[1])*i/n)-(c[1]>1?1:0),c[1],c[1])});
+ x.fillStyle='#2e1a10';x.fillRect(X0-4,Y0-5,8,10);x.fillRect(X0-5,Y0-4,10,8);x.fillStyle='#f5cf3a';x.fillRect(X0-3,Y0-4,6,8);x.fillRect(X0-4,Y0-3,8,6);x.fillStyle='#eef3f8';x.fillRect(X0-2,Y0-3,4,6);x.fillRect(X0-3,Y0-2,6,4);x.fillStyle='#a5afbe';for(var a=-3;a<3;a++)for(var b=-3;b<3;b++)if((a+b)&1&&!(Math.abs(a+.5)>2&&Math.abs(b+.5)>2))x.fillRect(X0+a,Y0+b,1,1)}
+function gsRede(){var st=avStrip('fh',S.av,S.skin);if(!st)return;['s','n','e'].forEach(function(d,di){for(var i=0;i<6;i++)(function(f){A['av_gr_'+d+i]=mk(48,40,function(x){function corpo(){x.drawImage(st,f*32,0,32,32,8,8,32,32)}if(di!==1)corpo();if(GSRD[f])gsRedeDes(x,GSRD[f]);else if(PICIMG.naturalWidth)x.drawImage(PICIMG,f*48,0,48,40,0,0,48,40);if(di===1)corpo()})})(di*6+i)})}
+/* ---------- virar e gesticular ---------- */
+var GSW=null,GSN=0,GSTIPO='',GSA=0,GSC=0;
+function gsVira(x,y){var dx=x-F.x,dy=y-(F.y-4),a=Math.abs(dx),b=Math.abs(dy);if(a+b<6||a+b>90)return;if(a>=b*.8){F.dir='side';F.flip=dx<0}else F.dir=dy<0?'up':'down'}
+function gsGesto(k,seg){if(F.swim||FISHING||USO||DORME)return;gsApeia();F.pick=null;F.anim={k:k,t:0,d:GSD[k]||420,g:1};GSA=now();if(seg!==0)F.hold=Math.max(F.hold||0,seg||.32)}
+var _adGs=add;add=function(k,n){if(!(n<0))GSN++;return _adGs.apply(this,arguments)};
+var _gaGs=gain;gain=function(){GSN++;return _gaGs.apply(this,arguments)};
+var _tpGs=tap;tap=function(cx,cy){GSW=toWorld(cx,cy);try{return _tpGs.apply(this,arguments)}finally{GSW=null}};
+var _ipGs=insPega;insPega=function(){GSTIPO='gr';try{return _ipGs.apply(this,arguments)}finally{GSTIPO=''}};
+function gsFaz(f0,w,tipo){var sc=SCENE,a=F.anim,p=F.pick,n=GSN,c=S.carry,g=S.gcarry;if(w)gsVira(w.x,w.y);f0();
+ if(SCENE!==sc||VIAG||VISIT||USO||DORME||FISHING||F.swim||(XS&&(XS.pesca||XS.desce)))return;
+ if(F.anim&&F.anim!==a){if(F.anim.k==='fs'&&tipo){gsGesto(tipo);return}if(!F.anim.g&&F.anim.k!=='fsw'){gsApeia();GSA=now();F.anim.g=1;if(SCENE!=='mina')F.hold=Math.max(F.hold||0,Math.min(.4,F.anim.d*.8/1000))}return}
+ if(F.pick!==p)return;if(S.carry!==c&&S.carry!=null){GSC=now();gsGesto('gk',.36);return}
+ if(GSN!==n||S.carry!==c||S.gcarry!==g)gsGesto(w&&w.y<F.y-22?'gl':'gp')}
+var _enGs=enqueue;enqueue=function(tx,ty,fn,ox,oy){if(!fn||VISIT||fn._gs)return _enGs.apply(this,arguments);var w=GSW,tipo=GSTIPO||(w&&(SCENE==='serra'||SCENE==='fora'&&(S.folhas||[]).some(function(f){return f[0]===tx&&f[1]===ty}))?'gp':'');
+ if(w&&SCENE==='fora'&&ox===0&&oy===12){/* bicho: fica ao lado dele, não em cima */var e=Math.floor((w.x-13)/TS),d=F.x>w.x||blocked(e,ty)?13:-13,q=Math.floor((w.x+d)/TS);if(!blocked(q,ty)){tx=q;ox=Math.round(w.x+d-q*TS)}}
+ if(w&&SCENE==='serra'&&SER&&SER.furos)SER.furos.forEach(function(f){if(Math.abs(w.x-(f[0]*TS+8))>=12||Math.abs(w.y-(f[1]*TS+8))>=10)return;var L=[[f[0]-1,f[1],9],[f[0]+1,f[1],7]];if(F.x>f[0]*TS+8)L.reverse();for(var i=0;i<2;i++)if(!blocked(L[i][0],L[i][1])){tx=L[i][0];ty=L[i][1];ox=L[i][2];oy=3;return}});
+ if(w&&SCENE==='cidade'&&!MOR&&CID&&CID.fonte&&tx===CID.fonte[0]+1&&ty===CID.fonte[1]+3&&!blocked(tx-1,ty)){tx--;ox=4}/* o enfeite de festa fica bem no meio */
+ return _enGs.call(this,tx,ty,function(){gsFaz(fn,w,tipo)},ox,oy)};
+/* lugar tomado: para na frente, depois dos lados, e só no fim atrás */
+var _nfGs=nearFree;nearFree=function(tx,ty){if(!blocked(tx,ty))return[tx,ty];for(var r=1;r<5;r++){var L=[],i;for(i=0;i<=r;i++){L.push([i,r],[-i,r])}for(i=r-1;i>-r;i--)L.push([r,i],[-r,i]);for(i=0;i<=r;i++)L.push([i,-r],[-i,-r]);for(i=0;i<L.length;i++)if(!blocked(tx+L[i][0],ty+L[i][1]))return[tx+L[i][0],ty+L[i][1]]}return[tx,ty]};
+/* bichos: vira para eles, se abaixa para dar comida ou recolher */
+var _anGs=animalTap;animalTap=function(a){var r0=a.r;gsVira(a.x,a.y-2);_anGs.apply(this,arguments);if(a.r!==r0&&a.r)gsGesto('gc',.45)};
+var _trGs=treeTap;treeTap=function(){var n=GSN;_trGs.apply(this,arguments);if(GSN!==n){F.dir='up';gsGesto('gl',.4)}};
+var _fmGs=fonteMoeda;fonteMoeda=function(){gsGesto('gj',.36);return _fmGs.apply(this,arguments)};
+/* ---------- horta: trabalha do lado do canteiro, não em cima ---------- */
+function gsLado(x,y){var gc=S.crops[key(x,y)],gi=gc&&gc.gi,pend=QEND&&(F.q.length||F.t),fx=pend?QEND[0]*TS+(QEND[2]||8):F.x,fy=pend?QEND[1]*TS+12:F.y,cx=x*TS+8,cy=y*TS+12;
+ if(!gi&&!pend&&!blocked(Math.floor(F.x/TS),Math.floor((F.y-4)/TS))&&Math.abs(fy-cy)<5&&Math.abs(fx-cx)>=10&&Math.abs(fx-cx)<=15)return[Math.floor(fx/TS),Math.floor((fy-4)/TS),fx-Math.floor(fx/TS)*TS,fy-Math.floor((fy-4)/TS)*TS];
+ var L=[[x-1,y,12,12],[x+1,y,4,12]];if(fx>cx)L.reverse();L.push([x,y-1,8,15],[x,y+1,8,9]);if(gi)L=[[x,y+1,8,13],[x-1,y,2,12],[x+1,y,14,12]].concat(L);for(var i=0;i<L.length;i++)if(!blocked(L[i][0],L[i][1])&&!(S.spr&&S.spr[key(L[i][0],L[i][1])]))return L[i];return null}
+function gsSinal(k){return JSON.stringify([S.crops[k]||0,S.till[k]||0,(S.spr&&S.spr[k])||0,S.adubo||0])}
+function gsAge(x,y){var k=key(x,y),m=MONT,s0=gsSinal(k),seg=F.q.some(function(q){return q.fn})||!!(drag&&drag.paint&&drag.moved);gsVira(x*TS+8,y*TS+8);F.anim=null;F.pick=null;if(m==='cavalo'||m==='bici')MONT=null;try{actArea(x,y)}finally{if(m&&!MONT)MONT=m}
+ if(GPULL){gsApeia();if(MONT==='bici'){MONT=null;GSM=null;montBtn()}return}
+ if(F.pick&&F.pick.m==='arranca')F.pick.m='pesado';
+ if(!F.anim&&!F.pick){if(gsSinal(k)===s0)return;F.anim={k:'gp',t:0,d:420}}
+ gsApeia();GSA=now();if(F.anim){F.anim.g=1;if(seg){F.anim.d*=.6;F.anim.t=F.anim.d*.45}}F.hold=Math.max(F.hold||0,seg?.07:.3)}
+var _aqGs=actQ;actQ=function(x,y,ox,oy){var p=SCENE==='fora'&&!VISIT&&!F.swim?gsLado(x,y):null;if(!p||F.q.length>200)return _aqGs.apply(this,arguments);var k=key(x,y),pend=!!(F.t&&F.t.fn||F.q.some(function(q){return q.fn})),fn=function(){delete PEND[k];gsAge(x,y)};fn._gs=1;ASPTAP=ox!=null?k:'';PEND[k]=Date.now();
+ enqueue(p[0],p[1],fn,p[2],p[3]);var u=F.q[F.q.length-1];if(u&&u.fn===fn){u.gs=1;u.rap=pend}};
+var _spGs=SPD;SPD=function(){return _spGs()*(F.t&&F.t.rap?2.1:1)};
+/* ---------- montaria: desce para trabalhar ou pescar e sobe quando volta a andar ---------- */
+var GSM=null,GSP=0;
+function gsMeu(){return MONT==='cavalo'||MONT==='bici'}
+function gsApeia(){if(!gsMeu()||SKP==='vv_'||(GSM&&!GSM.v))return;var l=F.dir==='side'?(F.flip?1:-1):1,x=F.x+l*20,y=F.y-2,T=function(x){var a=Math.floor(x/TS),b=Math.floor((F.y-4)/TS);return blocked(a,b)||(XS?false:inFieldAll(a,b))};if(T(x)&&!T(F.x-l*20))x=F.x-l*20;GSM={k:MONT,x:x,y:y,dir:'side',flip:x>F.x,s:SCENE};GSP=now()}
+function gsMontDes(t,at){var g=GSM;if(!g||SCENE!==g.s)return;var m=MONT;MONT=g.k;X.fillStyle='rgba(30,50,20,.18)';X.fillRect(Math.round(g.x-8),Math.round(g.y-1),16,2);try{_mdGs(at,t,Math.round(g.x),Math.round(g.y),g.dir,g.flip,!!g.v&&g.k==='cavalo')}finally{MONT=m}}
+var _mdGs=montDraw;montDraw=function(){return GSM&&SKP!=='vv_'?0:_mdGs.apply(this,arguments)};
+var _mrGs=montRider;montRider=function(at,fs,moy){if(SKP==='vv_'||MONT==='trator')return _mrGs.apply(this,arguments);var e=(now()-GSP)/260,h=e<1&&!FXCALMO?Math.round(Math.sin(e*Math.PI)*7):0,m=MONT,y=F.y;if(GSM)MONT=null;F.y=y-h;try{return _mrGs.apply(this,arguments)}finally{MONT=m;F.y=y}};
+var _fbGs=fzBase;fzBase=function(dd,t,out){gsMonta(SKP);if(USO&&USO.k==='cozinha'&&SKP!=='vv_'&&A.av_gm_n0)return A['av_gm_n'+Math.floor(t/170)%4];if(!GSM||SKP==='vv_')return _fbGs.apply(this,arguments);var m=MONT;MONT=null;try{return _fbGs.apply(this,arguments)}finally{MONT=m}};
+var _fuGs=fzUmb;fzUmb=function(){if(SKP!=='vv_'&&now()-GSA<1100)return false;return _fuGs.apply(this,arguments)};
+var _sfGs=stepFarmer;stepFarmer=function(dt){gsMonta('av_');var g=GSM;
+ if(g&&(!gsMeu()||g.k!==MONT||SCENE!==g.s))g=GSM=null;
+ if(g&&!FISHING&&!(F.hold>0)){var vai=F.t||F.q[0];if(vai&&!vai.gs)g.v=1;if(g.v){var dx=F.x-g.x,dy=F.y-g.y,d=Math.hypot(dx,dy),s=300*dt;g.flip=dx<0;if(d<=s||d<6){GSM=null;GSP=now()}else{g.x+=dx/d*s;g.y+=dy/d*s;if(d<90){F.moving=false;if(F.anim)F.anim.t+=dt*1000;return}}}}
+ var r=_sfGs.apply(this,arguments);if(F.moving){if(F.anim&&F.anim.g)F.anim=null;if(F.pick&&F.t&&F.t.rap)F.pick=null;if(GSM)F.run=true}return r};
+var _mtGs=montar;montar=function(k){if(k==='bici'&&S.gcarry&&MONT!==k){toast('A planta gigante não cabe na bicicleta. Leve a pé ou a cavalo.',2800);return}var m=MONT;GSM=null;_mtGs.apply(this,arguments);if(MONT!==m)GSP=now()};
+/* vara: escolhe a margem que tem água de verdade na frente, e a montaria espera do lado */
+var _stGs=standFor;standFor=function(tx,ty){var b=null,bd=1e9,D=[[0,-1,'n'],[0,1,'s'],[1,0,'e'],[-1,0,'w']];for(var dy=-3;dy<=3;dy++)for(var dx=-3;dx<=3;dx++){var x=tx+dx,y=ty+dy,c=terr(x,y);if(c!=='g'&&c!=='d')continue;D.forEach(function(n){if(!isWater(x+n[0],y+n[1]))return;var d=Math.abs(dx)+Math.abs(dy)+Math.hypot(x*16-F.x,y*16-F.y)/500+(isWater(x+n[0]*2,y+n[1]*2)?0:6)+(blocked(x,y)?6:0);if(d<bd){bd=d;b={x:x,y:y,d:n[2]}}})}return b||_stGs.apply(this,arguments)};
+var _sfiGs=startFish;startFish=function(){var r=_sfiGs.apply(this,arguments);if(FISHING)gsApeia();return r};
+var _vdGs=vidaObjs;vidaObjs=function(objs){_vdGs(objs);if(GSM&&SCENE==='fora'&&!VISIT)objs.push({b:GSM.y,vida:gsMontDes})};
+var _xfGs=xFarmer;xFarmer=function(t,at){if(GSM)gsMontDes(t,at);return _xfGs.apply(this,arguments)};
+/* ---------- caixote: sobe do chão até a cabeça; na bicicleta vai no bagageiro ---------- */
+var _cdGs=cxDrawOne;cxDrawOne=function(c,x,y){if(S.carry!=null&&SKP!=='vv_'&&c===cxList()[S.carry]){var e=now()-GSC,l=F.dir==='side'?(F.flip?-1:1):0;if(MONT==='bici'&&!GSM){x=Math.round(F.x-8-l*13);y=Math.round(F.y-(l?17:F.dir==='up'?9:10))}else if(e<380){var k=e<130?0:e<250?1:2;x+=l*[10,8,3][k];y=Math.round(F.y-[12,18,27][k])}else if(GSM)y+=6}return _cdGs.call(this,c,x,y)};
+var _gdGs=gigCarryDraw;gigCarryDraw=function(){if(!GSM)return _gdGs.apply(this,arguments);var m=MONT;MONT=null;try{return _gdGs.apply(this,arguments)}finally{MONT=m}};
+/* ---------- trator: de frente e de costas o motorista aparece inteiro da cintura para cima, e o cano sai para o lado ---------- */
+if(typeof trDes==='function'&&typeof trQ==='function'){
+ var _tqGs=trQ;trQ=function(n){var im=_tqGs.apply(this,arguments);if(!im||n<4||im._gs)return im;var x=im.getContext('2d'),h=n<8?10:8,c=mk(8,h+4,function(z){z.drawImage(im,23,0,8,h,0,0,8,h);z.drawImage(im,23,h-3,8,3,0,h,8,3);z.drawImage(im,23,h-3,8,1,0,h+3,8,1)});x.clearRect(23,0,8,h);x.globalCompositeOperation='destination-over';x.drawImage(c,31,0);x.globalCompositeOperation='source-over';im._gs=1;return im};
+ var GSTR=new Map(),_tdGs=trDes;trDes=function(x,y,dir,flip,mv,fs){if(!fs)return _tdGs.apply(this,arguments);var e=(now()-GSP)/260,p=(dir==='side'?0:dir==='down'?3:5)+(SKP!=='vv_'&&e<1&&!FXCALMO?Math.round(Math.sin(e*Math.PI)*6):0),k,b=fxBolota;if(p){k=GSTR.get(fs)||{};if(!k[p]){if(GSTR.size>60)GSTR.clear();k[p]=mk(fs.width,fs.height+p,function(z){z.drawImage(fs,0,0)});GSTR.set(fs,k)}fs=k[p]}
+  if(dir!=='side')fxBolota=function(a){arguments[0]=a+8;return b.apply(this,arguments)};try{return _tdGs.call(this,x,y,dir,flip,mv,fs)}finally{fxBolota=b}};
+ var _tsGs=trSobe;trSobe=function(){var m=MONT;GSM=null;_tsGs.apply(this,arguments);if(MONT!==m)GSP=now()};
+ var _tcGs=trDesce;trDesce=function(){var m=MONT;_tcGs.apply(this,arguments);if(MONT!==m)GSP=now()}}
+/* ---------- viagem: o jogador aparece na janela do caminhão, do ônibus e do trem ---------- */
+var GSV=0,GSJ=[64,26,10,10],GSVK={onibus:[52,27,10,11],trem:[167,32,9,10]};
+function gsRosto(x){var im=A.av_fi_e0;if(!im)return;var j=GSV;x.save();x.beginPath();x.rect(j[0],j[1],j[2],j[3]);x.clip();x.drawImage(im,j[0]+(j[2]>>1)-16,j[1]+j[3]-19);x.restore()}
+var _vvGs=vcVeic;vcVeic=function(){GSV=VIAG.v==='trem'?GSVK.trem:(VIAG.v==='carro'||S.lux&&S.lux.carro)&&SP.lux_truck?GSJ:GSVK.onibus;try{return _vvGs.apply(this,arguments)}finally{GSV=0}};
+var _vaGs=vtAnda;vtAnda=function(x){_vaGs.apply(this,arguments);if(GSV)gsRosto(x)};
+var _vjGs=vJanelas;vJanelas=function(im){var j=_vjGs.apply(this,arguments);if(!j||!GSV)return j;return mk(j.width,j.height,function(x){x.drawImage(j,0,0);gsRosto(x)})};
+/* ---------- dentro das casas, lojas e capela: a montaria fica do lado de fora ---------- */
+var GSF=null,_meGs=mEnter;mEnter=function(){var m=MONT;if(!MOR&&m){MONT=null;GSM=null}try{return _meGs.apply(this,arguments)}finally{if(m){if(MOR)GSF=m;else MONT=m}montBtn()}};
+var _mxGs=mExit;mExit=function(){var d=!!MOR,r=_mxGs.apply(this,arguments);if(d&&!MOR&&GSF){if(!MONT){MONT=GSF;GSP=now()}GSF=null}if(d)montBtn();return r};
+var _mbGs=montBtn;montBtn=function(){_mbGs.apply(this,arguments);var b=$('fzMontB');if(b&&MOR)b.style.display='none'};
+var _ccGs=cidConversa;cidConversa=function(){if(GSW)gsVira(GSW.x,GSW.y);return _ccGs.apply(this,arguments)};
+/* ---------- mergulho: desce até a cama para plantar e colher ---------- */
+function gsFundo(fn){return function(n){var R=MRG,a=R&&JSON.stringify(R.Q.p[n]||0),r=fn.apply(this,arguments);if(MRG&&MRG===R&&!R.mov&&JSON.stringify(R.Q.p[n]||0)!==a)R.gst=R.t;return r}}
+mrgUsa=gsFundo(mrgUsa);mrgColhe=gsFundo(mrgColhe);
+var _mfGs=mrgFrente;mrgFrente=function(R){var e=R.gst==null?1:(R.t-R.gst)/.55;if(e>=1||R.mov)return _mfGs.apply(this,arguments);var y=R.y;R.y=y+Math.round(Math.sin(e*Math.PI)*8);R.mov=true;try{return _mfGs.apply(this,arguments)}finally{R.y=y;R.mov=false}};
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
