@@ -11306,6 +11306,59 @@ var _rpAt=renderPanel;renderPanel=function(){if(panel==='atelie'){var cc=$('fzCl
 function atAbre(){ATV.tr={};ATV.mp=false;if(ATV.onde!=='t'&&ATV.onde!=='c'&&!atSalas().rooms[ATV.onde])ATV.onde='t';if(SCENE!=='casa'){doAction({a:'enter'});if(SCENE!=='casa')return}openPanel('atelie');$('fzBody').scrollTop=0}
 NOVS.unshift(['atelie','wall_3','Paredes e pisos novos','São 88 papéis de parede, 72 pisos e 18 molduras. Dá para provar antes de comprar e deixar cada cômodo do seu jeito.','Menu → Casa → Paredes e pisos']);NOVV='2026-12-23at';
 if(typeof guiaMais==='function')guiaMais({id:'atelie',cap:'jeito',ic:12,n:'Trocar paredes e pisos',r:'Papéis, molduras e pisos por cômodo',p:['Abra <b>Casa</b> e toque em <b>Paredes e pisos</b>. A prévia mostra o seu cômodo com os móveis: toque nos papéis, nas molduras e nos pisos para provar. Só paga quem toca em <b>Comprar</b>.','O que você compra fica seu e serve em todos os cômodos. Em <b>Onde usar</b>, escolha a casa toda, os corredores ou um cômodo só.'],ir:['Ver a casa',function(){openPanel('casa')}],fez:function(){return!!(S.casa&&S.casa.sal)}});
+/* ================= RETRATO DE CADA ESPÉCIE: 30 animais do cercado e 5 abelhas, com ícone, foto e raridade ================= */
+/* origem ou nome científico, característica; a ordem é a da raridade (Comum a Lendária) */
+var RTD={galinha:['quintal',['Gallus gallus domesticus','Mistura de várias raças. Cisca o dia todo e bota ovos de cores variadas.'],['Plymouth Rock Barrada · Estados Unidos','Cada pena tem listras claras e escuras. É o famoso carijó.'],['Índio Gigante · Brasil','Pernas e pescoço bem compridos e crista baixa. É uma das maiores galinhas.'],['Numida meleagris · África','Penas cheias de pintas brancas e um capacete na cabeça. Grita "tô fraco"!'],['Só existe na Fazendinha','Penas de ouro puro. Dizem que cada ovo dela brilha no escuro.']],
+ pato:['margem',['Cairina moschata · América','Pele vermelha em volta dos olhos. É o pato do mato, criado há séculos.'],['Pato-de-pequim · China','Todo branco, com bico e pés laranja. Descende do pato-real.'],['Aix galericulata · Ásia','Duas penas laranja em pé, como velas de barco. Só o macho é colorido assim.'],['Anas platyrhynchos · Hemisfério Norte','Cabeça verde que brilha, colar branco e uma faixa azul na asa.'],['Só existe na Fazendinha','Brilha tanto que o lago fica dourado quando ele nada.']],
+ ovelha:['pasto',['Santa Inês · Brasil','Quase não tem lã: o pelo é curto. As orelhas são caídas.'],['Dorper · África do Sul','Corpo branco e cabeça preta. Troca a lã sozinha, sem tosquia.'],['Merino · Espanha','Tem uma das lãs mais finas do mundo, que cobre até a testa.'],['Suffolk · Inglaterra','Cara e pernas pretas, sem lã, e corpo branco bem peludo.'],['Só existe na Fazendinha','A lã é de ouro, como na lenda grega do velo de ouro.']],
+ vaca:['pasto',['Bos taurus','Mistura de várias raças. Forte e acostumada ao calor.'],['Gir · Índia','Testa redonda, orelhas compridas, chifres para trás e cupim nas costas.'],['Girolando · Brasil','Filha da mistura de Gir com Holandesa. Dá muito leite no calor.'],['Holandesa · Países Baixos','Manchas pretas e brancas: cada vaca tem um desenho só dela.'],['Só existe na Fazendinha','Pelo de ouro e chifres claros. O leite dela é disputado na vila.']],
+ cabra:['serra',['Capra hircus','Mistura de várias raças. Sobe em pedra e come quase tudo.'],['Saanen · Suíça','Toda branca, de orelhas em pé. É uma das que mais dão leite.'],['Boer · África do Sul','Corpo branco e cabeça castanha, com as orelhas caídas.'],['Anglo-nubiana · Inglaterra','Focinho curvo e orelhas enormes, que passam do queixo.'],['Só existe na Fazendinha','Chifres grandes e pelo de ouro. Mora no pico mais alto da serra.']],
+ porco:['chiqueiro',['Sus scrofa domesticus','Porco rústico, de pelo escuro. Adora fuçar a terra.'],['Piau · Brasil','Pelo creme com manchas pretas. É raça brasileira antiga.'],['Duroc · Estados Unidos','Pelo vermelho e orelhas dobradas para a frente.'],['Pietrain · Bélgica','Manchas escuras, orelhas em pé e as pernas de trás bem fortes.'],['Só existe na Fazendinha','Brilha como cofrinho novo e acha trufas pelo cheiro.']],
+ abelha:['jardim',['Apis mellifera','Leva o pólen em bolinhas nas pernas de trás. Tem ferrão.'],['Tetragonisca angustula · 4 a 5 mm','Pequenina e dourada. Não tem ferrão e faz um tubinho de cera na entrada.'],['Melipona quadrifasciata · 10 a 11 mm','Preta, com faixas amarelas vivas na barriga. É do Brasil e não ferroa.'],['Melipona scutellaris · 10 a 12 mm','Peluda e robusta, com faixas claras. Vive no Nordeste e não ferroa.'],['Só existe na Fazendinha','Asas cor de âmbar e corpo de ouro. Às vezes faz geleia real.']]};
+var RTK=['galinha','pato','ovelha','vaca','cabra','porco','abelha'];
+function rtUrl(n){return asrc('/assets/img/fz/bichos/'+n+'.png?v=2')}
+function rtNome(k,r){return k==='abelha'?BEES[r].n:ESPEC[k][r]}
+function rtR(r){return Math.max(0,Math.min(4,+r||0))}
+/* ícone de 48 px com a moldura da raridade; tocar abre o retrato */
+function rtIco(k,r,solto){r=rtR(r);var j=RTK.indexOf(k);return'<'+(solto?'i':'button type="button" data-a="retr" data-k="'+k+'" data-r="'+r+'" aria-label="Ver retrato: '+esc(rtNome(k,r))+', '+RARN[r]+'"')+' class="fz-rti r'+r+'"><i style="background-image:url('+rtUrl('icones')+');background-position:-'+r*48+'px -'+j*48+'px"></i></'+(solto?'i':'button')+'>'}
+function rtGaleria(k){return'<div class="fz-rtg">'+[0,1,2,3,4].map(function(r){return'<div>'+rtIco(k,r)+'<span><b style="color:'+RARC[r]+'">'+esc(rtNome(k,r))+'</b><small>'+rarIco(r)+RARN[r]+'</small></span></div>'}).join('')+'</div>'}
+var RTQ=[];
+function rtEl(){var o=$('fzRetr');if(o)return o;o=document.createElement('div');o.id='fzRetr';o.className='fz-ov fz-pxr';
+ o.innerHTML='<div class="fz-card center"><h2></h2><div class="fz-pxf"><div class="fz-rtb"></div><i></i><i></i><i></i></div><div class="fz-pxt"><p class="fz-rtr"></p><p class="fz-pxs"></p><p class="fz-pxc"></p><p class="fz-pxv"></p><button class="btn lar" type="button">Fechar</button></div></div>';root.appendChild(o);
+ o.addEventListener('click',function(){if(Date.now()-(o._t||0)>350)rtFecha()});
+ addEventListener('keydown',function(e){if(o.classList.contains('on')&&!e.repeat&&(e.key==='Enter'||e.key==='Escape'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();if(Date.now()-o._t>350)rtFecha()}},true);
+ return o}
+function rtFecha(){var o=$('fzRetr');if(o)o.classList.remove('on')}
+function rtAbre(k,r,nota){if(!RTD[k])return;r=rtR(r);var d=RTD[k],e=d[r+1],o=rtEl(),q=o.querySelector('.fz-pxf'),n=rtNome(k,r);
+ o.className='fz-ov fz-pxr fz-rt r'+r+(k==='abelha'?' ab':'')+(typeof FXCALMO!=='undefined'&&FXCALMO?' calmo':'');o.querySelector('h2').textContent=n;
+ q.style.backgroundImage='url('+rtUrl('f_'+d[0]+(r===4?'_l':''))+')';var b=o.querySelector('.fz-rtb');b.style.backgroundImage='url('+rtUrl(k+r)+')';b.setAttribute('role','img');b.setAttribute('aria-label',n);
+ o.querySelector('.fz-rtr').innerHTML='<span>'+rarIco(r)+RARN[r]+'</span>';o.querySelector('.fz-pxs').textContent=e[0];o.querySelector('.fz-pxc').textContent=e[1];
+ var v=o.querySelector('.fz-pxv');v.textContent=nota||'';v.style.display=nota?'':'none';o._t=Date.now();o.classList.add('on')}
+/* a primeira vez de cada espécie abre o retrato sozinho, depois das outras janelas; no tutorial não interrompe */
+function rtNova(k,r,nota){r=rtR(r);if(!S||!RTD[k]||coachOn()||(typeof TUTF!=='undefined'&&TUTF&&TUTF.f))return;S.retv=S.retv||{};if(S.retv[k+r])return;S.retv[k+r]=1;save();(new Image()).src=rtUrl(k+r);RTQ.push({k:k,r:r,n:nota,t:Date.now()});setTimeout(rtTenta,500)}
+/* espera as boas-vindas da noite, o modo Relaxar, viagens e cenas */
+function rtOcupa(){return!!(typeof BVS!=='undefined'&&BVS||typeof RLX!=='undefined'&&RLX||typeof VIAG!=='undefined'&&VIAG||typeof CENA!=='undefined'&&CENA)}
+function rtTenta(){if(!RTQ.length)return;if(Date.now()-RTQ[0].t>120000){RTQ.shift();return rtTenta()}var c=$('fzChoca');if(root.querySelector('.fz-ov.on')||c&&c.classList.contains('on')||rtOcupa()){setTimeout(rtTenta,350);return}var f=RTQ.shift();rtAbre(f.k,f.r,f.n);if(RTQ.length)setTimeout(rtTenta,800)}
+var _vaRt=vidaAct;vidaAct=function(d){if(d&&d.a==='retr'){rtAbre(d.k,d.r);return true}return _vaRt.apply(this,arguments)};
+var _daRt=doAction;doAction=function(d){var a=d&&d.a,n0=S.animals.length,e=a==='apbuy'?+d.e:-1,c0=S.coins,r=_daRt.apply(this,arguments);
+ if(a==='animal'&&S.animals.length>n0){var an=S.animals[S.animals.length-1];rtNova(an.k,an.ra,'Nova espécie na fazenda!')}else if(e>=0&&S.coins<c0)rtNova('abelha',e,'Nova espécie na colmeia!');return r};
+function rtDepois(k,r,nota){var b=document.querySelector('#fzChoca button'),f=b&&b.onclick;if(b)b.onclick=function(){if(f)f.apply(this,arguments);rtNova(k,r,nota)}}
+var _caRt=chocaAnim;chocaAnim=function(k,f){var r=_caRt.apply(this,arguments);rtDepois(k,f&&f.ra,'Quando crescer, vai ficar assim!');return r};
+var _raRt=revelaAnim;revelaAnim=function(o){var r=_raRt.apply(this,arguments),e=BEES.findIndex(function(b){return o&&typeof o.nome==='string'&&o.nome.toLowerCase().indexOf(b.n.toLowerCase())>=0});if(e>=0)rtDepois('abelha',e,'Nova espécie na colmeia!');return r};
+/* cercado: ícone da espécie no lugar do desenho repetido (o filhote continua com o desenho dele) e galeria com as 5 espécies */
+var _rpRt=renderPen;renderPen=function(){var h=_rpRt.apply(this,arguments),k=curPen;if(penState(k)!=='ok'||!RTD[k])return h;
+ h=h.split('<li>').map(function(p){var m=/data-a="anedit" data-i="(\d+)"/.exec(p),a=m&&S.animals[+m[1]];return a&&!a.bb?p.replace(/^<img [^>]*>/,function(){return rtIco(k,a.ra)}):p}).join('<li>');
+ return h.replace(/<p>(?:(?!<\/p>)[\s\S])*<\/p>(?=<p class="fz-small">Na cria)/,function(){return rtGaleria(k)})};
+/* colmeia: a mesma coisa para as rainhas; loja: ícone da espécie comum */
+function rtPainel(){var B=$('fzBody');if(!B)return;
+ if(panel==='api'){var bee=ic('x_beeic');[].slice.call(B.querySelectorAll('img')).forEach(function(im){if(im.getAttribute('src')!==bee)return;var x=im.closest('li')||im.closest('.fz-hc'),t=x&&x.querySelector('b');if(!t)return;var e=BEES.findIndex(function(b){return t.textContent.indexOf(b.n)>=0});if(e<0)return;
+   var w=document.createElement('div');w.innerHTML=rtIco('abelha',e);if(x.tagName==='LI')im.replaceWith(w.firstChild);else{x.classList.add('fz-rth');im.remove();x.insertBefore(w.firstChild,x.firstChild)}});
+  if(!B.querySelector('.fz-rtg'))B.insertAdjacentHTML('beforeend','<div class="fz-hc fz-rtc"><b>Espécies de abelha</b>'+rtGaleria('abelha')+'<p class="fz-small">Toque no ícone para ver o retrato.</p></div>')}
+ else if(panel==='loja')[].slice.call(B.querySelectorAll('.fz-card2')).forEach(function(c){var b=c.querySelector('[data-a="animal"]'),im=c.querySelector('img'),k=b&&b.dataset.k,t=c.querySelector('b');if(!k&&t)for(var q in ESPEC)if(t.textContent.replace(/ \(.*/,'')===ANIMALS[q].n&&im&&im.getAttribute('src')===animIcon(q,0))k=q;if(!k||!RTD[k]||!im)return;var w=document.createElement('div');w.innerHTML=rtIco(k,0);im.replaceWith(w.firstChild)});
+ else return;
+ [].slice.call(B.querySelectorAll('[data-a="retr"]')).forEach(function(b){b.onclick=function(){doAction(b.dataset)}})}
+var _rnRt=renderPanel;renderPanel=function(){var r=_rnRt.apply(this,arguments);try{rtPainel()}catch(e){}return r};
+
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
