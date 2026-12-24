@@ -10984,12 +10984,14 @@ var PRCN={
  ovo:20,ovopata:34,la:75,leite:50,leitecabra:85,trufa:170,
  laranja:14,goiaba:26,maca:24,banana:28,mamao:28,c_coco:30,fd_mango:40,
  c_estrela_l:30,c_estrela_a:35,c_estrela_c:45,c_estrela_r:55,c_concha_v:25,c_concha_a:35,c_concha_l:45,c_concha_r:50,c_alga:15,
- madeira:12},PRCFIX={fd_corn_on_the_cob:350},PRCA={},PRCOK=0;
+ madeira:12,
+ /* mel: o comum subiu de 150 para 285 em RECSUB; os das abelhas raras sobem os mesmos 135 e seguem na ordem da raridade */
+ meljatai:355,melmandacaia:435,melurucu:555},PRCFIX={fd_corn_on_the_cob:350},PRCA={},PRCOK=0;
 /* a experiência da pesca e dos pedidos continua pelo preço antigo: sobe a moeda, não o ritmo dos níveis */
 var _fcPrc=fishCatch;fishCatch=function(k){var i=ITEMS[k],p=i&&i.p;if(!i||PRCA[k]==null)return _fcPrc.apply(this,arguments);i.p=PRCA[k];try{return _fcPrc.apply(this,arguments)}finally{i.p=p}};
 var _noPrc=newOrder;newOrder=function(){var o=_noPrc.apply(this,arguments),d=0;for(var k in o.it)if(PRCA[k]!=null&&ITEMS[k])d+=o.it[k]*Math.max(0,ITEMS[k].p-PRCA[k]);if(d)o.xp=Math.max(6,o.xp-Math.round(d/2.2));return o};
 /* pedidos que já estavam no quadro passam a pagar pelo preço novo; nenhum paga menos do que antes */
-function prcPed(){if(!PRCOK||!S||VISIT||S.prcV)return;S.prcV=1;(S.orders||[]).forEach(function(o){var v=0;if(!o||!o.it)return;for(var k in o.it)v+=o.it[k]*((ITEMS[k]&&ITEMS[k].p)||0);v=Math.round(v*1.5+5);if(v>(o.c||0))o.c=v})}
+function prcPed(){if(!PRCOK||!S||VISIT||S.prcV>=2)return;S.prcV=2;(S.orders||[]).forEach(function(o){var v=0;if(!o||!o.it)return;for(var k in o.it)v+=o.it[k]*((ITEMS[k]&&ITEMS[k].p)||0);v=Math.round(v*1.5+5);if(v>(o.c||0))o.c=v})}
 var _migPrc=migrate;migrate=function(){_migPrc.apply(this,arguments);prcPed()};
 NOVS.unshift(['precos1','','Pescar compensa mais','Peixes, produtos dos bichos, frutas das árvores, conchas e madeira valem mais. Quanto mais raro o peixe, maior o aumento.','Armazém']);NOVV='2026-12-23precos';
 /* ================= CIDADE PRIMEIRO: quem ainda não disse onde mora responde antes de qualquer outra tela =================
