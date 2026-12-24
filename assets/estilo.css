@@ -1824,10 +1824,10 @@ html.fz-imm #fzRoot .fz-coach.lock{box-shadow:0 0 0 80px rgba(20,30,15,.28)}
 #fzRoot .fz-bmp span.on{border-color:#d49a1c;opacity:1}#fzRoot .fz-bmp span.ok{border-color:#3f8a35;opacity:1}
 #fzRoot .fz-bmp i{width:32px;height:32px;background:center/32px 32px no-repeat;image-rendering:pixelated}
 #fzRoot .fz-bmc .fz-ptb{min-width:88px;gap:2px}#fzRoot .fz-bmc img{width:32px;height:32px;image-rendering:pixelated}
-#fzRoot .fz-bmh{display:flex;align-items:center;gap:10px}#fzRoot .fz-bmh img{flex:none;width:144px;height:96px;image-rendering:pixelated}#fzRoot .fz-bmh p{margin:4px 0 0}
+#fzRoot .fz-bmh{display:flex;align-items:center;gap:10px}#fzRoot .fz-bmh img{flex:none;width:168px;height:112px;image-rendering:pixelated}#fzRoot .fz-bmh p{margin:4px 0 0}
 #fzRoot .fz-bmb{display:flex;gap:4px;margin:8px 0}#fzRoot .fz-bmb span{flex:1 1 0;min-width:0;text-align:center;font-size:12px;padding:4px 0;border-bottom:4px solid #b8925c;color:#7a4a20}
 #fzRoot .fz-bmb span.on{border-color:#d49a1c;color:#3d1a05}#fzRoot .fz-bmb span.ok{border-color:#3f8a35;color:#2c5a16}
-#fzRoot .fz-bmg .fz-insi img{width:72px;height:48px}#fzRoot .fz-bmg .fz-insi img.so{filter:brightness(0);opacity:.35}#fzRoot .fz-bmg .fz-insi.ok{cursor:pointer}#fzRoot .fz-bmg .fz-insi small{font-size:12px}
+#fzRoot .fz-bmg .fz-insi img{width:84px;height:56px;max-width:none}#fzRoot .fz-bmg .fz-insi img.so{filter:brightness(0);opacity:.35}#fzRoot .fz-bmg .fz-insi.ok{cursor:pointer}#fzRoot .fz-bmg .fz-insi small{font-size:12px}
 
 /* conquistas com prêmio */
 #fzRoot .fz-cqs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0}#fzRoot .fz-cqs span{display:flex;align-items:center;justify-content:center;gap:4px}
