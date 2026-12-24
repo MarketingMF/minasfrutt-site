@@ -143,7 +143,7 @@ function pedido(e){e.preventDefault();var l=loja();if(!l||!l.whatsapp){abreLoja(
  var F=$('#ctForm'),fo=F.elements.fone;fo.setCustomValidity(val('fone').replace(/\D/g,'').length<10?'Informe o WhatsApp com DDD':'');F.elements.cidadeq.setCustomValidity(cidade()?'':'Informe a cidade');if(!F.reportValidity())return;guardaForm();
  var t=tot(),ids=Object.keys(st.cart).filter(function(id){return PI[id]}),L=[];
  L.push('*Novo pedido pelo site*','Loja: '+l.nome,'');
- L.push('*Itens*');ids.forEach(function(id){var p=PI[id],q=st.cart[id];L.push('• '+qtxt(p,q)+' — '+p.n+' ('+brl(p.p)+'/'+p.u+') = '+brl(p.p*q))});
+ L.push('*Itens*');ids.forEach(function(id){var p=PI[id],q=st.cart[id];L.push('• '+qtxt(p,q)+' — '+p.n+' · código '+id+' ('+brl(p.p)+'/'+p.u+') = '+brl(p.p*q))});
  L.push('','*Subtotal:* '+brl(t.s));if(ids.some(function(id){return PI[id].u==='kg'}))L.push('_Itens por peso: valor final conforme a pesagem._');
 L.push('_Preços e itens conferidos pela loja antes de confirmar o pedido._');
  L.push('','*Cliente:* '+val('nome'),'*WhatsApp:* '+val('fone'),'*Cidade:* '+cidade());
