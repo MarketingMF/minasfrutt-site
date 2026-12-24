@@ -449,7 +449,7 @@ function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(
  var cl0=cam.x-40,cl1=cam.x+VW/cam.z+40,ct0=cam.y-24,ct1=cam.y+VH/cam.z+72;function inV(x0,y0,x1,y1){return x1>=cl0&&x0<=cl1&&y1>=ct0&&y0<=ct1}
  if(AOK){for(var si_=0;si_<STATIC.length;si_++){var o_=STATIC[si_];if(o_._sp===undefined)o_._sp=(SMALLPL[o_.n]||(!o_.c&&o_.w<=18&&o_.h<=24&&o_.n!=='house'))?Math.floor((o_.x+o_.w/2)/TS)+','+Math.floor((o_.y+o_.h-1)/TS):'';if(o_._sp&&OCC[o_._sp])continue;if(o_.n==='house'||inV(o_.x,o_.y,o_.x+o_.w,o_.y+o_.h))objs.push(o_._e||(o_._e={b:o_.y+o_.h-(o_.f?6:0),st:o_}))}for(si_=0;si_<PENOBJ.length;si_++){o_=PENOBJ[si_];if(inV(o_.x,o_.y,o_.x+(o_.w||32),o_.y+(o_.h||32))){var e_=o_._e;if(!e_||e_.st!==o_)e_=o_._e={st:o_};e_.b=o_.y+o_.h-(o_.f?6:0);objs.push(e_)}}for(si_=0;si_<NAT.length;si_++){var n_=NAT[si_],nx_=n_[2]*TS,ny_=n_[3]*TS;if(inV(nx_-24,ny_-48,nx_+40,ny_+16)&&!natCut(n_)&&(n_[0]!=='g'||!gramaBloq(n_)))objs.push(n_._e||(n_._e={b:(n_[3]+1)*TS-1+(n_[0]==='t'?0:n_[5]||0),nat:n_}))}}
  for(k in S.crops){var ce_=CRE[k];if(!ce_){var p=kxy(k);ce_=CRE[k]={b:p[1]*TS+14,cr:null,tx:p[0],ty:p[1]}}var cx=ce_.tx,cy=ce_.ty;if(inField(cx,cy)&&inV(cx*TS,cy*TS-32,cx*TS+16,cy*TS+16)){ce_.cr=S.crops[k];objs.push(ce_)}}
- S.trees.forEach(function(tr){var sl=TREE_SLOTS[tr.s];if(!sl)return;objs.push({b:sl[1]*TS+16,tr:tr,wx:sl[0]*TS+8,wy:sl[1]*TS+16})});
+ S.trees.forEach(function(tr){var sl=TREE_SLOTS[tr.s];if(!sl||tr===pomMuda())return;objs.push({b:sl[1]*TS+16,tr:tr,wx:sl[0]*TS+8,wy:sl[1]*TS+16})});
  S.mach.forEach(function(m){var sl=mqPos(m);if(!sl||m===mqMove())return;objs.push({b:sl[1]*TS+16,m:m,wx:sl[0]*TS+8,wy:sl[1]*TS+16})});
  var night_=isNight();(S.place||[]).forEach(function(p,i){var fo=foot(p);if(!(MODE&&SEL===i)&&!inV(p.x*TS-40,p.y*TS-72,(p.x+fo.w)*TS+40,(p.y+1)*TS+16))return;objs.push({b:fo.flat?-1e5+p.y:(p.y+1)*TS-1,pl:p,pi:i,wx:(p.x+fo.w/2)*TS,wy:(p.y+1)*TS})});(S.pets||[]).forEach(function(p){objs.push({b:p.y+6,pet:p})});if(!VISIT){PEST.forEach(function(p){objs.push({b:p.y+6,pest:p})});for(var nk_ in NPCV)if(NPCV[nk_].on)objs.push({b:NPCV[nk_].y,npc:NPCV[nk_]});}for(var sk_ in (S.spr||{})){var sp_k=sk_.split(',');objs.push({b:(+sp_k[1])*TS+13,spr:sk_})}if(VISIT&&!vvLigado())objs.push({b:FZ_MAP.home[1]*TS+14,owner:1});if(MODE==='place'&&GHOST)objs.push({b:1e9,ghost:1});
  S.animals.forEach(function(a){objs.push({b:a.y+(a.k==='galinha'||a.k==='pato'?0:3),an:a})});
@@ -474,7 +474,7 @@ function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(
    else if(!st.ready){X.fillStyle='rgba(59,36,18,.75)';X.fillRect(wx-6,wy+1,12,2);X.fillStyle='#8fd14f';X.fillRect(wx-6,wy+1,Math.max(1,12*st.f),2);
     if(hover&&hover.x===o.tx&&hover.y===o.ty){var lb=fmt((1-st.f)*CROPS[c.c].t);X.font='bold 6px Montserrat,sans-serif';var lw2=mtw(lb)+6;X.fillStyle='rgba(59,36,18,.9)';X.fillRect(wx-lw2/2,wy-24,lw2,9);X.fillStyle='#fff';X.textAlign='center';X.fillText(lb,wx,wy-17)}}
    return}
-  if(o.tr){if(arvFade(o))X.globalAlpha=.5;var tr=o.tr,D2=TREES[tr.k],rd=t>=tr.r,im3=A[tr.k+(rd?'_r':'_g')]||A.sapling,q3=sqScale(tr),r3;if(q3&&im3){X.save();X.translate(o.wx,o.wy);X.scale(q3[0],q3[1]);r3=at(im3,0,0);X.restore();r3={x:r3.x+o.wx,y:r3.y+o.wy,w:r3.w,h:r3.h}}else r3=at(im3,o.wx,o.wy);X.globalAlpha=1;CLICK.push({r:r3,o:{tr:tr}});if(rd)bubble(o.wx,r3.y+4+Math.round(bob),ITEMS[D2.out].ic);return}
+  if(o.tr){if(arvFade(o))X.globalAlpha=.5;var tr=o.tr,D2=TREES[tr.k],rd=t>=tr.r,im3=A[tr.k+(rd?'_r':'_g')]||A.sapling,q3=sqScale(tr),r3;if(q3&&im3){X.save();X.translate(o.wx,o.wy);X.scale(q3[0],q3[1]);r3=at(im3,0,0);X.restore();r3={x:r3.x+o.wx,y:r3.y+o.wy,w:r3.w,h:r3.h}}else r3=at(im3,o.wx,o.wy);X.globalAlpha=1;CLICK.push({r:r3,o:{tr:tr}});if(MODE==='edit'&&SEL==='arv'&&SELPOM===tr){X.strokeStyle='#ffd23a';X.lineWidth=1;X.strokeRect(r3.x-.5,r3.y-.5,r3.w+1,r3.h+1)}if(rd)bubble(o.wx,r3.y+4+Math.round(bob),ITEMS[D2.out].ic);return}
   if(o.m){var m=o.m,base=MACH[m.k].sp,work=m.j&&t<m.j.e,im4=A[base+(work?1+Math.floor(t/150)%3:0)]||A[base+'0'],r4=at(im4,o.wx,o.wy);CLICK.push({r:r4,o:{m:m}});if(MODE==='edit'&&SEL==='maq'&&SELMQ===m){X.strokeStyle='#ffd23a';X.lineWidth=1;X.strokeRect(r4.x-.5,r4.y-.5,r4.w+1,r4.h+1)}if(m.up&&A.obra){X.drawImage(A.obra,Math.round(o.wx-A.obra.width/2),r4.y-A.obra.height+6);var mp=1-(m.up.e-t)/(MUPT[m.up.lv-1]*1000);X.fillStyle='#3b2412';X.fillRect(o.wx-12,r4.y-5,24,4);X.fillStyle='#f6c445';X.fillRect(o.wx-11,r4.y-4,22*Math.max(0,Math.min(1,mp)),2);return}
    if(m.j){if(t>=m.j.e)bubble(o.wx,r4.y,ITEMS[m.j.out].ic);else{var pr=1-(m.j.e-t)/(m.j.t*1000);X.fillStyle='#3b2412';X.fillRect(o.wx-12,r4.y-5,24,4);X.fillStyle='#8fd14f';X.fillRect(o.wx-11,r4.y-4,22*pr,2)}}
    else if(MACH[m.k].r.some(function(r){for(var kk in r.in)if((S.inv[kk]||0)<r.in[kk])return false;return true}))bubble(o.wx,r4.y,'idle');return}
@@ -766,7 +766,7 @@ function tap(cx,cy){popClose();var w0_=toWorld(cx,cy);TAPFX={x:w0_.x,y:w0_.y,t:D
  if(!VISIT&&vidaTap(w))return;if(!VISIT&&pestTap(w))return;if(!VISIT&&festaHit(w)){enqueue(Math.floor(BARRACA.x/TS),Math.floor(BARRACA.y/TS)+1,function(){festaAbrir()},8,8);return}if(!VISIT){var nh_=npcHit(w);if(nh_){npcAbrir(nh_);return}}
  var pi=placedHit(w),pt=petHit(w);if(VISIT){if(pt){popMenu(pt.x,pt.y-18,esc(pt.n||PETS_N[pt.t]||'Pet'),[['Fazer carinho',function(){PETX.abre(pt)}],['Agora não',null]]);return}if(pi>=0){toast(CATK[S.place[pi].k].n);return}var hv=hit(w);if(hv.an){toast(ANIMALS[hv.an.k].n+' de '+VISIT.u);return}enqueue(Math.floor(w.x/TS),Math.floor(w.y/TS),null,8,12);return}
  if(pt&&!inFieldAll(Math.floor(w.x/TS),Math.floor(w.y/TS))){petMenu(pt);return}
- var ttx=Math.floor(w.x/TS),tty=Math.floor(w.y/TS),ntr=natAt(ttx,tty,'t');if(ntr&&pi<0){popMenu(ntr[2]*TS+8,ntr[3]*TS-30,'Árvore',[['Cortar · '+TREE_COST+' moedas (+3 madeiras)',function(){cutTree(ntr)}],['Deixar como está',null]]);return}
+ var ttx=Math.floor(w.x/TS),tty=Math.floor(w.y/TS),ntr=natAt(ttx,tty,'t');if(ntr&&pi<0&&!pomToque(w,ntr)){popMenu(ntr[2]*TS+8,ntr[3]*TS-30,'Árvore',[['Cortar · '+TREE_COST+' moedas (+3 madeiras)',function(){cutTree(ntr)}],['Deixar como está',null]]);return}
  if(pi>=0){var pp=S.place[pi],cc=CATK[pp.k];if(cc&&cc.arcade){enqueue(pp.x,pp.y+1,function(){openArcade(cc.arcade)},8,6);return}}
  var h=hit(w);if(!h.an&&!h.tr&&!h.m&&!h.st){var pk=inPen(ttx,tty);if(pk&&!(penState(pk)==='ok'&&inPen(ttx,tty)&&h.tile)){var gt=PENS[pk].gate;enqueue(gt[0],gt[1]-1,null,8,12);openPen(pk);return}}
  if(h.an){var a=h.an;if(h.ovo&&a._ex!=null){var ex=a._ex,ey=a._ey;enqueue(Math.floor(ex/TS),Math.floor(ey/TS),function(){animalTap(a)},Math.round(ex-Math.floor(ex/TS)*TS),Math.round(ey-Math.floor(ey/TS)*TS)+2);return}enqueue(Math.floor(a.x/TS),Math.floor(a.y/TS),function(){animalTap(a)},0,12);return}
@@ -914,7 +914,7 @@ function doAction(d){var a=d.a;if(vidaAct(d))return;
  if(a==='sellall'){var t=0;for(var k2 in S.inv){if(!ITEMS[k2])continue;t+=S.inv[k2]*ITEMS[k2].p;S.inv[k2]=0}if(buffOn('venda'))t=Math.round(t*1.2);gain(Math.round(t/20),t);SFX.coin()}
  if(a==='seed'){var c=CROPS[d.k],q=+d.q;if(S.coins>=c.seed*q){S.coins-=c.seed*q;S.seeds[d.k]=(S.seeds[d.k]||0)+q;seed=d.k;SFX.coin()}}
  if(a==='animal'){var A=ANIMALS[d.k];if(penState(d.k)!=='ok'){openPen(d.k);return}if(S.coins>=A.c&&S.lv>=A.lv&&S.animals.filter(function(x){return x.k===d.k}).length<penMax(d.k)){var nAn=S.animals.filter(function(x){return x.k===d.k}).length;S.coins-=A.c;var sp=freeSpot(d.k);S.animals.push({k:d.k,x:sp.x,y:sp.y,r:0,ph:Math.random()*4,v:Math.floor(Math.random()*(ANV[d.k]||1)),n:A.n+' '+(nAn+1)});SFX.up();toast(A.n+' chegou! Toque no cercado para dar nome e cuidar.');if(panel==='pen'){save();renderPanel();hud();return}closePanel();centerOn(sp.x,sp.y)}}
- if(a==='tree'){var Tr=TREES[d.k];if(S.trees.length>=ARVMAX){toast('Seu pomar já tem '+ARVMAX+' árvores.');return}if(S.coins>=Tr.c&&S.lv>=Tr.lv){if(SCENE!=='fora'){toast('Saia de casa para plantar a árvore.');return}startPlace('__arv');GHOST.tk=d.k;decoBar();toast('Escolha onde plantar a '+Tr.n.toLowerCase()+' e toque em Colocar.',3500)}return}
+ if(a==='tree'){var Tr=TREES[d.k];if(S.trees.length>=ARVMAX){toast('Seu pomar já tem '+ARVMAX+' árvores.');return}if(S.coins>=Tr.c&&S.lv>=Tr.lv){if(SCENE!=='fora'){toast('Saia de casa para plantar a árvore.');return}pomComeca(d.k)}return}
  if(a==='mach'){var M=MACH[d.k];if(S.lv<M.lv||mqTem(d.k)>=MQMAX||S.coins<mqPreco(d.k))return;mqComeca(d.k);return}
  if(a==='dbuy'){var cb=CATK[d.k];if(cb&&S.coins>=cb.c&&S.lv>=cb.lv){S.coins-=cb.c;S.dinv[d.k]=(S.dinv[d.k]||0)+1;SFX.coin();gain(Math.max(1,Math.round((cb.c0||cb.c)/80)),0);toast(cb.n+' comprado! Toque em Colocar.');}save();renderPanel();hud();return}
  if(a==='dplace'){if(S.dinv[d.k]>0)startPlace(d.k);return}
@@ -1039,7 +1039,7 @@ function decoBar(){var b=$('fzDeco');if(!b){b=document.createElement('div');b.id
  if(MODE==='text'){b.innerHTML='<b>Nome da placa</b><input id="fzSignT" maxlength="18" value="'+esc(PL()[SELT]&&PL()[SELT].t||'')+'" placeholder="Ex.: Sítio da Maria"><button class="fz-btn sm" data-d="txtok">Salvar</button><button class="fz-btn sm ghost" data-d="txtno">Sem nome</button>';b.style.display='flex';setTimeout(function(){var i=$('fzSignT');if(i)i.focus()},50);return}
  if(MODE==='place'){var ok=canPlace(GHOST.k,GHOST.x,GHOST.y,GHOST.mv?GHOST.mv.i:-1);b.innerHTML='<b>'+CATK[GHOST.k].n+'</b><button class="fz-btn sm" data-d="ok" '+(ok?'':'disabled')+'>Colocar</button>'+(GHOST.k==='__casa'||GHOST.k==='__arv'?'':(ROT[GHOST.k]?'<button class="fz-btn sm ghost" data-d="rot">Girar 90°</button>':'')+'<button class="fz-btn sm ghost" data-d="flip">Virar</button>')+'<button class="fz-btn sm ghost" data-d="cancel">Cancelar</button>';b.style.display='flex'}
  else if(MODE==='edit'&&SEL==='house'){b.innerHTML='<b>Sua casa</b><button class="fz-btn sm" data-d="move">Mudar de lugar</button><button class="fz-btn sm ghost" data-d="roof">Cor do telhado</button><button class="fz-btn sm ghost" data-d="done">Pronto</button>';b.style.display='flex'}
- else if(MODE==='edit'){b.innerHTML=SEL!=null&&PL()[SEL]?'<b>'+CATK[PL()[SEL].k].n+'</b>'+(CATK[PL()[SEL].k].txt?'<button class="fz-btn sm" data-d="write">Escrever</button>':'')+'<button class="fz-btn sm" data-d="move">Mover</button><button class="fz-btn sm ghost" data-d="rot">Girar</button><button class="fz-btn sm ghost" data-d="store">Guardar</button><button class="fz-btn sm ghost" data-d="done">Pronto</button>':'<b>Modo decorar</b><span class="fz-small">Toque numa decoração, numa máquina ou na casa para mudar de lugar.</span><button class="fz-btn sm" data-d="inv">Minhas decorações</button><button class="fz-btn sm ghost" data-d="done">Pronto</button>';b.style.display='flex'}
+ else if(MODE==='edit'){b.innerHTML=SEL!=null&&PL()[SEL]?'<b>'+CATK[PL()[SEL].k].n+'</b>'+(CATK[PL()[SEL].k].txt?'<button class="fz-btn sm" data-d="write">Escrever</button>':'')+'<button class="fz-btn sm" data-d="move">Mover</button><button class="fz-btn sm ghost" data-d="rot">Girar</button><button class="fz-btn sm ghost" data-d="store">Guardar</button><button class="fz-btn sm ghost" data-d="done">Pronto</button>':'<b>Modo decorar</b><span class="fz-small">Toque numa decoração, máquina, árvore do pomar ou na casa para mudar de lugar.</span><button class="fz-btn sm" data-d="inv">Minhas decorações</button><button class="fz-btn sm ghost" data-d="done">Pronto</button>';b.style.display='flex'}
  else b.style.display='none'}
 function decoAct(d){
  if(d==='cancel'){MODE=GHOST&&(GHOST.mv||GHOST.k==='__casa')?'edit':null;GHOST=null;decoBar();return}
@@ -10389,7 +10389,7 @@ var _uxFa=usoSai;usoSai=function(){var r=_uxFa.apply(this,arguments);faChama();r
 /* ---------- passeio e jardim ---------- */
 function faLivre(x,y){var k=x+','+y,o=OCC[k];return x>0&&y>0&&x<MW-1&&y<MH-1&&!o&&!PENB[k]&&!NATB[k]&&!HOUSEB[k]&&!SCENB[k]&&!TREEB[k]&&!COLB[k]&&!mqAqui(x,y)&&!mqAqui(x,y-1)&&!inFieldAll(x,y)&&!inPen(x,y)&&terr(x,y)!=='w'&&terr(x,y)!=='H'}
 var FAPED=[[[55.2,25.3],[54.4,26.7],[55.6,28]],[[58,31],[59.6,31.7],[61.4,31.3]],[[56.6,12.2],[56.2,10.9],[55,10.4]]],FAFL=['flower0','flower1','flower2','flower3','flower4','flower5','fl_w','fl_p','bluefl','orfl','rose','fl_l'];
-function faMonta(){var st=(VISIT?VISIT.S:S),nl=(st.place||[]).length,nn=performance.now();if(FAZ.k&&FAZ.l===nl&&nn<FAZ.n)return;FAZ.l=nl;FAZ.n=nn+250;var h=housePos(),k=[h,(st.place||[]).map(function(p){return p.k.charAt(0)+p.x+'.'+p.y}).join(),Object.keys(st.pens||{}).length,(st.trees||[]).length,mqAssina(),FIELD.w,FIELD.h,Object.keys(COLB).length,FAR,VISIT?1:0].join('|');if(k===FAZ.k)return;FAZ.k=k;var P=[],L=[],T=[],us={};
+function faMonta(){var st=(VISIT?VISIT.S:S),nl=(st.place||[]).length,nn=performance.now();if(FAZ.k&&FAZ.l===nl&&nn<FAZ.n)return;FAZ.l=nl;FAZ.n=nn+250;var h=housePos(),k=[h,(st.place||[]).map(function(p){return p.k.charAt(0)+p.x+'.'+p.y}).join(),Object.keys(st.pens||{}).length,(st.trees||[]).map(function(q){return(TREE_SLOTS[q.s]||[]).join('.')}).join(),mqAssina(),FIELD.w,FIELD.h,Object.keys(COLB).length,FAR,VISIT?1:0].join('|');if(k===FAZ.k)return;FAZ.k=k;var P=[],L=[],T=[],us={};
  function pedra(x,y,n){if(faLivre(Math.floor(x/TS),Math.floor(y/TS)))P.push([Math.round(x),Math.round(y),n])}
  var tr=FAPED.concat([[[h[0]+.5,h[1]+1.6],[h[0]+.7,h[1]+2.5],[h[0]+1.2,h[1]+3.4]]]);
  tr.forEach(function(q,j){for(var i=0;i<q.length-1;i++){var a=q[i],b=q[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1])*TS,n=Math.max(1,Math.round(d/12));for(var m=0;m<n+(i===q.length-2?1:0);m++){var u=m/n;pedra((a[0]+(b[0]-a[0])*u)*TS+(m%2?2:-2),(a[1]+(b[1]-a[1])*u)*TS,(m+i+j)%3)}}});
@@ -13095,7 +13095,7 @@ function mqReserva(x,y){var h=FZ_MAP.home,i,g;if(Math.abs(x-h[0])<=1&&y>=h[1]-1&
  if([FZ_MAP.onibus,FZ_MAP.stand].some(function(q){return Math.abs(x-q[0])<=1&&Math.abs(y-q[1])<=1}))return'Deixe esta passagem livre.';
  var bx=BARRACA.x/TS,by=BARRACA.y/TS;if(Math.abs(x+.5-bx)<5&&y>=by-3&&y<=by+2)return'Este canto é das festas do ano. Escolha outro lugar.';
  var px=x*TS+8,py=y*TS+14,c=HOUSE_R;if(c&&px>c.x-6&&px<c.x+c.w+6&&py>c.y&&py<c.y+c.h+2)return'A casa esconderia a máquina. Escolha outro lugar.';
- if(STATIC.some(function(o){if(o.n==='house')return false;var w=o.w||32,g=o.h||32;return px>o.x-10&&px<o.x+w+10&&py>o.y-2&&py<o.y+g+18}))return'Já tem uma coisa da fazenda aqui. Tente um pouco para o lado.';
+ if(STATIC.some(function(o){if(o.n==='house'||/^(fl_|flower|rose|bluefl)/.test(o.n))return false;var w=o.w||32,g=o.h||32;return px>o.x-10&&px<o.x+w+10&&py>o.y-2&&py<o.y+g+18}))return'Já tem uma coisa da fazenda aqui. Tente um pouco para o lado.';
  if(NAT.some(function(n){return n[0]==='t'&&Math.abs(n[2]-x)<=1&&n[3]>y&&n[3]<=y+2}))return'A árvore da frente esconderia a máquina. Escolha outro lugar.';
  return''}
 function mqPorque(x,y){var r=mqReserva(x,y);if(r)return r;if(terr(x,y)==='w')return'Na água não dá.';if(inFieldAll(x,y)||htReserva(x,y))return'Este terreno é da horta. Escolha outro lugar.';if(inPen(x,y))return'Dentro do cercado não dá.';
@@ -13134,6 +13134,55 @@ var _daMq=decoAct;decoAct=function(d){
 var _rpMq=renderPanel;renderPanel=function(){var r=_rpMq.apply(this,arguments);if(panel==='maquina'&&curMach&&!VISIT){var B=$('fzBody');if(B&&!B.querySelector('.fz-mqm')){var hq='<button class="fz-btn ghost wide fz-mqm">Mudar de lugar</button>',L=B.querySelectorAll('.fz-mup'),u=L[L.length-1];if(u)u.insertAdjacentHTML('afterend',hq);else B.insertAdjacentHTML('afterbegin',hq);B.querySelector('.fz-mqm').onclick=function(){mqComeca(curMach.k,curMach)}}}return r};
 if(typeof guiaMais==='function')guiaMais({id:'mqlugar',cap:'faz',ic:'i_suco',n:'Arrumar as máquinas',r:'Cada uma no lugar que você quiser',p:['Compre na <b>Loja, aba Máquinas</b>, toque no lugar e aperte <b>Colocar</b>. Dá para ter até '+MQMAX+' de cada tipo, e o tamanho da casa não limita mais.','Para mudar depois, toque na máquina e em <b>Mudar de lugar</b>, ou use o botão <b>Decorar</b>. Ela continua produzindo.'],lv:3,ir:['Ver máquinas',function(){openPanel('loja','maquinas')}],fez:function(){return(S.mach||[]).some(function(m){return m.p})}});
 NOVS.unshift(['mqlugar','i_suco','Máquinas onde você quiser','A casa não limita mais as máquinas. Compre todas, até '+MQMAX+' de cada, e coloque no lugar que quiser. As que você já tem também mudam de lugar.','Loja → Máquinas']);NOVV='2026-12-24maq';
+/* ================= ÁRVORES FRUTÍFERAS ONDE VOCÊ QUISER =================
+   Plantar e mudar de lugar usam o mesmo fantasma '__arv' (GHOST.at = árvore que está mudando). O lugar continua em S.tsl, como antes:
+   árvore dos lugares antigos (TREE_SLOTS fixos) ganha uma linha em S.tsl quando muda. Fruta, tempo e tipo não mudam. */
+var SELPOM=null,POMALC=null;
+function pomMuda(){return GHOST&&GHOST.k==='__arv'&&GHOST.at||null}
+function pomPos(tr){return tr&&TREE_SLOTS[tr.s]||null}
+/* perto demais: uma copa taparia a outra, ou a máquina */
+function pomPerto(x,y){function p(s){var a=s?Math.abs(s[0]-x):9,b=s?Math.abs(s[1]-y):9;return a===0&&b<=2||a===1&&b<=1}var mv=pomMuda();
+ if(S.trees.some(function(t){return t!==mv&&p(pomPos(t))}))return'Muito perto de outra árvore. Deixe um espaço entre elas.';
+ return mqLista().some(function(m){return p(mqPos(m))})?'A árvore taparia a máquina. Tente um pouco para o lado.':''}
+/* '' quando pode. Árvore do mato na frente não impede: dá para cortar */
+function pomPorque(x,y){if(terr(x,y)==='w')return'Na água não dá.';if(inFieldAll(x,y)||htReserva(x,y))return'Este terreno é da horta. Escolha outro lugar.';if(inPen(x,y))return'Dentro do cercado não dá.';
+ if(natAt(x,y,'t')&&NATB[x+','+y])return'Já tem uma árvore do mato aqui. Corte ou escolha outro lugar.';var r=mqReserva(x,y);if(r&&!/árvore da frente/.test(r))return r.replace('esconderia a máquina','esconderia a árvore');
+ r=pomPerto(x,y);if(r)return r;return pomCabe(x,y)?'':'Este lugar está ocupado. Tente um pouco para o lado.'}
+/* a regra antiga, sem contar as árvores do pomar (a distância entre elas é do pomPerto) */
+function pomCabe(x,y){var T=S.trees,B=TREEB;S.trees=[];TREEB={};try{if(!_cpPom('__arv',x,y,-1))return false}finally{S.trees=T;TREEB=B}
+ if(!POMALC){POMALC={};fesAlcance().forEach(function(q){POMALC[q[0]+','+q[1]]=1})}
+ return!!(POMALC[x+','+(y+1)]||POMALC[(x-1)+','+y]||POMALC[(x+1)+','+y])}
+var _cpPom=canPlace;canPlace=function(k,x,y){return k==='__arv'?SCENE==='fora'&&!pomPorque(x,y):_cpPom.apply(this,arguments)};
+/* começa no lugar livre mais perto do boneco; ao mudar, começa na própria árvore */
+function pomComeca(k,tr){if(SCENE!=='fora'){toast('Volte para a fazenda para escolher o lugar da árvore.',3000);return}
+ POMALC=null;closePanel();popClose();MODE='place';SEL=null;GHOST={k:'__arv',tk:k,x:0,y:0,fl:0,r:0,mv:null,at:tr||null};
+ var p=pomPos(tr),b=null,bd=1e9,fx=Math.floor(F.x/TS),fy=Math.floor(F.y/TS);
+ if(!p){for(var y=Math.max(1,fy-14);y<=Math.min(MH-2,fy+14);y++)for(var x=Math.max(1,fx-14);x<=Math.min(MW-2,fx+14);x++){var d=Math.hypot(x-fx,(y-fy)*1.2);if(d>1.5&&d<bd&&canPlace('__arv',x,y,-1)){bd=d;b=[x,y]}}p=b||[fx,fy]}
+ GHOST.x=p[0];GHOST.y=p[1];FOLLOW=false;centerOn(p[0]*TS+8,p[1]*TS+Math.min(40,VH*.1/cam.z));
+ decoBar();toast(tr?'Toque no lugar novo e aperte Colocar.':'Toque onde quer a árvore e aperte Plantar. Só paga ao plantar.',3500)}
+function pomAlvo(tx,ty){for(var d=0;d<3;d++)for(var i=S.trees.length-1;i>=0;i--){var p=pomPos(S.trees[i]);if(p&&p[0]===tx&&p[1]===ty+d)return S.trees[i]}return null}
+var _ptPom=placeAtTile;placeAtTile=function(tx,ty){if(MODE==='edit'&&SCENE==='fora'&&!VISIT&&!OCC[tx+','+ty]&&!mqAlvo(tx,ty)){var t=pomAlvo(tx,ty);if(t){SEL='arv';SELPOM=t;decoBar();return true}}return _ptPom.apply(this,arguments)};
+var _dbPom=decoBar;decoBar=function(){_dbPom.apply(this,arguments);var b=$('fzDeco'),r,o;if(!b)return;
+ if(MODE==='place'&&GHOST&&GHOST.k==='__arv'&&TREES[GHOST.tk]){o=b.querySelector('b');if(o)o.textContent=TREES[GHOST.tk].n;o=b.querySelector('[data-d="ok"]');if(o){r=pomPorque(GHOST.x,GHOST.y);if(r)o.insertAdjacentHTML('beforebegin','<span class="fz-small">'+r+'</span>');if(!GHOST.at)o.textContent='Plantar · '+ngFmt(TREES[GHOST.tk].c)+' moedas'}}
+ else if(MODE==='edit'&&SEL==='arv'&&SELPOM){b.innerHTML='<b>'+TREES[SELPOM.k].n+'</b><button class="fz-btn sm" data-d="move">Mudar de lugar</button><button class="fz-btn sm ghost" data-d="done">Pronto</button>';b.style.display='flex'}};
+var _daPom=decoAct;decoAct=function(d){
+ if(MODE==='edit'&&SEL==='arv'&&d==='move'){pomComeca(SELPOM.k,SELPOM);if(GHOST)GHOST.ed=1;return}
+ var tr=pomMuda();if(!tr){var pl=GHOST&&GHOST.k==='__arv';if(pl&&d==='ok'&&pomPorque(GHOST.x,GHOST.y)){toast(pomPorque(GHOST.x,GHOST.y),3000);return}var rr=_daPom.apply(this,arguments);if(pl&&!GHOST){FOLLOW=true;pomSai()}return rr}
+ var x=GHOST.x,y=GHOST.y,ed=GHOST.ed,r;if(d!=='ok'&&d!=='cancel')return;
+ if(d==='ok'){r=pomPorque(x,y);if(r){toast(r,3000);return}
+  S.tsl=S.tsl||[];var i=tr.s-TREE_SLOTS._b;if(i>=0&&S.tsl[i])S.tsl[i]=[x,y];else{S.tsl.push([x,y]);tr.s=TREE_SLOTS._b+S.tsl.length-1}
+  S.cut=S.cut||{};if(NAT.some(function(n){return n[0]==='g'&&n[2]===x&&n[3]===y}))S.cut[x+','+y]=1;rebuildNat()}
+ MODE=ed?'edit':null;GHOST=null;SEL=null;FOLLOW=!MODE;
+ if(d==='ok'){rebuildOcc();FESP.k='';MCAT=0;pomSai();particles(x*TS+8,y*TS+12,'#8a5a2a',10);sq(tr,1.2);SFX.plant();toast(TREES[tr.k].n+' no lugar novo!');save()}else toast('A árvore ficou onde estava.');
+ decoBar()};
+/* o toque é da frutífera quando ela está na frente da árvore do mato ou mais perto do dedo */
+function pomToque(w,n){var p=pomPos(hit(w).tr);return!!p&&(p[1]>n[3]||Math.abs(w.x-p[0]*TS-8)<Math.abs(w.x-n[2]*TS-8))}
+/* quem estava em cima do lugar sai para o lado */
+function pomSai(){var x=Math.floor(F.x/TS),y=Math.floor((F.y-4)/TS);if(!TREEB[x+','+y])return;var n=nearFree(x,y);F.x=n[0]*TS+8;F.y=n[1]*TS+10;F.q=[];F.t=null}
+/* árvore ainda sem fruta: o toque mostra o tempo e a opção de mudar */
+var _ttPom=treeTap;treeTap=function(tr){var v=now()<tr.r,r=_ttPom.apply(this,arguments),p=pomPos(tr);if(v&&p&&!VISIT&&!MODE)popMenu(p[0]*TS+8,p[1]*TS-30,TREES[tr.k].n,[['Mudar de lugar',function(){pomComeca(tr.k,tr)}],['Deixar aqui',null]]);return r};
+if(typeof guiaMais==='function')guiaMais({id:'arvlugar',cap:'faz',ic:'i_maca',n:'Arrumar o pomar',r:'Cada árvore no lugar que você quiser',p:['Toque numa árvore frutífera <b>sem fruta</b> e escolha <b>Mudar de lugar</b>, ou use o botão <b>Decorar</b> e toque em qualquer árvore do pomar.','É de graça e ela não perde nada: a fruta e o tempo que falta continuam iguais.'],lv:3,ir:['Ver mudas',function(){openPanel('loja','arvores')}],fez:function(){return(S.tsl||[]).length>0}});
+NOVS.unshift(['arvlugar','i_maca','Pomar do seu jeito','As árvores frutíferas agora mudam de lugar, de graça e sem perder a fruta. Ponha cada uma onde quiser na fazenda.','Decorar → toque na árvore']);NOVV='2026-12-24arv';
 /* caixote não vai para outras cenas */
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
