@@ -43,3 +43,4 @@ dialog{color:var(--pre)}.ct-dlg{border:0;padding:26px 22px;border-radius:28px;wi
 @media(max-width:700px){.ct-hero{padding:6px 0 20px}.ct-hero p{font-size:18px}.ct-fam{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-18px;padding-inline:18px}.ct-fam::-webkit-scrollbar{display:none}.ct-fam button{flex:none}
  .of .ct-card{flex-basis:100%;min-width:0;height:186px;padding:16px 10px 16px 18px}.of .ct-card h3{font-size:25px}.of .ct-card .ct-pr{font-size:54px;margin-top:10px}.of .ct-card .ct-q{width:160px;right:10px;bottom:10px}.ct-ptx .ct-pr{font-size:50px}.ct-ptx .ct-pr b{font-size:inherit}.ct-prod{border-radius:16px 16px 0 0}}
 .ct-aco{display:flex;align-items:center;justify-content:center;min-height:54px;margin-top:10px;border-radius:10px;font-weight:750;text-decoration:none;background:var(--pre);color:#fff}
+.ct-2.ret{grid-template-columns:3fr 2fr}#ctRet .ct-note{margin:0 0 12px}

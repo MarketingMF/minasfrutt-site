@@ -69,3 +69,4 @@
 /* entrega */
 .sp-cx{display:grid;align-content:start;background:#fff;border-radius:14px}.sp-cx>.sp-b{margin:0 16px 16px}
 .sp-etp{background:#fff;border-radius:14px;padding:16px;display:grid;gap:10px}.sp-etp p b{display:block;font-size:21px;line-height:1.25;font-weight:800}
+.sp-ped .ret{grid-column:1/-1}.sp-ped .ret,.sp-info .ret{color:#2f6b12;font-weight:800}.sp-ped .ret.tarde{color:#a3180f}

@@ -53,6 +53,9 @@ function topoLista(){if(!rede7()){FL='';if(aba==='lojas')aba='fazer'}var n=funct
 function aFazer(p){return p.st==='novo'||p.st==='separando'}
 function lista(quieto){if(!L){topoLista();C.innerHTML=vazio('Carregando os pedidos…')}else if(!quieto)pLista();
  return api({acao:'lista'}).then(function(j){L=j.pedidos;ENT=!!j.ent;S.n=j.nome;S.l=j.loja;poe(KS,S);ruim='';if(!O)pLista()}).catch(function(x){if(!S||O)return;if(L){ruim=x.message;pLista()}else C.innerHTML=vazio('Não conseguimos abrir a lista.',x.message,DENOVO)})}
+/* quem agendou a retirada entra na fila pela hora de começar a separar; os outros, pela hora do pedido */
+function vez(p){return MFH.comeca(p.r.ret,p.l||S.l)||p.h}
+function retira(r,feito){var t=MFH.curto(r);return t?(!feito&&MFH.passou(r)?'Passou do horário de retirar: ':'Retirar ')+t:''}
 function resumo(r){var q=[];if(r.kg)q.push(qt('kg',r.kg));if(r.un)q.push(r.un+(r.un>1?' unidades':' unidade'));return vezes(r.ni,'produto','produtos')+': '+q.join(' e ')}
 /* uma linha por loja, a que tem pedido esperando há mais tempo primeiro */
 function pLojas(){var hoje=fd.format(Date.now()),R=Object.keys(LOJA).map(function(k){var P=L.filter(function(p){return p.l===k}),H=P.filter(function(p){return fd.format(p.h)===hoje&&p.st!=='cancelado'}),f=P.filter(aFazer);
@@ -62,9 +65,9 @@ function pLojas(){var hoje=fd.format(Date.now()),R=Object.keys(LOJA).map(functio
   return '<button type="button" class="sp-ped" data-l="'+r.k+'"><b class="lj">'+esc(LOJA[r.k])+'</b><span class="q">'+(e.join(', ')||'Nada esperando')+'</span>'+(e.length?'<span class="d">Mais antigo: '+quando(r.v)+'</span>':'')+'<span class="d">'+(r.h?'Hoje: '+vezes(r.h,'pedido','pedidos')+', '+vezes(r.pr,'pronto','prontos')+', '+brl(r.t):'Nenhum pedido hoje')+'</span></button>'}).join('')+'</div>'}
 function filtro(){return rede7()?'<label class="sp-lj">Loja<select id="spLj"><option value="">Todas as lojas</option>'+Object.keys(LOJA).map(function(k){return '<option value="'+k+'"'+(FL===k?' selected':'')+'>'+esc(LOJA[k])+'</option>'}).join('')+'</select></label>':''}
 function pLista(){topoLista();if(aba==='lojas'){C.innerHTML=(ruim?'<p class="sp-rede" role="status">'+esc(ruim)+' Os números podem estar desatualizados.</p>':'')+pLojas();return}
- var M=L.filter(daLoja).filter(aba==='fazer'?aFazer:function(p){return etp(p)===aba});if(aba==='fazer')M.reverse();
+ var M=L.filter(daLoja).filter(aba==='fazer'?aFazer:function(p){return etp(p)===aba});if(aba==='fazer')M.sort(function(a,b){return vez(a)-vez(b)||a.h-b.h});
  C.innerHTML=(ruim?'<p class="sp-rede" role="status">'+esc(ruim)+' A lista pode estar desatualizada.</p>':'')+filtro()+(M.length?'<div class="sp-peds">'+M.map(function(p){var r=p.r;
-  return '<div class="sp-cx"><button type="button" class="sp-ped" data-p="'+esc(p.id)+'"><b>'+esc(r.n||'Sem nome')+'</b><span class="hr">'+quando(p.h)+'</span>'+(rede7()&&!FL?'<span class="d lj">'+esc(nLoja(p.l))+'</span>':'')+'<span class="q">'+resumo(r)+'</span><span class="d">'+cod(p.id)+' · '+esc(r.r)+(r.b?' · '+esc(r.b):'')+(p.st==='pronto'?' · '+brl(r.t||0):'')+'</span>'+
+  return '<div class="sp-cx"><button type="button" class="sp-ped" data-p="'+esc(p.id)+'"><b>'+esc(r.n||'Sem nome')+'</b><span class="hr">'+quando(p.h)+'</span>'+(rede7()&&!FL?'<span class="d lj">'+esc(nLoja(p.l))+'</span>':'')+'<span class="q">'+resumo(r)+'</span>'+(r.ret?'<span class="ret'+(p.st!=='pronto'&&MFH.passou(r.ret)?' tarde':'')+'">'+esc(retira(r.ret,p.st==='pronto'))+'</span>':'')+'<span class="d">'+cod(p.id)+' · '+esc(r.r)+(r.b?' · '+esc(r.b):'')+(p.st==='pronto'?' · '+brl(r.t||0):'')+'</span>'+
   (p.st==='separando'?'<span class="d">'+esc(r.q||'')+': '+r.f+' de '+r.ni+'</span><span class="sp-barra"><i style="width:'+r.f/r.ni*100+'%"></i></span>':'')+(p.st==='novo'&&!r.w?'<span class="z">Confira se a mensagem chegou no WhatsApp</span>':'')+'</button>'+avB(p)+'</div>'}).join('')+'</div>':
   aba==='fazer'?vazio('Nenhum pedido para separar.','Os pedidos do site aparecem aqui assim que o cliente envia.'):vazio(EN[aba],'Os pedidos ficam guardados por 30 dias.'))}
 
@@ -87,7 +90,7 @@ function feitos(){return O.p.it.filter(function(_,i){return O.s.it[i]}).length}
 function pinta(){var p=O.p,kg=0,un=0,G=[];T.innerHTML=cab(p.nome||'Sem nome',(rede7()?nLoja(O.l)+' · ':'Pedido ')+cod(O.id)+' · '+quando(O.h))+'<div class="sp-barra"><i id="spBar"></i></div>';
  if(O.st==='pronto'||O.st==='cancelado'){fim();return}
  p.it.forEach(function(x,i){if(x[2]==='kg')kg+=x[3];else un+=x[3];if(G.indexOf(prod(i).c)<0)G.push(prod(i).c)});
- C.innerHTML='<div id="spRede"></div><div class="sp-info"><p class="t">'+resumo({ni:p.it.length,kg:Math.round(kg*10)/10,un:un})+'</p><p>'+esc(p.receber)+(p.bairro||p.cidade?' · '+esc([p.bairro,p.cidade].filter(Boolean).join(', ')):'')+'</p>'+(p.sub?'<p>Se faltar: <b>'+esc(p.sub.toLowerCase())+'</b></p>':'')+'</div>'+
+ C.innerHTML='<div id="spRede"></div><div class="sp-info"><p class="t">'+resumo({ni:p.it.length,kg:Math.round(kg*10)/10,un:un})+'</p><p>'+esc(p.receber)+(p.bairro||p.cidade?' · '+esc([p.bairro,p.cidade].filter(Boolean).join(', ')):'')+'</p>'+(p.ret?'<p class="ret">'+esc(retira(p.ret))+'</p>':'')+(p.sub?'<p>Se faltar: <b>'+esc(p.sub.toLowerCase())+'</b></p>':'')+'</div>'+
   (p.obs?'<div class="sp-obs"><b>O cliente pediu</b><p>'+esc(p.obs)+'</p></div>':'')+(p.fora?'<div class="sp-obs"><b>Atenção</b><p>'+vezes(p.fora,'produto deste pedido não veio','produtos deste pedido não vieram')+' para o painel. Confira na mensagem do WhatsApp.</p></div>':'')+
   IMPB+'<div class="sp-fil"><label><input type="checkbox" id="spSo"'+(so?' checked':'')+'>Mostrar só o que falta</label><button type="button" class="sp-link" data-a="descarta">Descartar</button></div>'+
   G.map(function(c){return '<section><h2 class="sp-sec">'+esc(c)+'</h2><div class="sp-its">'+p.it.map(function(_,i){return prod(i).c===c?'<article class="sp-it" id="spI'+i+'" data-i="'+i+'"></article>':''}).join('')+'</div></section>'}).join('')+
@@ -177,7 +180,7 @@ function fecha(){var s=O.p.it.filter(function(x,i){var y=O.s.it[i];return x[2]==
 function resposta(){var p=O.p,A=[];if(O.e==='saiu')return 'Olá'+(p.nome?', '+p.nome.split(' ')[0]:'')+'! Seu pedido '+cod(O.id)+' na '+(LOJA[O.l||S.l]||'loja')+' saiu para entrega.\nAcompanhe aqui: '+linkCli();A.push('Olá'+(p.nome?', '+p.nome.split(' ')[0]:'')+'! Seu pedido '+cod(O.id)+' na '+(LOJA[O.l||S.l]||'loja')+' está separado.','','*Itens*');
  p.it.forEach(function(_,i){var x=prod(i),y=O.s.it[i]||{s:'ok'};if(y.s==='falta')return;var t=y.s==='troca'?prodT(y):x;A.push('• '+(y.q?pesado(t.u,y.q):qt(x.u,x.q))+' de '+t.n+(y.s==='troca'?' (no lugar de '+x.n+')':'')+' = '+brl(valor(i)))});
  var f=p.it.map(function(_,i){return O.s.it[i]&&O.s.it[i].s==='falta'?prod(i).n:''}).filter(Boolean);if(f.length)A.push('','*Não tinha hoje:* '+f.join(', '));
- A.push('','*Total dos produtos:* '+brl(total()));if(p.receber==='Entrega'){A.push('A taxa de entrega, se houver, é combinada à parte.');if(ENT)A.push('','Acompanhe a entrega: '+linkCli())}else A.push('Já pode vir buscar na loja.');return A.join('\n')}
+ A.push('','*Total dos produtos:* '+brl(total()));if(p.receber==='Entrega'){A.push('A taxa de entrega, se houver, é combinada à parte.');if(ENT)A.push('','Acompanhe a entrega: '+linkCli())}else A.push(p.ret?'A retirada está marcada para '+MFH.texto(p.ret)+'.':'Já pode vir buscar na loja.');return A.join('\n')}
 function fim(){$('#spBar').parentNode.hidden=true;var s=O.s,q=(s.fechou?' por '+s.fechou:'')+(s.fim?', '+quando(s.fim).toLowerCase():'');
  if(O.st==='cancelado'){C.innerHTML='<div class="sp-fim"><h2>Pedido descartado</h2><p>Descartado'+esc(q)+'.</p><button type="button" class="sp-b" data-a="reabre" data-n="Voltar para a separação">Voltar para a separação</button></div>';return}
  if(O.e==='entregue'){C.innerHTML='<div class="sp-fim"><h2>'+(O.p.receber==='Entrega'?'Pedido entregue: ':'Pedido retirado: ')+brl(total())+'</h2><p>Separado'+esc(q)+'.</p>'+etapaH()+'</div>';return}

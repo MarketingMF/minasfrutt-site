@@ -137,17 +137,17 @@ function cidLoja(x){return x.end.split(' · ').pop()}
 function cidades(){var s=$('#ctForm').elements.cidade,l=loja(),f=st.form,c=l?cidLoja(l):'',C=['Contagem'];LOJAS.forEach(function(x){if(C.indexOf(cidLoja(x))<0)C.push(cidLoja(x))});C.sort(function(a,b){return a.localeCompare(b,'pt')});C.push(OUTRA);
  s.innerHTML=C.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');s.value=C.indexOf(f.cidade)>=0&&f.cidade!==f.cidadel?f.cidade:c}
 function cidade(){return val('cidade')===OUTRA?val('cidadeq'):val('cidade')}
-function toggles(){var oc=val('cidade')===OUTRA;$('#ctOutraCid').hidden=!oc;var e=val('receber')==='Entrega';$('#ctEnd').hidden=!e;$$('#ctEnd [data-req]').forEach(function(i){i.required=e});var d=val('pagamento')==='Dinheiro';$('#ctTroco').hidden=!d}
+function toggles(){retirada();var oc=val('cidade')===OUTRA;$('#ctOutraCid').hidden=!oc;var e=val('receber')==='Entrega';$('#ctEnd').hidden=!e;$$('#ctEnd [data-req]').forEach(function(i){i.required=e});var d=val('pagamento')==='Dinheiro';$('#ctTroco').hidden=!d}
 function guardaForm(){var F=$('#ctForm'),o={};['nome','fone','cidade','cidadeq','receber','rua','num','bairro','comp','ref','pagamento','substituir'].forEach(function(k){o[k]=val(k)});var l=loja();o.cidadel=l?cidLoja(l):'';st.form=o;save()}
 function pedido(e){e.preventDefault();var l=loja();if(!l||!l.whatsapp){abreLoja();return}
- var F=$('#ctForm'),fo=F.elements.fone;fo.setCustomValidity(val('fone').replace(/\D/g,'').length<10?'Informe o WhatsApp com DDD':'');F.elements.cidadeq.setCustomValidity(cidade()?'':'Informe a cidade');if(!F.reportValidity())return;guardaForm();
+ var F=$('#ctForm'),fo=F.elements.fone;retirada();fo.setCustomValidity(val('fone').replace(/\D/g,'').length<10?'Informe o WhatsApp com DDD':'');F.elements.cidadeq.setCustomValidity(cidade()?'':'Informe a cidade');if(!F.reportValidity())return;guardaForm();
  var t=tot(),ids=Object.keys(st.cart).filter(function(id){return PI[id]}),L=[];
  L.push('*Novo pedido pelo site*','Loja: '+l.nome,'');
  L.push('*Itens*');ids.forEach(function(id){var p=PI[id],q=st.cart[id];L.push('• '+qtxt(p,q)+' — '+p.n+' · código '+id+' ('+brl(p.p)+'/'+p.u+') = '+brl(p.p*q))});
  L.push('','*Subtotal:* '+brl(t.s));if(ids.some(function(id){return PI[id].u==='kg'}))L.push('_Itens por peso: valor final conforme a pesagem._');
 L.push('_Preços e itens conferidos pela loja antes de confirmar o pedido._');
  L.push('','*Cliente:* '+val('nome'),'*WhatsApp:* '+val('fone'),'*Cidade:* '+cidade());
- if(val('receber')==='Entrega'){L.push('*Receber:* Entrega','*Endereço:* '+val('rua')+', '+val('num')+(val('comp')?' — '+val('comp'):'')+' — '+val('bairro'));if(val('ref'))L.push('*Referência:* '+val('ref'))}else L.push('*Receber:* Retirada na loja');
+ if(val('receber')==='Entrega'){L.push('*Receber:* Entrega','*Endereço:* '+val('rua')+', '+val('num')+(val('comp')?' — '+val('comp'):'')+' — '+val('bairro'));if(val('ref'))L.push('*Referência:* '+val('ref'))}else L.push('*Receber:* Retirada na loja','*Retirar:* '+MFH.texto(rtVal()));
  var pg=val('pagamento');L.push('*Pagamento:* '+pg+(pg==='Dinheiro'&&val('troco')?' (troco para R$ '+val('troco')+')':''));
  L.push('*Se faltar algum item:* '+val('substituir'));if(val('obs'))L.push('*Observação:* '+val('obs'));
  var sp=spPedido(l,ids);if(sp)L.push('',sp);
@@ -166,7 +166,7 @@ function spManda(x){return spPost(Object.assign({acao:'pedido',id:x.id},x.o)).th
 /* devolve a linha do link para a mensagem; tocar de novo em Enviar com o mesmo pedido usa o mesmo link */
 var spU='';
 function spPedido(l,ids){spU='';if((spLe(SPL)||[]).indexOf(l.slug)<0||!window.crypto)return '';
- var o={loja:l.slug,itens:ids.map(function(id){return [id,st.cart[id]]}),nome:val('nome'),cidade:typeof cidade==='function'?cidade():'',bairro:val('receber')==='Entrega'?val('bairro'):'',receber:val('receber'),substituir:val('substituir'),obs:val('obs')},k=JSON.stringify(o),h=0,i,a=spLe(SPK);
+ var o={loja:l.slug,itens:ids.map(function(id){return [id,st.cart[id]]}),nome:val('nome'),cidade:typeof cidade==='function'?cidade():'',bairro:val('receber')==='Entrega'?val('bairro'):'',receber:val('receber'),ret:rtVal(),substituir:val('substituir'),obs:val('obs')},k=JSON.stringify(o),h=0,i,a=spLe(SPK);
  for(i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))|0;
  if(!a||a.k!==h||Date.now()-a.h>36e5){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',id='P';[].forEach.call(crypto.getRandomValues(new Uint8Array(10)),function(x){id+=A[x%32]});a={id:id,k:h,h:Date.now(),o:o};spPoe(SPK,a)}
  if(!a.ok)spManda(a);
@@ -176,6 +176,25 @@ function spPedido(l,ids){spU='';if((spLe(SPL)||[]).indexOf(l.slug)<0||!window.cr
 function spAco(){var a=$('#ctAco');if(!a){a=document.createElement('a');a.id='ctAco';a.className='ct-aco';a.target='_blank';a.rel='noopener';a.textContent='Acompanhar meu pedido';$('#ctOk').insertAdjacentElement('afterend',a)}a.hidden=!spU;if(spU)a.href=spU}
 /* a internet caiu bem na hora: manda a cópia na próxima vez que o catálogo abrir, até 1 hora depois */
 (function(){var a=spLe(SPK);if(a&&!a.ok&&a.o){if(Date.now()-a.h<36e5)spManda(a);else spPoe(SPK,null)}})();
+
+/* ---------- horário da retirada ----------
+   As regras (prazo, funcionamento, feriados) ficam em retirada.js. Aqui só se monta a escolha e se confere de novo ao enviar. */
+var rtD=[],rtFoi=false;
+function rtVal(){return val('receber')==='Entrega'||!val('retdia')||!val('rethora')?'':val('retdia')+' '+val('rethora')}
+function rtPoe(s,h){if(s.__h!==h){var v=s.value;s.innerHTML=h;s.__h=h;s.value=v;if(s.selectedIndex<0)s.selectedIndex=0}}
+function retirada(){var F=$('#ctForm').elements,s=F.retdia,q=F.rethora,l=loja(),on=!!l&&val('receber')!=='Entrega',a;$('#ctRet').hidden=!on;q.required=on;q.setCustomValidity('');if(!on)return;
+ rtD=MFH.dias(l.slug);a=q.value&&s.value+' '+q.value;
+ rtPoe(s,rtD.map(function(x){return '<option value="'+x.d+'">'+esc(x.r.charAt(0).toUpperCase()+x.r.slice(1))+'</option>'}).join(''));
+ var x=rtD.filter(function(d){return d.d===s.value})[0]||rtD[0];
+ if(s.__d&&s.__d!==s.value&&!s.__u)q.value='';s.__d=s.value;s.__u=0;
+ rtPoe(q,'<option value="">Escolha</option>'+x.h.map(function(h){return '<option value="'+h+'">'+MFH.hora(h)+'</option>'}).join(''));
+ if(q.value)rtFoi=false;else if(a)rtFoi=true;
+ q.setCustomValidity(q.value?'':'Escolha o horário da retirada');
+ $('#ctRetN').innerHTML=(rtFoi?'<b>O horário que você tinha escolhido não está mais disponível. Escolha outro.</b> ':'')+(x.festa?esc(x.festa.charAt(0).toUpperCase()+x.festa.slice(1))+': a loja precisa de '+MFH.tempo(x.pz)+' para separar o pedido.':'A loja precisa de '+MFH.tempo(x.pz)+' para separar o pedido.')}
+/* só a pessoa pode levar a mesma hora para outro dia; se o dia venceu sozinho, ela escolhe de novo */
+$('#ctForm').elements.retdia.addEventListener('change',function(){this.__u=1});
+/* o tempo passa com o carrinho aberto: tira os horários vencidos, sem mexer em lista que a pessoa está usando */
+setInterval(function(){if($('#ctDrawer').classList.contains('open')&&!/^SELECT$/.test((document.activeElement||{}).tagName||''))retirada()},3e4);
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',function(e){var b=e.target.closest('button,[data-open]');if(!b)return;
