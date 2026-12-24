@@ -59,7 +59,7 @@ M.carrega=function(novo){var lj=M.fixa;return baixa(lj,novo).then(function(t){
 /* ---------- nomes: o sistema da loja exporta sem acento ---------- */
 var AC={maca:'Maçã',mamao:'Mamão',limao:'Limão',melao:'Melão',pessego:'Pêssego',maracuja:'Maracujá',roma:'Romã',pinhao:'Pinhão',nespera:'Nêspera',uba:'Ubá',hawai:'Havaí',hadem:'Haden',
  dagua:"d'Água",italia:'Itália',vitoria:'Vitória',perola:'Pérola',asiatica:'Asiática',crisson:'Crimson',physsalis:'Physalis',jaboticaba:'Jabuticaba',pokan:'Poncã',murgot:'Murcott',abobora:'Abóbora',agriao:'Agrião',hidroponico:'Hidropônico',hidroponica:'Hidropônica',
- hortela:'Hortelã',manjericao:'Manjericão',salsao:'Salsão',feijao:'Feijão',poro:'Poró',pimentao:'Pimentão',graudo:'Graúdo',grauda:'Graúda',miudo:'Miúdo',miuda:'Miúda',media:'Média',medio:'Médio',holandes:'Holandês',duzia:'Dúzia',cabeca:'Cabeça',bdj:'Bandeja',und:'',brocolis:'Brócolis',rucula:'Rúcula',oregano:'Orégano',limoes:'Limões',macas:'Maçãs'};
+ hortela:'Hortelã',manjericao:'Manjericão',salsao:'Salsão',feijao:'Feijão',poro:'Poró',pimentao:'Pimentão',graudo:'Graúdo',grauda:'Graúda',miudo:'Miúdo',miuda:'Miúda',media:'Média',medio:'Médio',holandes:'Holandês',duzia:'Dúzia',cabeca:'Cabeça',bdj:'Bandeja',und:'',brocolis:'Brócolis',rucula:'Rúcula',oregano:'Orégano',organico:'Orgânico',organica:'Orgânica',japones:'Japonês',basilico:'Basílico',amar:'Amarelo',jilo:'Jiló',moca:'Moça',chines:'Chinês',limoes:'Limões',macas:'Maçãs'};
 M.nome=function(n){return String(n).split(/\s+/).map(function(w){var a=/^[A-Za-z]+$/.test(w)?AC[w.toLowerCase()]:null;return a==null?w:a}).filter(Boolean).join(' ')};
 
 /* ---------- fotos e cores ----------

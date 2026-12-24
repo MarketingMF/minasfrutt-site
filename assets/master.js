@@ -81,8 +81,33 @@ function produtos(force){if(PROD&&!force){lp();return}$('#msLista').innerHTML='<
   return{c:p.codigo,of:ofertas(p,j.lojas),n0:p.nome,cat:p.categoria,u:p.unidade,a:a,min:Math.min.apply(null,pr),max:Math.max.apply(null,pr),nl:pr.length}});
   var cs=['Todas'];PROD.forEach(function(p){if(cs.indexOf(p.cat)<0)cs.push(p.cat)});$('#msCat').innerHTML=cs.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');lp()})
  .catch(function(x){$('#msLista').innerHTML='<p class="ms-load">'+esc(x.message)+'</p>'})}
+/* ---------- fotos prontas: produtos fora do site que já têm foto servindo (assets/fotos-prontas.js) ----------
+   Coloca um produto por vez, pela mesma ação do botão Salvar. Não mexe em quem já tem foto. */
+var FPD=$('#fpDlg'),FPR=false;
+function prontas(){var I={};PROD.forEach(function(p){I[p.c]=p});return (window.MF_PRONTAS||[]).filter(function(x){return I[x[0]]&&!I[x[0]].a.foto}).map(function(x){return{p:I[x[0]],f:x[1],ok:x[2],m:x[3]}})}
+function prontasBt(){var n=prontas().length,b=$('#fpBox');b.hidden=!n;if(n)b.innerHTML='<p><b>'+n+(n>1?' produtos sem foto já têm':' produto sem foto já tem')+' uma foto pronta.</b></p><button class="btn lar" type="button" id="fpAbre">Ver e colocar no site</button>'}
+function fpMarcadas(){return $$('#fpLista input:checked')}
+function fpConta(){var n=fpMarcadas().length;$('#fpVai').disabled=!n;$('#fpVai').textContent=n?'Colocar '+n+' no site':'Nenhum marcado'}
+$('#fpBox').addEventListener('click',function(e){if(!e.target.closest('#fpAbre'))return;var L=prontas().sort(function(a,b){return a.p.n0.localeCompare(b.p.n0,'pt')});
+ function li(x){var p=x.p;return '<label class="fp-l"><input type="checkbox" value="'+esc(p.c)+'" data-f="'+esc(x.f)+'"'+(x.ok?' checked':'')+'><img src="'+esc(foto(x.f))+'" alt="" loading="lazy"><span><b>'+esc(p.a.nome||p.n0)+'</b><small>cód. '+esc(p.c)+' · '+(p.min===p.max?brl(p.min):brl(p.min)+' a '+brl(p.max))+'/'+esc(p.u)+' · '+p.nl+' loja'+(p.nl>1?'s':'')+'</small><small class="n">'+esc(x.m)+'</small></span></label>'}
+ var a=L.filter(function(x){return x.ok}),b=L.filter(function(x){return !x.ok});
+ $('#fpLista').innerHTML=(a.length?'<h3>Mesmo produto ('+a.length+')</h3>'+a.map(li).join(''):'')+(b.length?'<h3>Confira antes de marcar ('+b.length+')</h3>'+b.map(li).join(''):'');
+ $('#fpErro').textContent='';$('#fpBarra').hidden=true;$('#fpNada').hidden=false;fpConta();FPD.showModal();$('#fpLista').scrollTop=0});
+$('#fpLista').addEventListener('change',fpConta);
+$('#fpNada').onclick=function(){fpMarcadas().forEach(function(i){i.checked=false});fpConta()};
+$('#fpFechar').onclick=function(){FPD.close()};
+FPD.addEventListener('close',function(){FPR=false;if(PROD)lp()});
+$('#fpVai').onclick=function(){var M=fpMarcadas(),n=M.length,i=0,bons=0,seg=0,bar=$('#fpBarra i');if(!n||FPR)return;FPR=true;this.disabled=true;$('#fpNada').hidden=true;$('#fpErro').textContent='';$('#fpBarra').hidden=false;bar.style.width='0';
+ $$('#fpLista input').forEach(function(x){x.disabled=true});
+ function fim(t){FPR=false;$('#fpNada').hidden=false;$$('#fpLista input').forEach(function(x){x.disabled=!!x.closest('.feito')});fpConta();$('#fpErro').textContent=t}
+ (function vai(){if(!FPR){if(bons){lp();aviso('Parou em '+bons+' de '+n+'. Os outros continuam na lista.',true)}return}
+  if(i>=n){if(bons===n){FPD.close();aviso(n+(n>1?' produtos colocados':' produto colocado')+' no site. O catálogo atualiza em até 5 minutos.',true)}else fim(bons+' de '+n+' entraram. Os que falharam continuam marcados: toque de novo para tentar.');return}
+  var x=M[i],l=x.closest('.fp-l'),p=PROD.filter(function(q){return q.c===x.value})[0];$('#fpVai').textContent='Colocando '+(i+1)+' de '+n+'…';
+  api({acao:'salvar',sessao:SES,codigo:x.value,campos:{foto:x.dataset.f,visivel:true}}).then(function(j){p.a=j.ajuste;bons++;seg=0;x.checked=false;l.classList.remove('erro');l.classList.add('feito');l.querySelector('.n').textContent='No site'})
+  .catch(function(e){seg++;l.classList.add('erro');l.querySelector('.n').textContent='Não entrou: '+e.message})
+  .then(function(){i++;bar.style.width=(i/n*100)+'%';if(!SES){FPD.close();return}if(FPR&&seg>=3){fim('Parei depois de 3 erros seguidos. '+bons+' de '+n+' entraram. Confira a internet e toque de novo.');return}vai()})})()};
 function vis(p){return p.a.visivel==='1'&&!!p.a.foto}
-function lp(){var q=busca.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function lp(){prontasBt();var q=busca.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
  var L=PROD.filter(function(p){if(filtro==='site'&&!vis(p))return false;if(filtro==='fora'&&vis(p))return false;if(filtro==='oferta'&&!p.of)return false;
   if(cat!=='Todas'&&p.cat!==cat)return false;return !q||((p.a.nome||p.n0)+' '+p.n0+' '+p.c).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().indexOf(q)>=0});
  L.sort(function(a,b){return (a.a.nome||a.n0).localeCompare(b.a.nome||b.n0,'pt')});
