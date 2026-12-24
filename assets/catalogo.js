@@ -34,7 +34,7 @@ function bate(p,T){return T.every(function(t){return p.b.indexOf(' '+t)>=0})}
 /* monta a vitrine da loja escolhida (sem loja: produtos sem preço) */
 function aplica(){P=ALL.filter(function(p){return !st.loja||p.pr[st.loja]}).map(function(p){var o={};for(var k in p)o[k]=p[k];o.p=st.loja?p.pr[st.loja]:0;return o});
  PI={};P.forEach(function(p){PI[p.id]=p});
- if(st.loja)Object.keys(st.cart).forEach(function(id){if(!PI[id])delete st.cart[id]});save();
+ if(st.loja){var fora=Object.keys(st.cart).filter(function(id){return !PI[id]});if(MFP.trocou&&P.length&&!mudou.ok){mudou.ok=true;mudou(fora)}fora.forEach(function(id){delete st.cart[id]})}save();
  var dc=$('#ctDica');if(dc)dc.hidden=!!loja();
  fams();cats();grid();bar();repetir();if($('#ctDrawer').classList.contains('open'))drawer()}
 setInterval(load,REFRESH);
@@ -101,13 +101,16 @@ function tot(){var s=0,n=0;Object.keys(st.cart).forEach(function(id){var p=PI[id
 function bar(){var t=tot(),b=$('#ctBar');b.hidden=!t.n||!st.loja;$('#ctBarN').textContent=t.n+(t.n>1?' itens':' item');MFA.conta($('#ctBarV'),Math.round(t.s*100)/100,brl);$('#ctBadge').textContent=t.n;$('#ctBadge').hidden=!t.n}
 
 /* ---------- loja ---------- */
-function lojaUI(){var l=loja(),C=[],B=$('#ctLojaBtn'),o=null,n=l?l.nome.split(' - '):[];$('#ctLojaM').textContent=l?n[0]:'Sua loja';$('#ctLojaN').textContent=l?(n[1]||l.end.split(' · ').pop()).replace('Ribeirão das ',''):'Escolher';
+function lojaUI(){var l=loja(),C=[],B=$('#ctLojaBtn'),n=l?l.nome.split(' - '):[];$('#ctLojaM').textContent=l?n[0]:'Sua loja';$('#ctLojaN').textContent=l?(n[1]||l.end.split(' · ').pop()).replace('Ribeirão das ',''):'Escolher';
  /* com a loja definida não há troca: o botão vira só um letreiro */
  B.disabled=!!l;B.classList.toggle('fixa',!!l);$('#ctTrocaLoja').hidden=!!l;
- LOJAS.forEach(function(x){if(l&&x.slug===MFP.pedida)o=x});var A=$('#ctOutra');A.hidden=!o;
- if(o)A.innerHTML='Este aparelho compra na loja <b>'+esc(l.nome)+'</b>. Para comprar na <b>'+esc(o.nome)+'</b>, peça o link dela.'+(o.whatsapp?' <a class="ct-link" target="_blank" rel="noopener" href="https://wa.me/'+o.whatsapp+'?text='+encodeURIComponent('Olá! Quero comprar na loja '+o.nome+'. Pode me mandar o link do catálogo de vocês?')+'">Pedir o link no WhatsApp</a>':'');
  LOJAS.forEach(function(x){var i=x.end.split(' · '),c=i[i.length-1];if(C.indexOf(c)<0)C.push(c)});
  $('#ctLojas').innerHTML=C.map(function(c){return '<h3>'+esc(c)+'</h3>'+LOJAS.filter(function(x){return x.end.slice(-c.length-3)===' · '+c}).map(function(x){return '<button type="button" class="ct-lj'+(x.slug===st.loja?' on':'')+'" aria-pressed="'+(x.slug===st.loja)+'" data-l="'+esc(x.slug)+'"><b>'+esc(x.nome)+'</b><small>'+esc(x.end.slice(0,-c.length-3))+(x.whatsapp?'':' · pedidos pelo site em breve')+'</small></button>'}).join('')}).join('')}
+/* veio de um "Pedir aqui" de outra loja: conta que a loja mudou e o que aconteceu com o carrinho */
+function mudou(fora){var l=loja(),A=$('#ctOutra'),n=Object.keys(st.cart).length-fora.length,V={},N,F,r;MFP.csv(MFP.antes||'').forEach(function(p){V[p.codigo||p.nome]=MFP.nome(p.nome)});ALL.forEach(function(p){V[p.id]=p.n});N=fora.map(function(id){return V[id]}).filter(Boolean),F=N.slice(0,3),r=fora.length-F.length;if(!l)return;
+ A.innerHTML='Agora você está comprando na loja <b>'+esc(l.nome)+'</b>.'+(n?' Seu carrinho veio junto, com os preços dessa loja.':'')+
+  (fora.length?' '+(F.length?(fora.length>1?'Saíram':'Saiu')+' do carrinho, porque essa loja não tem hoje: <b>'+esc(F.join(', '))+(r?' e mais '+r:'')+'</b>.':(r>1?r+' itens saíram':'1 item saiu')+' do carrinho, porque essa loja não tem hoje.'):'');
+ A.hidden=false;EV('loja_cat',l.slug)}
 function abreLoja(){if(loja())return;lojaUI();var D=$('#ctLojaDlg');if(!D.open)D.showModal()}
 
 /* ---------- carrinho e pedido ---------- */

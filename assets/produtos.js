@@ -6,17 +6,20 @@ var M=window.MFP={};
 /* se M.fixa e M.escolhe existirem (uma loja por cliente), a página inicial e as receitas chamam M.escolhe(loja) e somem com a escolha */
 M.fonte='https://script.google.com/macros/s/AKfycbzSZsWPFuo4hlWmSHAdlY61sbSFkjT_eGMxfelh20xjgQ_xafBt82FSHpp33ozx3luJOQ/exec';
 /* ---------- uma loja por cliente ----------
-   A primeira loja escolhida (ou a do link/QR, ?loja=barreiro) fica presa ao aparelho em M.fixa.
-   Só um link que vem de fora do site troca a loja; por dentro, M.pedida guarda a outra loja para o aviso. */
+   A loja escolhida fica presa ao aparelho em M.fixa, sem botão de trocar no catálogo.
+   Só um link com ?loja=barreiro troca: o "Pedir aqui" das lojas, o QR ou um link de fora. M.trocou guarda a loja anterior e M.antes a lista dela, para o aviso. */
 var LJ=['rosario','barreiro','betania','grajau','centro','sagrado-coracao','ribeirao-das-neves'],KL='mf-cat-v1';
-M.fixa='';M.pedida='';
+M.fixa='';M.trocou='';
 function guardado(){try{return JSON.parse(localStorage.getItem(KL)||'{}')||{}}catch(e){return{}}}
 M.escolhe=function(l){if(LJ.indexOf(l)<0)return;M.fixa=l;var o=guardado();o.loja=l;try{localStorage.setItem(KL,JSON.stringify(o))}catch(e){}};
 (function(){var l=guardado().loja;if(LJ.indexOf(l)>=0)M.fixa=l;
- var u=new URLSearchParams(location.search),q=u.get('loja'),dentro=false;if(q==null)return;
- try{dentro=!!document.referrer&&new URL(document.referrer).host===location.host}catch(e){}
- if(LJ.indexOf(q)>=0&&q!==M.fixa){if(M.fixa&&dentro)M.pedida=q;else M.escolhe(q)}
+ var u=new URLSearchParams(location.search),q=u.get('loja');if(q==null)return;
+ if(LJ.indexOf(q)>=0&&q!==M.fixa){M.trocou=M.fixa;try{M.antes=(JSON.parse(sessionStorage.getItem('mf-precos')||'{}')||{}).t||''}catch(e){}M.escolhe(q)}
  u.delete('loja');try{history.replaceState(history.state,'',location.pathname+(String(u)?'?'+u:'')+location.hash)}catch(e){}})();
+/* a loja mudou em outra aba, ou a pessoa voltou para uma página guardada pelo navegador: abre de novo, para não misturar preço de duas lojas */
+function confere(){var l=guardado().loja;if(M.fixa&&l!==M.fixa&&LJ.indexOf(l)>=0)location.reload()}
+addEventListener('pageshow',function(e){if(e.persisted)confere()});addEventListener('storage',confere);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)confere()});
 M.esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 M.brl=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
 /* preço como na placa da banca: os centavos menores, em cima */

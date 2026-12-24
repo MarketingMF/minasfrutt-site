@@ -1,6 +1,6 @@
 /* catálogo: o que é só dele (cores, cartões e topo vêm do visual.css) */
 .ct{padding-bottom:110px;--w:max(18px,4vw)}
-.ct-corpo>.ct-note,.ct-corpo>.ct-rep{margin-inline:max(18px,4vw)}
+.ct-corpo>.ct-note,.ct-corpo>.ct-rep{margin-inline:max(18px,4vw)}.ct-corpo>.ct-note{margin-inline:max(18px,4vw,(100vw - 1240px)/2 + 4vw)}#ctOutra{color:var(--pre);font-size:17px}
 .ct-sec{font-size:clamp(32px,5vw,62px);padding:44px max(18px,4vw,(100vw - 1240px)/2 + 4vw) 18px}.ct-sec small{font:650 16px Alegreya,"Trebuchet MS",sans-serif;letter-spacing:0;white-space:nowrap}
 .ct-note{color:var(--mute);font-size:15px;margin-block:12px}.ct-carr{padding:20px max(18px,4vw)}
 .ct-esq{background:#eff1ea}.ct-esq i{order:3;flex:1;margin:22px 10%;border-radius:50%;background:#e2e5da}.ct-esq u{height:18px;width:70%;border-radius:9px;background:#e2e5da;margin-bottom:8px}
