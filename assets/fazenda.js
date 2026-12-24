@@ -9042,8 +9042,8 @@ var MRGB={lago:[
  ['lula','Lula-vaga-lume','Acende pontinhos azuis pelo corpo.',8,'p',{y:78,v:.8,inv:1},0,'c080ff'],
  ['lanterna','Peixe-lanterna','Pesca no escuro com a própria luz.',15,'p',{y:132,v:.45},0,'d0ff90']]};
 var MRGPR={lago:[40,40,60,60,80,100,140,160,180,220,280,360,600],mar:[80,80,120,120,160,220,280,320,400,500,650,1200],gruta:[200,200,300,500,900],porao:[400,400,600,900,1600]},MRGFIM={lago:5000,mar:15000,gruta:8000,porao:20000};
-/* esconderijos dos tesouros do dia: três por lugar */
-var MRGT={lago:[[52,218],[96,232],[150,226],[330,244],[356,214],[232,224],[34,192],[376,150]],mar:[[46,206],[104,220],[160,222],[236,224],[338,232],[372,150],[28,150],[300,222]],gruta:[[58,258],[100,256],[140,268],[178,262],[256,266],[292,254],[326,264],[372,244]],porao:[[46,262],[98,250],[140,266],[176,262],[256,266],[290,252],[320,258],[378,252]]};
+/* esconderijos dos tesouros do dia: só na areia livre, longe de pedra, planta, canteiro e entrada (mergulho/bau/testes/livre.js) */
+var MRGT={lago:[[46,280],[74,280],[174,268],[284,282],[344,278],[366,282]],mar:[[68,280],[94,284],[174,284],[284,282],[312,284],[338,282],[366,280]],gruta:[[70,262],[104,272],[142,266],[160,284],[252,266],[276,274],[310,266],[350,282]],porao:[[96,244],[64,282],[130,272],[156,282],[256,266],[278,274],[320,244],[374,246]]};
 /* ---------- save ---------- */
 function mrgSt(w){var M=S.merg;if(!M||typeof M!=='object')M=S.merg={m:0,cil:0,mar:0};if(w){var C_={lago:'l',mar:'s',gruta:'g',porao:'f'}[w],q=M[C_];if(!q||typeof q!=='object')q=M[C_]={p:{},n:6,q:0,d:{}};if(!q.p)q.p={};if(!q.d)q.d={};if(!(q.n>=6))q.n=6;if(!(q.q>=0))q.q=0;var d=today();if(!q.t||q.t.d!==d)q.t={d:d,g:[]};return q}return M}
 function mrgFundo(w){return!!MRGFU[w]}
@@ -9146,7 +9146,7 @@ function mrgToque(p){var R=MRG,i,d;if(R.pn)return;R.faz=null;R.bk=null;R.mk={x:p
  var cb=-1,cd=99;R.T.p.forEach(function(q,n){d=Math.abs(p.x-q[0])<=14&&p.y>q[1]-32&&p.y<q[1]+10?Math.hypot(p.x-q[0],p.y-q[1]+10):99;if(d<cd){cd=d;cb=n}});
  if(a&&(cb<0||ad<2&&!R.Q.d[a.k])){mrgAnota(a);R.alvo={x:Math.max(18,Math.min(382,a.x-(a.x>R.x?26:-26))),y:Math.max(24,Math.min(236,a.y))};return}
  var bo=mrgBoca();if(Math.abs(p.x-bo.x)<bo.r&&Math.abs(p.y-bo.y)<bo.r+4&&(cb<0||p.y<bo.y+5)){R.bk=1;R.alvo={x:bo.x,y:Math.max(24,bo.y)};R.faz=mrgEntra;return}
- var T=mrgTes();for(i=0;i<T.length;i++)if(Math.hypot(T[i].x-p.x,T[i].y-6-p.y)<13){(function(t){R.alvo={x:t.x,y:Math.max(24,t.y-14)};R.faz=function(){mrgAbreTes(t)}})(T[i]);return}
+ var T=mrgTes();for(i=0;i<T.length;i++)if(Math.hypot(T[i].x-p.x,T[i].y-6-p.y)<13){(function(t){R.alvo={x:Math.max(16,Math.min(384,t.x)),y:Math.max(24,Math.min(246,t.y-14))};R.faz=function(){mrgAbreTes(t)}})(T[i]);return}
  if(cb>=0){mrgCama(cb);return}
  R.alvo={x:Math.max(16,Math.min(384,p.x)),y:Math.max(16,Math.min(246,p.y))}}
 function mrgCama(n){var R=MRG,q=R.T.p[n];R.alvo={x:q[0],y:q[1]-15};R.faz=function(){mrgUsa(n)}}
@@ -9221,7 +9221,7 @@ function mrgPronta(R,c,n){var q=R.T.p[n],P=R.Q.p[n];if(!P||n>=R.Q.n||mrgF(P)<1)r
  if((R.t*2.5+n|0)%2)c.drawImage(SP.spark,x+7,y-24);var by=y-26+Math.round(Math.sin(R.t*4+n)*1.4),o=X;X=c;try{bubble(x,by,'mg_'+P.c)}finally{X=o}}
 var MRGDC={};function mrgDisco(r,h){var k=r+h;return MRGDC[k]||(MRGDC[k]=mk(r*2+1,r*2+1,function(x){x.fillStyle=h;for(var y=-r;y<=r;y++){var w=Math.floor(Math.sqrt(r*r-y*y+.5));x.fillRect(r-w,r+y,w*2+1,1)}}))}
 function mrgDesenha(R,c){var t=(R.t/4)%1,q8=t*8;R.gl=[];R.it=[];c.globalCompositeOperation='source-over';c.globalAlpha=1;mrgAgua(R,c,t);
- R.T.c.forEach(function(o){var n=o[0];if(n==='+'){mrgLuz(R,o[1]+R.cx*(1-o[3]),o[2],o[4],o[5]);return}if(n.charAt(0)==='*'){n=n.slice(1);if(n==='canteiros'){for(var i=0;i<R.T.p.length;i++)mrgPlanta(R,c,i);return}mrgBicho(R,c,n);if(n==='vida')mrgFrente(R,c);return}
+ R.T.c.forEach(function(o){var n=o[0];if(n==='+'){mrgLuz(R,o[1]+R.cx*(1-o[3]),o[2],o[4],o[5]);return}if(n.charAt(0)==='*'){n=n.slice(1);if(n==='canteiros'){for(var i=0;i<R.T.p.length;i++)mrgPlanta(R,c,i);mrgTes().forEach(function(q){if(!q.b)return;mrgS(R,c,'bau',q.x,q.y);if(R.noite)mrgLuz(R,q.x,q.y-7,20,'ffe0a0')});return}mrgBicho(R,c,n);if(n==='vida')mrgFrente(R,c);return}
   var y=o[2]+(o[3]>1?R.pe:0);if(o[4]===-2)y+=Math.round(1.6*Math.sin(o[1]/9+t*Math.PI*2));mrgS(R,c,n,o[1],y,o[4]>0?q8+o[4]:q8,0,o[3]);
   if(o[5]&&R.noite)mrgLuz(R,o[1],y-(o[4]===-2?8:12),o[6]||(o[4]===-2?20:26),o[5]);
   if(o[4]===-1){var L=mrgCaus(R.w)[Math.floor(q8)%8];if(!R.noite&&CKE.chuva<.4)c.drawImage(L,Math.round(o[1]-R.cx),Math.round(y-R.cy))}});
@@ -9238,7 +9238,7 @@ function mrgDesenha(R,c){var t=(R.t/4)%1,q8=t*8;R.gl=[];R.it=[];c.globalComposit
  var T2=t*Math.PI*2;for(var i=0;i<46;i++){if(Math.sin(T2+i*2.1)<=-.3)continue;var mx=Math.round((i*61+Math.sin(T2+i)*3)%400-R.cx),my=Math.round((i*37)%200+14+Math.cos(T2+i)*2-R.cy);c.fillStyle=R.noite?i%2?'#b0ffec':'#e8c8ff':R.w==='mar'?'#c4fff4':'#ecffdc';c.fillRect(mx,my,1,1)}
  for(i=0;i<R.T.p.length;i++)mrgPronta(R,c,i);mrgBocaD(R,c);
  /* tesouros do dia: baú ou brilho escondido */
- mrgTes().forEach(function(q,i){var u=(R.t*1.3+i*.8)%2;if(q.b)mrgS(R,c,'bau',q.x,q.y);if(q.r){c.fillStyle='#ff9cd8';c.fillRect(Math.round(q.x-R.cx)-1,Math.round(q.y-R.cy)-8,3,3)}if(u<1.1){var X_=Math.round(q.x-R.cx),Y_=Math.round(q.y-R.cy-(q.b?16:7)),g=u<.25||u>.85?1:u<.45||u>.65?2:3;c.fillStyle=q.r?'#ff9cd8':'#fff7b0';c.fillRect(X_-g,Y_,g*2+1,1);c.fillRect(X_,Y_-g,1,g*2+1);c.fillStyle='#fff';c.fillRect(X_,Y_,1,1)}else if(!q.b){c.fillStyle='#ffe48c';c.fillRect(Math.round(q.x-R.cx),Math.round(q.y-R.cy-7),1,1)}});
+ mrgTes().forEach(function(q,i){var u=(R.t*1.3+i*.8)%2;if(q.r){c.fillStyle='#ff9cd8';c.fillRect(Math.round(q.x-R.cx)-1,Math.round(q.y-R.cy)-8,3,3)}if(u<1.1){var X_=Math.round(q.x-R.cx),Y_=Math.round(q.y-R.cy-(q.b?16:7)),g=u<.25||u>.85?1:u<.45||u>.65?2:3;c.fillStyle=q.r?'#ff9cd8':'#fff7b0';c.fillRect(X_-g,Y_,g*2+1,1);c.fillRect(X_,Y_-g,1,g*2+1);c.fillStyle='#fff';c.fillRect(X_,Y_,1,1)}else if(!q.b){c.fillStyle='#ffe48c';c.fillRect(Math.round(q.x-R.cx),Math.round(q.y-R.cy-7),1,1)}});
  if(R.mk&&R.t-R.mk.t<.35){var g=2+Math.floor((R.t-R.mk.t)/.35*5),a=Math.round(R.mk.x-R.cx),b2=Math.round(R.mk.y-R.cy);c.fillStyle='#fff';c.fillRect(a-g,b2-1,1,3);c.fillRect(a+g,b2-1,1,3);c.fillRect(a-1,b2-g,3,1);c.fillRect(a-1,b2+g,3,1)}}
 function mrgFrente(R,c){var x=Math.round(R.x-R.cx),y=Math.round(R.y-R.cy+(R.mov?0:Math.sin(R.t*1.7)*1.6)),L=R.mov?(R.dir>0?R.b.d:R.b.e):R.b.f;c.drawImage(L[Math.floor(R.t*(R.mov?6.5:3.4))%4],x-17,y-(R.mov?16:18));
  R.fx.forEach(function(p){var a=Math.round(p.x-R.cx),b=Math.round(p.y-R.cy);if(p.k==='p'){c.fillStyle=p.c;c.fillRect(a,b,p.t<.4?2:1,p.t<.4?2:1)}else if(p.k==='b'){c.fillStyle='#a8f4ff';if(p.r===1){c.fillRect(a,b,2,2);c.fillStyle='#fff';c.fillRect(a,b,1,1)}else{var r=p.r;c.fillRect(a-1,b-r,3,1);c.fillRect(a-1,b+r,3,1);c.fillRect(a-r,b-1,1,3);c.fillRect(a+r,b-1,1,3);if(r>2){c.fillRect(a-2,b-2,1,1);c.fillRect(a+2,b-2,1,1);c.fillRect(a-2,b+2,1,1);c.fillRect(a+2,b+2,1,1)}c.fillStyle='#fff';c.fillRect(a-1,b-1,1,1)}}else{var im=A[p.i];if(im)c.drawImage(im,a-(im.width>>1),b-im.height)}})}
