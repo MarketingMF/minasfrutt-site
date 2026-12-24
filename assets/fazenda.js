@@ -3836,6 +3836,21 @@ setTimeout(function(){if(!VISIT&&bcPos()){bcSim();if(BCOFF&&BCOFF.v)toast('🧺 
 var _cpCl=closePanel;closePanel=function(){var r=_cpCl.apply(this,arguments);try{clChip()}catch(e){}return r};
 var _evCl=endVisit;endVisit=function(){var r=_evCl.apply(this,arguments);try{clChip();clFx(desafioDe(new Date()))}catch(e){}return r};
 var PTK={'amarildo':1,'ana':1,'brenda':1,'cida':1,'daniel':1,'elder':1,'gabriel':1,'gus':1,'gustavo':1,'henrique':1,'herculano':1,'iago':1,'ingrid':1,'isabela':1,'izador':1,'jhonathan':1,'jordania':1,'karla':1,'kleyson':1,'leila':1,'luciano':1,'luis':1,'olivia':1,'rita':1,'sereia':1,'sonia':1,'thiago':1,'waiton':1,'ze':1};
+/* retratos dos moradores: o arquivo é guardado na memória (RMI) e, se a internet falhar, é pedido de novo.
+   Enquanto não chega, o quadro mostra o rosto do boneco do mapa, nunca vazio. Retrato novo na tela usa rmHTML(). */
+var RMI={},RMFILA=0;
+function rmPoe(e){var o=RMI[e.dataset.pt];if(!o||!o.u)return;e.style.backgroundImage='url('+o.u+')';e.textContent=''}
+function rmPega(k,cb){var o=RMI[k]||(RMI[k]={n:0});if(o.u||o.on){if(cb)cb();return}o.on=1;var im=new Image(),url='/assets/img/fz/pt/'+k+'.png?v=5'+(o.n?'&r='+o.n:''),foi=0,tm;
+ function fim(){if(foi)return;foi=1;clearTimeout(tm);o.on=0;if(cb)cb();
+  if(!o.u){o.n++;setTimeout(function(){var e=root.querySelector('[data-pt="'+k+'"]');if(e&&e.getClientRects().length)rmPega(k)},Math.min(10000,700*o.n))}}
+ im.onload=function(){if(!o.u){try{o.u=mk(im.width,im.height,function(x){x.drawImage(im,0,0)}).toDataURL()}catch(e){o.u=url}root.querySelectorAll('[data-pt="'+k+'"]').forEach(rmPoe)}fim()};
+ im.onerror=fim;tm=setTimeout(fim,8000);im.src=url}
+function rmBoneco(k){try{if(k==='noel'){var q=noelSp();return q&&(q.i||q[0]||[])[0]||null}if(NPCV[k])npcSprites();return xaf('p_'+k+'_i',0)||xa('n_'+k+'_i0')||(NPCV[k]&&A[NPCV[k].pre+'fi_s0'])||null}catch(e){return null}}
+function rmHTML(k,ex,cls){rmPega(k);var o=RMI[k],sp=o.u?null:rmBoneco(k);
+ return'<i class="'+(cls||'')+'" data-pt="'+k+'" style="background-position:'+((ex%4)*100/3)+'% '+(ex>3?100:0)+'%'+(o.u?';background-image:url('+o.u+')':'')+'">'+(sp?'<img src="'+retratoDe(sp)+'" alt="">':'')+'</i>'}
+/* busca os que faltam um por um, sem pressa: depois de abrir, ao chegar na vila e quando a internet volta */
+function rmTodos(){if(RMFILA)return;var L=Object.keys(PTK).filter(function(k){return!RMI[k]||!RMI[k].u});RMFILA=1;(function vai(){var k=L.shift();if(!k){RMFILA=0;return}rmPega(k,function(){setTimeout(vai,60)})})()}
+setTimeout(rmTodos,6000);window.addEventListener('online',rmTodos);
 /* expressão do retrato: 0 normal, 1 feliz, 2 rindo, 3 pensando, 4 bravo, 5 triste, 6 surpreso */
 function exprDe(t){t=String(t).toLowerCase();if(/hehe|haha|kkk|(^|[^a-zà-ú])rs([^a-zà-ú]|$)/.test(t))return 2;if(/infelizmente|que pena|triste|desculp|sinto muito|não dá|nao da|poxa/.test(t))return 5;if(/(^|[^a-zà-ú])(nossa|uau|eita|caramba|ué)([^a-zà-ú]|$)|sério\?/.test(t))return 6;if(/grr|que raiva|absurdo/.test(t))return 4;if(/obrigad|ótimo|otimo|que bom|adorei|maravilh|(^|[^a-zà-ú])(oba|eba|opa|legal|show)([^a-zà-ú]|$)|bem-vind|bom dia|boa tarde|boa noite|parabéns|feliz|delícia|perfeito/.test(t))return 1;if(/\?\s*$/.test(t)||/hmm|será|talvez/.test(t))return 3;if(/!/.test(t))return 1;return 0}
 /* =================== TEMA: balões de emoção, conversa nova e relógio =================== */
@@ -3854,9 +3869,9 @@ var _pdEmo=petDraw;petDraw=function(p,t,at){var r=_pdEmo.apply(this,arguments);t
 var DLGT=null;
 function retratoDe(sp){var h=Math.min(sp.height,Math.round(sp.width*1.05)),c=document.createElement('canvas');c.width=sp.width;c.height=h;var x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(sp,0,0,sp.width,h,0,0,sp.width,h);return c.toDataURL()}
 function dlg(k,nome,txt,btns){var o=$('fzDlg');if(!o){o=document.createElement('div');o.id='fzDlg';o.className='fz-dlg';root.appendChild(o);o.addEventListener('click',function(e){var tb=e.target.closest('.fz-dlgt');var d2=o.querySelector('.fz-dlg2');if(d2&&!d2.classList.contains('ready')&&(tb||e.target===o)){dlgFim();return}var b=e.target.closest('[data-i]');if(b){var f=DLGF[+b.dataset.i];closeDlg();if(f)f()}else if(e.target===o)closeDlg()})}
- var pt=xa('pt_'+k+'0'),src=pt?pt.toDataURL():'',ptq=PTK[k]?'/assets/img/fz/pt/'+k+'.png?v=5':'';if(!src&&!ptq){var sp=xaf('p_'+k+'_i',0)||(NPCV[k]&&A[NPCV[k].pre+'fi_s0']);if(sp)src=retratoDe(sp)}var ex=exprDe(txt);
+ var pt=xa('pt_'+k+'0'),src=pt?pt.toDataURL():'',ptq=PTK[k];if(!src&&!ptq){var sp=xaf('p_'+k+'_i',0)||(NPCV[k]&&A[NPCV[k].pre+'fi_s0']);if(sp)src=retratoDe(sp)}var ex=exprDe(txt);
  DLGF=btns.map(function(b){return b[1]});
- var nm=String(nome),sub='',ix=nm.indexOf(' · ');if(ix>0){sub=nm.slice(ix+3);nm=nm.slice(0,ix)}nome=nm;o.innerHTML='<div class="fz-dlg2"><div class="fz-dlgt">'+(sub?'<span class="fz-dlgsub">'+esc(sub)+'</span>':'')+'<p class="fz-dlgtx"></p><div class="fz-dlgb">'+btns.map(function(b,i){return'<button class="fz-dlbt" data-i="'+i+'"><i class="fz-tri"></i>'+esc(b[0])+'</button>'}).join('')+'</div><span class="fz-dlgnx fz-tri b"></span></div><div class="fz-dlgp"><div class="fz-dlgi">'+(ptq?'<i class="fz-dlgpt" style="background-image:url('+ptq+');background-position:'+((ex%4)*100/3)+'% '+(ex>3?100:0)+'%"></i>':src?'<img src="'+src+'" alt="">':'')+'</div><div class="fz-dlgn">'+esc(nome)+'</div></div></div>';o.classList.add('on');
+ var nm=String(nome),sub='',ix=nm.indexOf(' · ');if(ix>0){sub=nm.slice(ix+3);nm=nm.slice(0,ix)}nome=nm;o.innerHTML='<div class="fz-dlg2"><div class="fz-dlgt">'+(sub?'<span class="fz-dlgsub">'+esc(sub)+'</span>':'')+'<p class="fz-dlgtx"></p><div class="fz-dlgb">'+btns.map(function(b,i){return'<button class="fz-dlbt" data-i="'+i+'"><i class="fz-tri"></i>'+esc(b[0])+'</button>'}).join('')+'</div><span class="fz-dlgnx fz-tri b"></span></div><div class="fz-dlgp"><div class="fz-dlgi">'+(ptq?rmHTML(k,ex,'fz-dlgpt'):src?'<img src="'+src+'" alt="">':'')+'</div><div class="fz-dlgn">'+esc(nome)+'</div></div></div>';o.classList.add('on');
  var el=o.querySelector('.fz-dlgtx'),full=String(txt),i=0;if(DLGT)clearInterval(DLGT);DLGT=setInterval(function(){i=Math.min(full.length,i+2);el.textContent=full.slice(0,i);if(i%6===0&&full.charAt(i-1)!==' ')beep(560+Math.random()*120,.018,'square',.012);if(i>=full.length)dlgFim()},28);o._full=full}
 function dlgFim(){if(DLGT){clearInterval(DLGT);DLGT=null}var o=$('fzDlg');if(!o)return;var el=o.querySelector('.fz-dlgtx'),d2=o.querySelector('.fz-dlg2');if(el&&o._full!=null)el.textContent=o._full;if(d2)d2.classList.add('ready')}
 var _cdEmo=closeDlg;closeDlg=function(){if(DLGT){clearInterval(DLGT);DLGT=null}return _cdEmo.apply(this,arguments)};
@@ -10443,7 +10458,7 @@ if(typeof guiaMais==='function')guiaMais({id:'aconchego',cap:'faz',ic:'x_fa_cad'
    tutChama(id) abre na primeira vez; tutAbrir(id,true) reabre pelo Guia. S.tutp[id]: 1 = prêmio entregue, 2 = passo pulado.
    Mecânica nova: escrever o TUTS dela com esses campos e chamar tutChama onde ela começa. */
 var TUTF=null,TUTQ='';
-function tutQuem(T){return T.q&&PTK[T.q]?'<div class="fz-tutq"><i style="background-image:url(/assets/img/fz/pt/'+T.q+'.png?v=5)"></i><b>'+T.n+'</b></div>':''}
+function tutQuem(T){return T.q&&PTK[T.q]?'<div class="fz-tutq">'+rmHTML(T.q,0)+'<b>'+T.n+'</b></div>':''}
 function tutFig(v){if(typeof v==='function')v=v()||'';if(v&&v.toDataURL)v=v.toDataURL();return/^data:/.test(v)?'<img src="'+v+'" alt="">':/^(x_|i_)/.test(v)?'<img src="'+ic(v)+'" alt="">':v}
 function tutVivo(){var o=$('fzTut');return!!o&&o.classList.contains('on')}
 var _taTf=tutAbrir;tutAbrir=function(id,force){var T=TUTS[id];if(!T||VISIT&&!T.vis||!T.q)return _taTf.apply(this,arguments);S.tips=S.tips||{};if(!force&&S.tips['tut_'+id])return;S.tips['tut_'+id]=1;save();if(force&&S.tutp&&S.tutp[id]===2)delete S.tutp[id];TUTF=null;tutfUI();
@@ -13184,6 +13199,7 @@ var _ttPom=treeTap;treeTap=function(tr){var v=now()<tr.r,r=_ttPom.apply(this,arg
 if(typeof guiaMais==='function')guiaMais({id:'arvlugar',cap:'faz',ic:'i_maca',n:'Arrumar o pomar',r:'Cada árvore no lugar que você quiser',p:['Toque numa árvore frutífera <b>sem fruta</b> e escolha <b>Mudar de lugar</b>, ou use o botão <b>Decorar</b> e toque em qualquer árvore do pomar.','É de graça e ela não perde nada: a fruta e o tempo que falta continuam iguais.'],lv:3,ir:['Ver mudas',function(){openPanel('loja','arvores')}],fez:function(){return(S.tsl||[]).length>0}});
 NOVS.unshift(['arvlugar','i_maca','Pomar do seu jeito','As árvores frutíferas agora mudam de lugar, de graça e sem perder a fruta. Ponha cada uma onde quiser na fazenda.','Decorar → toque na árvore']);NOVV='2026-12-24arv';
 /* caixote não vai para outras cenas */
+var _xePt=xEnter;xEnter=function(k){if(k==='cidade')rmTodos();return _xePt.apply(this,arguments)};
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
 /* velocidade: a pé é devagar; bicicleta e cavalo fazem diferença */
 function SPD(){return .85*(S&&S.carry!=null?.9:1)}
