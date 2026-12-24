@@ -1932,3 +1932,30 @@ html.fz-imm body{user-select:none;-webkit-user-select:none}
 #fzRoot .fz-capq p b{display:block;font-weight:400;color:#7a3a10}
 #fzRoot #fzBody li.ok{opacity:.7}
 #fzRoot #fzBody .fz-rws{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+/* casa na árvore */
+#fzRoot .fz-mir{padding:0;background:#1c120c;z-index:97;backdrop-filter:none;overflow:hidden;display:none}#fzRoot .fz-mir.on{display:block}
+.fz-mir canvas{position:absolute;left:0;bottom:0;image-rendering:pixelated;touch-action:none;cursor:grab;display:block}
+.fz-mirt{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));display:flex;align-items:center;gap:8px;pointer-events:none}.fz-mirt b,.fz-mirt span{font:400 16px/20px FzPixel,monospace;color:#3d1a05;padding:2px 6px;border:8px solid;border-image:var(--ui-bar) 4 fill/8px round;image-rendering:pixelated;white-space:nowrap}.fz-mirt button{margin-left:auto;pointer-events:auto}
+#fzRoot .fz-mirp{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:max-content;max-width:min(560px,calc(100% - 24px));margin:0;box-sizing:border-box;font:400 16px/20px FzPixel,monospace;color:#3d1a05;text-align:center;padding:2px 6px;border:8px solid;border-image:var(--ui-bar) 4 fill/8px round;image-rendering:pixelated;pointer-events:none}
+.fz-cni{display:flex;justify-content:center}.fz-cni img{width:120px;height:120px;image-rendering:pixelated;margin:0 auto 6px}#fzRoot .fz-cnc .fz-btn{margin-top:8px}
+#fzRoot .fz-cnl li>img{width:var(--cn);height:var(--cn);image-rendering:pixelated}
+#fzRoot .fz-cng .fz-insi img{width:40px;height:40px}
+@media(min-width:900px){.fz-cni img{width:240px;height:240px}}
+@media(max-height:480px){#fzRoot .fz-cnc{display:grid;grid-template-columns:180px 1fr;column-gap:12px;align-items:center}}
+@media(max-width:400px){#fzRoot #fzPanel .fz-cnl li{flex-wrap:wrap}#fzRoot #fzPanel .fz-cnl li>span{flex:1 1 60%;min-width:0}#fzRoot #fzPanel .fz-cnl li>.fz-btn{flex:1 1 100%}}
+/* bichos no pasto e carro de boi */
+#fzRoot .fz-pzc b img{display:inline-block;width:32px;height:32px;image-rendering:pixelated;vertical-align:-10px;margin-right:6px}#fzRoot .fz-pzc .fz-btn{margin-top:8px}
+.fz-cbi{display:flex;justify-content:center}.fz-cbi img{width:192px;height:80px;image-rendering:pixelated;margin:0 auto 6px}#fzRoot .fz-cbc .fz-btn{margin-top:8px}
+#fzRoot .fz-cbl li>img{width:96px;height:96px;image-rendering:pixelated}
+#fzRoot .fz-cba{display:flex;align-items:center;justify-content:space-between;gap:10px}
+@media(min-width:900px){.fz-cbi img{width:288px;height:120px}}
+@media(max-height:480px){#fzRoot .fz-cbc{display:grid;grid-template-columns:200px 1fr;column-gap:12px;align-items:center}}
+@media(max-width:400px){#fzRoot #fzPanel .fz-cbl li{flex-wrap:wrap}#fzRoot #fzPanel .fz-cbl li>span{flex:1 1 55%;min-width:0}#fzRoot #fzPanel .fz-cbl li>.fz-btn{flex:1 1 100%}}
+/* biquinha, monjolo e engenho */
+.fz-mji{display:flex;justify-content:center}.fz-mji img{image-rendering:pixelated;margin:0 auto 6px}.fz-mji.b img{width:192px;height:144px}.fz-mji.m img{width:176px;height:112px}.fz-mji.e img{width:272px;height:192px}#fzRoot .fz-mjc .fz-btn{margin:8px 0}
+#fzRoot .fz-mjb{display:flex;flex-direction:column;gap:6px}#fzRoot .fz-mjb .fz-btn{margin:0;min-width:92px}
+#fzRoot .fz-mjx .fz-btn.wide{margin-top:8px}#fzRoot #fzMjC{touch-action:manipulation;cursor:pointer}#fzRoot #fzMjB{min-height:52px;touch-action:manipulation}
+#fzRoot .fz-mjp{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}#fzRoot .fz-mjp i{width:28px;height:8px;background:#8a4f24;border:2px solid #2e1a10}#fzRoot .fz-mjp i.on{background:#f5cf3a}#fzRoot .fz-mjp i.ok{background:#6cc04a}
+#fzRoot .fz-mje{display:flex;gap:8px;justify-content:center;margin:8px 0}#fzRoot .fz-mje i{width:32px;height:32px;background:#8a4f24;clip-path:polygon(50% 0,62% 36%,100% 36%,70% 58%,82% 100%,50% 74%,18% 100%,30% 58%,0 36%,38% 36%)}#fzRoot .fz-mje i.on{background:#f5cf3a}
+@media(max-height:480px){#fzRoot .fz-mjc{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}#fzRoot .fz-mjx{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start}#fzRoot .fz-mjx .fz-tv{margin:0}.fz-mji.e img{width:204px;height:144px}}
+@media(max-width:400px){#fzRoot #fzPanel .fz-mjl li{flex-wrap:wrap}#fzRoot #fzPanel .fz-mjl li>span:not(.fz-mjb){flex:1 1 55%;min-width:0}#fzRoot #fzPanel .fz-mjl .fz-mjb{flex:1 1 100%;flex-direction:row}#fzRoot #fzPanel .fz-mjl .fz-mjb .fz-btn{flex:1}}
