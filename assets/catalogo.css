@@ -44,3 +44,14 @@ dialog{color:var(--pre)}.ct-dlg{border:0;padding:26px 22px;border-radius:28px;wi
  .of .ct-card{flex-basis:100%;min-width:0;height:186px;padding:16px 10px 16px 18px}.of .ct-card h3{font-size:25px}.of .ct-card .ct-pr{font-size:54px;margin-top:10px}.of .ct-card .ct-q{width:160px;right:10px;bottom:10px}.ct-ptx .ct-pr{font-size:50px}.ct-ptx .ct-pr b{font-size:inherit}.ct-prod{border-radius:16px 16px 0 0}}
 .ct-aco{display:flex;align-items:center;justify-content:center;min-height:54px;margin-top:10px;border-radius:10px;font-weight:750;text-decoration:none;background:var(--pre);color:#fff}
 .ct-2.ret{grid-template-columns:3fr 2fr}#ctRet .ct-note{margin:0 0 12px}
+/* CEP da entrega: resposta logo abaixo do campo */
+#ctForm input,#ctForm select,.ct-cep{scroll-margin:120px 0 90px}
+.ct-cep{margin:-4px 0 2px}
+.ct-cep p{color:var(--mute);font-size:15px;margin:0}
+.ct-cep .sim,.ct-cep .nao{border-radius:10px;padding:12px 16px}
+.ct-cep .sim{background:#a6e06a;color:#17380f;font-size:16px}
+.ct-cep .nao{background:#ffc526;color:#5a2200}
+.ct-cep .nao p{color:inherit;font-size:16px;margin-bottom:8px}
+.ct-cep .nao .tit{font:800 20px/1.2 Alegreya,"Trebuchet MS",sans-serif}
+.ct-cep .nao .ct-add{margin-top:6px}
+.ct-cep .nao .err{font-size:15px;margin:10px 0 0}

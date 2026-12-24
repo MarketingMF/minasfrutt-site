@@ -128,7 +128,7 @@ function drawer(){var t=tot(),ids=Object.keys(st.cart).filter(function(id){retur
  var sw=$('#ctSemWa');if(sw)sw.hidden=!l||!!l.whatsapp;
  $('#ctEnviar').disabled=!ids.length||!l||!l.whatsapp}
 var foco=null;
-function abre(){$('#ctVivo').classList.remove('on');EV('carrinho');spLojas();drawer();var F=$('#ctForm');Object.keys(st.form).forEach(function(k){var el=F.elements[k];if(!el)return;if(el.length&&el[0]&&el[0].type==='radio'){$$('input[name="'+k+'"]',F).forEach(function(r){r.checked=r.value===st.form[k]})}else el.value=st.form[k]});cidades();toggles();var D=$('#ctDrawer');foco=document.activeElement;D.inert=false;D.classList.add('open');document.body.classList.add('ct-lock');$('#ctFecha').focus()}
+function abre(){$('#ctVivo').classList.remove('on');EV('carrinho');spLojas();drawer();var F=$('#ctForm');Object.keys(st.form).forEach(function(k){var el=F.elements[k];if(!el)return;if(el.length&&el[0]&&el[0].type==='radio'){$$('input[name="'+k+'"]',F).forEach(function(r){r.checked=r.value===st.form[k]})}else el.value=st.form[k]});cidades();cepBusca();toggles();var D=$('#ctDrawer');foco=document.activeElement;D.inert=false;D.classList.add('open');document.body.classList.add('ct-lock');$('#ctFecha').focus()}
 function fecha(){MUD={};FOI=[];var D=$('#ctDrawer');D.classList.remove('open');D.inert=true;if(foco&&foco.isConnected)foco.focus();document.body.classList.remove('ct-lock')}
 function val(n){var F=$('#ctForm'),el=F.elements[n];if(!el)return'';if(el.length&&el[0]&&el[0].type==='radio'){var r=$('input[name="'+n+'"]:checked',F);return r?r.value:''}return String(el.value||'').trim()}
 /* cidade do cliente: vem marcada a da loja; quem marcou outra continua com a dele, mesmo trocando de loja */
@@ -137,17 +137,44 @@ function cidLoja(x){return x.end.split(' · ').pop()}
 function cidades(){var s=$('#ctForm').elements.cidade,l=loja(),f=st.form,c=l?cidLoja(l):'',C=['Contagem'];LOJAS.forEach(function(x){if(C.indexOf(cidLoja(x))<0)C.push(cidLoja(x))});C.sort(function(a,b){return a.localeCompare(b,'pt')});C.push(OUTRA);
  s.innerHTML=C.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');s.value=C.indexOf(f.cidade)>=0&&f.cidade!==f.cidadel?f.cidade:c}
 function cidade(){return val('cidade')===OUTRA?val('cidadeq'):val('cidade')}
-function toggles(){retirada();var oc=val('cidade')===OUTRA;$('#ctOutraCid').hidden=!oc;var e=val('receber')==='Entrega';$('#ctEnd').hidden=!e;$$('#ctEnd [data-req]').forEach(function(i){i.required=e});var d=val('pagamento')==='Dinheiro';$('#ctTroco').hidden=!d}
-function guardaForm(){var F=$('#ctForm'),o={};['nome','fone','cidade','cidadeq','receber','rua','num','bairro','comp','ref','pagamento','substituir'].forEach(function(k){o[k]=val(k)});var l=loja();o.cidadel=l?cidLoja(l):'';st.form=o;save()}
+/* entrega só até o raio da loja (6 km em linha reta). Cada loja tem uma tabela pronta em /assets/cep/, então o CEP não sai do aparelho.
+   Tabela: prefixo de 5 dígitos -> 3 do final do CEP + 2 da distância em centenas de metros (base 36). "--" = não deu para medir, a loja confere.
+   Prefixo fora da tabela = longe. Estados: vazio, curto, carrega, ok, longe, conferir, erro */
+var CEPT={};
+function cepBusca(){var l=loja(),s=l&&l.slug;if(!s||CEPT[s]&&CEPT[s]!=='erro')return;CEPT[s]='carrega';
+ var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},9000);
+ fetch('/assets/cep/'+s+'.json?v=202612241354',c?{signal:c.signal}:{}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){CEPT[s]=j}).catch(function(){CEPT[s]='erro'}).then(function(){clearTimeout(t);cepTela()})}
+function cepVe(){var n=val('cep').replace(/\D/g,''),l=loja(),T=l&&CEPT[l.slug],r=T&&T.raio||6;if(!n)return {t:'vazio',r:r};if(n.length<8)return {t:'curto',r:r};
+ if(T==='erro')return {t:'erro',r:r};if(!T||T==='carrega')return {t:'carrega',r:r};
+ var e=T.p[n.slice(0,5)],f=n.slice(5),i;if(e==null)return {t:'longe',r:r};
+ for(i=0;i<e.length;i+=5)if(e.substr(i,3)===f){var d=e.substr(i+3,2);if(d==='--')break;d=parseInt(d,36)/10;return {t:d<=r?'ok':'longe',km:d,r:r}}
+ return {t:'conferir',r:r}}
+function kmT(v){return v<1?Math.max(100,Math.round(v*1000))+' m':String(v).replace('.',',')+' km'}
+function cepTela(){var i=$('#ctForm').elements.cep,e=val('receber')==='Entrega',c=cepVe(),longe=c.t==='longe',M=$('#ctCepMsg'),l=loja(),h='';
+ if(c.t==='ok')h='<p class="sim"><b>Entregamos no seu CEP.</b> Fica a cerca de '+kmT(c.km)+' da loja.</p>';
+ else if(longe)h='<div class="nao"><p class="tit">Poxa, ainda não chegamos aí</p><p>Pedimos desculpas! '+(c.km?'Seu CEP fica a cerca de '+kmT(c.km)+' da loja, e por enquanto':'Por enquanto')+' a nossa entrega vai só até '+c.r+' km.</p><p>Se puder vir até a loja, separamos tudo com carinho para você.</p><button type="button" class="ct-add" data-a="retirar">Retirar na loja</button><p class="err">Digitou errado? É só corrigir o CEP.</p></div>';
+ else if(c.t==='conferir')h='<p>Não deu para medir a distância desse CEP. Confira o número. Se estiver certo, pode enviar, e a loja confirma se entrega aí. A entrega vai até '+c.r+' km.</p>';
+ else if(c.t==='erro')h='<p>Não deu para medir a distância agora. A loja confirma se entrega no seu endereço. A entrega vai até '+c.r+' km.</p>';
+ else if(c.t==='carrega')h='<p>Conferindo a distância…</p>';
+ else h='<p>Entregamos até '+c.r+' km da loja'+(l?' '+esc(l.nome):'')+'.</p>';
+ if(M.dataset.h!==h){M.dataset.h=h;M.innerHTML=h}
+ $('#ctRua').hidden=longe;$$('#ctRua [data-req]').forEach(function(x){x.required=e&&!longe});i.required=e;
+ i.setCustomValidity(!e?'':c.t==='curto'?'O CEP tem 8 números':c.t==='carrega'?'Conferindo a distância. Toque de novo em um instante.':'')}
+function cepDigita(){var i=this,n=i.value.replace(/\D/g,'').slice(0,8),v=n.length>5?n.slice(0,5)+'-'+n.slice(5):n;if(i.value!==v&&(i.selectionStart===i.value.length||n.length===8))i.value=v;cepBusca();cepTela();if(n.length===8)guardaForm()}
+/* tocou em Enviar com CEP longe: mostra a resposta e o botão de retirar, sem o balão do navegador por cima */
+function cepBarra(){if(val('receber')!=='Entrega'||cepVe().t!=='longe')return false;var b=$('#ctCepMsg button');b.focus({preventScroll:true});$('#ctCepMsg').scrollIntoView({block:'center'});return true}
+function cepLinha(){var c=cepVe(),n=val('cep').replace(/\D/g,'');return n.slice(0,5)+'-'+n.slice(5)+(c.t==='ok'?' (cerca de '+kmT(c.km)+' da loja)':' (conferir a distância, entrega até '+c.r+' km)')}
+function toggles(){retirada();var oc=val('cidade')===OUTRA;$('#ctOutraCid').hidden=!oc;var e=val('receber')==='Entrega';$('#ctEnd').hidden=!e;cepTela();var d=val('pagamento')==='Dinheiro';$('#ctTroco').hidden=!d}
+function guardaForm(){var F=$('#ctForm'),o={};['nome','fone','cidade','cidadeq','receber','cep','rua','num','bairro','comp','ref','pagamento','substituir'].forEach(function(k){o[k]=val(k)});var l=loja();o.cidadel=l?cidLoja(l):'';st.form=o;save()}
 function pedido(e){e.preventDefault();var l=loja();if(!l||!l.whatsapp){abreLoja();return}
- var F=$('#ctForm'),fo=F.elements.fone;retirada();fo.setCustomValidity(val('fone').replace(/\D/g,'').length<10?'Informe o WhatsApp com DDD':'');F.elements.cidadeq.setCustomValidity(cidade()?'':'Informe a cidade');if(!F.reportValidity())return;guardaForm();
+ var F=$('#ctForm'),fo=F.elements.fone;retirada();fo.setCustomValidity(val('fone').replace(/\D/g,'').length<10?'Informe o WhatsApp com DDD':'');F.elements.cidadeq.setCustomValidity(cidade()?'':'Informe a cidade');cepTela();if(cepBarra())return;if(!F.reportValidity())return;guardaForm();
  var t=tot(),ids=Object.keys(st.cart).filter(function(id){return PI[id]}),L=[];
  L.push('*Novo pedido pelo site*','Loja: '+l.nome,'');
  L.push('*Itens*');ids.forEach(function(id){var p=PI[id],q=st.cart[id];L.push('• '+qtxt(p,q)+' — '+p.n+' · código '+id+' ('+brl(p.p)+'/'+p.u+') = '+brl(p.p*q))});
  L.push('','*Subtotal:* '+brl(t.s));if(ids.some(function(id){return PI[id].u==='kg'}))L.push('_Itens por peso: valor final conforme a pesagem._');
 L.push('_Preços e itens conferidos pela loja antes de confirmar o pedido._');
  L.push('','*Cliente:* '+val('nome'),'*WhatsApp:* '+val('fone'),'*Cidade:* '+cidade());
- if(val('receber')==='Entrega'){L.push('*Receber:* Entrega','*Endereço:* '+val('rua')+', '+val('num')+(val('comp')?' — '+val('comp'):'')+' — '+val('bairro'));if(val('ref'))L.push('*Referência:* '+val('ref'))}else L.push('*Receber:* Retirada na loja','*Retirar:* '+MFH.texto(rtVal()));
+ if(val('receber')==='Entrega'){L.push('*Receber:* Entrega','*CEP:* '+cepLinha(),'*Endereço:* '+val('rua')+', '+val('num')+(val('comp')?' — '+val('comp'):'')+' — '+val('bairro'));if(val('ref'))L.push('*Referência:* '+val('ref'))}else L.push('*Receber:* Retirada na loja','*Retirar:* '+MFH.texto(rtVal()));
  var pg=val('pagamento');L.push('*Pagamento:* '+pg+(pg==='Dinheiro'&&val('troco')?' (troco para R$ '+val('troco')+')':''));
  L.push('*Se faltar algum item:* '+val('substituir'));if(val('obs'))L.push('*Observação:* '+val('obs'));
  var sp=spPedido(l,ids);if(sp)L.push('',sp);
@@ -200,6 +227,7 @@ setInterval(function(){if($('#ctDrawer').classList.contains('open')&&!/^SELECT$/
 document.addEventListener('click',function(e){var b=e.target.closest('button,[data-open]');if(!b)return;
  var a=b.dataset.a;if(a==='loja'){abreLoja();return}
  if(a==='tudo'){st.cat='Todas';cats();grid();sobe();return}
+ if(a==='retirar'){$('#ctForm [name=receber][value="Retirada na loja"]').checked=true;toggles();guardaForm();$('#ctForm [name=receber]:checked').focus();return}
  if(a==='recarregar'){load();return}
  if(a==='limpabusca'){limpaBusca();return}
  if(a==='fechaficha'){$('#ctProd').close();return}
@@ -225,6 +253,7 @@ $('#ctBusca').value=st.q;
 $('#ctBusca').addEventListener('input',function(){st.q=this.value;cats();grid();clearTimeout(tBusca);var q=st.q.trim().toLowerCase();if(q.length>=2)tBusca=setTimeout(function(){EV('busca',q,nBusca)},1500)});
 $('#ctForm').addEventListener('change',function(){toggles();guardaForm()});
 $('#ctForm').addEventListener('submit',pedido);
+$('#ctForm').elements.cep.addEventListener('input',cepDigita);
 $('#ctDrawer').addEventListener('click',function(e){if(e.target===this)fecha()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#ctDrawer').classList.contains('open')&&!$('dialog[open]'))fecha()});
 ['#ctProd','#ctLojaDlg'].forEach(function(q){$(q).addEventListener('click',function(e){if(e.target===this)this.close()})});
