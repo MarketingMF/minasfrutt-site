@@ -17,12 +17,12 @@ window.MF_PRONTAS=[
 ["107129","u-406-20261218143508.jpg",1,""],
 ["107136","br-cenoura.jpg",1,""],
 ["107143","u-512-20261218154846.jpg",1,""],
-["550","u-529-20261218154758.jpg",1,""],
-["301150","u-529-20261218154758.jpg",1,""],
+["550","d-mandioca.jpg",1,""],
+["301150","d-mandioca.jpg",1,""],
 ["5003723","u-567-20261221160227.jpg",0,"a foto não mostra 5 espigas"],
 ["103916","u-567-20261221160227.jpg",1,""],
 ["107150","u-567-20261221160227.jpg",1,""],
-["300689","u-666-20261221163420.jpg",1,""],
+["300689","d-ovo-com-10.jpg",1,""],
 ["300690","u-153386-20261221163826.jpg",1,""],
 ["101141","u-697-20261221163939.jpg",1,""],
 ["758","d-pepino-bandeja.jpg",1,""],
@@ -111,4 +111,6 @@ window.MF_PRONTAS=[
 ["12454","d-abobrinha-italiana.jpg",0,"a foto não mostra a bandeja"],
 ["2776","d-jilo.jpg",0,"a foto não mostra a bandeja"],
 ["17619","d-pimentao-palermo.jpg",0,"a foto não mostra a embalagem da marca"],
-["3506","d-abobora-pescoco.jpg",0,"a foto original é pequena e pode ficar menos nítida"]];
+["3506","d-abobora-pescoco.jpg",0,"a foto original é pequena e pode ficar menos nítida"],
+["300851","u-680-20261221163645.jpg",0,"a foto não mostra a embalagem da marca"],
+["300749","u-680-20261221163645.jpg",0,"a foto não mostra a embalagem da marca"]];
