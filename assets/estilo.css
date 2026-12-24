@@ -1964,13 +1964,13 @@ html.fz-imm body{user-select:none;-webkit-user-select:none}
 #fzRoot .fz-evk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}#fzRoot .fz-evk span{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;text-align:center}#fzRoot .fz-evk img{width:32px;height:32px;image-rendering:pixelated}#fzRoot .fz-evk small{line-height:1.15}
 #fzRoot .fz-evi{display:flex;flex-wrap:wrap;gap:0 10px}#fzRoot .fz-evi i{font-style:normal}#fzRoot .fz-evi i.no{color:#a03024}
 #fzRoot #fzEsC{touch-action:manipulation;cursor:pointer}#fzRoot .fz-esb{display:flex;gap:8px;margin:8px 0}#fzRoot .fz-esb .fz-btn{flex:1;margin:0}
-#fzRoot .fz-esc{display:flex;align-items:center;gap:10px}#fzRoot .fz-esc>div{flex:1;min-width:0}#fzRoot .fz-esc>img{width:32px;height:32px;image-rendering:pixelated}#fzRoot .fz-esp{display:block;height:10px;background:#8a4f24;border:2px solid #2e1a10}#fzRoot .fz-esp i{display:block;height:100%;background:#6cc04a}
+#fzRoot .fz-esc{display:flex;align-items:center;gap:10px}#fzRoot .fz-esc>div{flex:1;min-width:0}#fzRoot .fz-esc>img{width:32px;height:32px;image-rendering:pixelated}#fzRoot .fz-tqbar{display:block;height:10px;background:#8a4f24;border:2px solid #2e1a10}#fzRoot .fz-tqbar i{display:block;height:100%;background:#6cc04a}
 @media(max-width:480px){#fzRoot .fz-evk{grid-template-columns:repeat(3,1fr)}}
 /* paiol, caramanchão e tanque de peixes */
 .fz-mji.fz-pq-pai img{width:192px;height:192px}.fz-mji.fz-pq-crm img{width:224px;height:184px}.fz-mji.fz-pq-tnq img{width:240px;height:152px}
 #fzRoot #fzPaC,#fzRoot #fzTqC{touch-action:manipulation;cursor:pointer;image-rendering:pixelated}
 #fzRoot .fz-cmv>img{width:64px;height:64px}
-#fzRoot .fz-tqr{display:block}#fzRoot .fz-tqr .fz-esp{margin:6px 0}#fzRoot .fz-tqc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#fzRoot .fz-tqc .fz-btn{display:flex;align-items:center;gap:4px;margin:0}#fzRoot .fz-tqc img{width:16px;height:16px;image-rendering:pixelated}
+#fzRoot .fz-tqr{display:block}#fzRoot .fz-tqr .fz-tqbar{margin:6px 0}#fzRoot .fz-tqc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#fzRoot .fz-tqc .fz-btn{display:flex;align-items:center;gap:4px;margin:0}#fzRoot .fz-tqc img{width:16px;height:16px;image-rendering:pixelated}
 #fzRoot .fz-cms{margin-top:8px}
 #fzRoot .fz-pqt{font-size:16px}
 /* máquinas com cara própria: 1 pixel da arte = 2 na tela */
