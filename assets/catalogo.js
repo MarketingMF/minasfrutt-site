@@ -121,7 +121,7 @@ function drawer(){var t=tot(),ids=Object.keys(st.cart).filter(function(id){retur
  var sw=$('#ctSemWa');if(sw)sw.hidden=!l||!!l.whatsapp;
  $('#ctEnviar').disabled=!ids.length||!l||!l.whatsapp}
 var foco=null;
-function abre(){$('#ctVivo').classList.remove('on');EV('carrinho');drawer();var F=$('#ctForm');Object.keys(st.form).forEach(function(k){var el=F.elements[k];if(!el)return;if(el.length&&el[0]&&el[0].type==='radio'){$$('input[name="'+k+'"]',F).forEach(function(r){r.checked=r.value===st.form[k]})}else el.value=st.form[k]});cidades();toggles();var D=$('#ctDrawer');foco=document.activeElement;D.inert=false;D.classList.add('open');document.body.classList.add('ct-lock');$('#ctFecha').focus()}
+function abre(){$('#ctVivo').classList.remove('on');EV('carrinho');spLojas();drawer();var F=$('#ctForm');Object.keys(st.form).forEach(function(k){var el=F.elements[k];if(!el)return;if(el.length&&el[0]&&el[0].type==='radio'){$$('input[name="'+k+'"]',F).forEach(function(r){r.checked=r.value===st.form[k]})}else el.value=st.form[k]});cidades();toggles();var D=$('#ctDrawer');foco=document.activeElement;D.inert=false;D.classList.add('open');document.body.classList.add('ct-lock');$('#ctFecha').focus()}
 function fecha(){var D=$('#ctDrawer');D.classList.remove('open');D.inert=true;if(foco&&foco.isConnected)foco.focus();document.body.classList.remove('ct-lock')}
 function val(n){var F=$('#ctForm'),el=F.elements[n];if(!el)return'';if(el.length&&el[0]&&el[0].type==='radio'){var r=$('input[name="'+n+'"]:checked',F);return r?r.value:''}return String(el.value||'').trim()}
 /* cidade do cliente: vem marcada a da loja; quem marcou outra continua com a dele, mesmo trocando de loja */
@@ -143,9 +143,28 @@ L.push('_Preços e itens conferidos pela loja antes de confirmar o pedido._');
  if(val('receber')==='Entrega'){L.push('*Receber:* Entrega','*Endereço:* '+val('rua')+', '+val('num')+(val('comp')?' — '+val('comp'):'')+' — '+val('bairro'));if(val('ref'))L.push('*Referência:* '+val('ref'))}else L.push('*Receber:* Retirada na loja');
  var pg=val('pagamento');L.push('*Pagamento:* '+pg+(pg==='Dinheiro'&&val('troco')?' (troco para R$ '+val('troco')+')':''));
  L.push('*Se faltar algum item:* '+val('substituir'));if(val('obs'))L.push('*Observação:* '+val('obs'));
+ var sp=spPedido(l,ids);if(sp)L.push('',sp);
  var url='https://wa.me/'+l.whatsapp+'?text='+encodeURIComponent(L.join('\n'));
  st.ped=JSON.parse(JSON.stringify(st.cart));save();
  EV('pedido',l.slug,t.s.toFixed(2),ids.map(function(id){return PI[id].n0+'~'+st.cart[id]}).join('|'));window.open(url,'_blank','noopener');$('#ctOk').hidden=false}
+
+/* ---------- cópia do pedido para a equipe separar ----------
+   Só para lojas que têm separador (o servidor diz quais). Vai sem telefone, rua nem número. O pedido continua sendo o do WhatsApp. */
+var SPK='mf-sep-ped',SPL='mf-sep-lojas',spH=0;
+function spLe(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function spPoe(k,v){try{if(v)localStorage.setItem(k,JSON.stringify(v));else localStorage.removeItem(k)}catch(e){}}
+function spPost(o){return fetch(MFP.fonte,{method:'POST',keepalive:true,body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function spLojas(){if(Date.now()-spH<3e5)return;spH=Date.now();spPost({acao:'sep_tem'}).then(function(j){spPoe(SPL,j.ok&&j.lojas&&j.lojas.length?j.lojas:null)}).catch(function(){spH=0})}
+function spManda(x){return spPost(Object.assign({acao:'pedido',id:x.id},x.o)).then(function(){var a=spLe(SPK);if(a&&a.id===x.id){a.ok=1;delete a.o;spPoe(SPK,a)}}).catch(function(){})}
+/* devolve a linha do link para a mensagem; tocar de novo em Enviar com o mesmo pedido usa o mesmo link */
+function spPedido(l,ids){if((spLe(SPL)||[]).indexOf(l.slug)<0||!window.crypto)return '';
+ var o={loja:l.slug,itens:ids.map(function(id){return [id,st.cart[id]]}),nome:val('nome'),cidade:typeof cidade==='function'?cidade():'',bairro:val('receber')==='Entrega'?val('bairro'):'',receber:val('receber'),substituir:val('substituir'),obs:val('obs')},k=JSON.stringify(o),h=0,i,a=spLe(SPK);
+ for(i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))|0;
+ if(!a||a.k!==h||Date.now()-a.h>36e5){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',id='P';[].forEach.call(crypto.getRandomValues(new Uint8Array(10)),function(x){id+=A[x%32]});a={id:id,k:h,h:Date.now(),o:o};spPoe(SPK,a)}
+ if(!a.ok)spManda(a);
+ return 'Separação (uso da loja): '+location.origin+'/separar/#'+a.id}
+/* a internet caiu bem na hora: manda a cópia na próxima vez que o catálogo abrir, até 1 hora depois */
+(function(){var a=spLe(SPK);if(a&&!a.ok&&a.o){if(Date.now()-a.h<36e5)spManda(a);else spPoe(SPK,null)}})();
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',function(e){var b=e.target.closest('button,[data-open]');if(!b)return;

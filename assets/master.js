@@ -14,13 +14,13 @@ function api(o){return fetch(API,{method:'POST',body:JSON.stringify(o)}).then(fu
 function aviso(t,ok){var a=$('#msAviso');a.textContent=t;a.className='ms-aviso '+(ok?'ok':'er');a.hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(function(){a.hidden=true},5000)}
 
 /* ---------- login ---------- */
-function tela(){$('#msLogin').hidden=!!SES;$('#msApp').hidden=!SES;if(SES)aba({'#produtos':'produtos','#receitas':'receitas'}[location.hash]||'metricas')}
+function tela(){$('#msLogin').hidden=!!SES;$('#msApp').hidden=!SES;if(SES)aba({'#produtos':'produtos','#receitas':'receitas','#separadores':'separadores'}[location.hash]||'metricas')}
 $('#msForm').addEventListener('submit',function(e){e.preventDefault();var b=$('#msEntrar');b.disabled=true;$('#msErro').textContent='';
  api({acao:'login',usuario:$('#msU').value,senha:$('#msS').value,nav:navigator.userAgent}).then(function(j){SES=j.sessao;sessionStorage.setItem('mf-master',SES);$('#msS').value='';tela()})
  .catch(function(x){$('#msErro').textContent=x.message}).then(function(){b.disabled=false})});
 $('#msSair').onclick=function(){api({acao:'sair',sessao:SES}).catch(function(){});SES='';sessionStorage.removeItem('mf-master');tela()};
-function aba(n){$$('.ms-tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.t===n)});$('#msMet').hidden=n!=='metricas';$('#msProd').hidden=n!=='produtos';$('#msRec').hidden=n!=='receitas';
- history.replaceState(null,'','#'+n);if(n==='metricas')metricas();else if(n==='receitas')receitas();else produtos()}
+function aba(n){$$('.ms-tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.t===n)});$('#msMet').hidden=n!=='metricas';$('#msProd').hidden=n!=='produtos';$('#msSep').hidden=n!=='separadores';$('#msRec').hidden=n!=='receitas';
+ history.replaceState(null,'','#'+n);if(n==='metricas')metricas();else if(n==='separadores')separadores();else if(n==='receitas')receitas();else produtos()}
 $$('.ms-tab').forEach(function(t){t.onclick=function(){aba(t.dataset.t)}});
 
 /* ---------- métricas ---------- */
@@ -172,6 +172,22 @@ $('#rcSalvar').onclick=function(){var r=RE,b=this,g,p;if(!CR)return;b.disabled=t
 $('#rcTirar').onclick=function(){var r=RE,b=this;if(b.textContent==='Tirar a foto'){b.textContent='Toque de novo para tirar';return}
  b.disabled=true;$('#rcErro').textContent='';b.textContent='Tirando…';api({acao:'foto_receita',sessao:SES,receita:r.k,tirar:true}).then(function(){r.f='';r.prev='';RD.close();lr();aviso('Foto tirada. A receita volta a mostrar os ingredientes em até 15 minutos.',true)})
  .catch(function(x){$('#rcErro').textContent=erroRec(x);b.textContent='Tirar a foto'}).then(function(){b.disabled=false})};
+
+/* ---------- separadores: quem entra no painel de separação ---------- */
+var SPU=null,SE=null,SD=$('#seDlg');
+function separadores(){if(SPU){lSep();return}$('#seLista').innerHTML='<p class="ms-load">Carregando…</p>';
+ api({acao:'sep_usuarios',sessao:SES}).then(function(j){SPU=j.usuarios;lSep()}).catch(function(x){$('#seLista').innerHTML='<p class="ms-load">'+esc(x.message==='acao'?'Falta atualizar o programa da planilha (Apps Script) para usar esta aba.':x.message)+'</p>'})}
+function lSep(){SPU.sort(function(a,b){return nomeLoja(a.l).localeCompare(nomeLoja(b.l),'pt')||a.n.localeCompare(b.n,'pt')});
+ $('#seLista').innerHTML=SPU.length?SPU.map(function(u){return '<article class="ms-p ms-se'+(u.at?'':' off')+'"><div class="ms-pb"><b>'+esc(u.n)+'</b><small>'+esc(nomeLoja(u.l))+'</small><small>Usuário: '+esc(u.u)+' · '+(u.ult?'entrou em '+new Date(u.ult).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):'nunca entrou')+'</small><span class="ms-tags">'+(u.at?'<i class="ok">Ligado</i>':'<i>Desligado</i>')+'</span></div><button class="ms-btn" data-se="'+esc(u.u)+'">Editar</button></article>'}).join(''):'<p class="ms-vazio">Nenhum separador ainda. Enquanto uma loja não tiver separador ligado, os pedidos dela seguem só pelo WhatsApp.</p>'}
+function eSep(u){SE=u;$('#seT').textContent=u?u.n:'Novo separador';$('#seN').value=u?u.n:'';$('#seU').value=u?u.u:'';$('#seU').disabled=!!u;$('#seL').value=u?u.l:'';$('#seS').value='';$('#seSl').textContent=u?'Senha nova':'Senha';$('#seSn').hidden=!u;$('#seA').checked=u?u.at:true;$('#seE').textContent='';$('#seX').hidden=!u;$('#seX').textContent='Apagar';SD.showModal()}
+/* senha sorteada no próprio navegador, sem letras que se confundem */
+function sorteia(){var A='abcdefghjkmnpqrstuvwxyz',N='23456789',s='',r=crypto.getRandomValues(new Uint32Array(10));for(var i=0;i<10;i++)s+=i%5<3?A[r[i]%23]:N[r[i]%8];return s}
+$('#seL').innerHTML='<option value="">Escolha a loja</option>'+Object.keys(LJ).map(function(k){return '<option value="'+esc(k)+'">'+esc(LJ[k])+'</option>'}).join('');
+$('#seNovo').onclick=function(){eSep(null)};$('#seG').onclick=function(){$('#seS').value=sorteia()};$('#seFechar').onclick=$('#seCancela').onclick=function(){SD.close()};
+$('#seLista').addEventListener('click',function(e){var b=e.target.closest('[data-se]');if(b)eSep(SPU.filter(function(u){return u.u===b.dataset.se})[0])});
+function gSep(b,o,t){b.disabled=true;$('#seE').textContent='';o.sessao=SES;api(o).then(function(j){SPU=j.usuarios;SD.close();lSep();aviso(t,true)}).catch(function(x){$('#seE').textContent=x.message}).then(function(){b.disabled=false})}
+$('#seForm').addEventListener('submit',function(e){e.preventDefault();gSep($('#seOk'),{acao:'sep_usuario',novo:!SE,usuario:$('#seU').value,nome:$('#seN').value,loja:$('#seL').value,senha:$('#seS').value,ativo:$('#seA').checked},$('#seA').checked?'Salvo. Essa pessoa já pode entrar com o usuário e a senha dela.':'Salvo. O acesso está desligado.')});
+$('#seX').onclick=function(){if(this.textContent==='Apagar'){this.textContent='Apagar mesmo?';return}gSep(this,{acao:'sep_usuario_apaga',usuario:SE.u},'Separador apagado.')};
 
 tela();
 })();
