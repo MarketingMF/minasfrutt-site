@@ -14,13 +14,13 @@ function api(o){return fetch(API,{method:'POST',body:JSON.stringify(o)}).then(fu
 function aviso(t,ok){var a=$('#msAviso');a.textContent=t;a.className='ms-aviso '+(ok?'ok':'er');a.hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(function(){a.hidden=true},5000)}
 
 /* ---------- login ---------- */
-function tela(){$('#msLogin').hidden=!!SES;$('#msApp').hidden=!SES;if(SES)aba(location.hash==='#produtos'?'produtos':'metricas')}
+function tela(){$('#msLogin').hidden=!!SES;$('#msApp').hidden=!SES;if(SES)aba({'#produtos':'produtos','#receitas':'receitas'}[location.hash]||'metricas')}
 $('#msForm').addEventListener('submit',function(e){e.preventDefault();var b=$('#msEntrar');b.disabled=true;$('#msErro').textContent='';
  api({acao:'login',usuario:$('#msU').value,senha:$('#msS').value,nav:navigator.userAgent}).then(function(j){SES=j.sessao;sessionStorage.setItem('mf-master',SES);$('#msS').value='';tela()})
  .catch(function(x){$('#msErro').textContent=x.message}).then(function(){b.disabled=false})});
 $('#msSair').onclick=function(){api({acao:'sair',sessao:SES}).catch(function(){});SES='';sessionStorage.removeItem('mf-master');tela()};
-function aba(n){$$('.ms-tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.t===n)});$('#msMet').hidden=n!=='metricas';$('#msProd').hidden=n!=='produtos';
- history.replaceState(null,'','#'+n);if(n==='metricas')metricas();else produtos()}
+function aba(n){$$('.ms-tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.t===n)});$('#msMet').hidden=n!=='metricas';$('#msProd').hidden=n!=='produtos';$('#msRec').hidden=n!=='receitas';
+ history.replaceState(null,'','#'+n);if(n==='metricas')metricas();else if(n==='receitas')receitas();else produtos()}
 $$('.ms-tab').forEach(function(t){t.onclick=function(){aba(t.dataset.t)}});
 
 /* ---------- métricas ---------- */
@@ -96,25 +96,30 @@ $('#msLista').addEventListener('click',function(e){var b=e.target.closest('[data
 
 /* ---------- edição ---------- */
 var ED=null,CR=null,D=$('#msDlg');
-function editar(c){var p=PROD.filter(function(x){return x.c===c})[0];if(!p)return;ED=p;CR=null;
+function editar(c){var p=PROD.filter(function(x){return x.c===c})[0];if(!p)return;ED=p;usaCorte(EP);
  $('#edT').textContent=p.n0+' (cód. '+p.c+')';$('#edNome').value=p.a.nome||'';$('#edNome').placeholder=p.n0;$('#edDesc').value=p.a.descricao||'';
  $('#edVis').checked=p.a.visivel==='1';$('#edOf').checked=p.a.oferta==='1';var f=p.prev||foto(p.a.foto);$('#edFoto').innerHTML=f?'<img src="'+esc(f)+'" alt="">':'<div class="ms-sem">sem foto</div>';
- $('#edCrop').hidden=true;$('#edArq').value='';$('#edErro').textContent='';D.showModal()}
+ $('#edArq').value='';$('#edErro').textContent='';D.showModal()}
 $('#edFechar').onclick=function(){D.close()};
-$('#edArq').addEventListener('change',function(){var fl=this.files[0];if(!fl)return;var im=new Image();im.onload=function(){CR={im:im,z:1,ox:0,oy:0};$('#edZoom').value=1;$('#edCrop').hidden=false;desenha()};
- im.onerror=function(){$('#edErro').textContent='Não consegui abrir essa imagem. Use JPG ou PNG.'};im.src=URL.createObjectURL(fl)});
-var CW=640,CH=853,cv=$('#edCanvas'),cx=cv.getContext('2d');
+var CW,CH,cv,cx,RC,EP={W:640,H:853,cv:$('#edCanvas'),zoom:$('#edZoom'),crop:$('#edCrop'),erro:$('#edErro')};
+function usaCorte(o){RC=o;CW=o.W;CH=o.H;cv=o.cv;cx=cv.getContext('2d');CR=null;o.crop.hidden=true}
 function limita(){var im=CR.im,s=Math.max(CW/im.width,CH/im.height)*CR.z,dw=im.width*s,dh=im.height*s,mx=(dw-CW)/2,my=(dh-CH)/2;
  CR.ox=Math.max(-mx,Math.min(mx,CR.ox));CR.oy=Math.max(-my,Math.min(my,CR.oy));return{s:s,dw:dw,dh:dh}}
 function desenha(){if(!CR)return;var g=limita();cx.fillStyle='#fff';cx.fillRect(0,0,CW,CH);cx.imageSmoothingQuality='high';
  cx.drawImage(CR.im,(CW-g.dw)/2+CR.ox,(CH-g.dh)/2+CR.oy,g.dw,g.dh)}
-/* recorte final em qualidade maior que a prévia (até 960×1280), sem inventar pixel em foto pequena */
-function corte(maxH){var g=limita(),k=Math.max(1,Math.min(maxH/CH,1/g.s)),c=document.createElement('canvas'),x=c.getContext('2d');c.width=Math.round(CW*k);c.height=Math.round(CH*k);
- x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(CR.im,((CW-g.dw)/2+CR.ox)*k,((CH-g.dh)/2+CR.oy)*k,g.dw*k,g.dh*k);return c.toDataURL('image/jpeg',0.88)}
-$('#edZoom').addEventListener('input',function(){CR.z=+this.value;desenha()});
-var arr=null;cv.addEventListener('pointerdown',function(e){if(!CR)return;arr={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',function(e){if(!arr)return;var k=CW/cv.clientWidth;CR.ox+=(e.clientX-arr.x)*k;CR.oy+=(e.clientY-arr.y)*k;arr={x:e.clientX,y:e.clientY};desenha()});
-cv.addEventListener('pointerup',function(){arr=null});cv.addEventListener('pointercancel',function(){arr=null});
+/* recorte final em qualidade maior que a prévia, sem inventar pixel em foto pequena */
+function pintaCorte(k){var g=limita(),c=document.createElement('canvas'),x=c.getContext('2d');c.width=Math.round(CW*k);c.height=Math.round(CH*k);
+ x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(CR.im,((CW-g.dw)/2+CR.ox)*k,((CH-g.dh)/2+CR.oy)*k,g.dw*k,g.dh*k);return c}
+function corte(maxH){return pintaCorte(Math.max(1,Math.min(maxH/CH,1/limita().s))).toDataURL('image/jpeg',0.88)}
+/* escolher a foto, arrastar e aproximar */
+function ligaCorte(o,arq){var arr=null;
+ arq.addEventListener('change',function(){var fl=this.files[0];if(!fl)return;o.erro.textContent='';var im=new Image(),u=URL.createObjectURL(fl);im.onload=function(){if(RC!==o)return;CR={im:im,z:1,ox:0,oy:0};o.zoom.value=1;o.crop.hidden=false;desenha();if(o.pronto)o.pronto()};
+  im.onerror=function(){o.erro.textContent='Não consegui abrir essa imagem. Use JPG ou PNG.'};im.src=u});
+ o.zoom.addEventListener('input',function(){if(!CR)return;CR.z=+this.value;desenha()});
+ o.cv.addEventListener('pointerdown',function(e){if(!CR)return;arr={x:e.clientX,y:e.clientY};o.cv.setPointerCapture(e.pointerId)});
+ o.cv.addEventListener('pointermove',function(e){if(!arr||!CR)return;var k=CW/o.cv.clientWidth;CR.ox+=(e.clientX-arr.x)*k;CR.oy+=(e.clientY-arr.y)*k;arr={x:e.clientX,y:e.clientY};desenha()});
+ o.cv.addEventListener('pointerup',function(){arr=null});o.cv.addEventListener('pointercancel',function(){arr=null})}
+ligaCorte(EP,$('#edArq'));
 $('#edSalvar').onclick=function(){var p=ED,b=this,campos={nome:$('#edNome').value.trim(),descricao:$('#edDesc').value.trim(),visivel:$('#edVis').checked,oferta:$('#edOf').checked};
  b.disabled=true;$('#edErro').textContent='';b.textContent=CR?'Enviando a foto…':'Salvando…';
  var du=CR?corte(1280):'',envia=function(){return api({acao:'foto',sessao:SES,codigo:p.c,jpg:du})},passo=CR?envia().catch(function(x){
@@ -123,6 +128,50 @@ $('#edSalvar').onclick=function(){var p=ED,b=this,campos={nome:$('#edNome').valu
  passo.then(function(){b.textContent='Salvando…';return api({acao:'salvar',sessao:SES,codigo:p.c,campos:campos})}).then(function(j){p.a=j.ajuste;D.close();lp();
   aviso('Salvo! O site atualiza em até 5 minutos. '+j.publicados+' produtos no site.',true)})
  .catch(function(x){$('#edErro').textContent=x.message}).then(function(){b.disabled=false;b.textContent='Salvar'})};
+
+/* ---------- receitas: foto do prato pronto ---------- */
+var REC=null,rfil='todas',rbus='',RD=$('#rcDlg'),RE=null,semAc=function(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()};
+function receitas(force){if(REC&&!force){lr();return}$('#rcLista').innerHTML='<p class="ms-load">Carregando receitas…</p>';
+ /* a lista vem da página de receitas: receita nova aparece aqui sozinha */
+ Promise.all([fetch('/receitas/').then(function(r){if(!r.ok)throw new Error('Não consegui abrir a lista de receitas.');return r.text()}),api({acao:'receitas',sessao:SES})]).then(function(a){
+  var d=new DOMParser().parseFromString(a[0],'text/html'),F=a[1].fotos||{};
+  REC=$$('#rLista .rp',d).map(function(x){var k=x.getAttribute('href').split('/')[2],pe=$$('.rp-pe span',x);
+   return{k:k,n:$('.cartaz',x).textContent,cat:pe[0]?pe[0].textContent:'',t:pe[1]?pe[1].textContent:'',b:(/--b:\s*(#\w+)/.exec(x.getAttribute('style'))||[])[1]||'#a6e06a',c:(/--t:\s*(#\w+)/.exec(x.getAttribute('style'))||[])[1]||'#17380f',f:(F[k]||{}).f||''}});lr()})
+ .catch(function(x){$('#rcConta').textContent='';$('#rcLista').innerHTML='<p class="ms-load">'+esc(erroRec(x))+'</p>'})}
+function erroRec(x){return x.message==='acao'?'O painel já tem esta parte, mas falta atualizar o programa da planilha (Apps Script) para ela funcionar.':x.message}
+function imgRec(r){var u=r.prev||(r.f?'/assets/img/pratos/'+r.f+'-p.jpg':'');return u?'<img src="'+esc(u)+'" alt="" loading="lazy">':'<div class="ms-sem">sem foto</div>'}
+/* foto recém-enviada: o site leva alguns minutos para receber o arquivo */
+document.addEventListener('error',function(e){var i=e.target;if(i.tagName!=='IMG'||!i.closest('#rcLista,#rcFoto'))return;var d=document.createElement('div');d.className='ms-sem';d.textContent='a foto está chegando ao site';i.replaceWith(d)},true);
+function lr(){var q=semAc(rbus),L=REC.filter(function(r){return (rfil==='todas'||(rfil==='com')===!!r.f)&&(!q||semAc(r.n+' '+r.cat).indexOf(q)>=0)}),n=REC.filter(function(r){return r.f}).length;
+ $('#rcConta').textContent=n+' com foto · '+(REC.length-n)+' sem foto · mostrando '+L.length;
+ $('#rcLista').innerHTML=L.length?L.map(function(r){return '<article class="ms-p ms-r">'+imgRec(r)+'<div class="ms-pb"><b>'+esc(r.n)+'</b><small>'+esc(r.cat)+' · '+esc(r.t)+'</small></div><button class="ms-btn" data-rc="'+esc(r.k)+'" aria-label="'+(r.f?'Trocar':'Colocar')+' a foto de '+esc(r.n)+'">'+(r.f?'Trocar':'Colocar foto')+'</button></article>'}).join(''):'<p class="ms-vazio">Nenhuma receita.</p>'}
+$$('#rcFiltro button').forEach(function(b){b.onclick=function(){rfil=b.dataset.f;$$('#rcFiltro button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});if(REC)lr()}});
+$('#rcBusca').addEventListener('input',function(){rbus=this.value;if(REC)lr()});
+$('#rcLista').addEventListener('click',function(e){var b=e.target.closest('[data-rc]');if(b)abreRec(b.dataset.rc)});
+var RP={W:672,H:600,cv:$('#rcCanvas'),zoom:$('#rcZoom'),crop:$('#rcCrop'),erro:$('#rcErro'),pronto:function(){$('#rcSalvar').disabled=false;$('#rcFoto').hidden=true}};
+ligaCorte(RP,$('#rcArq'));
+function abreRec(k){var r=REC.filter(function(x){return x.k===k})[0];if(!r)return;RE=r;usaCorte(RP);
+ $('#rcT').textContent=r.n;$('#rcVer').href='/receitas/'+k+'/';$('#rcFoto').innerHTML=imgRec(r);$('#rcFoto').hidden=false;$('#rcArq').value='';$('#rcErro').textContent='';$('#rcSalvar').disabled=true;$('#rcSalvar').textContent='Colocar no site';
+ $('#rcTirar').hidden=!r.f;$('#rcTirar').textContent='Tirar a foto';RD.showModal()}
+$('#rcFechar').onclick=$('#rcCancela').onclick=function(){RD.close()};
+/* imagem que aparece no WhatsApp e no Google: nome da receita na cor dela e a foto ao lado */
+function capaZap(r){var fam='AlegreyaMF',f=document.fonts.check('800 40px '+fam)&&capaZap.ok?Promise.resolve():Promise.all([800,700].map(function(p){return new FontFace(fam,'url(/assets/f/alegreya-800.woff2)',{weight:String(p)}).load().then(function(x){document.fonts.add(x)})})).then(function(){capaZap.ok=1},function(){});
+ return f.then(function(){var c=document.createElement('canvas'),x=c.getContext('2d'),W=1200,H=630,L=600,foto=pintaCorte(H/RP.H*1.05),fw=foto.width,fh=foto.height,s=Math.max(L/fw,H/fh);c.width=W;c.height=H;
+  x.fillStyle=r.b;x.fillRect(0,0,W,H);x.imageSmoothingQuality='high';x.save();x.beginPath();x.rect(W-L,0,L,H);x.clip();x.drawImage(foto,W-L+(L-fw*s)/2,(H-fh*s)/2,fw*s,fh*s);x.restore();
+  x.fillStyle=r.c;x.textBaseline='alphabetic';var fam2=capaZap.ok?fam:'Montserrat',tam=94,ls,mede=function(){x.font='800 '+tam+'px '+fam2+', sans-serif';ls=[];r.n.split(' ').forEach(function(p){var u=ls.length?ls[ls.length-1]+' '+p:p;if(ls.length&&x.measureText(u).width<=500)ls[ls.length-1]=u;else ls.push(p)});
+   return ls.some(function(l){return x.measureText(l).width>500})||ls.length*tam*.94>400};
+  while(mede()&&tam>40)tam-=2;ls.forEach(function(l,i){x.fillText(l,50,46+tam*.82+i*tam*.94)});
+  x.font='700 32px '+fam2+', sans-serif';x.fillText('Receita passo a passo',50,538);x.fillText('minasfrutt.com.br',50,577);return leve(c,250000)})}
+/* baixa a qualidade só o necessário para a foto não pesar no celular de quem visita */
+function leve(c,max){var q=.86,u;do{u=c.toDataURL('image/jpeg',q);q-=.06}while(u.length*.75>max&&q>.5);return u}
+$('#rcSalvar').onclick=function(){var r=RE,b=this,g,p;if(!CR)return;b.disabled=true;$('#rcTirar').disabled=true;$('#rcErro').textContent='';b.textContent='Enviando a foto…';
+ var z=limita();g=leve(pintaCorte(Math.max(1,Math.min(2,1/z.s))),420000);p=leve(pintaCorte(720/RP.W),130000);
+ capaZap(r).then(function(w){return api({acao:'foto_receita',sessao:SES,receita:r.k,grande:g,pequena:p,capa:w})}).then(function(j){r.f=(j.foto||{}).f||'';r.prev=p;RD.close();lr();
+  aviso('Foto enviada! Ela aparece no site em até 15 minutos.',true)})
+ .catch(function(x){$('#rcErro').textContent=erroRec(x)}).then(function(){b.disabled=false;$('#rcTirar').disabled=false;b.textContent='Colocar no site'})};
+$('#rcTirar').onclick=function(){var r=RE,b=this;if(b.textContent==='Tirar a foto'){b.textContent='Toque de novo para tirar';return}
+ b.disabled=true;$('#rcErro').textContent='';b.textContent='Tirando…';api({acao:'foto_receita',sessao:SES,receita:r.k,tirar:true}).then(function(){r.f='';r.prev='';RD.close();lr();aviso('Foto tirada. A receita volta a mostrar os ingredientes em até 15 minutos.',true)})
+ .catch(function(x){$('#rcErro').textContent=erroRec(x);b.textContent='Tirar a foto'}).then(function(){b.disabled=false})};
 
 tela();
 })();
