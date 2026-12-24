@@ -52,7 +52,7 @@ function cats(){var C=['Todas'];if(P.some(function(p){return p.d}))C.push('Ofert
  W.hidden=!fs.length||!!st.q;if(fs.indexOf(st.fam)<0)st.fam='';
  $('#ctFam').innerHTML=fs.length?bt('f','',!st.fam,'Tudo')+fs.map(function(w){return bt('f',w,w===st.fam)}).join(''):''}
 /* cada categoria aparece com um produto dela, e a página pega a cor */
-var CAPA={Todas:['1090','#a6e06a','#17380f'],Ofertas:['1380','#ffc526','#5a2200'],Frutas:['1274','#ff93a4','#4a0714'],Legumes:['932','#ff9e6d','#4d1400'],Verduras:['17','#b9ecd0','#0d3b2a']};
+var CAPA={Todas:['1090','#a6e06a','#17380f'],Ofertas:['1380','#ffc526','#5a2200'],Frutas:['1274','#ff93a4','#4a0714'],Legumes:['406','#ff9e6d','#4d1400'],Verduras:['17','#b9ecd0','#0d3b2a']};
 function fotoCat(c){var i=(CAPA[c]||[])[0],p=PI[i]||P.filter(function(p){return p.c===c||c==='Ofertas'&&p.d})[0];return p?MFP.img(p,'',true):''}
 function lugar(){var c=st.cat,q=!!st.q.trim(),k=!q&&CAPA[c]||['','#a6e06a','#17380f'],B=document.body.style;B.setProperty('--b',k[1]);B.setProperty('--t',k[2]);var m=$('meta[name=theme-color]');if(m)m.content=k[1];
  $('#ctHero').hidden=q;$('#ctH1').textContent=c==='Todas'?'Monte sua feira sem sair de casa':c==='Ofertas'?'Ofertas':(st.fam||c);$('#ctIntro').hidden=c!=='Todas'}
