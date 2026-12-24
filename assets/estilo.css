@@ -1915,3 +1915,20 @@ html.fz-imm body{user-select:none;-webkit-user-select:none}
 @media(max-height:500px){#fzRoot .fz-dlg{padding-top:4px!important}#fzRoot .fz-dlg2{max-height:100%}#fzRoot .fz-dlgt{overflow-y:auto;min-height:0;overscroll-behavior:contain}#fzRoot .fz-dlgt>*{flex:none}}
 /* moeda na frente do preço */
 #fzRoot .fz-moe{white-space:nowrap}#fzRoot .fz-moe img.fz-moei{display:inline-block;width:16px;height:16px;min-width:0;margin:0 -1px 0 -2px;padding:0;border:0;background:none;vertical-align:-3px;image-rendering:pixelated;object-fit:fill}
+/* capítulos do começo */
+#fzRoot .fz-capc{position:absolute;left:6px;bottom:64px;z-index:5;display:flex;align-items:center;gap:6px;max-width:240px;min-height:48px;padding:0 4px;border:8px solid;border-image:var(--ui-et) 4 fill/8px round;background:none;color:var(--ui-tx);font:12px/1.2 FzPixel,monospace;text-align:left;cursor:pointer;image-rendering:pixelated}
+#fzRoot .fz-capc:active{transform:translateY(2px)}
+#fzRoot .fz-capc img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated;flex:none}
+#fzRoot .fz-capc span{min-width:0}
+#fzRoot .fz-capc b{display:block;font-weight:400;color:var(--ui-sec)}
+#fzRoot .fz-capc i{display:block;font-style:normal}
+#fzRoot .fz-capc em{font-style:normal;font-size:16px;color:#285f3a;flex:none}
+#fzRoot .fz-capc em:empty{display:none}
+#fzRoot .fz-mng u{position:absolute;left:-8px;top:-10px;padding:3px 5px;background:#285f3a;color:#fff;font-size:12px;line-height:1;text-decoration:none}
+#fzRoot .fz-caph{margin:0 0 8px;font:400 24px/1 FzPixel,monospace;color:var(--ui-sec)}
+#fzRoot .fz-capq{display:flex;gap:10px;align-items:center;margin:0 0 10px}
+#fzRoot .fz-capq>i{flex:none;display:block;width:64px;height:64px;border:2px solid #6b4220;background-color:#f3c27a;background-size:256px 128px;background-position:0 0;image-rendering:pixelated;overflow:hidden}
+#fzRoot .fz-capq p{margin:0}
+#fzRoot .fz-capq p b{display:block;font-weight:400;color:#7a3a10}
+#fzRoot #fzBody li.ok{opacity:.7}
+#fzRoot #fzBody .fz-rws{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}

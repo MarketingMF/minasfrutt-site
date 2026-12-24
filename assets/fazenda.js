@@ -1965,7 +1965,7 @@ function vidaAct(d){var a=d.a;
  return false}
 
 /* ---------- kit inicial: o quintal é do jogador ---------- */
-function kitQuintal(){if(VISIT||!AUTH||S.kitQ)return;S.kitQ=1;S.dinv=S.dinv||{};var K={pv_pedra:10,x_fcb:8,x_fgb:1,flower0:2,flower1:2,flower4:1,bushT:2,lamp3:2,dc253:1};for(var k in K)S.dinv[k]=(S.dinv[k]||0)+K[k];save();setTimeout(function(){toast('Presente: Kit do Quintal! Caminho de pedras, cerquinha, flores, lanternas e um banco. Monte do seu jeito no botão Decorar.',6000)},2500)}
+function kitQuintal(){if(VISIT||!AUTH||S.kitQ)return;S.kitQ=1;S.dinv=S.dinv||{};var K={pv_pedra:10,x_fcb:8,x_fgb:1,flower0:2,flower1:2,flower4:1,bushT:2,lamp3:2,dc253:1};for(var k in K)S.dinv[k]=(S.dinv[k]||0)+K[k];save();setTimeout(function(){toast('Presente: Kit do Quintal! Caminho de pedras, cerquinha, flores, lanternas e um banco. '+(capOk('fzDecor')?'Monte do seu jeito no botão Decorar.':'Fica guardado até o Decorar abrir no Menu.'),6000)},2500)}
 
 /* ---------- visitas na porta de manhã ---------- */
 var VISITA=null;
@@ -4293,7 +4293,7 @@ setTimeout(function(){try{clChip()}catch(e){}},1500);
  mn.addEventListener('click',function(e){var t=e.target.closest('.fz-mb');if(t&&t!==b)setTimeout(function(){menuAbre(false)},60)});
  cv.addEventListener('pointerdown',function(){if(mn.classList.contains('ab')&&!MENUAUTO)menuAbre(false)})})();
 var MENUAUTO=false;function menuAbre(on){var mn=document.querySelector('.fz-menu');if(!mn)return;mn.classList.toggle('ab',!!on);if(!on)MENUAUTO=false;try{beep(on?660:520,.03,'triangle',.03)}catch(e){}}
-setInterval(function(){var n=0;['fzOrdN','fzMisN','fzPfN','fzCqN'].forEach(function(id){var e=$(id);if(e&&e.style.display!=='none'){var v=parseInt(e.textContent,10);if(v>0)n+=v}});var m=$('fzMenuN');if(m){m.textContent=n;m.style.display=n?'':'none'}
+setInterval(function(){var n=0;['fzOrdN','fzMisN','fzPfN','fzCqN'].forEach(function(id){var e=$(id);if(e&&e.style.display!=='none'&&!e.parentNode.dataset.fora){var v=parseInt(e.textContent,10);if(v>0)n+=v}});var m=$('fzMenuN');if(m){m.textContent=n;m.style.display=n?'':'none'}
  /* dica apontando para um botão do menu: abre o menu sozinho enquanto ela está na tela */
  var mn=document.querySelector('.fz-menu');if(!mn)return;var alvo=null;try{if(TIPC&&TIPC.tg&&TIPC.tg.el)alvo=document.querySelector(TIPC.tg.el)}catch(e){}
  if(alvo&&alvo.closest('.fz-menu')&&alvo.id!=='fzMenuMain'){if(!mn.classList.contains('ab')){mn.classList.add('ab');MENUAUTO=true}}else if(MENUAUTO){mn.classList.remove('ab');MENUAUTO=false}},600);
@@ -10871,7 +10871,7 @@ var _rpAmi=renderPanel;renderPanel=function(){if(panel==='amigos'){amiTela();ret
 (function(){var mn=document.querySelector('.fz-menu');if(!mn||$('fzAmi'))return;var b=document.createElement('button');b.className='fz-mb';b.id='fzAmi';b.title='Amigos';b.dataset.fora=1;b.style.display='none';b.innerHTML='<img alt="" id="fzAmiIc"'+(AMIU.abraco?' src="'+AMIU.abraco+'"':'')+'><span>Amigos</span><em id="fzAmiN" style="display:none"></em>';var pf=$('fzPf');if(pf&&pf.nextSibling)mn.insertBefore(b,pf.nextSibling);else mn.appendChild(b);
  b.onclick=function(){openPanel('amigos');amiAtualiza();setTimeout(function(){tutAbrir('amigos')},300)}})();
 /* o número vermelho do botão Menu soma os pedidos e as caixas */
-setInterval(function(){var e=$('fzAmiN'),m=$('fzMenuN');if(!e||!m||e.style.display==='none')return;var n=0;['fzOrdN','fzMisN','fzPfN','fzCqN','fzAmiN'].forEach(function(id){var x=$(id);if(x&&x.style.display!=='none'){var v=parseInt(x.textContent,10);if(v>0)n+=v}});if(m.textContent!==String(n))m.textContent=n;m.style.display=''},500);
+setInterval(function(){var e=$('fzAmiN'),m=$('fzMenuN');if(!e||!m||e.style.display==='none')return;var n=0;['fzOrdN','fzMisN','fzPfN','fzCqN','fzAmiN'].forEach(function(id){var x=$(id);if(x&&x.style.display!=='none'&&!x.parentNode.dataset.fora){var v=parseInt(x.textContent,10);if(v>0)n+=v}});if(m.textContent!==String(n))m.textContent=n;m.style.display=''},500);
 
 /* ---------- na visita e na lista de vizinhos ---------- */
 /* botão pronto para qualquer lista de jogadores (vizinhos, online): basta colocar amiBotao(nome) no HTML */
@@ -13404,7 +13404,7 @@ function historia(){closeDlg();openPanel('historia')}
 function renderHistoria(){var T=$('fzPTitle');T.textContent='Museu da nossa história';var n=HIST.filter(function(c){return c[0]<=S.lv}).length,h='<p class="fz-p">Cada nível que você sobe abre um novo capítulo da história da família. <b>'+n+' de '+HIST.length+'</b> capítulos abertos.</p><div class="fz-hist">';
  HIST.forEach(function(c){var ok=c[0]<=S.lv;h+='<div class="fz-hc'+(ok?' ok':'')+'"><b>'+(ok?c[1]:'Capítulo trancado')+'</b><p>'+(ok?c[2]:'Libera no nível '+c[0]+'.')+'</p></div>'});$('fzBody').innerHTML=h+'</div>';$('fzPCoins').textContent=fmtMoeda(S.coins)}
 (function(){var mn=document.querySelector('.fz-menu');if(mn&&!$('fzHist')){var m=document.createElement('button');m.className='fz-mb';m.id='fzHist';m.title='Nossa história';m.innerHTML='<img src="/assets/img/fz/i_box.png" alt=""><span>História</span>';mn.appendChild(m);m.onclick=historia}})();
-var _lvUp0=levelUp;levelUp=function(){_lvUp0();var c=HIST.filter(function(c){return c[0]===S.lv})[0];if(c)setTimeout(function(){toast('📜 Novo capítulo da nossa história: '+c[1]+'. Veja no Museu da vila ou no botão História.',5000)},2500)};
+var _lvUp0=levelUp;levelUp=function(){_lvUp0();var c=HIST.filter(function(c){return c[0]===S.lv})[0];if(c)setTimeout(function(){toast('📜 Novo capítulo da nossa história: '+c[1]+'. Veja no Museu da vila'+(capOk('fzHist')?' ou no botão História':'')+'.',5000)},2500)};
 [{k:'fonte',n:'Fonte da praça',d:'Jogue uma moedinha na fonte da vila',r:20,ic:'x_fonte0'},{k:'nadar',n:'Mergulho no lago',d:'Nade no lago da fazenda',r:25,ic:'x_mar0'}].forEach(function(e){if(!DIAK[e.k]){DIA.push(e);DIAK[e.k]=e}});
 /* ================= PRAÇA VIVA: fonte de três taças, bancos para sentar, canteiros e borboletas ================= */
 /* folha praca.png: 8 quadros da fonte (92x98) em cima; embaixo canteiro comprido, canteiro curto e vaso */
@@ -13651,5 +13651,176 @@ DLGIC.junto=function(){var P=jtDono();return P&&P.par!=null&&A['vq'+P.par+'_fi_s
 function jtMenu(){if(!JT)return;var pas=jtPas()||!!JTC,op=[['Continuar o passeio',null]];if(!pas)op.push(['Parar e ficar por aqui',function(){jtFim('Você parou de acompanhar.')}]);
  op.push(['Voltar para a minha fazenda',function(){JT=null;if(MRG)mrgFecha('');if(SCENE==='casa'&&ILC)exitHouse();if(XSC[SCENE])xExit(true);vvSelo()}]);dlg('junto','Passeio','Vocês estão passeando juntos. Quando '+JT.u+' mudar de lugar, você vai também.',op)}
 setInterval(function(){try{jtPasso()}catch(e){try{console.warn('ir junto',e&&e.stack||e)}catch(_){}}},200);
+/* ================= CAPÍTULOS DO COMEÇO: 8 partes curtas, menu que cresce e prêmio que já serve para a parte seguinte =================
+   S.cap={n:capítulos completos (0 a 8), c:{tarefa:feito}, s:{botão já visto:1}, v:{botão com selo Novo:1}, ab:{botão aberto antes da hora:1}, g:{presente guardado:1}, pp:[moradores já ouvidos], old:1 (já jogava antes: menu inteiro), h:1 (cartão escondido)}.
+   Um botão do menu abre quando o capítulo dele termina OU quando chega o nível (o que vier primeiro). O que abriu não fecha.
+   Capítulo ou tarefa nova: uma linha em CAPS. k = evento contado por capEv(k); v = conta pronta tirada do save; g = onde a seta aponta. */
+var CAPTL='',CAPT=0,CAPMG=0,CAPLOOK='',CAPADD='',CAPRET=null,CAPFIM=null,CAPS=[
+{q:'izador',n:'Izador',t:'Primeira horta',ic:'r_cenoura',f:'Terra boa e água na hora certa: o resto ela faz sozinha. Vamos começar pela sua horta!',m:100,p:[['batata',6]],ab:['fzCad','fzMis'],ts:[
+ {k:'arar',n:3,t:'Are 3 canteiros',g:function(){return tool!=='enxada'?{t:'Pegue a Enxada.',el:'.fz-tool[data-t=enxada]'}:{t:'Agora toque na terra.',w:capHorta('livre')}}},
+ {k:'plantar',n:3,t:'Plante 3 sementes',g:function(){return tool!=='semente'?{t:'Toque nas sementes e escolha uma.',el:'#fzSemB'}:{t:'Toque na terra arada.',w:capHorta('arada')}}},
+ {k:'regar',n:3,t:'Regue 3 vezes, quando a gotinha aparecer',g:function(){return tool!=='regador'?{t:'Pegue o Regador.',el:'.fz-tool[data-t=regador]'}:{t:'Toque na planta que está com a gotinha.',w:capHorta('planta')}}},
+ {k:'colher',n:3,t:'Colha 3 plantas maduras',g:function(){return{t:'Quando a planta ficar madura, toque nela para colher.',w:capHorta('planta')}}}]},
+{q:'cida',n:'Dona Cida',t:'Primeira entrega',ic:'i_coin',f:'As nossas lojas compram o que você colhe. Venda um pouco, entregue um pedido e compre mais sementes na vila.',m:100,p:[['galinha',1]],ab:['fzDia'],ts:[
+ {k:'vender',n:1,t:'Venda a sua colheita',g:function(){var c=capCaixa('feira');if(c&&!panel)return c;return panel==='armazem'?{t:'Escolha o que vender aqui.',el:'#fzBody [data-a=vdvar],#fzBody [data-a=vdum],#fzBody [data-a=sellall]'}:capMenu('fzInv','Abra o Menu e toque em Armazém.','Toque em Armazém.')}},
+ {k:'pedido',n:1,t:'Entregue 1 pedido das lojas',g:function(){return panel==='pedidos'?{t:'Quando você tiver tudo o que o pedido pede, toque em Entregar.',el:'#fzBody [data-a=deliver]:not(:disabled),#fzBody [data-a=deliver]'}:!(S.orders||[]).some(canFill)&&capCaixa('silo')||capMenu('fzOrders','Abra o Menu e toque em Pedidos.','Toque em Pedidos.')}},
+ {k:'compra',n:1,t:'Compre sementes na vila',g:function(){var h=gHr(),a=h>=6&&h<20;return SCENE==='cidade'?{t:a?'Entre no Hortifruti e compre sementes.':'O Mercadinho 24h está aberto e vende sementes.',w:capPorta(a?'horti':'merc')}:capOnibus()}}]},
+{q:'ingrid',n:'Ingrid',t:'Galinha e ovos',ic:'ovo',f:'Bicho bem cuidado dá produto todo dia. Dê ração, espere um pouquinho e recolha os ovos.',m:150,p:[['fogao',1]],ab:['fzGame'],ts:[
+ {k:'alimentar',n:1,t:'Dê ração para a galinha',g:function(){return{t:'Toque na galinha ou no cocho para dar ração.',w:capBicho}}},
+ {k:'recolher',n:3,t:'Recolha 3 ovos',g:function(){return{t:'O ovo aparece um tempo depois da ração. Toque no ponto de coleta do cercado.',w:capBicho}}},
+ {k:'diario',n:1,t:'Registre 1 novidade no Diário',g:function(){return SCENE==='fora'?{t:'Toque em um bicho solto, como borboleta ou mico. Conversar com alguém na vila também vale.',el:'#fzMenuMain'}:{t:'Converse com um morador: ele entra no seu Diário.',w:capGente}}}]},
+{q:'henrique',n:'Henrique',t:'Cozinha',ic:'i_bolo',f:'Com dois ovos já sai o primeiro prato! Comida dá energia e vale mais do que o ingrediente.',m:150,p:[['laranjeira',1]],ab:['fzNeg'],ts:[
+ {k:'prato',n:1,t:'Faça 1 prato no fogão',g:function(){var m=S.mach.filter(function(q){return q.k==='fogao'})[0],p=m&&mqPos(m);return p?{t:'Toque no fogão e escolha a receita. Ovo cozido usa só 2 ovos.',w:[p[0]*TS+8,p[1]*TS+4]}:{t:'Primeiro coloque o fogão que você ganhou. Toque no cartão da tarefa.',el:'#fzCapC'}}},
+ {k:'pedido',n:2,t:'Entregue 2 pedidos',g:function(){return CAPS[1].ts[1].g()}},
+ {k:'salada',n:1,t:'Jogue 1 partida de Salada',g:function(){return capMenu('fzGame','Abra o Menu e toque em Salada.','Toque em Salada.')}}]},
+{q:'elder',n:'Elder',t:'Conhecer a vila',ic:'x_i_alianca',f:'Sobe aí que o ônibus já vai sair! Na vila tem gente boa de conversa e quem pague mais pela sua colheita.',m:200,p:[['madeira',30]],ab:['fzDecor','fzHist'],ts:[
+ {k:'onibus',n:1,t:'Pegue o ônibus para a vila',v:function(){return SCENE==='cidade'?1:0},g:function(){return capOnibus()}},
+ {k:'conversar',n:3,t:'Converse com 3 moradores',g:function(){return SCENE==='cidade'?{t:'Toque em um morador para conversar.',w:capGente}:capOnibus()}},
+ {k:'atacado',n:1,t:'Venda no Minas Frutt Atacado',g:function(){var h=gHr();return SCENE!=='cidade'?capOnibus():{t:h>=6&&h<20?'Aqui a colheita vale 25% a mais.':'O Atacado abre das 6h às 20h. Volte de manhã.',w:capPorta('minas')}}}]},
+{q:'gustavo',n:'Gustavo',t:'A casa do seu jeito',ic:'dc129',f:'Fazenda com capricho dá gosto de ver. Entre em casa, enfeite o terreno e guarde uma foto.',m:200,p:[['x_av_com',1],['x_av_pul',1]],ab:['fzRoupaMb','fzFotoMb','fzAves'],ts:[
+ {k:'casa',n:1,t:'Entre na sua casa',v:function(){return SCENE==='casa'&&!ILC?1:0},g:function(){return{t:'Toque na sua casa para entrar.',w:capCasa}}},
+ {k:'decorar',n:3,t:'Coloque 3 decorações',g:function(){var tem=Object.keys(S.dinv||{}).some(function(k){return S.dinv[k]>0&&CATK[k]&&k.indexOf('x_av')!==0});if(panel==='decos')return{t:'Escolha um enfeite e toque em Colocar.',el:'#fzBody [data-a=dplace]'};if(tem&&panel!=='loja')return MODE==='edit'?{t:'Toque aqui para ver os enfeites que você já tem.',el:'#fzDeco [data-d=inv]'}:capMenu('fzDecor','Você já tem enfeites guardados. Abra o Menu e toque em Decorar.','Toque em Decorar.');return panel==='loja'?{t:'Na aba Decoração, compre um enfeite e toque em Colocar.',el:'#fzBody [data-k=deco],#fzBody [data-s=deco]'}:capMenu('fzShop','Abra o Menu e toque em Loja.','Toque em Loja.')}},
+ {k:'foto',n:1,t:'Tire 1 foto',g:function(){return{t:'Este é o botão da foto.',el:'#fzCamBt'}}}]},
+{q:'olivia',n:'Olivia',t:'Bichos e aves',ic:'x_av_cas',f:'Os passarinhos vêm quando tem fruta! Coloque o comedouro, ponha comida e toque nas aves que pousarem.',m:300,p:[['x_av_cas',1]],ab:['fzVis','fzMural','fzAmi'],ts:[
+ {k:'comida',n:1,t:'Ponha comida no comedouro',v:function(){return(S.place||[]).some(function(p){return p.k==='x_av_com'&&p.cf&&p.cf.e>now()})?1:0},g:function(){var p=S.place.filter(function(q){return q.k==='x_av_com'})[0];return p?{t:'Toque no comedouro e escolha a fruta. São 3 de cada vez.',w:[p.x*TS+16,p.y*TS]}:capMenu('fzAves','Abra o Menu e toque em Aves para colocar o comedouro.','Em Aves, veja as Casinhas.')}},
+ {k:'aves',n:2,t:'Registre 2 aves no álbum',v:function(){return avN()},g:function(){return{t:'Quando uma ave pousar no puleiro ou no comedouro, toque nela.',w:capAve}}},
+ {k:'roupa',n:1,t:'Mude o seu visual',g:function(){return capMenu('fzRoupaMb','Abra o Menu e toque em Roupas.','Toque em Roupas.')}}]},
+{q:'thiago',n:'Thiago',t:'Vizinhos',ic:'x_i_camera',f:'Fazenda com vizinho é mais divertida. Visite alguém, curta uma foto e pegue a sua primeira medalha.',m:500,p:[['dc129',1]],ab:['fzCq','fzRelax'],ts:[
+ {k:'visita',n:1,t:'Visite a fazenda de alguém',g:function(){return capMenu('fzVis','Abra o Menu e toque em Visitar.','Toque em Visitar.')}},
+ {k:'curtir',n:1,t:'Curta ou publique 1 foto no Mural',g:function(){return capMenu('fzMural','Abra o Menu e toque em Mural.','Toque em Mural.')}},
+ {k:'medalha',n:1,t:'Pegue 1 prêmio de conquista',v:function(){var Q=cqSt(),P=cqPend();return Object.keys(Q.g||{}).some(function(k){return!P[k]})?1:0},g:function(){return capMenu('fzCq','Abra o Menu e toque em Conquistas.','Toque em Conquistas.')}}]}];
+var CAPB={};CAPS.forEach(function(c,i){c.ab.forEach(function(k){CAPB[k]=i+1})});
+function capS(){return S&&!VISIT?S.cap:null}
+function capAgora(){var c=capS();return c&&CAPS[c.n]||null}
+/* aberto = capítulo feito, nível alcançado, aberto antes da hora ou fazenda que já existia */
+function capOk(k){var c=capS();return!c||!CAPB[k]||!!c.old||c.n>=CAPB[k]||S.lv>CAPB[k]||!!(c.ab&&c.ab[k])}
+function capAntes(k){var c=capS();if(c&&!capOk(k)){c.ab=c.ab||{};c.ab[k]=1;save()}}
+function capQ(t){var c=capS();if(!c)return 0;if(t.v&&!c.c[t.k]){var v=0;try{v=+t.v()||0}catch(e){}if(v>=t.n){c.c[t.k]=t.n;save();capFeita()}else return v}return Math.min(t.n,c.c[t.k]||0)}
+function capTar(){var c=capAgora();return c&&c.ts.filter(function(t){return capQ(t)<t.n})[0]||null}
+function capFeita(){if(TUTF&&TUTF.id==='cap'){TUTF=null;tutfUI()}beep(1046,.06,'triangle',.04);setTimeout(function(){beep(1318,.08,'triangle',.04)},80);CAPT=0}
+/* o dono fazendo na própria fazenda; em visita só conta a visita */
+function capEv(k,q){var s=VISIT?VISIT.own:S,c=s&&s.cap,C=c&&CAPS[c.n];if(!C||VISIT&&['visita','curtir'].indexOf(k)<0)return;C.ts.forEach(function(t){if(t.k!==k)return;var a=c.c[k]||0;if(a>=t.n)return;c.c[k]=Math.min(t.n,a+(q||1));if(c.c[k]>=t.n)capFeita();CAPT=0;save()})}
+
+/* ---------- onde a seta aponta ---------- */
+function capMenu(k,a,b){return $('fzMn')&&$('fzMn').classList.contains('on')?{t:b,el:'#fzMn [data-p="'+k+'"]'}:{t:a,el:'#fzMenuMain'}}
+function capHorta(q){var z=fieldSize(),j,i;for(j=0;j<z[1];j++)for(i=0;i<z[0];i++){var k=key(FIELD.x+i,FIELD.y+j),tl=S.till&&S.till[k],c=S.crops[k];if(!c&&vagaEm(FIELD.x+i,FIELD.y+j))continue;if(q==='planta'?c:q==='arada'?tl&&!c:!tl&&!c)return[(FIELD.x+i)*TS+8,(FIELD.y+j)*TS+4]}return[(FIELD.x+z[0]/2)*TS,(FIELD.y+z[1]/2)*TS]}
+/* a colheita fica nos caixotes ao lado da horta: ensina a levar para a Feira (vende) ou para o Armazém (guarda para o pedido) */
+function capCaixa(d){if(SCENE!=='fora')return null;if(S.carry!=null){return d==='feira'?{t:'Leve até a Feira da fazenda. Ela paga 15% a mais!',el:'#fzCarI2'}:{t:'Guarde no Armazém. Os pedidos usam o que está guardado.',el:'#fzCarI1'}}
+ var L=cxList(),i=-1,m=0;L.forEach(function(c,j){var n=cxTot(c);if(n>m){m=n;i=j}});if(i<0)return null;var p=cxSl(i);return{t:'A colheita está neste caixote. Toque nele para carregar.',w:[p[0]*TS+8,p[1]*TS-8]}}
+function capOnibus(){return SCENE==='fora'?{t:'O ônibus para a vila sai daqui. Toque na estação.',w:EST_W}:{t:'Volte para a fazenda e pegue o ônibus na estação.',el:'#fzMenuMain'}}
+function capPorta(id){var b=CID.bld.filter(function(q){return q.id===id})[0];return b&&!MOR?[b.porta[0]*TS+8,b.porta[1]*TS]:null}
+function capPerto(L){var m=null,d=1e9;L.forEach(function(n){var e=Math.hypot(n.x-F.x,n.y-F.y);if(e<d){d=e;m=n}});return m}
+function capGente(){var c=capS(),n=XS&&XS.npc&&capPerto(XS.npc.filter(function(q){return!q.dentro&&!(c&&c.pp&&c.pp.indexOf(q.k)>=0)}));return n?[n.x,n.y-18]:null}
+function capBicho(){var a=S.animals.filter(function(q){return q.k==='galinha'})[0]||S.animals[0];return a?[a.x,a.y-8]:null}
+function capCasa(){var r=houseRect();return r?[r.x+r.w/2,r.y+r.h-24]:null}
+function capAve(){var b=AVV.L.filter(function(q){return q.st==='pousa'})[0]||S.place.filter(function(q){return q.k==='x_av_pul'||q.k==='x_av_com'}).map(function(q){return{x:q.x*TS+14,y:q.y*TS,z:0}})[0];return b?[b.x,b.y-(b.z||0)-6]:null}
+/* usa o balão dos tutoriais: some quando a tarefa fica pronta */
+Object.defineProperty(TUTS,'cap',{enumerable:false,value:{t:'Capítulo',cx:function(){return!!capAgora()&&(SCENE==='fora'||SCENE==='cidade'||SCENE==='casa')},faz:function(){var t=capTar(),u='';if(!t)return null;function g(){var r;try{r=t.g()}catch(e){r=null}r=r||{t:t.t,el:'#fzMenuMain'};if(r.el!==u){u=r.el;if(TUTF)TUTF.vez=0}return r}
+ var o={ok:function(){return capQ(t)>=t.n}};['t','el','w'].forEach(function(k){Object.defineProperty(o,k,{enumerable:true,get:function(){return g()[k]}})});return o}}});
+function capMostra(){closePanel();menuAbre(false);var t=capTar();if(!t)return;TUTF={id:'cap',f:null,vez:0};var g=null;try{g=t.g()}catch(e){}var w=g&&(typeof g.w==='function'?g.w():g.w);if(w&&!g.el){FOLLOW=false;centerOn(w[0],w[1]+10)}}
+
+/* ---------- prêmios ---------- */
+function capItem(k,q){return k==='galinha'?{ic:animIcon('galinha',0),t:'1 galinha e o galinheiro pronto'}:k==='batata'?{ic:ic('r_batata'),t:q+' sementes de batata'}:k==='madeira'?{ic:ic(ITEMS.madeira.ic||'madeira'),t:q+' madeiras'}:MACH[k]?{ic:ic(A[MACH[k].sp+'0']?MACH[k].sp+'0':A[MACH[k].sp]?MACH[k].sp:MACH[k].r[0].out),t:'1 '+MACH[k].n}:TREES[k]?{ic:ic(TREES[k].out),t:'1 '+TREES[k].n.toLowerCase()}:{ic:CATK[k]?catIcon(CATK[k]):'',t:'1 '+(CATK[k]?CATK[k].n.toLowerCase():k)}}
+/* entrega um prêmio; quem já tem recebe o valor em moedas. Devolve a linha que aparece na tela */
+function capDa(k,q){var c=S.cap,r=capItem(k,q),v=0;function moedas(n){S.coins+=n;return{ic:r.ic,t:fmtN(n)+' moedas (você já tem '+(k==='galinha'?'galinha':k==='fogao'?'fogão':'laranjeira')+')'}}
+ if(k==='galinha'){if(S.animals.some(function(a){return a.k===k})||penState(k)==='obra')return moedas(ANIMALS.galinha.c);if(penState(k)==='none'){S.pens[k]={st:'ok'};rebuildPens()}var s=freeSpot(k);S.animals.push({k:k,x:s.x,y:s.y,r:0,ph:Math.random()*4,v:0,n:'Galinha 1'});return r}
+ if(k==='batata'){S.seeds[k]=(S.seeds[k]||0)+q;return r}
+ if(MACH[k]){if(mqTem(k))return moedas(MACH[k].c);c.g=c.g||{};c.g[k]=1;r.g=k;return r}
+ if(TREES[k]){if(S.trees.some(function(t){return t.k===k})||S.trees.length>=ARVMAX)return moedas(TREES[k].c);c.g=c.g||{};c.g[k]=1;r.g=k;return r}
+ if(CATK[k]){if(AVO[k]&&decoCount(k)>=AVO[k].mx){v=AVO[k].md*q;add('madeira',v);return{ic:ic(ITEMS.madeira.ic||'madeira'),t:v+' madeiras (você já tem '+AVO[k].n.toLowerCase()+' no limite)'}}S.dinv[k]=(S.dinv[k]||0)+q;return r}
+ add(k,q);return r}
+function capPaga(i){var C=CAPS[i],L=[{ic:ic('i_coin'),t:fmtN(C.m)+' moedas'}];S.coins+=C.m;C.p.forEach(function(p){L.push(capDa(p[0],p[1]))});return L}
+function capFecha(){var c=S.cap,i=c.n;if(!CAPS[i])return;var L=capPaga(i);c.n=i+1;c.c={};c.pp=[];CAPLOOK='';if(i<1&&S.lv<2)gain(xpNeed(S.lv)-S.xp,0);
+ /* portões antigos que olhavam os objetivos do começo */S.tut=Math.max(S.tut||0,c.n>1?TUT.length:4);capVistos(true);saveNow();renderSeeds();hud();CAPFIM={i:i,L:L};CAPT=0}
+/* espera a tela de nível fechar; se outra janela entrar na frente (prêmio do dia), volta depois dela */
+function capFimAbre(){if(panel||MODE||ovOn()||VISIT)return;closeDlg();if(!CAPFIM.v){CAPFIM.v=1;SFX.up();confetti()}openPanel('capfim')}
+/* presente guardado: colocar é de graça e não olha o nível */
+function capPres(k){var c=capS();return!!(c&&c.g&&c.g[k])}
+function capGratis(k,fn){var D=MACH[k]||TREES[k],a=D.c,l=D.lv;D.c=0;D.lv=0;try{return fn()}finally{D.c=a;D.lv=l}}
+function capPoe(k){if(MACH[k])mqComeca(k);else pomComeca(k);if(capFant()===k)toast('Toque onde quer '+(TREES[k]?'a árvore e aperte Plantar':'o fogão e aperte Colocar')+'. É presente!',5000)}
+function capFant(){return GHOST&&!VISIT&&(GHOST.k==='__maq'&&!GHOST.mm&&capPres(GHOST.mk)&&!mqTem(GHOST.mk)?GHOST.mk:GHOST.k==='__arv'&&!GHOST.at&&capPres(GHOST.tk)?GHOST.tk:'')||''}
+var _daCap=decoAct;decoAct=function(d){var k=capFant(),n,t0=S.trees.length,m0=S.mach.length,g=GHOST,pk=d==='ok'&&g&&!g.mv&&CATK[g.k]&&g.k.indexOf('__')!==0?g.k:'',i0=pk?PL().length:0,r;
+ if(k&&d==='ok'){n=this;r=capGratis(k,function(){return _daCap.call(n,d)});if(S.trees.length>t0||S.mach.length>m0){delete S.cap.g[k];saveNow();CAPT=0}return r}
+ r=_daCap.apply(this,arguments);if(pk&&PL().length>i0)capEv('decorar');return r};
+var _dbCap=decoBar;decoBar=function(){var k=MODE==='place'&&capFant(),r=k?capGratis(k,_dbCap):_dbCap.apply(this,arguments);if(k){var o=$('fzDeco')&&$('fzDeco').querySelector('[data-d="ok"]');if(o)o.textContent=(TREES[k]?'Plantar':'Colocar')+' · presente'}return r};
+
+/* ---------- menu que cresce ---------- */
+function capVistos(quieto){var c=capS(),N=[];if(!c)return;c.s=c.s||{};for(var k in CAPB)if(!c.s[k]&&capOk(k)&&(k!=='fzAmi'||$('fzAmi')&&!$('fzAmi').dataset.fora)){c.s[k]=1;if(!c.old){c.v=c.v||{};c.v[k]=1;N.push(k)}}
+ for(k in CAPB){var b=$(k);if(!b)continue;var t=!capOk(k);if(t&&!b.dataset.fora){b.dataset.fora='1';b.dataset.capf='1'}else if(!t&&b.dataset.capf){delete b.dataset.fora;delete b.dataset.capf}}
+ if(N.length&&!quieto){save();toast((N.length>1?'Novos no Menu: ':'Novo no Menu: ')+N.map(capNome).join(', ')+'!',4200);SFX.up()}return N}
+function capNome(k){var b=$(k),s=b&&b.querySelector('span');return k==='fzCad'?'Horta':s?s.textContent:k}
+function capSelos(){var c=capS(),P=$('fzMn');if(!c||!P)return;var V=c.v||{};P.querySelectorAll('[data-p]').forEach(function(b){var on=!!V[b.dataset.p],s=b.querySelector('u');if(on&&!s)b.insertAdjacentHTML('beforeend','<u>Novo</u>');else if(!on&&s)s.remove()})}
+var _maCap=menuAbre;menuAbre=function(){var r=_maCap.apply(this,arguments);try{capSelos()}catch(e){}return r};
+$('fzMn')&&$('fzMn').addEventListener('click',function(e){var x=e.target.closest('[data-p]'),c=capS();if(x&&c&&c.v&&c.v[x.dataset.p]){delete c.v[x.dataset.p];save()}setTimeout(capSelos,0)},true);
+/* dica que aponta para um botão ainda guardado espera a vez; no capítulo 1 só fala quem ensina a horta */
+var _tipCap=tip;tip=function(id,t,tg){var c=capS();if(c&&!c.old){if(c.n<1&&S.lv<2)return;var e=tg&&tg.el&&/^#fz[A-Z]\w*$/.test(tg.el)?tg.el.slice(1):'';if(e&&!capOk(e))return}return _tipCap.apply(this,arguments)};
+
+/* dica do jogo espera a fala do morador acabar */
+var _tuCap=tipUI;tipUI=function(){var d=$('fzDlg'),c=$('fzTip');if(d&&d.classList.contains('on')){if(c&&c.style.display!=='none')c.style.display='none';return}return _tuCap.apply(this,arguments)};
+
+/* ---------- o que conta como tarefa ---------- */
+var _tdCap=tutDone;tutDone=function(k){if(!S||VISIT||!S.cap)return _tdCap.apply(this,arguments);if(k==='arar'||k==='compra')capEv(k)};
+tutUI=function(){var e=$('fzGoal');if(e&&e.style.display!=='none')e.style.display='none'};
+var _addCap=add;add=function(k){CAPADD=k;return _addCap.apply(this,arguments)};
+var _mpCap=mprog;mprog=function(k,q){var r=_mpCap.apply(this,arguments);if(!VISIT){if(['plantar','regar','colher','pedido','alimentar','recolher'].indexOf(k)>=0)capEv(k,q);if(k==='produzir'&&MACH.fogao&&MACH.fogao.r.some(function(x){return x.out===CAPADD}))capEv('prato')}return r};
+var _czCap=cozinhar;cozinhar=function(){var n=invTot(),r=_czCap.apply(this,arguments);if(invTot()<n)capEv('prato');return r};
+var _drCap=diaReg;diaReg=function(){var r=_drCap.apply(this,arguments);if(r)capEv('diario');return r};
+/* "Vender tudo" do Armazém confirma antes: conta quando a pessoa confirma */
+var CAPVT=0,_rcCap=relConfirma;relConfirma=function(t,b,f){var v=CAPVT;return _rcCap.call(this,t,b,v?function(){var n=invTot(),r=f.apply(this,arguments);if(!VISIT&&invTot()<n)capEv('vender');return r}:f)};
+var _doCap=doAction;doAction=function(d){var a=d&&d.a,v=a==='sellall'||a==='sell1',n=v?invTot():0;
+ if((a==='mach'||a==='tree')&&capPres(d.k)&&!(a==='mach'&&mqTem(d.k))){capPoe(d.k);return}
+ CAPVT=a==='sellall';var r;try{r=_doCap.apply(this,arguments)}finally{CAPVT=0}if(v&&!VISIT&&invTot()<n)capEv('vender');if(a==='dbuy')capAntes('fzDecor');return r};
+var _cvCap=cxVender;cxVender=function(){var v=!VISIT&&S.carry!=null,r=_cvCap.apply(this,arguments);if(v&&S.carry==null)capEv('vender');return r};
+var _vvCap=vdVende;vdVende=function(){var n=invTot(),c=VD,r=_vvCap.apply(this,arguments);if(c&&invTot()<n){if(c.arm)capEv('vender');else if(/Atacado/.test(c.t))capEv('atacado')}return r};
+var _ccCap=cidConversa;cidConversa=function(n){var c=capS();if(c&&n&&CAPS[c.n]&&CAPS[c.n].q==='elder'){c.pp=c.pp||[];if(c.pp.indexOf(n.k)<0){c.pp.push(n.k);capEv('conversar')}}return _ccCap.apply(this,arguments)};
+var _cfCap=camPrevia;camPrevia=function(){capEv('foto');return _cfCap.apply(this,arguments)};
+var _muCap=murApi;murApi=function(o,cb){var a=o&&o.act;return _muCap.call(this,o,a==='foto_curtir'||a==='foto_publicar'?function(j){if(j&&j.ok)capEv('curtir');return cb.apply(this,arguments)}:cb)};
+
+/* ---------- começo: fazenda nova ou que já existia ---------- */
+function capIni(had){if(!S||VISIT||S.cap&&typeof S.cap==='object')return;if(!had){S.cap={n:0,c:{},s:{}};S.novV=NOVV;save();return}
+ var n=Math.max(0,Math.min(CAPS.length,(S.lv||1)-1)),L=[],i;S.cap={n:n,c:{},s:{},old:1};S.pens=S.pens||{};S.dinv=S.dinv||{};S.seeds=S.seeds||{};for(i=0;i<n;i++)L=L.concat(capPaga(i));S.tut=Math.max(S.tut||0,TUT.length);
+ if(n){var m=0;L=L.filter(function(x){var q=/^([\d.]+) moedas$/.exec(x.t);if(q)m+=+q[1].replace(/\./g,'');return!q});L.unshift({ic:ic('i_coin'),t:fmtN(m)+' moedas dos capítulos'});CAPRET={n:n,L:L};saveNow();hud()}else save()}
+var _boCap=boot;boot=function(st){var had=!!st,r=_boCap.apply(this,arguments);CAPLOOK='';CAPFIM=null;CAPRET=null;try{capIni(had);capVistos(true)}catch(e){console.warn('Fazendinha: capítulos',e&&e.stack||e)}return r};
+
+/* ---------- cartão da tarefa ---------- */
+var CAPC=document.createElement('button');CAPC.type='button';CAPC.id='fzCapC';CAPC.className='fz-capc';CAPC.style.display='none';CAPC.innerHTML='<img alt=""><span><b></b><i></i></span><em></em>';root.appendChild(CAPC);CAPC.onclick=function(e){e.stopPropagation();openPanel('cap')};
+function capUI(){var c=capAgora(),d=$('fzDlg'),on=!!c&&AOK&&!!AUTH&&(!S.cap.h||S.coach===8)&&(SCENE==='fora'||SCENE==='cidade'||SCENE==='casa')&&!panel&&!MODE&&(!coachOn()||S.coach===8)&&!VIAG&&!RLX&&!BVS&&!FISHING&&!CENA&&!ovOn()&&!(d&&d.classList.contains('on'))&&!(TUTF&&TUTF.f)&&!($('fzTip')&&$('fzTip').style.display==='block')&&!tutVivo()&&!$('fzIntro').classList.contains('on');
+ stw(CAPC,'display',on?'':'none');if(!on)return;var t=capTar(),g=S.cap.g&&Object.keys(S.cap.g)[0],q=CAPC.children;
+ var k=t?t.k+capQ(t)+(g||''):'fim';if(CAPC._k===k&&CAPC._n===S.cap.n)return;CAPC._k=k;CAPC._n=S.cap.n;var im=ic(c.ic);if(q[0].src!==im)q[0].src=im;
+ txw(q[1].children[0],'Capítulo '+(S.cap.n+1));txw(q[1].children[1],g?'Coloque o seu presente':t?t.t:'Tudo pronto!');txw(q[2],g||!t?'':t.n>1?capQ(t)+'/'+t.n:'')}
+/* aparência do personagem e do que não tem aviso próprio */
+function capOlha(){if(!S||!AUTH)return;if(VISIT){capEv('visita');return}var c=S.cap;if(!c)return;
+ if(MG.on)CAPMG=1;else if(CAPMG){CAPMG=0;if(MG.t<=0)capEv('salada')}
+ var am=$('fzAmiN');if(am&&am.style.display!=='none'&&+am.textContent>0){capAntes('fzVis');capAntes('fzAmi')}
+ var C=CAPS[c.n];if(C&&C.q==='olivia'&&!$('fzAvatar').classList.contains('on')&&!RPE){var l=JSON.stringify(S.av||0)+(S.skin||'');if(!CAPLOOK)CAPLOOK=l;else if(l!==CAPLOOK){CAPLOOK=l;capEv('roupa')}}
+ capVistos();
+ if(CAPFIM){capFimAbre();return}
+ var dg=$('fzDlg');if(CAPRET&&!panel&&!MODE&&!ovOn()&&!coachOn()&&!VIAG&&!BVS&&!RLX&&!FISHING&&!ELV&&!tutVivo()&&!(dg&&dg.classList.contains('on'))){openPanel('capret');return}
+ if(C&&!CAPFIM&&!capTar()&&!coachOn()&&!ovOn()&&!panel&&!MODE&&!VIAG&&!BVS&&!RLX&&!FISHING&&!ELV&&!(typeof CQR!=='undefined'&&CQR)&&(SCENE==='fora'||SCENE==='cidade'||SCENE==='casa'))capFecha()}
+setInterval(function(){try{var t=Date.now();if(t-CAPT>600){CAPT=t;capOlha()}capUI()}catch(e){console.warn('Fazendinha: capítulos',e&&e.stack||e)}},200);
+
+/* ---------- telas ---------- */
+function capQuem(C,f){return'<div class="fz-capq">'+rmHTML(C.q,0)+'<p><b>'+C.n+'</b>'+f+'</p></div>'}
+function capChips(L){return'<ul class="fz-list fz-capl">'+L.map(function(x){return'<li><img src="'+x.ic+'" alt=""><span><b>'+x.t+'</b></span></li>'}).join('')+'</ul>'}
+function capGuard(){var g=Object.keys(S.cap.g||{});return g.map(function(k){var r=capItem(k,1);return'<li class="pres"><img src="'+r.ic+'" alt=""><span><b>'+r.t+'</b><small>Presente guardado. É de graça.</small></span><button class="fz-btn sm" data-cap="poe" data-k="'+k+'">'+(TREES[k]?'Plantar':'Colocar')+'</button></li>'}).join('')}
+function capAbre(C){return C.ab.filter(function(k){return k!=='fzAmi'}).map(function(k){var b=$(k),i=b&&b.querySelector('img');return'<span class="fz-rw">'+(i&&i.src?'<img src="'+i.src+'" alt="">':'')+capNome(k)+'</span>'}).join('')}
+function capTela(){var c=S.cap,C=CAPS[c.n],T=$('fzPTitle'),h='',g;
+ if(panel==='capfim'&&CAPFIM){var D=CAPS[CAPFIM.i],N=CAPS[CAPFIM.i+1];T.textContent='Capítulo '+(CAPFIM.i+1)+' completo!';h=capQuem(D,'Muito bem! '+(N?'Isto aqui é para você começar a próxima parte.':'Agora a fazenda é toda sua. O Guia mostra o que mais dá para fazer.'))+'<p class="fz-p"><b>Você ganhou</b></p>'+capChips(CAPFIM.L)+(S.cap.old?'':'<p class="fz-p"><b>Abriu no Menu</b></p><span class="fz-rws">'+capAbre(D)+'</span>')+'<button class="fz-btn wide" data-cap="prox">'+(N?'Próximo: '+N.t:'Oba!')+'</button>'}
+ else if(panel==='capret'&&CAPRET){T.textContent='Presente para você';h='<p class="fz-p">A Fazendinha ganhou <b>8 capítulos</b> para quem está começando. '+(CAPRET.n>=CAPS.length?'Você já passou por todos, então os prêmios são seus:':'Pelo seu nível, você já passou por '+CAPRET.n+'. Estes prêmios são seus:')+'</p>'+capChips(CAPRET.L.filter(function(x){return!x.g||!capPres(x.g)}))+(g=capGuard(),g?'<ul class="fz-list">'+g+'</ul>':'')+'<button class="fz-btn wide" data-cap="ret">Oba!</button>'}
+ else{g=capGuard();if(!C){T.textContent='Capítulos';h=(g?'<ul class="fz-list">'+g+'</ul>':'')+'<p class="fz-empty">Você completou os 8 capítulos. Parabéns!</p>'}
+  else{T.textContent='Capítulo '+(c.n+1)+' de '+CAPS.length;h='<h3 class="fz-caph">'+C.t+'</h3>'+capQuem(C,C.f)+'<ul class="fz-list">'+g+C.ts.map(function(t){var q=capQ(t),ok=q>=t.n;return'<li class="'+(ok?'ok':'')+'"><span><b>'+t.t+'</b>'+(t.n>1?'<i class="fz-pb"><em style="width:'+Math.round(q/t.n*100)+'%"></em></i>':'')+'</span><em>'+(ok?'Feito':t.n>1?q+'/'+t.n:'Falta')+'</em></li>'}).join('')+'</ul>'+(capTar()?'<button class="fz-btn wide" data-cap="mostra">Mostrar onde é</button>':'')+
+   '<p class="fz-p"><b>Prêmio</b></p><span class="fz-rws">'+rwChip({ic:'i_coin',t:fmtN(C.m)+' moedas'})+C.p.map(function(p){var r=capItem(p[0],p[1]);return'<span class="fz-rw"><img src="'+r.ic+'" alt="">'+r.t+'</span>'}).join('')+'</span>'+(c.old?'<button class="fz-btn ghost wide" data-cap="some">'+(c.h?'Mostrar o cartão na fazenda':'Esconder o cartão da fazenda')+'</button>':'')}}
+ $('fzBody').innerHTML=h;var cd=$('fzBody').closest('.fz-card'),ch=panel+(CAPFIM?CAPFIM.i:c.n);if(CAPTL!==ch){CAPTL=ch;cd.scrollTop=0;$('fzBody').scrollTop=0}$('fzPCoins').textContent=fmtMoeda(S.coins)}
+var _rpCap=renderPanel;renderPanel=function(){if(panel!=='cap'&&panel!=='capfim'&&panel!=='capret')return _rpCap.apply(this,arguments);if(!S.cap||panel==='capfim'&&!CAPFIM||panel==='capret'&&!CAPRET)panel='cap';capTela()};
+$('fzBody').addEventListener('click',function(e){var b=e.target.closest('[data-cap]'),a=b&&b.dataset.cap;if(!a||VISIT)return;
+ if(a==='poe'){if(CAPRET)CAPRET=null;closePanel();capPoe(b.dataset.k)}
+ else if(a==='mostra')capMostra();
+ else if(a==='some'){S.cap.h=S.cap.h?0:1;save();closePanel();toast(S.cap.h?'Cartão escondido. Os capítulos continuam no Guia.':'O cartão voltou para a fazenda.',3500)}
+ else closePanel()});
+/* fechar a tela de prêmio, por qualquer caminho, chama o próximo morador */
+var _cpCap=closePanel;closePanel=function(){var p=panel,r=_cpCap.apply(this,arguments);CAPTL='';if(p==='capret')CAPRET=null;if(p==='capfim'&&CAPFIM){var g=Object.keys(S.cap.g||{})[0];CAPFIM=null;CAPT=0;setTimeout(function(){var C=capAgora();if(!C||panel||MODE||ovOn()||VISIT)return;dlg(C.q,C.n,C.f,[g?[TREES[g]?'Plantar a '+TREES[g].n.toLowerCase():'Colocar o fogão',function(){capPoe(g)}]:['Mostrar onde é',capMostra],['Vamos lá!',null]])},350)}return r};
+COACH[8]={t:'Este cartão mostra a sua próxima tarefa. Toque nele quando quiser ajuda.',el:'#fzCapC',next:1};
+var _cuCap=coachUI;coachUI=function(){if(S&&S.coach===8&&!VISIT)capUI();return _cuCap.apply(this,arguments)};
+if(typeof guiaMais==='function')guiaMais({id:'capitulos',cap:'faz',ic:'r_cenoura',n:'Capítulos do começo',r:'8 partes curtas, com prêmio em cada uma',p:['Cada capítulo tem 3 ou 4 tarefas e um morador que ajuda. No fim, você ganha moedas e o que precisa para a parte seguinte.','O botão <b>Mostrar onde é</b> aponta com uma seta. Para quem está começando, o <b>Menu</b> cresce junto: cada parte abre ao terminar o capítulo ou ao chegar no nível.'],lv:1,ir:['Ver o capítulo',function(){openPanel('cap')}],fez:function(){return!!(S.cap&&S.cap.n>=CAPS.length)}});
 requestAnimationFrame(loop);
 })();
