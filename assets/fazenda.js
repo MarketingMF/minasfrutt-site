@@ -14867,5 +14867,127 @@ var _cpCap=closePanel;closePanel=function(){var p=panel,r=_cpCap.apply(this,argu
 COACH[8]={t:'Este cartão mostra a sua próxima tarefa. Toque nele quando quiser ajuda.',el:'#fzCapC',next:1};
 var _cuCap=coachUI;coachUI=function(){if(S&&S.coach===8&&!VISIT)capUI();return _cuCap.apply(this,arguments)};
 if(typeof guiaMais==='function')guiaMais({id:'capitulos',cap:'faz',ic:'r_cenoura',n:'Capítulos do começo',r:'8 partes curtas, com prêmio em cada uma',p:['Cada capítulo tem 3 ou 4 tarefas e um morador que ajuda. No fim, você ganha moedas e o que precisa para a parte seguinte.','O botão <b>Mostrar onde é</b> aponta com uma seta. Para quem está começando, o <b>Menu</b> cresce junto: cada parte abre ao terminar o capítulo ou ao chegar no nível.'],lv:1,ir:['Ver o capítulo',function(){openPanel('cap')}],fez:function(){return!!(S.cap&&S.cap.n>=CAPS.length)}});
+/* ================= VIRADAS DO DIA: amanhecer, tarde, pôr do sol e anoitecer =================
+   A luz nova atravessa o mapa como uma onda, em pixel, e tudo responde quando ela passa: orvalho, lampiões, vaga-lumes, bandos.
+   Toca quando a hora vira com o jogo aberto e, se virou com o jogo fechado, na primeira vez que o jogador volta (uma vez por parte do dia).
+   Só desenho: VRDH é a hora DESENHADA e só vale dentro de draw(); horta, bichos, lojas e moradores continuam com gHr() de verdade.
+   Nomes com vrd/VRD. Usa ckTela, ckPiso, ckManchas, ckBando, vcImg, vcCam e fxLuz. */
+var VRD=null,VRDH=null,VRDPR=[5.5,12,17,19],VRDN=['Amanheceu','Boa tarde','Pôr do sol','Anoiteceu'],
+ VRDF=['O orvalho brilha na luz do sol','O sol está no alto do céu','O céu ficou todo dourado','As luzes se acendem uma a uma'],
+ VRDA=[5.3,11,16.5,18.45],VRDB=[6.6,13,17.7,19.35],VRD0=.7,VRDD=3.4,VRD1=4.1,VRD2=5.4,VRDZ=11;
+function vrdPer(h){return h>=19||h<5.5?3:h<12?0:h<17?1:2}
+/* hora do relógio -> hora desenhada: a cor segura um pouco antes de cada virada, para a mudança aparecer de verdade */
+var VRDC=[[0,0],[5.5,5.3],[5.5,6.6],[8,8],[16,16],[17,16.5],[17,17.7],[19,18.45],[19,19.35],[20,20],[24.01,24.01]];
+function vrdMapa(h){for(var i=1;i<VRDC.length;i++)if(h<VRDC[i][0]){var a=VRDC[i-1],b=VRDC[i];return a[1]+(b[1]-a[1])*(h-a[0])/(b[0]-a[0])}return h}
+var _ghVrd=gHr;gHr=function(){return VRDH!==null?VRDH:_ghVrd()};
+/* o que anda e decide dentro do desenho dos mapas usa a hora de verdade */
+function vrdReal(f){return function(){var h=VRDH;VRDH=null;try{return f.apply(this,arguments)}finally{VRDH=h}}}
+cidStep=vrdReal(cidStep);florStep=vrdReal(florStep);serraStep=vrdReal(serraStep);praiaStep=vrdReal(praiaStep);minaStep=vrdReal(minaStep);
+function vrdU(){return VRD?(performance.now()-VRD.t)/1000:0}
+function vrdMix(a,b,u){return a+(b-a)*Math.max(0,Math.min(1,u))}
+function vrdHora(){var r=vrdMapa(_ghVrd());if(!VRD)return r;var u=vrdU(),k=VRD.k,A=VRDA[k],B=VRDB[k],fim=k===3?B:r;
+ if(FXCALMO)return u<3?vrdMix(A,B,u/3):VRD.pv?B:vrdMix(B,fim,(u-3)/2);
+ if(k===0){if(u<1.2)return vrdMix(A,B,(u-.2)/.9)}else if(k===1){if(u<VRD1)return vrdMix(A,B,u/VRD1)}else if(u<VRD2)return vrdMix(A,B,(u-VRD1)/(VRD2-VRD1));
+ return VRD.pv?B:vrdMix(B,fim,(u-VRD2)/3.5)}
+/* cor que a onda põe (ou tira) por multiplicação, por mapa: medida comparando a tela antes e depois */
+var VRDM=[{fora:[160,162,200],cidade:[206,194,196],o:[176,196,250]},null,{serra:[255,222,186],praia:[255,226,176],o:[255,206,142]},{fora:[156,184,222],cidade:[206,230,242],o:[146,170,255]}],
+ VRDG=[['#ffb35a','#fff2c0'],['#ffe08a','#fffbe0'],['#ff8a3c','#ffe0a0'],['#5b5ad0','#a9b4ff']];
+/* tiras de 4 linhas com trama 4x4: a beira da onda e o clarão que corre nela */
+var VRDT={};function vrdBeira(cor,inv){var k=cor+inv;return VRDT[k]||(VRDT[k]=mk(64,4,function(x){x.fillStyle=cor;for(var i=0;i<64;i++)for(var j=0;j<4;j++)if((inv?63-i:i)/4>VCBAY[(j%4)*4+i%4])x.fillRect(i,j,1,1)}))}
+function vrdClarao(a,b){var k='c'+a+b;return VRDT[k]||(VRDT[k]=mk(112,4,function(x){for(var i=0;i<112;i++)for(var j=0;j<4;j++){var d=Math.abs(i-55.5)/56,f=(1-d)*(1-d)*4.6+(VCBAY[(j%4)*4+i%4]/16-.5),n=Math.max(0,Math.min(4,Math.round(f)));if(!n)continue;x.globalAlpha=[0,.1,.22,.4,.62][n];x.fillStyle=n>3?b:a;x.fillRect(i,j,1,1)}}))}
+/* três telas de apoio (cor, banho e clarão), refeitas 20 vezes por segundo, não a cada quadro */
+var VRDO={};function vrdPasso(n,V,u,fn){var o=VRDO[n]||(VRDO[n]=document.createElement('canvas')),id=VRD.t+'|'+Math.floor(u*20)+'|'+V.w+'|'+V.h;if(o.id_!==id){o.id_=id;if(o.width!==V.w||o.height!==V.h){o.width=V.w;o.height=V.h}var g=o.getContext('2d');g.clearRect(0,0,V.w,V.h);fn(g)}return o}
+/* posição da onda: vai do canto de cima à esquerda (de onde vem a luz do jogo) ao de baixo à direita; a noite vem ao contrário */
+function vrdLarg(V){return V.w+V.h*.6}
+function vrdFrente(V,u){var p=Math.max(0,Math.min(1,(u-VRD0)/VRDD)),L=vrdLarg(V)+160;return VRD.k===3?L-80-p*L:p*L-80}
+function vrdChega(V,x,y){var L=vrdLarg(V)+160,d=x-V.x+(y-V.y)*.6;return VRD0+(VRD.k===3?L-80-d:d+80)/L*VRDD}
+function vrdLinha(y,f,t){return Math.round((f-y*.6+Math.sin(y*.035+t*1.3)*11+Math.sin(y*.09-t*2.1)*5)/4)*4}
+function vrdOnda(V,u,ceu){var k=VRD.k,M=VRDM[k],f=vrdFrente(V,u),s;
+ function cheia(g,cor,esq){var b=vrdBeira(cor,esq);g.fillStyle=cor;for(var y=0;y<V.h;y+=4){var q=vrdLinha(y,f,u);if(esq){if(q-32>0)g.fillRect(0,y,q-32,4)}else if(q+32<V.w)g.fillRect(Math.max(0,q+32),y,V.w,4);g.drawImage(b,q-32,y)}}
+ function poe(o,a,modo){X.globalAlpha=a;X.globalCompositeOperation=modo;X.drawImage(o,V.x,V.y);X.globalCompositeOperation='source-over';X.globalAlpha=1}
+ if(M){M=M[SCENE]||M.o;s=k===0?u>VRD1?0:(u-.2)/.9:k===2?(10-u)/5:(VRD2-u)/(VRD2-VRD1);s=Math.max(0,Math.min(1,s));if(s>0)poe(vrdPasso('cor',V,u,function(g){cheia(g,'rgb('+M+')',k===2)}),s,'multiply')}
+ /* banho de luz: rosa de manhã, laranja no pôr do sol, vai embora devagar */
+ if((k===0||k===2)&&ceu>.2&&u>VRD0){s=ceu*Math.max(0,Math.min(1,((k===2?10:8.5)-u)/4));if(s>0)poe(vrdPasso('banho',V,u,function(g){cheia(g,k===2?'#ff6a28':'#ff9a78',true)}),(k===2?.2:.13)*s*(SCENE==='serra'||SCENE==='praia'?.8:1),'lighter')}
+ if(u>VRD0&&u<VRD1+.1)poe(vrdPasso('clarao',V,u,function(g){var x=vrdClarao(VRDG[k][0],VRDG[k][1]);for(var y=0;y<V.h;y+=4)g.drawImage(x,vrdLinha(y,f,u)-56,y)}),(k===3?.55:SCENE==='fora'||SCENE==='floresta'||SCENE==='ilha'?1:.62)*(.3+.7*ceu)*Math.min(1,(VRD1+.1-u)*4),'lighter')}
+/* estrela de brilho em 5 poses; a = 0 a 1 */
+function vrdEstrela(x,y,a,c,c2){var n=[0,1,2,1,0][Math.min(4,Math.floor(a*5))];if(n>1){fxPx(c2,x-2,y,5,1);fxPx(c2,x,y-2,1,5)}if(n>0){fxPx(c,x-1,y,3,1);fxPx(c,x,y-1,1,3)}fxPx('#ffffff',x,y,1,1)}
+/* lampiões e janelas do mapa: [x, y] */
+function vrdLuzes(){var L=[];try{if(SCENE==='fora')lightsList(true).forEach(function(l){L.push([l.x,l.y])});else if(SCENE==='cidade'){CID.postes.forEach(function(p){L.push([p[0]*TS+8,p[1]*TS-13])});VLE.forEach(function(l){L.push(l)})}
+ else if(SCENE==='ilha')ILDEC.forEach(function(d){if(d[0]==='tocha')L.push([d[1],d[2]-24])});else if(SCENE==='praia'&&XS.gus)L.push([XS.gus.x,XS.gus.y-10]);else if(SCENE==='serra'&&SER.cab){var c=cabSpr();if(c)L.push([SER.cab[0]*TS+c.width/2,SER.cab[1]*TS+c.height*.72])}
+ else if(SCENE==='floresta'&&XS.bus)L.push([(XS.bus.x+3.5)*TS,XS.bus.y*TS])}catch(e){}return L}
+var VRDL=null,VRDP=null;
+function vrdLampioes(V,u){var k=VRD.k,n=0,i;if(k!==0&&k!==3)return;if(!VRDL)VRDL=fxLuz(80,'#ffb45a',function(r){return(1-r)*(1-r)});if(!VRDP)VRDP=fxLuz(64,'#ffd27a',function(r){return r>.84&&r<.98?.6:0});if(!VRD.lz)VRD.lz=vrdLuzes();
+ X.globalCompositeOperation='lighter';VRD.lz.forEach(function(l){var x=Math.round(l[0]),y=Math.round(l[1]);if(n>40||!azVe(x,y,60))return;n++;var a=u-vrdChega(V,x,y);
+  if(k===3){if(a<0||u>VRD2)return;X.globalAlpha=(a<.1?.5:a<.16?.15:.85)*Math.min(1,(VRD2-u)*1.5);X.drawImage(VRDL,x-40,y-40);if(a>.16&&a<.46){X.globalAlpha=a<.3?.8:.4;X.drawImage(VRDP,x-32,y-32)}}
+  else if(a<0&&u>.6){X.globalAlpha=.45*Math.min(1,(u-.6)*2);X.drawImage(VRDL,x-40,y-40)}});X.globalCompositeOperation='source-over';X.globalAlpha=1;
+ VRD.lz.forEach(function(l){var x=Math.round(l[0]),y=Math.round(l[1]);if(!azVe(x,y,20))return;var a=u-vrdChega(V,x,y);
+  if(k===3&&a>.16&&a<.9)for(i=0;i<6;i++){var an=i*1.05+.3,d=4+Math.floor(a*15)*1.6;X.globalAlpha=a>.6?.5:1;fxPx(i%2?'#fff6b0':'#f9c719',Math.round(x+Math.cos(an)*d),Math.round(y+Math.sin(an)*d*.8),1,1)}
+  if(k===0&&a>0&&a<1.4)for(i=0;i<3;i++){var h=Math.floor(a*8)/8*13+i*4;X.globalAlpha=.6*(1-a/1.4);fxPx('#f4efe8',Math.round(x+Math.sin(a*4+i*2)*3),Math.round(y-4-h),2,2)}});X.globalAlpha=1}
+/* o que nasce do chão quando a luz passa: grade fixa no mundo, sorteada por posição */
+function vrdChao(V,u){var k=VRD.k,G=k===3?26:20,l=SCENE,mapa=CKM&&CKM.P,t15=Math.floor(performance.now()/1000*15)/15,neve=l==='serra',x0=Math.floor(V.x/G)-1,y0=Math.floor(V.y/G)-1,x1=Math.ceil((V.x+V.w)/G)+1,y1=Math.ceil((V.y+V.h)/G)+3,den=QDESC>0?2:1,A=FXP.rampa;
+ for(var j=y0;j<=y1;j++)for(var i=x0;i<=x1;i++){var h=hsh(i+17,j+5);if(h%den)continue;var x=i*G+(h>>>4)%G,y=j*G+(h>>>9)%G,a=u-vrdChega(V,x,y)-(h>>>14)%10*.06;if(a<0||a>5.5)continue;var ps=mapa?ckPiso(x,y):6,agua=ps===4,q=(h>>>18)%6,b;
+  if(k===0){if(agua||q<4){b=a/1.1;if(b<1)vrdEstrela(x,y,b,agua?'#bfe6ff':'#fff6b0',agua?'#8fd0f0':neve?'#bfe3fa':'#f9c719');else if(q<2&&a>1.8&&a<2.6)vrdEstrela(x,y,(a-1.8)/.8,'#ffffff','#fff6b0')}
+   else if(a<3){X.globalAlpha=a>2.2?.5:1;fxPx(neve?'#ffffff':'#fff2a0',Math.round(x+Math.sin(a*2+q)*4),Math.round(y-a*11),1,1);X.globalAlpha=1}}
+  else if(k===1){if(agua||neve||l==='praia'){b=a/.9;if(q<4&&b<1)vrdEstrela(x,y,b,'#fff6b0',agua?'#8fd0f0':'#f9c719');continue}if(q>2||a>4.6)continue;/* sementes de dente-de-leão */var sx=Math.round(x+a*13+Math.sin(a*2.2+q)*5),sy=Math.round(y-a*7+Math.cos(a*1.7+q)*3);X.globalAlpha=a>3.8?.45:1;fxPx('#ffffff',sx-1,sy,3,1);fxPx('#ffffff',sx,sy-1,1,1);fxPx('#f3cd98',sx,sy+1,1,2);X.globalAlpha=1}
+  else if(k===2){if(agua){b=a/1.6%1;if(a<4.8&&q<5){X.globalAlpha=b<.2||b>.8?.5:.95;fxPx('#ffb35a',x-3,y,7,1);fxPx('#fff6d8',x-1,y,3,1);X.globalAlpha=1}continue}if(q>3||a>4)continue;var c=q<2?A.ouro:A.outono,an=a*2.6+q*1.7,r=3+a*4;X.globalAlpha=a>3.2?.5:1;var px_=Math.round(x+Math.cos(an)*r),py_=Math.round(y-a*9+Math.sin(an)*r*.5);if(neve)fxPx('#ffd9a0',px_,py_,1,1);else if(q<2){fxPx(c[1],px_,py_,1,1);if(Math.floor(a*7+q)%3===0){fxPx(c[2],px_-1,py_,3,1);fxPx(c[2],px_,py_-1,1,3);fxPx('#ffffff',px_,py_,1,1)}}else{var fl=Math.floor(a*7+q)%4;fxPx(c[1],px_,py_,fl%2?1:2,fl%2?2:1);fxPx(c[2],px_+(fl%2?0:1),py_+1,1,1)}X.globalAlpha=1}
+  else{if(agua||neve){b=a/1.3;if(q<4&&b<1)vrdEstrela(x,y,b,'#bfe3fa',agua?'#4aa3d9':'#a98be0');continue}if(q>(l==='cidade'?0:l==='praia'||l==='mar'?-1:2))continue;/* vaga-lumes saem do capim */var fx_=Math.round(x+Math.sin(t15*1.1+h%9)*7),fy_=Math.round(y-Math.min(26,a*13)+Math.cos(t15*.9+h%7)*4),ac=Math.sin(t15*3.2+h%11)>-.35;if(a>4.6)ac=ac&&a<5.2;if(ac){X.globalCompositeOperation='lighter';X.globalAlpha=.6;X.drawImage(FFSP,fx_-5,fy_-5);X.globalAlpha=1;X.globalCompositeOperation='source-over'}fxPx(ac?'#f4ffb0':'#5fa83a',fx_,fy_,1,1)}}}
+/* ---------- placa com o horizonte do lugar ---------- */
+/* camadas de cada paisagem da viagem: [camada, altura na placa de 62 pixels, pedaço da imagem em que começa] */
+var VRDS={campo:[[0,8,200],[1,18,60],[2,-20,128]],vila:[[0,10,190],[1,24,250],[2,-50,392]],praia:[[0,-14,225],[2,14,378]],floresta:[[0,4,130],[1,20,200],[2,30,60]],serra:[[0,2,170],[2,24,140]],montanha:[[0,6,120],[1,24,130]]},
+ VRDCE={noite:['#0b1026','#121a36','#1b2650','#24326a','#33498a','#4a63a8'],alva:['#33387c','#6a4ab0','#c46a9c','#f39a7c','#ffc98a','#fff2c0'],dia:['#2f6ed0','#58a8f0','#7cbcf4','#9fd0f8','#bfe6ff','#e2f4fc'],tarde:['#36285e','#6a4ab0','#a8508e','#e06a44','#f39a4c','#f9c719'],azul:['#141a44','#26306e','#4a4a96','#8a5aa0','#c8708c','#f0a070']};
+function vrdPaisagem(){return SCENE==='fora'?'campo':SCENE==='cidade'?'vila':SCENE==='floresta'?'floresta':SCENE==='serra'?'serra':SCENE==='mina'?'montanha':'praia'}
+function vrdImgs(k,c){var p=[['noite','manha'],['manha','manha'],['manha','tarde'],['tarde','noite']][k];return[vcImg(c,p[0]),vcImg(c,p[1]),vcImg('ceu',p[1])]}
+/* a placa sai da frente quando encosta num aviso, numa dica ou no passo a passo */
+var VRDB_={t:0,v:false};function vrdBate(o){var n=performance.now();if(Math.abs(n-VRDB_.t)<250)return VRDB_.v;VRDB_.t=n;var a=o.getBoundingClientRect(),v=false;[TCUR&&$('fzToast'),$('fzTip')&&$('fzTip').querySelector('.fz-cb'),$('fzTutF')&&$('fzTutF').querySelector('.fz-cb')].forEach(function(e){if(!e)return;var b=e.getBoundingClientRect();if(b.width&&b.left<a.right&&b.right>a.left&&b.top<a.bottom+8&&b.bottom>a.top-32)v=true});return VRDB_.v=v}
+function vrdCarta(u){var o=$('fzVrd'),k=VRD.k,c=VRD.c,I=vrdImgs(k,c);if(!o||!I[0]||!I[1]){if(o)o.classList.remove('on');root.classList.remove('fz-vrdon');return}var on=u>.35&&u<7.4&&!panel&&!vrdBate(o)&&!tutVivo()&&!ovOn()&&!coachOn();o.classList.toggle('mina',SCENE==='mina');if(o.classList.contains('on')!==on){o.classList.toggle('on',on);root.classList.toggle('fz-vrdon',on)}if(!on&&u<.35||u>7.8)return;
+ var q=Math.floor(u*15);if(q===VRD.q)return;VRD.q=q;var cv_=$('fzVrdC'),mi=SCENE==='mina',W=mi?Math.max(80,Math.min(116,Math.floor((VW-182)/2))):VH<460?116:VW<700?Math.max(130,Math.min(152,Math.floor((VW-52)/2))):200,H=mi||VH<460?46:VW<700?54:62,T=FXCALMO?6:q/15;if(cv_.width!==W||cv_.height!==H){cv_.width=W;cv_.height=H;cv_.style.width=W*2+'px';cv_.style.height=H*2+'px'}
+ var x=cv_.getContext('2d'),p=Math.max(0,Math.min(1,(T-.6)/4.6)),i,e=p*p*(3-2*p),S_=[['noite','alva','dia'],['dia','dia','dia'],['dia','tarde','tarde'],['tarde','azul','noite']][k],a=e<.5?S_[0]:S_[1],b=e<.5?S_[1]:S_[2],m=Math.round((e<.5?e*2:e*2-1)*24)/24,nu=Math.min(1,Math.max(CKE.nuvem,CKE.chuva));x.imageSmoothingEnabled=false;x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ var cs=VRDCE[a].map(function(z,j){var s=vcMis(z,VRDCE[b][j],m);return nu>.2?vcMis(s,k===3||k===0&&e<.4?'#2a3354':'#9fb0c4',nu*.65):s}),hz=Math.round(H*.72),fx=hz/11;
+ for(i=0;i<11;i++){x.fillStyle=i%2?vcMis(cs[i>>1],cs[(i>>1)+1],.5):cs[i>>1];var y0=Math.round(i*fx);x.fillRect(0,y0,W,H-y0);if(i){x.fillStyle=vcTrama(8,x.fillStyle);x.fillRect(0,y0-2,W,2)}}
+ var es=nu>.5?0:k===3?Math.max(0,(e-.45)*1.8):k===0?Math.max(0,1-e*3):0;if(es>0)for(i=0;i<46;i++){if(vcH(i,5)>es)continue;var ex=vcH(i,1)*W|0,ey=vcH(i,2)*hz*.8|0,tw=(Math.floor(T*5)+i)%9;if(!tw)continue;x.fillStyle=i%4?'#c2d8ee':'#ffffff';x.fillRect(ex,ey,1,1);if(i%8===0&&tw>4){x.fillRect(ex-1,ey,3,1);x.fillRect(ex,ey-1,1,3)}}
+ /* o sol e a lua andam em arco */
+ function disco(cx,cy,r,f){x.fillStyle=f;for(var y=-r;y<=r;y++){var w=Math.round(Math.sqrt(r*r-y*y));x.fillRect(cx-w,cy+y,w*2+1,1)}}
+ function sol(cx,cy,r,br,f){if(nu>.6)return;[[4.2,.12],[3,.18],[2,.3]].forEach(function(z){x.globalAlpha=z[1];disco(cx,cy,Math.round(r*z[0]),br)});x.globalAlpha=1;disco(cx,cy,r,f);disco(cx,cy,r-2,'#ffffff')}
+ var px_=Math.round(W*.66);if(k===0)sol(Math.round(W*(.3+.06*e)),Math.round(H*(.86-.62*e)),7,'#ffe08a','#fff2a0');else if(k===1)sol(Math.round(W*(.3+.4*e)),Math.round(H*(.34-.2*Math.sin(e*Math.PI))),7,'#fff6b0','#fff2a0');else if(k===2)sol(px_,Math.round(H*(.16+.42*e)),9,'#ffb35a','#fff2a0');
+ else{sol(px_,Math.round(H*(.58+.5*Math.min(1,e*1.6))),9,'#ff8a3c','#ffd27a');if(nu<=.6&&e>.35){var ly=Math.round(H*(.75-.52*Math.min(1,(e-.35)*1.6))),lx=Math.round(W*.27);x.globalAlpha=.16;disco(lx,ly,19,'#9fb4dc');disco(lx,ly,13,'#9fb4dc');x.globalAlpha=1;disco(lx,ly,7,'#eef3f8');x.fillStyle='#c2d8ee';[[-3,-3,3,2],[2,1,3,2],[-2,3,2,1]].forEach(function(z){x.fillRect(lx+z[0],ly+z[1],z[2],z[3])})}}
+ /* nuvens correndo, como em filme acelerado */
+ if(I[2])for(var n=0;n<2;n++){var dx=-((Math.round(T*(n?22:11)+n*330)%640+640)%640);x.globalAlpha=k===3?.75*(1-e*.5):n?.95:.6;for(;dx<W;dx+=640)x.drawImage(I[2],0,0,640,62,dx,n?-8:-26,640,62)}x.globalAlpha=1;
+ /* a terra: a mesma paisagem trocando de luz */
+ var B=vcBuf('vira',W,H),g=B.x;g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);var of=Math.round(T*2);
+ VRDS[c].forEach(function(z){var M=VC_M[c][z[0]],y=z[1]+(H-62),dx=-Math.round(z[2]+of*(.5+z[0]*.5))%640;for(;dx<W;dx+=640){g.globalAlpha=1;g.drawImage(I[0],0,M[0],640,M[1],dx,y,640,M[1]);if(e>0&&I[1]!==I[0]){g.globalAlpha=Math.round(e*16)/16;g.drawImage(I[1],0,M[0],640,M[1],dx,y,640,M[1])}}});
+ g.globalAlpha=1;g.globalCompositeOperation='source-atop';var al=k===0?Math.sin(e*Math.PI)*.34:0;if(al>.02){g.fillStyle='rgba(255,140,110,'+al.toFixed(2)+')';g.fillRect(0,0,W,H)}if(nu>.3){g.fillStyle='rgba(60,72,104,'+(nu*.3).toFixed(2)+')';g.fillRect(0,0,W,H)}x.drawImage(B,0,0);
+ if((k===0||k===2)&&nu<.6){x.fillStyle=k===2?'#36285e':'#4a3a6e';for(i=0;i<7;i++){var lado=i%2?1:-1,r_=(i+1)>>1,bx=Math.round(W*1.1-T*W*.2+r_*7),by=Math.round(H*.24+lado*r_*3+T*1.5),f=(Math.floor(T*7)+i)%4;x.fillRect(bx,by,2,1);if(f===0){x.fillRect(bx-2,by-1,2,1);x.fillRect(bx+2,by-1,2,1)}else if(f===2){x.fillRect(bx-2,by+1,2,1);x.fillRect(bx+2,by+1,2,1)}else{x.fillRect(bx-2,by,6,1)}}}
+ if(CKE.chuva>.1){for(i=0;i<60;i++){x.fillStyle=c==='serra'?'#ffffff':i%3?'#7fa2c8':'#bfe6ff';var rx=((vcH(i,22)*(W+30)-T*30)%(W+20)+W+20)%(W+20)|0,ry=(vcH(i,21)*H+T*(c==='serra'?22:150))%(H+8)-6|0;x.fillRect(rx,ry,1,c==='serra'?1:4)}}}
+/* ---------- desenho por cima do mapa pronto ---------- */
+function vrdDepois(){var u=vrdU(),z=cam.z*DPR,ceu=1-Math.min(1,CKE.nuvem*1.2);if(u>VRDZ||viagemOn()){vrdFim();return}vrdCarta(u);if(FXCALMO||SCENE==='mina'||SCENE!=='fora'&&!XS)return;
+ X.save();X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));X.imageSmoothingEnabled=false;var V=ckTela(),t=performance.now(),k=VRD.k;
+ if((k===1||k===2)&&u>.3&&u<6)ckManchas('#17263c',.15*Math.min(1,(u-.3)*2,(6-u)),170,Math.ceil(V.w*V.h/26000)+2,V,t);
+ vrdOnda(V,u,ceu);if(k===0&&u>1&&u<9&&ceu>.2)ckManchas('#fff0e4',.2*Math.min(1,u-1,(9-u)/3),5,Math.ceil(V.w*V.h/16000)+2,V,Math.floor(t/125)*125);
+ vrdLampioes(V,u);if(ceu>.35)vrdChao(V,u);if((k===0||k===2)&&ceu>.35)for(var i=0;i<2;i++){var p=(u-1.2-i*1.1)/6;if(p>0&&p<1)ckBando(V,24000*(6+i)+p*10000)}
+ X.restore();X.globalAlpha=1}
+function vrdFim(){VRD=null;var o=$('fzVrd');if(o)o.classList.remove('on');root.classList.remove('fz-vrdon')}
+/* luz da manhã que continua depois do amanhecer: faixas rosadas e névoa rente ao chão */
+function vrdManha(){var h=gHr();return Math.max(0,Math.min(1,(h-5.8)/.6,(8.6-h)/1.4))}
+var _arVrd=ckAr;ckAr=function(l){_arVrd.apply(this,arguments);if(l==='mina'||isNight())return;var m=vrdManha()*(1-Math.min(1,CKE.nuvem*1.2));if(m<.03)return;var z=cam.z*DPR,V=ckTela(),o=CKFX;X.save();X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));X.imageSmoothingEnabled=false;ckFaixas(V,(l==='praia'||l==='serra'?.1:.17)*m);if(CKE.neblina<.05&&CKE.chuva<.05)ckManchas('#fff0e4',.2*m,FXCALMO?0:4,Math.ceil(V.w*V.h/48000)+1,V,Math.floor(performance.now()/125)*125);X.restore()};
+var _drVrd=draw;draw=function(){if(!S||!ckLocal())return _drVrd.apply(this,arguments);var r;VRDH=vrdHora();try{r=_drVrd.apply(this,arguments);if(VRD){vrdDepois();X.setTransform(DPR,0,0,DPR,0,0)}}finally{VRDH=null}return r};
+var _fpVrd=fpsAlvo;fpsAlvo=function(){var f=_fpVrd.apply(this,arguments);return VRD&&f>8?Math.max(30,f):f};
+/* o esforço extra destes segundos não pode baixar a qualidade da tela para sempre */
+var _quVrd=qualidade;qualidade=function(){if(!VRD)return _quVrd.apply(this,arguments)};
+/* ---------- quando toca ---------- */
+function vrdId(){var h=_ghVrd(),k=vrdPer(h),d=new Date(Date.now()+TOFF*36e5);if(k===3&&h<5.5)d=new Date(d-864e5);return k+'@'+d.toDateString()}
+function vrdPode(){return S&&AUTH&&ckLocal()&&(SCENE==='fora'||XS)&&GVIS&&!document.hidden&&!panel&&!MODE&&!viagemOn()&&!coachOn()&&!BVS&&!ovOn()&&!tutVivo()&&!DORME&&!CV&&!MRG&&!FISHING&&!TCUR&&!(typeof MARV==='function'&&MARV())&&cv.getClientRects().length>0&&!($('fzDlg')&&$('fzDlg').classList.contains('on'))}
+function vrdFrase(k){var c=VRD.c;return SCENE==='mina'?['Lá fora o sol nasceu','Lá fora o sol está alto','Lá fora o sol se põe','Lá fora já é noite'][k]:CKE.chuva>.1?c==='serra'?['O dia nasce com neve','A neve segue pela tarde','O dia termina com neve','A noite chega com neve'][k]:['O dia nasce com chuva','A chuva segue pela tarde','O dia termina com chuva','A noite chega com chuva'][k]:CKE.nuvem>.5?['O dia nasce nublado','A tarde começa nublada','O dia termina entre nuvens','A noite chega entre nuvens'][k]:k===0&&c==='serra'?'A neve brilha na luz do sol':k===0&&c==='praia'?'O mar brilha na luz do sol':k===3&&c!=='campo'&&c!=='vila'?'As estrelas aparecem no céu':VRDF[k]}
+function vrdToca(k,pv){VRD={k:k,t:performance.now(),pv:pv?1:0,c:vrdPaisagem()};vrdImgs(k,VRD.c);var o=$('fzVrd');if(o){o.querySelector('b').textContent=VRDN[k];o.querySelector('span').textContent=vrdFrase(k)}vrdSom(k)}
+var VRDQ=0,VRDID=null;setInterval(function(){try{if(VRD){if(document.hidden||!ckLocal())vrdFim();return}if(!S||!AUTH)return;var id=vrdId();if(VRDID===null)try{VRDID=localStorage.getItem('fz-vrd')||''}catch(e){VRDID=''}if(id===VRDID){VRDQ=0;return}if(!vrdPode()){VRDQ=0;return}
+ /* espera o mapa parar e as imagens da placa chegarem, no máximo 6 s */var I=vrdImgs(vrdPer(_ghVrd()),vrdPaisagem());if(++VRDQ<3||(!I[0]||!I[1])&&VRDQ<10)return;VRDQ=0;VRDID=id;lsSet('fz-vrd',id);vrdToca(vrdPer(_ghVrd()))}catch(e){console.warn('Fazendinha: virada',e&&e.stack||e)}},600);
+/* sininho curto: sobe de manhã, desce no fim do dia */
+function vrdSom(k){[[392,494,587,784,988],[523,659,784],[784,659,523,440],[587,440,349,294,440]][k].forEach(function(f,i){setTimeout(function(){if(VRD){beep(f,.9,'sine',.035);beep(f*2,.5,'triangle',.008)}},500+i*260)})}
+(function(){var o=document.createElement('div');o.id='fzVrd';o.className='fz-vrd';o.setAttribute('role','status');o.innerHTML='<canvas id="fzVrdC" width="160" height="72"></canvas><p><b></b><span></span></p>';cv.parentNode.appendChild(o)})();
+/* painel master: ver cada virada em qualquer mapa */
+var _reVrd=renderExtra;renderExtra=function(){var r=_reVrd.apply(this,arguments);if(panel==='master'&&$('fzBody')){var d=document.createElement('div');d.innerHTML='<p class="fz-p"><b>Ver as viradas do dia</b> · só o visual</p><div class="fz-mgrid">'+VRDN.map(function(n,i){return'<button class="fz-btn" data-vir="'+i+'">'+n+'</button>'}).join('')+'</div>';$('fzBody').appendChild(d);d.addEventListener('click',function(e){var b=e.target.closest('[data-vir]');if(!b||!AUTH||!AUTH.master)return;closePanel();vrdToca(+b.dataset.vir,1)})}return r};
+/* ícone: metade sol, metade lua */
+A.x_vira=mk(16,16,function(x){[[5,2,6,'#2e1a10'],[3,3,10,'#2e1a10'],[2,4,12,'#2e1a10'],[1,6,14,'#2e1a10']].forEach(function(q){x.fillStyle=q[3];x.fillRect(q[0],q[1]-1,q[2],18-q[1]*2)});x.save();x.beginPath();x.rect(0,0,8,16);x.clip();[[5,2,6],[3,4,10],[2,6,12]].forEach(function(q){x.fillStyle='#f9c719';x.fillRect(q[0],q[1],q[2],16-q[1]*2)});x.fillStyle='#fff6b0';x.fillRect(5,5,3,6);x.restore();[[5,2,6],[3,4,10],[2,6,12]].forEach(function(q){x.fillStyle='#5b3f9a';x.fillRect(8,q[1],q[0]+q[2]-8,16-q[1]*2)});x.fillStyle='#eef3f8';x.fillRect(9,5,2,6);x.fillRect(10,4,2,2);x.fillRect(10,10,2,2);x.fillStyle='#ffffff';x.fillRect(12,7,1,1)});
+NOVS.unshift(['vira','x_vira','O dia muda na sua frente','O amanhecer, a tarde, o pôr do sol e a noite agora atravessam o mapa inteiro: o orvalho brilha, os bandos passam e os lampiões se acendem um a um.','Jogue às 5h30, 12h, 17h ou 19h']);NOVV='2026-12-24vira';
+if(typeof guiaMais==='function')guiaMais({id:'vira',cap:'passeio',ic:'x_vira',n:'Viradas do dia',r:'A luz muda na sua frente quatro vezes por dia',p:['O jogo segue a hora do seu relógio. Às <b>5h30</b> amanhece, às <b>12h</b> começa a tarde, às <b>17h</b> vem o pôr do sol e às <b>19h</b> a noite chega.','Se a hora virou com o jogo fechado, você vê a mudança quando volta. É só para olhar: a horta e os bichos continuam iguais.'],lv:1,fez:function(){return !!VRDID}});
 requestAnimationFrame(loop);
 })();
