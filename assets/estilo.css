@@ -1991,3 +1991,170 @@ html.fz-imm body{user-select:none;-webkit-user-select:none}
 @media(max-height:460px){#fzRoot .fz-vrd{left:calc(10px + env(safe-area-inset-left,0px));bottom:auto;top:10px;transform:translate(0,-24px)}#fzRoot .fz-vrd.on{transform:none}#fzRoot .fz-vrd:not(.mina) span{display:none}}
 /* no celular em pé, o aviso do capítulo e a bússola somem só enquanto a placa está aberta */
 @media(max-width:700px){#fzRoot.fz-vrdon .fz-capc,#fzRoot.fz-vrdon .fz-gob{visibility:hidden}}
+/* ================= DIÁRIOS E TELAS COM CARA PRÓPRIA: um tema por janela, arte em assets/img/fz/dg/ (1 pixel = 2 na tela) ================= */
+#fzPanel[data-dg]{--dg-p:#fbf3dc;--dg-x:var(--ui-tx);--dg-x2:var(--ui-tx2)}
+#fzPanel[data-dg]{--dg-cx:url(/assets/img/fz/dg/cx_foto.png?v=1)}
+#fzPanel[data-dg=campo]{--dg-c:url(/assets/img/fz/dg/capa_campo.png?v=1);--dg-pp:url(/assets/img/fz/dg/pp_campo.png?v=1);--dg-l:url(/assets/img/fz/dg/lt_campo.png?v=1);--dg-p:#efdfb6}
+#fzPanel[data-dg=horta]{--dg-c:url(/assets/img/fz/dg/capa_horta.png?v=1);--dg-pp:url(/assets/img/fz/dg/pp_horta.png?v=1);--dg-l:url(/assets/img/fz/dg/lt_horta.png?v=1);--dg-p:#f7ecc8}
+#fzPanel[data-dg=aves]{--dg-c:url(/assets/img/fz/dg/capa_aves.png?v=1);--dg-pp:url(/assets/img/fz/dg/pp_aves.png?v=1);--dg-l:url(/assets/img/fz/dg/lt_aves.png?v=1);--dg-p:#cfeaf0}
+#fzPanel[data-dg=jardim]{--dg-c:url(/assets/img/fz/dg/capa_jardim.png?v=1);--dg-pp:url(/assets/img/fz/dg/pp_jardim.png?v=1);--dg-l:url(/assets/img/fz/dg/lt_jardim.png?v=1);--dg-p:#fdeef0}
+#fzPanel[data-dg=mata]{--dg-c:url(/assets/img/fz/dg/capa_mata.png?v=1);--dg-pp:url(/assets/img/fz/dg/pp_mata.png?v=1);--dg-l:url(/assets/img/fz/dg/lt_mata.png?v=1);--dg-p:#1f3d2c;--dg-x:#f0f6d8;--dg-x2:#cfe0b0;--dg-cx:url(/assets/img/fz/dg/cx_mata.png?v=1)}
+#fzPanel[data-dg=potes]{--dg-c:url(/assets/img/fz/dg/capa_potes.png?v=1);--dg-pp:url(/assets/img/fz/dg/pp_potes.png?v=1);--dg-l:url(/assets/img/fz/dg/lt_potes.png?v=1);--dg-p:#e9d3a4;--dg-cx:url(/assets/img/fz/dg/cx_potes.png?v=1)}
+#fzPanel[data-dg=museu]{--dg-c:url(/assets/img/fz/dg/capa_museu.png?v=1);--dg-pp:url(/assets/img/fz/dg/pp_museu.png?v=1);--dg-l:url(/assets/img/fz/dg/lt_museu.png?v=1);--dg-p:#f4e8d4;--dg-cx:url(/assets/img/fz/dg/cx_museu.png?v=1)}
+#fzPanel[data-dg=trofeu]{--dg-c:url(/assets/img/fz/dg/capa_trofeu.png?v=1);--dg-pp:url(/assets/img/fz/dg/pp_trofeu.png?v=1);--dg-l:url(/assets/img/fz/dg/lt_trofeu.png?v=1);--dg-p:#5a1a2a;--dg-x:#fff0cc;--dg-x2:#ffd9a0;--dg-cx:url(/assets/img/fz/dg/cx_trofeu.png?v=1)}
+#fzPanel[data-dg=mural]{--dg-c:url(/assets/img/fz/dg/capa_mural.png?v=1);--dg-pp:url(/assets/img/fz/dg/pp_mural.png?v=1);--dg-l:url(/assets/img/fz/dg/lt_mural.png?v=1);--dg-p:#c89458;--dg-cx:url(/assets/img/fz/dg/cx_ficha.png?v=1);--dg-x:#2c1608;--dg-x2:#3a1f0c}
+#fzPanel[data-dg=loja]{--dg-c:url(/assets/img/fz/dg/capa_loja.png?v=1);--dg-pp:url(/assets/img/fz/dg/pp_loja.png?v=1);--dg-l:url(/assets/img/fz/dg/lt_loja.png?v=1);--dg-p:#f6e6c0}
+#fzPanel[data-dg=galpao]{--dg-c:url(/assets/img/fz/dg/capa_galpao.png?v=1);--dg-pp:url(/assets/img/fz/dg/pp_galpao.png?v=1);--dg-l:url(/assets/img/fz/dg/lt_galpao.png?v=1);--dg-p:#8a5a30;--dg-x:#fff0cc;--dg-x2:#ffe6b8;--dg-cx:url(/assets/img/fz/dg/cx_galpao.png?v=1)}
+#fzPanel[data-dg=doca]{--dg-c:url(/assets/img/fz/dg/capa_doca.png?v=1);--dg-pp:none;--dg-l:url(/assets/img/fz/dg/lt_doca.png?v=1);--dg-p:#dfe6ea}
+#fzRoot #fzPanel[data-dg]>.fz-card{border-image-source:var(--dg-c)!important;background:var(--dg-p) padding-box!important;position:relative;image-rendering:pixelated}
+#fzRoot #fzPanel[data-dg]>.fz-card{background:var(--dg-pp) 0 0/64px 64px padding-box,var(--dg-p) padding-box!important;border-image-width:48px!important}
+#fzRoot #fzPanel[data-dg=aves]>.fz-card{background:var(--dg-pp) 0 0/16px 512px repeat-x padding-box,#f6f8e0 padding-box!important}
+#fzRoot #fzPanel[data-dg]>.fz-card{border-image-slice:24!important}
+/* cena do alto, com o letreiro */
+#fzRoot #fzPanel[data-dg] .fz-ph{position:relative;height:120px;margin:0 -4px 10px;padding:8px;border-bottom:0;align-items:flex-start;box-shadow:0 2px 0 #2c1608,0 4px 0 rgba(44,22,8,.25);flex:none;overflow:hidden}
+#fzPanel[data-dg] .dg-cena{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none}
+#fzRoot #fzPanel[data-dg] .fz-ph>*:not(.dg-cena){position:relative}
+#fzRoot #fzPanel[data-dg] #fzPTitle{position:absolute!important;left:8px;bottom:6px;flex:none;max-width:calc(100% - 16px);border:10px solid;border-width:8px 14px 10px;border-image:var(--dg-l) 5 8 5 8 fill/10px 16px 10px 16px;color:#fff6d8!important;text-shadow:2px 2px 0 rgba(24,10,4,.75);font-size:24px!important;line-height:26px;padding:0;image-rendering:pixelated}
+#fzRoot #fzPanel[data-dg] #fzPTitle small{color:#ffe9b0;margin:0;line-height:18px}
+#fzRoot #fzPanel[data-dg] .fz-pc{margin-left:auto}
+#fzRoot #fzPanel[data-dg=horta]{--dg-cx:url(/assets/img/fz/dg/cx_foto.png?v=1)}
+/* caixas tracejadas de antes: moldura inteira, na cor do tema */
+#fzRoot #fzPanel[data-dg]:not([data-dg=mata]):not([data-dg=trofeu]):not([data-dg=galpao]) :is(.fz-relg,.fz-relb,.fz-pfh,.fz-novi,.fz-murv,.fz-murc,.fz-hc,.fz-gul,.fz-guf,.fz-guc,.fz-espl,.fz-day:not(.hoje),.fz-cq,.fz-card2,.fz-bio,.fz-bcs,.fz-bch,.fz-cid,.fz-lt[aria-selected=false],.fz-lc[aria-selected=false],li:not([class]),li[class=""],li.ok){border-image-source:var(--dg-cx)!important}
+#fzRoot #fzPanel[data-dg=loja]{--dg-cx:url(/assets/img/fz/dg/cx_foto.png?v=1)}
+/* texto e peças comuns na cor do tema */
+#fzRoot #fzPanel[data-dg] .fz-body>:is(.fz-p,.fz-empty,h3,h4),#fzRoot #fzPanel[data-dg] .fz-body>:is(.fz-p,h3,h4) b,#fzRoot #fzPanel[data-dg] .dg-pag{color:var(--dg-x)!important}
+#fzRoot #fzPanel[data-dg] .fz-body>.fz-p.small{color:var(--dg-x2)!important}
+#fzRoot #fzPanel:is([data-dg=mata],[data-dg=trofeu]) .fz-list li,#fzRoot #fzPanel:is([data-dg=mata],[data-dg=trofeu]) .fz-hc{border-image-source:var(--dg-cx)!important;color:var(--dg-x)}
+#fzRoot #fzPanel:is([data-dg=mata],[data-dg=trofeu]) :is(.fz-list li,.fz-hc) :is(b,p,small,em){color:var(--dg-x)!important}
+#fzRoot #fzPanel[data-dg] .fz-diab,#fzRoot #fzPanel[data-dg] .fz-pb{height:12px;border:2px solid #2c1608;background:rgba(44,22,8,.35)}
+#fzRoot #fzPanel[data-dg] :is(.fz-diab span,.fz-pb em){background:linear-gradient(#a8dc4c 0 2px,#55a33a 2px 6px,#34833b 6px)!important}
+.dg-pag{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 4px;font:16px/20px FzPixel,monospace}
+#fzRoot .dg-pag button{width:48px;height:44px;border:8px solid;border-image:url(/assets/img/fz/ui/fr_btnt.png?v=2) 4 fill/8px round;background:none;color:#3a1f12;font:24px/1 FzPixel,monospace;padding:0;image-rendering:pixelated;cursor:pointer}
+#fzRoot .dg-pag button:active{transform:translateY(2px)}
+.dg-dobra{position:absolute!important;z-index:9;pointer-events:none;image-rendering:pixelated;max-width:none}
+#fzPanel canvas{image-rendering:pixelated}
+@keyframes dgSobe{0%{transform:translateY(12px);opacity:0}100%{transform:none;opacity:1}}
+#fzPanel.dg-entra .fz-body :is(.fz-diai,.fz-insi,.fz-card2,.fz-list>li,.fz-ord>li,.fz-cld){animation:dgSobe .24s steps(4,end) backwards}
+#fzPanel.dg-entra .fz-body :is(.fz-diai,.fz-insi,.fz-card2,li,.fz-cld):nth-child(3n+2){animation-delay:.05s}#fzPanel.dg-entra .fz-body :is(.fz-diai,.fz-insi,.fz-card2,li,.fz-cld):nth-child(3n){animation-delay:.1s}
+.dg-pl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-width:0}
+#fzRoot #fzPanel .dg-pl small{font-size:12px;line-height:13px}
+#fzRoot #fzPanel .dg-pl b{font-size:12px;line-height:14px}
+/* Diário de campo: fotos coladas com fita */
+.dg-caps{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:8px 0 14px}
+#fzRoot .dg-caps button{border:4px solid;border-image:url(/assets/img/fz/ui/fr_btnt.png?v=2) 4 fill/8px round;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font:12px/13px FzPixel,monospace;color:#3a1f12;min-width:0;image-rendering:pixelated;cursor:pointer}
+#fzRoot .dg-caps button.on{border-image-source:url(/assets/img/fz/ui/fr_btn.png?v=2);color:#fff}
+.dg-caps img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}#fzRoot .dg-caps small{font-size:12px;line-height:12px;color:inherit!important}
+#fzRoot #fzPanel[data-dg=campo] .fz-diag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 4px;touch-action:pan-y}
+#fzRoot #fzPanel[data-dg=campo] .fz-diai{position:relative;transform:none;padding:0;gap:3px;justify-content:flex-start;border:6px solid!important;border-width:6px 4px!important;border-image:url(/assets/img/fz/dg/cx_vazio.png?v=1) 4/8px round!important;background:none!important;box-shadow:none!important;min-width:0}
+#fzRoot #fzPanel[data-dg=campo] .fz-diai.ok{border-image:url(/assets/img/fz/dg/cx_foto.png?v=1) 4 fill/8px round!important}
+#fzRoot #fzPanel[data-dg=campo] .fz-diai.ok::before{content:"";position:absolute;z-index:1;left:50%;top:-14px;margin-left:-20px;width:40px;height:18px;background:url(/assets/img/fz/dg/fitas.png?v=1) 0 0/160px 18px;image-rendering:pixelated}
+#fzRoot #fzPanel .fz-diai.ok.f1::before{background-position:-40px 0}#fzRoot #fzPanel .fz-diai.ok.f2::before{background-position:-80px 0;margin-left:-34px}#fzRoot #fzPanel .fz-diai.ok.f3::before{background-position:-120px 0;margin-left:-6px}
+#fzPanel .dg-foto{width:88px;height:60px;flex:none}
+#fzRoot #fzPanel[data-dg=campo] .fz-diai b{font-size:12px;line-height:13px;color:#3a1f12}#fzRoot #fzPanel[data-dg=campo] .fz-diai small{font-size:12px;line-height:13px;color:#6b4a2a}
+#fzRoot #fzPanel[data-dg=campo] .fz-diai.ok small{color:#97301f}
+/* Caderno da Horta: saquinhos de semente */
+#fzRoot #fzPanel .dg-pac{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+#fzRoot #fzPanel .dg-pac>li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;margin:0;padding:6px 2px 4px;border-width:18px 6px 12px!important;border-image:url(/assets/img/fz/dg/pac0.png?v=1) 9 3 6 3 fill/18px 6px 12px 6px stretch!important}
+#fzRoot #fzPanel .dg-pac>li.p1{border-image-source:url(/assets/img/fz/dg/pac1.png?v=1)!important}#fzRoot #fzPanel .dg-pac>li.p2{border-image-source:url(/assets/img/fz/dg/pac2.png?v=1)!important}#fzRoot #fzPanel .dg-pac>li.p3{border-image-source:url(/assets/img/fz/dg/pac3.png?v=1)!important}#fzRoot #fzPanel .dg-pac>li.p4{border-image-source:url(/assets/img/fz/dg/pac4.png?v=1)!important}#fzRoot #fzPanel .dg-pac>li.p5{border-image-source:url(/assets/img/fz/dg/pac5.png?v=1)!important}
+#fzRoot #fzPanel .dg-pac>li>span{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;flex:1}
+#fzRoot #fzPanel .dg-pac b{font-size:16px;line-height:18px}#fzRoot #fzPanel .dg-pac .fz-med{display:table;margin:3px auto 0}
+#fzRoot #fzPanel .dg-pac small{font-size:12px;line-height:14px;width:100%}.dg-inf span{display:block}#fzRoot #fzPanel .dg-pac em{font-size:12px;line-height:14px;text-align:center;color:#285f3a!important}
+.dg-selo{position:absolute;right:-2px;top:-8px;width:32px;height:40px;background:url(/assets/img/fz/dg/selos.png?v=1) 0 0/160px 40px;image-rendering:pixelated}
+#fzPanel .dg-pac .fz-mbar{display:block;height:8px;border:2px solid #4a2a14;margin:4px 4px 0;background:#dcc692}
+/* Passarinhos: galhos */
+#fzRoot #fzPanel .dg-galhos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 0;margin:0 -4px}
+#fzRoot #fzPanel .dg-galhos .fz-insi{opacity:1;border:0;padding:0 2px;gap:0;justify-content:flex-start;background:url(/assets/img/fz/dg/galho.png?v=1) 0 44px/192px 40px repeat-x}
+#fzRoot #fzPanel .dg-galhos .fz-insi:nth-child(3n+2){background-position:-64px 44px}#fzRoot #fzPanel .dg-galhos .fz-insi:nth-child(3n){background-position:-128px 44px}
+#fzPanel .dg-ave{width:78px!important;height:60px!important;margin-bottom:12px;flex:none}
+#fzRoot #fzPanel .dg-galhos .dg-pl{border:8px solid;border-width:8px 4px 6px;border-image:url(/assets/img/fz/dg/cx_ave.png?v=1) 5 fill/10px round;min-height:54px;flex:1;padding:4px 0 0;position:relative}
+#fzRoot #fzPanel .fz-insi .dg-pl~i{top:4px;right:6px}
+/* Borboletas: redomas */
+#fzRoot #fzPanel :is(.dg-redomas,.dg-tocas){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 4px}
+#fzRoot #fzPanel :is(.dg-redomas,.dg-tocas) .fz-insi{opacity:1;border:0;padding:0;gap:4px}
+#fzPanel .dg-red{width:124px;height:124px}#fzPanel .dg-toca{width:156px;height:100px;max-width:none}
+#fzRoot #fzPanel .dg-redomas .dg-pl{width:auto;min-width:120px;max-width:100%;border:4px solid;border-width:4px 8px;border-image:url(/assets/img/fz/dg/cx_horta.png?v=1) 4 fill/8px round;color:#5a2048}
+#fzRoot #fzPanel .dg-redomas .dg-pl b,#fzRoot #fzPanel .dg-tocas .dg-pl b{font-size:16px;line-height:17px}
+#fzRoot #fzPanel .dg-tocas .dg-pl :is(b,small){color:#f0f6d8!important}
+/* Insetos: potes na prateleira */
+#fzRoot #fzPanel .dg-potes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 0;margin:0 -4px;touch-action:pan-y}
+#fzRoot #fzPanel .dg-potes .fz-insi{opacity:1;border:0;padding:0;gap:18px;justify-content:flex-start;background:url(/assets/img/fz/dg/prat.png?v=1) 0 90px/64px 18px repeat-x}
+#fzPanel .dg-pote{width:80px;height:92px;flex:none}#fzRoot #fzPanel .dg-potes .dg-pl{padding:0 3px;min-height:40px;justify-content:flex-start}
+#fzRoot #fzPanel[data-dg=potes] :is(.fz-pfh,.fz-cid){border-image-source:var(--dg-cx)!important}
+/* Conquistas: vitrine */
+#fzRoot #fzPanel[data-dg=trofeu] .fz-cqs{border:8px solid;border-image:var(--dg-cx) 4 fill/8px round;padding:6px 0 0;box-shadow:0 10px 0 #d99a34,0 12px 0 #8a5a1a;margin:0 0 18px}
+#fzRoot #fzPanel[data-dg=trofeu] .fz-cqs b,#fzRoot #fzPanel[data-dg=trofeu] .fz-cqi small.pr{color:#ffe08a!important}
+#fzRoot #fzPanel[data-dg=trofeu] .fz-body p.fz-p,#fzRoot #fzPanel[data-dg=trofeu] .fz-body p.fz-p b{color:#fff0cc!important}
+@keyframes dgBri{0%,70%{filter:none}75%{filter:brightness(1.5)}85%,100%{filter:none}}
+#fzPanel .dg-gan>span:first-child img{animation:dgBri 2.4s steps(1,end) infinite}
+/* Museu: relíquias em pedestal, história em linha do tempo */
+#fzRoot #fzPanel[data-dg=museu] .fz-relb{border:8px solid;border-image:var(--dg-cx) 4 fill/8px round!important}
+#fzRoot #fzPanel[data-dg=museu] .fz-hist{position:relative;padding-left:22px}
+#fzRoot #fzPanel[data-dg=museu] .fz-hist::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:4px;background:#b07a14;box-shadow:inset 2px 0 0 #ffe08a}
+#fzRoot #fzPanel[data-dg=museu] .fz-hist .fz-hc{position:relative;border-image-source:var(--dg-cx)!important}
+#fzRoot #fzPanel[data-dg=museu] .fz-hist .fz-hc::before{content:"";position:absolute;left:-28px;top:4px;width:12px;height:12px;background:#cf4a3a;border:2px solid #2c1608;box-shadow:inset 2px 2px 0 #ff9a7a}
+.dg-ano{display:table;font-style:normal;background:#8a2a3a;color:#ffe9b0;padding:1px 6px;margin-bottom:4px;font-size:16px;box-shadow:0 2px 0 #5a1626}
+/* Mural e missões: cortiça com fichas presas */
+#fzRoot #fzPanel[data-dg=mural] .fz-list>li{position:relative;border-image:var(--dg-cx) 4 fill/8px round!important;margin-bottom:12px;padding-top:4px}
+#fzRoot #fzPanel[data-dg=mural] .fz-list>li::before{content:"";position:absolute;left:50%;top:-14px;width:18px;height:20px;background:url(/assets/img/fz/dg/tacha.png?v=1) 0 0/72px 20px;image-rendering:pixelated}
+#fzRoot #fzPanel .fz-list>li.t1::before{background-position:-18px 0}#fzRoot #fzPanel .fz-list>li.t2::before{background-position:-36px 0}#fzRoot #fzPanel .fz-list>li.t3::before{background-position:-54px 0}
+/* Pedidos: bilhetes com o toldo da rede */
+#fzRoot #fzPanel .dg-bil{position:relative;border:12px solid!important;border-image:url(/assets/img/fz/dg/bilhete.png?v=1) 6 fill/12px round!important;background:none!important;padding:20px 0 0!important;margin-bottom:10px}
+#fzRoot #fzPanel .dg-bil::before{content:"";position:absolute;left:-8px;right:-8px;top:-8px;height:26px;background:url(/assets/img/fz/dg/toldo_laranja.png?v=1) 0 0/32px 26px repeat-x;image-rendering:pixelated}
+#fzRoot #fzPanel .dg-bil.mf::before{background-image:url(/assets/img/fz/dg/toldo_verde.png?v=1)}#fzRoot #fzPanel .dg-bil.abc::before{background-image:url(/assets/img/fz/dg/toldo_verm.png?v=1)}
+#fzRoot #fzPanel .dg-bil .fz-oh{align-items:center}#fzRoot #fzPanel .dg-bil .fz-oh b{font-size:16px;line-height:18px}#fzRoot #fzPanel .dg-bil .fz-oh b small{display:block;font-size:12px;line-height:14px;color:#6b4a2a!important}
+#fzRoot #fzPanel .dg-bil .fz-oh>small{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:16px;line-height:18px}
+#fzRoot #fzPanel .dg-bil .fz-need{border:4px solid;border-image:url(/assets/img/fz/dg/cx_galpao.png?v=1) 4 fill/8px round;padding:4px 6px;font-size:16px}#fzRoot #fzPanel .dg-bil .fz-need img{width:32px;height:32px}
+#fzRoot #fzPanel .dg-bil .fz-need.ok{color:#285f3a}
+/* Armazém: caixotes na prateleira */
+#fzRoot #fzPanel .dg-cxs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 0;margin:0 -4px}
+#fzRoot #fzPanel .dg-cxs>li{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;border:0!important;border-image:none!important;padding:0;margin:0;background:url(/assets/img/fz/dg/prat.png?v=1) 0 76px/64px 18px repeat-x!important;cursor:pointer;min-width:0}
+#fzPanel .dg-cx{width:88px;height:80px;flex:none}
+#fzRoot #fzPanel .dg-cxs>li>span:first-of-type{text-align:center;width:100%;padding:0 2px}#fzRoot #fzPanel .dg-cxs>li b{font-size:12px;line-height:14px;color:#fff0cc!important}
+#fzRoot #fzPanel .dg-cxs>li :is(small,.fz-bb){display:none}
+#fzRoot #fzPanel .dg-cxs>li u{position:absolute;left:50%;top:50px;transform:translateX(-50%);text-decoration:none;font:16px/18px FzPixel,monospace;color:#3a1f12;background:#fff6dc;border:2px solid #2c1608;padding:0 5px;white-space:nowrap}
+#fzRoot #fzPanel .dg-cxs>li.ab{grid-column:1/-1;display:grid;grid-template-columns:96px 1fr;gap:4px 10px;align-items:center;border:8px solid!important;border-image:var(--dg-cx) 4 fill/8px round!important;background:none!important;margin:0 4px}
+#fzRoot #fzPanel .dg-cxs>li.ab u{left:44px;top:50px}#fzRoot #fzPanel .dg-cxs>li.ab>span:first-of-type{text-align:left}#fzRoot #fzPanel .dg-cxs>li.ab b{font-size:16px;line-height:20px;color:#3a1f12!important}
+#fzRoot #fzPanel .dg-cxs>li.ab small{display:block;font-size:12px;line-height:15px;color:#6b4a2a!important}#fzRoot #fzPanel .dg-cxs>li.ab .fz-bb{display:flex;gap:6px;grid-column:1/-1;flex-direction:row}#fzRoot #fzPanel .dg-cxs>li.ab .fz-bb .fz-btn{flex:1;min-height:44px}
+/* Clima: a janelinha do tempo de cada dia */
+#fzRoot #fzPanel[data-dgp=clima] .fz-cld{overflow:hidden;padding-top:0}#fzPanel .dg-tempo{display:block;margin:-2px -4px 6px;max-width:none}
+/* deitado: cena baixa e mais colunas */
+@media(max-height:500px){#fzRoot #fzPanel[data-dg] .fz-ph{height:60px;margin-bottom:6px;padding:6px 8px;align-items:center}#fzRoot #fzPanel[data-dg] #fzPTitle{bottom:8px;max-width:58%}}
+@media(min-width:600px){#fzRoot #fzPanel[data-dg=campo] .fz-diag,#fzRoot #fzPanel .dg-potes{grid-template-columns:repeat(5,minmax(0,1fr))}#fzRoot #fzPanel .dg-pac{grid-template-columns:repeat(3,minmax(0,1fr))}#fzRoot #fzPanel :is(.dg-redomas,.dg-tocas){grid-template-columns:repeat(3,minmax(0,1fr))}#fzRoot #fzPanel .dg-cxs{grid-template-columns:repeat(5,minmax(0,1fr))}#fzRoot #fzPanel .dg-galhos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* texto de abertura curto, para a coleção aparecer logo */
+#fzRoot #fzPanel[data-dg] .fz-body>.fz-p{font-size:12px;line-height:16px;margin:4px 0 8px}
+#fzRoot #fzPanel[data-dg] .fz-body>.fz-p:not(.small)>b:only-child{font-size:16px}
+#fzRoot #fzPanel .dg-pl{position:relative}#fzRoot #fzPanel .dg-pl>i{position:absolute;top:-2px;right:-2px;width:8px;height:8px;border:0}
+/* Loja: vitrines de madeira */
+#fzRoot #fzPanel[data-dg=loja] .fz-card2{border-width:10px!important;border-image:url(/assets/img/fz/dg/cx_loja.png?v=1) 5 fill/10px round!important;padding:2px 0}
+#fzRoot #fzPanel[data-dg=loja] .fz-grid{gap:6px 2px}
+/* Museu: pedestais */
+#fzRoot #fzPanel[data-dg=museu] .fz-rell>div{background:url(/assets/img/fz/dg/pedestal.png?v=1) 50% 34px/56px 28px no-repeat}#fzRoot #fzPanel[data-dg=museu] .fz-rell small{margin-top:28px;font-size:12px;line-height:13px}
+#fzRoot #fzPanel .dg-pl>i.r1{display:none}
+#fzRoot #fzPanel[data-dgp=clima] .fz-cld{border:10px solid!important;border-image:url(/assets/img/fz/dg/cx_foto.png?v=1) 5 fill/10px round!important;background:none!important;border-radius:0;padding:0 2px 2px}#fzPanel .dg-tempo{margin:0 0 6px}
+.dg-caps button span{letter-spacing:-1px}
+/* Diário do céu */
+#fzRoot .fz-ceudia{border:16px solid;border-image:url(/assets/img/fz/dg/capa_ceu.png?v=1) 24/48px/4px round;background:url(/assets/img/fz/dg/pp_ceu.png?v=1) 0 0/128px 128px padding-box,#0f1636 padding-box;color:#e8f0ff;padding:4px 8px}
+#fzRoot .fz-ceudh.dg-h{position:relative;height:124px;margin:-4px -4px 10px;padding:8px;align-items:flex-end;box-shadow:0 2px 0 #05081a;overflow:hidden}
+#fzRoot :is(.fz-ceudh.dg-h,.fz-mrgt,.fz-mnh)>b{position:relative;flex:none}#fzRoot :is(.fz-ceudh,.fz-mrgt,.fz-mnh)>.dg-cena{position:absolute;left:0;top:0;pointer-events:none;max-width:none;image-rendering:pixelated}
+#fzRoot .fz-ceudh.dg-h b,#fzRoot .fz-mrgp .fz-mrgt b{border:10px solid;border-image:url(/assets/img/fz/dg/lt_ceu.png?v=1) 5 8 fill/10px 16px round;padding:2px 8px;color:#fff6dc;font-size:16px;line-height:18px;text-shadow:2px 2px 0 rgba(10,6,20,.6)}
+#fzRoot .fz-ceudh.dg-h button{position:absolute;right:8px;top:8px}
+#fzRoot .fz-ceudia h4{color:#ffe08a}#fzRoot .fz-ceudia h4 em{color:#b8c8ec}
+#fzRoot .fz-ceudia :is(.fz-ceui,.fz-cft,.fz-cdst span){border:8px solid;border-image:url(/assets/img/fz/dg/cx_ceu.png?v=1) 4 fill/8px round;background:none;color:#e8f0ff}
+#fzRoot .fz-ceudia .fz-cdst span{padding:0 4px}#fzRoot .fz-ceudia :is(p,small,b,.fz-cwp,.fz-crlk,.fz-crok,.fz-cmchip){color:#e8f0ff}#fzRoot .fz-ceudia .fz-ceui.no{opacity:1}#fzRoot .fz-ceudia .fz-ceui.no :is(b,small){color:#a8b8dc}
+/* Caderno de mergulho */
+#fzRoot .fz-mrgp .fz-card{position:relative;border:16px solid!important;border-image:url(/assets/img/fz/dg/capa_agua.png?v=1) 24/48px/4px round!important;background:linear-gradient(#1f7088 0 25%,#1a6078 25% 50%,#155068 50% 75%,#104258 75%) padding-box!important;padding:4px 8px!important}
+#fzRoot .fz-mrgp .fz-mrgt{position:relative;flex:none;height:124px;margin:-4px -4px 10px;padding:8px;align-items:flex-end;box-shadow:0 2px 0 #04202c;overflow:hidden}#fzRoot .fz-mrgp .fz-mrgt b{border-image-source:url(/assets/img/fz/dg/lt_agua.png?v=1)}#fzRoot .fz-mrgp .fz-mrgt .fz-x{position:absolute;right:8px;top:8px}
+#fzRoot .fz-mrgp .fz-mrgl{border:8px solid;border-image:url(/assets/img/fz/dg/cx_agua.png?v=1) 4 fill/8px round;margin-bottom:8px;padding:2px}#fzRoot .fz-mrgp :is(.fz-mrgl b,.fz-mrgl small,.fz-p,.fz-p b){color:#e8fbf0}#fzRoot .fz-mrgp .fz-mrgl small{font-size:12px;line-height:15px;color:#bfe8e4}
+/* Menu */
+#fzRoot .fz-mnh{position:relative;height:92px;margin:-4px 0 10px;padding:8px;border:0;align-items:flex-end;overflow:hidden;flex:none;box-shadow:0 2px 0 #2c1608}
+#fzRoot .fz-mnh b{border:12px solid;border-image:url(/assets/img/fz/dg/lt_horta.png?v=1) 5 8 fill/10px 16px round;padding:0 8px;color:#fff6dc!important;font-size:24px;line-height:24px;text-shadow:2px 2px 0 rgba(40,20,8,.6)}#fzRoot .fz-mnh .fz-x{position:absolute;right:6px;top:6px}
+#fzRoot .fz-mnb h4{display:table;border:8px solid;border-image:url(/assets/img/fz/dg/lt_campo.png?v=1) 5 8 fill/10px 16px round;padding:0 8px;color:#fff6dc!important;font-size:16px;line-height:14px;margin:2px 0 8px}
+#fzRoot .fz-mnsec:nth-child(2) h4{border-image-source:url(/assets/img/fz/dg/lt_mural.png?v=1)}#fzRoot .fz-mnsec:nth-child(3) h4{border-image-source:url(/assets/img/fz/dg/lt_aves.png?v=1)}#fzRoot .fz-mnsec:nth-child(4) h4{border-image-source:url(/assets/img/fz/dg/lt_museu.png?v=1)}#fzRoot .fz-mnsec.aj h4{border-image-source:url(/assets/img/fz/dg/lt_doca.png?v=1)}
+@media(max-height:500px){#fzRoot :is(.fz-ceudh.dg-h,.fz-mrgp .fz-mrgt){height:60px}#fzRoot .fz-mnh{height:auto;box-shadow:none;margin-bottom:4px;padding:2px}#fzRoot .fz-mnh .fz-x{position:relative;right:0;top:0;margin-left:auto}#fzRoot .fz-mnb h4{border-width:4px;font-size:12px;line-height:12px;margin:0 0 4px}}
+#fzRoot #fzPanel[data-dg] .fz-novh{border:12px solid;border-image:var(--dg-cx) 4 fill/8px round}#fzRoot #fzPanel[data-dg] .fz-novh b{font-size:16px;line-height:24px}#fzRoot #fzPanel[data-dg] .fz-novh small{color:#8a3a10}
+#fzRoot #fzPanel[data-dg=mural] .fz-body .fz-p.small,#fzRoot #fzPanel[data-dg=mural] .fz-body .fz-p.small *{color:var(--dg-x2)!important}
+#fzRoot #fzPanel[data-dg] .fz-cidt{padding:2px 0}
+#fzRoot #fzPanel[data-dg=trofeu] .fz-day:not(.hoje){border-image-source:url(/assets/img/fz/dg/cx_foto.png?v=1)!important}
+#fzRoot #fzPanel[data-dg] .fz-bcst span{border-image-source:var(--dg-cx)!important}
+#fzRoot #fzPanel[data-dg] .fz-cidt b{line-height:20px}#fzRoot #fzPanel .fz-qrow .dg-est{width:16px;height:16px;vertical-align:-3px}
+#fzRoot #fzPanel[data-dg]>.fz-card{overflow-x:hidden}
