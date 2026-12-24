@@ -1959,3 +1959,17 @@ html.fz-imm body{user-select:none;-webkit-user-select:none}
 #fzRoot .fz-mje{display:flex;gap:8px;justify-content:center;margin:8px 0}#fzRoot .fz-mje i{width:32px;height:32px;background:#8a4f24;clip-path:polygon(50% 0,62% 36%,100% 36%,70% 58%,82% 100%,50% 74%,18% 100%,30% 58%,0 36%,38% 36%)}#fzRoot .fz-mje i.on{background:#f5cf3a}
 @media(max-height:480px){#fzRoot .fz-mjc{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}#fzRoot .fz-mjx{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start}#fzRoot .fz-mjx .fz-tv{margin:0}.fz-mji.e img{width:204px;height:144px}}
 @media(max-width:400px){#fzRoot #fzPanel .fz-mjl li{flex-wrap:wrap}#fzRoot #fzPanel .fz-mjl li>span:not(.fz-mjb){flex:1 1 55%;min-width:0}#fzRoot #fzPanel .fz-mjl .fz-mjb{flex:1 1 100%;flex-direction:row}#fzRoot #fzPanel .fz-mjl .fz-mjb .fz-btn{flex:1}}
+/* canteiro de ervas e estufa */
+.fz-mji.fz-everv img{width:176px;height:auto}.fz-mji.fz-evest img{width:224px;height:184px}
+#fzRoot .fz-evk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}#fzRoot .fz-evk span{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;text-align:center}#fzRoot .fz-evk img{width:32px;height:32px;image-rendering:pixelated}#fzRoot .fz-evk small{line-height:1.15}
+#fzRoot .fz-evi{display:flex;flex-wrap:wrap;gap:0 10px}#fzRoot .fz-evi i{font-style:normal}#fzRoot .fz-evi i.no{color:#a03024}
+#fzRoot #fzEsC{touch-action:manipulation;cursor:pointer}#fzRoot .fz-esb{display:flex;gap:8px;margin:8px 0}#fzRoot .fz-esb .fz-btn{flex:1;margin:0}
+#fzRoot .fz-esc{display:flex;align-items:center;gap:10px}#fzRoot .fz-esc>div{flex:1;min-width:0}#fzRoot .fz-esc>img{width:32px;height:32px;image-rendering:pixelated}#fzRoot .fz-esp{display:block;height:10px;background:#8a4f24;border:2px solid #2e1a10}#fzRoot .fz-esp i{display:block;height:100%;background:#6cc04a}
+@media(max-width:480px){#fzRoot .fz-evk{grid-template-columns:repeat(3,1fr)}}
+/* paiol, caramanchão e tanque de peixes */
+.fz-mji.fz-pq-pai img{width:192px;height:192px}.fz-mji.fz-pq-crm img{width:224px;height:184px}.fz-mji.fz-pq-tnq img{width:240px;height:152px}
+#fzRoot #fzPaC,#fzRoot #fzTqC{touch-action:manipulation;cursor:pointer;image-rendering:pixelated}
+#fzRoot .fz-cmv>img{width:64px;height:64px}
+#fzRoot .fz-tqr{display:block}#fzRoot .fz-tqr .fz-esp{margin:6px 0}#fzRoot .fz-tqc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#fzRoot .fz-tqc .fz-btn{display:flex;align-items:center;gap:4px;margin:0}#fzRoot .fz-tqc img{width:16px;height:16px;image-rendering:pixelated}
+#fzRoot .fz-cms{margin-top:8px}
+#fzRoot .fz-pqt{font-size:16px}
