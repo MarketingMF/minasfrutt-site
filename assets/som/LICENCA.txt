@@ -35,3 +35,5 @@ Sons da natureza (pasta nat/), recortados e emendados a partir das versões do a
 - vento.mp3: "Wind", de felix.blume, freesound.org/people/felix.blume/sounds/217506, editado por Porrumentzio, CC0.
 - grilos.mp3: "Crickets Chirping At Night", de Lisa Redfern, soundbible.com/2083, domínio público.
 - fogueira.mp3: "Fireplace", de ezwa, soundbible.com/1543, domínio público.
+
+natal.mp3: "Noite Feliz" (Franz Xaver Gruber, 1818) e "Jingle Bells" (James Lord Pierpont, 1857), melodias em domínio público. Arranjo para orquestra e gravação próprios da Fazendinha, com instrumentos do FluidR3 GM (licença acima).

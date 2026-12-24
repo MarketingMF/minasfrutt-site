@@ -15177,5 +15177,174 @@ var _reVrd=renderExtra;renderExtra=function(){var r=_reVrd.apply(this,arguments)
 A.x_vira=mk(16,16,function(x){[[5,2,6,'#2e1a10'],[3,3,10,'#2e1a10'],[2,4,12,'#2e1a10'],[1,6,14,'#2e1a10']].forEach(function(q){x.fillStyle=q[3];x.fillRect(q[0],q[1]-1,q[2],18-q[1]*2)});x.save();x.beginPath();x.rect(0,0,8,16);x.clip();[[5,2,6],[3,4,10],[2,6,12]].forEach(function(q){x.fillStyle='#f9c719';x.fillRect(q[0],q[1],q[2],16-q[1]*2)});x.fillStyle='#fff6b0';x.fillRect(5,5,3,6);x.restore();[[5,2,6],[3,4,10],[2,6,12]].forEach(function(q){x.fillStyle='#5b3f9a';x.fillRect(8,q[1],q[0]+q[2]-8,16-q[1]*2)});x.fillStyle='#eef3f8';x.fillRect(9,5,2,6);x.fillRect(10,4,2,2);x.fillRect(10,10,2,2);x.fillStyle='#ffffff';x.fillRect(12,7,1,1)});
 NOVS.unshift(['vira','x_vira','O dia muda na sua frente','O amanhecer, a tarde, o pôr do sol e a noite agora atravessam o mapa inteiro: o orvalho brilha, os bandos passam e os lampiões se acendem um a um.','Jogue às 5h30, 12h, 17h ou 19h']);NOVV='2026-12-24vira';
 if(typeof guiaMais==='function')guiaMais({id:'vira',cap:'passeio',ic:'x_vira',n:'Viradas do dia',r:'A luz muda na sua frente quatro vezes por dia',p:['O jogo segue a hora do seu relógio. Às <b>5h30</b> amanhece, às <b>12h</b> começa a tarde, às <b>17h</b> vem o pôr do sol e às <b>19h</b> a noite chega.','Se a hora virou com o jogo fechado, você vê a mudança quando volta. É só para olhar: a horta e os bichos continuam iguais.'],lv:1,fez:function(){return !!VRDID}});
+/* ================= MENSAGEM DE NATAL: uma carta que se abre num concerto dos moradores, com o Papai Noel e um presente =================
+   Aparece sozinha uma vez por ano, em 24 ou 25/12, com o jogador livre. Até 30/12 dá para abrir pela árvore da festa; depois, pela caixinha de música.
+   A cena segue o relógio da própria música (assets/som/natal.mp3, partes em NTMP); sem som, segue o relógio comum.
+   Save (só campo novo): S.ntm={a:ano,v:1 carta vista,g:1 presente pego}. Desenhos: ui/natal_cena.png. */
+var NTMP={L: 87.16, B: 30.24, C: 32.64, C2: 51.84, D: 71.04, F: 80.76},NTM=null,NTMA=null,NTMBF=null,NTMW=0,NTMQ=[],NTMD=[24,25],NTMF=30;
+MUT.natal=NTMP.L;
+CATK.x_ntm_cx={k:'x_ntm_cx',n:'Caixinha de música de Natal',g:'natal',c:0,c0:0,lv:1,nv:1,fw:2,spr:'x_ntm_cx',anim:8};
+setTimeout(function(){var i=new Image();i.onload=function(){function c(x,y,w,h){return mk(w,h,function(g){g.drawImage(i,x,y,w,h,0,0,w,h)})}
+ NTMA={vale:c(0,0,480,112),chao:c(0,112,240,64),arv:c(240,112,80,106),palco:c(320,112,132,43),podio:c(320,156,24,15),est:c(348,156,14,20),cx:c(320,196,34,34),tampa:c(360,176,38,22),env:c(400,176,72,48),selo:c(358,204,17,17),estr:c(320,176,17,17),gorro:c(320,230,14,9),orq:c(0,240,320,96),mao:{}};
+ for(var q=0;q<8;q++)A['x_ntm_cx'+q]=c(q<4?0:32,177,32,34);A.x_ntm_cx=A.x_ntm_cx0;delete ICON.x_ntm_cx};i.src=asrc('/assets/img/fz/ui/natal_cena.png?v=1')},900);
+/* quem toca: morador, instrumento (coluna da folha), x a partir do centro, degrau, e as horas em que o instrumento soa */
+var NTMO=[['jordania',6,-51,1,[[0,32],[71,87]]],['isabela',0,-27,1,[[10,87]]],['karla',1,27,1,[[5,87]]],['leila',2,50,1,[[20.1,30.3],[32.6,82]]],
+ ['luis',3,-49,0,[[42.2,84.5]]],['daniel',4,-25,0,[[51.2,84.5]]],['jhonathan',7,0,0,[[19.2,25],[31.4,33.4],[42.2,42.8],[51.2,84.5]]],['izador',5,26,0,[[30.8,32.6],[51.8,84.5]]],['olivia',8,49,0,[[30.2,71]]]];
+function ntmAno(){var d=new Date();return d.getMonth()===11?d.getFullYear():d.getFullYear()-1}
+function ntmSt(){var a=ntmAno();if(!S.ntm||typeof S.ntm!=='object'||S.ntm.a!==a)S.ntm={a:a,v:0,g:0};return S.ntm}
+function ntmHoje(){var d=new Date();return d.getMonth()===11&&NTMD.indexOf(d.getDate())>=0}
+function ntmFesta(){var d=new Date(),j=d.getDate();return d.getMonth()===11&&j>=NTMD[0]&&j<=NTMF}
+function ntmQuer(){return!!(S&&AUTH&&!VISIT&&!NTM&&NTMA&&ntmHoje()&&!ntmSt().v)}
+(function(){var o=document.createElement('div');o.className='fz-ntm';o.id='fzNtm';o.innerHTML='<canvas aria-hidden="true"></canvas><div class="fz-card fz-ntmc" role="dialog" aria-modal="true" aria-label="Mensagem de Natal"><div class="fz-ntmp"></div><div class="fz-ntmb"></div></div>';root.appendChild(o);
+ o.addEventListener('click',function(e){var P=NTM;if(!P)return;var b=e.target.closest('button'),r=b&&b.dataset.nt;if(b&&b.disabled)return;
+  if(r==='depois'||r==='sai')ntmFecha();else if(r==='abre')ntmCarta();else if(r==='som'){S.sound=true;S.music=true;save();hud();musStart();P.bk='';ntmTexto()}
+  else if(r==='pula')ntmPula();else if(r==='denovo')ntmComeca();else if(r==='caixa'||P.g===2&&!e.target.closest('.fz-ntmc'))ntmAbreCx();else if(P.f==='carta'&&!e.target.closest('.fz-ntmc'))ntmCarta();else P.tx.n=999});
+ addEventListener('keydown',function(e){if(!NTM||e.repeat)return;if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();ntmFecha()}else if(e.key==='Enter'||e.key===' '){e.stopImmediatePropagation();e.preventDefault();var b=o.querySelector('.fz-btn:not(.ghost)')||o.querySelector('.fz-btn');if(b)b.click()}},true)})();
+function ntmMostra(){if(NTM||!NTMA||!S)return;/* f: carta, abre, cena · g (presente): 0 ainda não veio, 1 caindo, 2 esperando o toque, 3 aberto */
+ NTM={f:'carta',t0:performance.now(),u:0,g:0,tx:{k:'',n:0},pt:[],nt:[],bk:'',ja:ntmSt().g};F.q=[];ntmPega();var o=$('fzNtm');o.classList.add('on');ntmTexto();requestAnimationFrame(ntmLoop);
+ if(!FXCALMO)[1047,1319,1568,2093].forEach(function(f,i){setTimeout(function(){if(NTM)beep(f,.5,'sine',.03)},250+i*130)})}
+function ntmFecha(){if(!NTM)return;ntmSt().v=1;NTM=null;NTMBF=null;$('fzNtm').classList.remove('on');save();hud();var q=NTMQ;NTMQ=[];q.forEach(function(a){toast(a[0],a[1])})}
+function ntmPega(){if(NTMBF||NTMW||S.music===false||!S.sound)return;if(!AC)musStart();if(!AC)return;NTMW=1;fetch('/assets/som/natal.mp3?v=1').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(musDec).then(function(b){NTMBF=b;NTMW=0}).catch(function(){NTMW=0})}
+function ntmCarta(){var P=NTM;if(!P||P.f!=='carta')return;P.f='abre';P.t0=performance.now();ntmSt().v=1;save();if(!MUS.on)musStart();ntmPega();ntmTexto();beep(240,.07,'square',.03);setTimeout(function(){beep(180,.09,'triangle',.06)},90);[523,659,784,1047,1319].forEach(function(f,i){setTimeout(function(){if(NTM)beep(f,.4,'sine',.03)},500+i*90)});setTimeout(function(){if(NTM===P)ntmComeca()},FXCALMO?300:1500)}
+/* a cena começa junto com a primeira nota; sem internet boa, espera no máximo 5 s */
+function ntmComeca(){var P=NTM;if(!P)return;P.f='cena';P.t0=performance.now();P.ms=0;P.esp=P.t0;P.g=0;P.tr=0;P.pt=[];P.nt=[];P.ab=0;P.fg=-1;P.bt=-1;P.L=null;P.tx={k:'',n:0};P.bk='';if(MUN&&MUC==='natal')musSai(.3);if(NTMBF)MUA.natal=NTMBF;ntmTexto()}
+function ntmSoa(){return S.sound&&S.music!==false&&MUS.on}
+/* posição na música, em segundos */
+function ntmT(){var P=NTM,n=performance.now();if(P.ms&&MUC==='natal'&&AC&&AC.state==='running')return Math.max(0,(AC.currentTime-P.ms)%NTMP.L);if(P.esp){if(ntmSoa()&&n-P.esp<5000)return 0;P.t0=n;P.esp=0}return Math.max(0,(n-P.t0)/1000%NTMP.L)}
+var _mtNtm=musTema;musTema=function(){return NTM&&NTM.f==='cena'?'natal':_mtNtm.apply(this,arguments)};
+var _mpNtm=musPega;musPega=function(k){if(k==='natal'&&NTMBF){MUA.natal=NTMBF;return}if(k==='natal'&&NTMW)return;return _mpNtm.apply(this,arguments)};
+var _moNtm=musToca;musToca=function(k){var r=_moNtm.apply(this,arguments);if(k==='natal'&&NTM&&MUC==='natal'){NTM.ms=AC.currentTime+.03;NTM.esp=0;try{MUN.g.gain.cancelScheduledValues(AC.currentTime);MUN.g.gain.setValueAtTime(1,AC.currentTime)}catch(e){}}return r};
+var _mrNtm=musRain;musRain=function(on){return _mrNtm.call(this,on&&!NTM)};
+var _nqNtm=natQuer;natQuer=function(){return NTM?{}:_nqNtm.apply(this,arguments)};
+var _bpNtm=bvPode;bvPode=function(){return!NTM&&!ntmQuer()&&_bpNtm.apply(this,arguments)};
+var _nlNtm=noelLivre;noelLivre=function(){return!NTM&&!ntmQuer()&&_nlNtm.apply(this,arguments)};
+var _plNtm=prLivre;prLivre=function(){return!NTM&&_plNtm.apply(this,arguments)};
+var _ooNtm=ovOn;ovOn=function(){return!!NTM||_ooNtm.apply(this,arguments)};
+/* a cena cobre tudo: o mapa embaixo não precisa ser desenhado */
+var _dsNtm=drawShk;drawShk=function(){if(NTM&&NTM.f==='cena')return;return _dsNtm.apply(this,arguments)};
+var _toNtm=toast;toast=function(t,ms){if(!NTM)return _toNtm.apply(this,arguments);if(t&&!NTMQ.some(function(a){return a[0]===t})){NTMQ.push([t,ms]);if(NTMQ.length>3)NTMQ.shift()}};
+setInterval(function(){try{if(!document.hidden&&ntmQuer()&&prLivre()&&SCENE==='fora')ntmMostra()}catch(e){}},900);
+/* ---------- textos ---------- */
+function ntmNome(){return AUTH&&!AUTH.local&&AUTH.u?String(AUTH.u).slice(0,24):''}
+function ntmFala(){var P=NTM,n=ntmNome();if(P.f==='carta')return['carta','Chegou uma carta de Natal!','A vila inteira assinou, e ela é para você'+(n?', '+n:'')+'.'+(ntmSoa()?'':' Ela tem música.')];if(P.f==='abre')return['abre','',''];
+ if(P.g===3)return['fim',n||'Feliz Natal!',''];
+ if(P.g===2)return['toque','Um presente para você!','Toque na caixa para abrir.'];if(P.g===1)return['cai','','Olha o presente! Segura!'];if(P.tr)return['noel','Ho ho ho!','O Papai Noel está passando pela serra.'];
+ if(P.esp&&ntmSoa())return['afina','','Os músicos estão afinando os instrumentos...'];
+ var t=ntmT();if(t<7.6)return['a',n||'Feliz Natal!','Hoje a vila inteira parou para tocar para você.'];if(t<15.1)return['b','','Cada semente que você plantou este ano ajudou esta vila a crescer.'];if(t<22.7)return['c','','Que na sua mesa não falte fruta fresca, risada e gente querida.'];
+ if(t<30.3)return['d','','E que '+(ntmAno()+1)+' chegue com chuva na hora certa e colheita farta.'];return['e','','Escute... são guizos lá no céu!']}
+function ntmTexto(){var P=NTM,L=ntmFala(),n_=ntmNome(),o=$('fzNtm'),p=o.querySelector('.fz-ntmp');if(P.tx.k!==L[0]){P.tx={k:L[0],b:L[1],s:L[2],n:FXCALMO?999:0};P.txm=''}
+ var x=P.tx,q=Math.min(x.s.length,Math.floor(x.n)),h=(x.b?'<b'+(x.b===n_&&x.b.length>14?' class="m"':'')+'>'+esc(x.b)+'</b>':'')+esc(x.s.slice(0,q))+'<i>'+esc(x.s.slice(q))+'</i>';
+ if(P.g===3)h='<b'+(x.b===n_&&x.b.length>14?' class="m"':'')+'>'+esc(x.b)+'</b>'+(P.sem&&n_&&P.cur?'Feliz Natal!'+(P.ja0?' Já guardado.':''):P.ja0?'Este presente você já guardou.':'Com carinho, da turma da vila.')+'<div class="fz-rws">'+(P.L||[]).map(function(r,i){return'<span class="fz-rw"><img src="'+ic(r[0])+'" alt="">'+esc(P.cur&&i<3?r[1].split(' ')[0]+(i?'x':''):r[1])+'</span>'}).join('')+'</div>';
+ o.classList.toggle('abre',P.f==='abre');o.classList.toggle('fim',P.g===3);if(P.txm!==h){P.txm=h;p.innerHTML=h}
+ var B=function(a,t,g){return'<button type="button" class="fz-btn sm'+(g?' ghost':'')+'" data-nt="'+a+'">'+t+'</button>'},b=P.f==='carta'?(ntmSoa()?B('depois','Ler depois',1):B('som',P.min?'Música':'Ligar a música',1))+B('abre',P.min?'Abrir':'Abrir a carta'):P.f==='abre'?'':P.g===3?B('denovo',P.min?'De novo':'Ver de novo',1)+B('sai',P.min?'Voltar':'Voltar à fazenda'):P.g===2?B('caixa','Abrir o presente'):P.g||P.tr?'':B('pula','Ir para o presente',1);
+ if(P.bk!==b){P.bk=b;o.querySelector('.fz-ntmb').innerHTML=b}}
+/* ---------- presente ---------- */
+function ntmPula(){var P=NTM;if(P&&P.f==='cena'&&!P.g&&!P.tr){P.tr=performance.now();ntmTexto();if(!ntmSoa())noelSino()}}
+function ntmItens(){return[{m:500+40*Math.min(50,S.lv||1)},{it:'panetone',q:3},{it:'fd_christmas_chocolate_cookies',q:2},{d:'x_ntm_cx'}]}
+/* rótulo curto, para caber em tela estreita */
+function ntmRot(p){return p.m?['i_coin',p.m.toLocaleString('pt-BR')+' moedas']:p.d?[p.d,'Caixinha de música']:[ITEMS[p.it].ic,p.q+(p.it==='panetone'?' panetones':' biscoitos')]}
+function ntmAbreCx(){var P=NTM;if(!P||P.g!==2)return;var s=ntmSt(),I=ntmItens();P.ja0=s.g;P.g=3;P.ab=performance.now();
+ if(!s.g){s.g=1;P.L=I.map(function(p){fesDa(p);return ntmRot(p)});hud();save();saveNow()}else P.L=I.map(function(p){return ntmRot(p)});
+ P.im=P.L.map(function(r){var i=new Image();i.src=ic(r[0]);return i});SFX.up();[784,988,1175,1568].forEach(function(f,i){setTimeout(function(){if(NTM)beep(f,.3,'triangle',.05)},i*90)});ntmTexto()}
+/* pela árvore da festa, enquanto for Natal */
+var _faNtm=festaAbrir;festaAbrir=function(){var r=_faNtm.apply(this,arguments),f=festaHoje(),o=$('fzFesta');if(!f||f.k!=='natal'||!ntmFesta()||VISIT||!NTMA||!o||!o.classList.contains('on'))return r;var d=document.createElement('div');d.className='fz-fesl';d.innerHTML='<img src="'+ic('x_ntm_cx')+'" alt=""><div><b>Carta de Natal</b><small>'+(ntmSt().g?'Ouvir de novo o concerto da vila.':'Tem um presente para você lá dentro.')+'</small></div><button type="button" class="fz-btn sm">Abrir</button>';d.querySelector('button').onclick=function(e){e.stopPropagation();o.classList.remove('on');ntmMostra()};var b=o.querySelector('.fz-fesl');if(b)b.parentNode.insertBefore(d,b);return r};
+/* a caixinha de música colocada no mapa: tocar nela abre o concerto de novo */
+function ntmCxEm(w){var L=S.place||[];for(var i=L.length-1;i>=0;i--){var p=L[i];if(p.k==='x_ntm_cx'&&w.x>=p.x*TS-2&&w.x<p.x*TS+34&&w.y>=p.y*TS-20&&w.y<p.y*TS+17)return p}return null}
+var _vtNtm=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!VISIT&&!MODE&&NTMA){var p=ntmCxEm(w);if(p){fesVai(p.x*TS+16,p.y*TS+24,ntmMostra);return true}}return _vtNtm.apply(this,arguments)};
+/* ---------- desenho ---------- */
+/* disco de luz em 5 degraus, somado ao que está atrás */
+var NTML={};function ntmLuz(x,n,cor,X_,Y_,f){var k=n+cor,c=NTML[k]||(NTML[k]=fxLuz(n,cor,function(r){return 1-r}));x.globalCompositeOperation='lighter';x.globalAlpha=f;x.drawImage(c,Math.round(X_-n/2),Math.round(Y_-n/2));x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+function ntmTam(P){var o=$('fzNtm'),w=o.clientWidth,h=o.clientHeight,c=o.firstChild,k=w+'x'+h+(P.g===3);if(P.tk===k&&P.W)return;P.tk=k;var l=w>h*1.15,z=l?Math.max(2,Math.min(7,Math.floor(h/170))):Math.max(2,Math.min(8,Math.floor(w/150),Math.floor(h/245)));
+ o.classList.toggle('lado',l);var D=Math.min(3,window.devicePixelRatio||1);P.z=z;P.W=Math.ceil(w/z);P.H=Math.ceil(h/z);c.width=P.W;c.height=P.H;c.style.width=P.W*z+'px';c.style.height=P.H*z+'px';P.l=l;var b=o.querySelector('.fz-ntmc'),bh=(l?0:b.offsetHeight+8)/z,bw=l?(b.offsetWidth+8)/z:0;
+ P.cx=Math.round((P.W-bw)/2);P.GY=Math.round(P.H-bh-36);P.tix=l?Math.round(P.W-bw/2):P.cx;P.cur=l&&b.offsetWidth<340;P.min=l&&b.offsetWidth<260;P.sem=l&&b.offsetTop/z<44;P.tiy=l?Math.max(26,Math.round((P.H-(b.offsetHeight+(h-b.offsetTop-b.offsetHeight))/z)*.62)):0;
+ /* céu em faixas, com pontilhado na emenda, e as estrelas */
+ var C=['#121a36','#18234c','#1f2c5c','#24326a','#2c3f7c','#36508e'],H=P.GY-60,W=P.W;P.ceu=mk(W,P.H,function(x){for(var y=0;y<P.H;y++){var u=Math.min(4.999,Math.max(0,y/H*5)),i=Math.floor(u),f=u-i;x.fillStyle=C[i];x.fillRect(0,y,W,1);if(f>.7){x.fillStyle=C[i+1];for(var a=(y&1)*(f>.85?1:2);a<W;a+=f>.85?2:4)x.fillRect(a,y,1,1)}}});
+ var r=cRng(77),n=Math.round(W*H/170);P.st=[];for(var i=0;i<n;i++)P.st.push([Math.floor(r()*W),Math.floor(r()*r()*H*1.05),r(),r()]);
+ P.chao=mk(W,P.H-P.GY+48,function(x,W,h2){for(var y=0;y<h2;y+=64)for(var a=P.cx-120-240*Math.ceil((P.cx-120)/240);a<W;a+=240)if(a===P.cx-120)x.drawImage(NTMA.chao,a,y);else{x.save();x.beginPath();x.rect(a,y,240,64);x.clip();x.drawImage(NTMA.chao,0,0,60,64,a,y,60,64);x.drawImage(NTMA.chao,0,0,60,64,a+60,y,60,64);x.drawImage(NTMA.chao,180,0,60,64,a+120,y,60,64);x.drawImage(NTMA.chao,180,0,60,64,a+180,y,60,64);x.restore()}});
+ P.lua=[Math.round(l?P.W-bw/2:W*.8),Math.round(l?0:Math.max(26,(P.GY-150)*.8+22))];if(l)P.lua=[Math.max(24,P.cx-Math.round(W*.27)),30]}
+/* batida atual: número inteiro e fração; o compasso muda com a parte da música */
+function ntmBat(t){var p=t<NTMP.B?.63:t<NTMP.D?.3:.81,a=t<NTMP.B?0:t<NTMP.D?NTMP.B:NTMP.D,b=(t-a)/p;return{n:Math.floor(b),f:b%1,p:p,s:t<NTMP.B?0:t<NTMP.C?1:t<NTMP.C2?2:t<NTMP.D?3:4}}
+function ntmTopo(im){if(im._tp===undefined){var d=(im.getContext?im:mk(32,32,function(x){x.drawImage(im,0,0)})).getContext('2d').getImageData(0,0,32,32).data;im._tp=5;for(var i=3;i<d.length;i+=4)if(d[i]>128){im._tp=(i-3)/4>>5;break}}return im._tp}
+/* instrumento com a mão na cor da pele de quem toca */
+function ntmInst(i,q,im,k){var c=NTMA.mao[k+i];if(!c){var p=rvPele(im,k),m=/(\d+),(\d+),(\d+)/.exec(p)||[0,240,200,160];if(p[0]==='#')m=[0,parseInt(p.slice(1,3),16),parseInt(p.slice(3,5),16),parseInt(p.slice(5,7),16)];c=NTMA.mao[k+i]=mk(96,32,function(x){for(var a=0;a<3;a++)x.drawImage(NTMA.orq,i*32,a*32,32,32,a*32,0,32,32);var g=x.getImageData(0,0,96,32),d=g.data;for(var j=0;j<d.length;j+=4)if(d[j]===216&&d[j+1]===80&&d[j+2]===138){d[j]=+m[1];d[j+1]=+m[2];d[j+2]=+m[3]}x.putImageData(g,0,0)})}return[c,q*32]}
+function ntmMus(P,x,o,t,B){var im=A['x_p_'+o[0]+'_i0'];if(!im)return;var on=!P.par&&o[4].some(function(r){return t>=r[0]&&t<r[1]}),X_=P.cx+o[2]-16,Y=P.GY-42+(o[3]?27:9)-26,m=FXCALMO,up=on&&!m&&B.f<.35?1:0,i=o[1],q=0,bb=B.n+(B.f>.5?.5:0);
+ if(!on){var k=m?0:Math.floor(P.now/340+o[2])%4;im=xaf('p_'+o[0]+'_i',k)||im}else if(!m){if(i<2)q=[0,2,1,2][Math.floor(bb*(B.s?2:1))%4];else if(i===7)q=1+Math.floor(bb*2)%2;else if(i===6||i===4)q=Math.floor(bb*2)%3;else if(i===8)q=B.f<.3?1:B.f<.6?2:0;else q=B.f<.3?1:0}
+ x.fillStyle='rgba(46,26,16,.35)';x.fillRect(X_+10,Y+25,12,2);var g=ntmInst(i,q,im,o[0]);if(i===6)x.drawImage(g[0],g[1],0,14,32,X_-4,Y,14,32);x.drawImage(im,X_,Y-up);x.drawImage(NTMA.gorro,X_+9,Y-up+ntmTopo(im)-5);if(i===6)x.drawImage(g[0],g[1]+6,8,12,14,X_+2,Y+8-up,12,14);else x.drawImage(g[0],g[1],0,32,32,X_,Y-(i===7||i===1?0:up),32,32);
+ if(on&&!m&&P.virou&&(B.n+o[2]+90)%(B.s?4:3)===0&&P.nt.length<26)P.nt.push({x:X_+16+(o[2]%3)*3,y:Y+4,a:0,s:o[2],c:['#fff2a0','#ffffff','#bfe6ff','#ffaa9a'][(B.n+i)&3],q:(B.n+i)&1})}
+var NTMGL=[['..11','..1.','..1.','111.','111.'],['1111','1..1','1..1','1..1','11.11']];
+/* trenó: a mesma arte da noite do dia 25 */
+function ntmTreno(x,X_,Y,n){[62,40].forEach(function(d,i){var im=xaf('cervo_w',FXCALMO?0:Math.floor(n/90+i*2)%4),cx=X_+d+8,cy=Y+(FXCALMO?0:Math.round(Math.sin(n/110+i*1.7)*2));if(!im)return;x.fillStyle='#82520e';x.fillRect(X_+26,Y-14,d-20,1);x.save();x.translate(cx,0);x.scale(-1,1);x.drawImage(im,-16,cy-im.height);x.restore();if(!i&&Math.floor(n/250)%2===0){x.fillStyle='#f0645a';x.fillRect(cx+13,cy-15,2,2)}});
+ var P=noelSp(),s=xa('fe_saco'),t=xa('fe_treno');if(s)x.drawImage(s,X_-25,Y-37);if(P)x.drawImage(P.lado,X_-14,Y-42);if(t)x.drawImage(t,X_-30,Y-28)}
+function ntmFaz(P,x,y,n,c,v){for(var i=0;i<n&&P.pt.length<220;i++){var a=Math.random()*6.283,s=v*(.35+Math.random()*.65);P.pt.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c:c[i%c.length],a:.7+Math.random()*.9,g:26,w:Math.random()<.4?2:1})}}
+function ntmLoop(){var P=NTM;if(!P)return;requestAnimationFrame(ntmLoop);var n=performance.now(),dt=(n-P.u)/1000;if(dt<.03||document.hidden)return;dt=Math.min(.06,dt);P.u=n;P.now=n;try{ntmTam(P);P.tx.n+=dt*30;ntmTexto();var c=$('fzNtm').firstChild,x=c.getContext('2d');x.imageSmoothingEnabled=false;if(P.f==='cena')ntmCena(P,x,dt);else ntmEnv(P,x,dt)}catch(e){P.er=(P.er||0)+1;if(P.er===1)console.warn('Fazendinha: erro recuperado',e&&e.stack||e);if(P.er>20)ntmFecha()}}
+/* a carta: cai do céu balançando, o lacre se solta e a luz de dentro toma a tela */
+function ntmEnv(P,x,dt){var W=P.W,H=P.H,n=P.now,t=(n-P.t0)/1000,m=FXCALMO,R=Math.round,cx=P.cx,cy=R(P.l?H*.5:(P.GY+36)*.52);x.clearRect(0,0,W,H);x.fillStyle='rgba(18,26,54,'+(P.f==='carta'?Math.min(.8,Math.floor(t*10)/10*1.4):.8)+')';x.fillRect(0,0,W,H);
+ if(!m&&Math.random()<.5&&P.pt.length<60)P.pt.push({x:Math.random()*W,y:-2,vx:3,vy:14+Math.random()*16,c:['#fff2a0','#ffffff','#f5cf3a'][Math.floor(Math.random()*3)],a:12,g:0,w:1,s:Math.random()*6});
+ var u=P.f==='carta'?Math.min(1,t/1.3):1,e=m?1:1-Math.pow(1-u,3),y=R(cy-(1-e)*(cy+40)+(u>=1&&!m?Math.sin(n/500)*2:0)),dx=m?0:R(Math.sin(u*7)*14*(1-u)),ab=P.f==='abre'?t:0;
+ ntmLuz(x,130,'#f5cf3a',cx+dx,y,.35+(m?0:Math.round(Math.sin(n/300)*2)*.03));ntmPts(P,x,dt);
+ var X_=cx-36+dx,Y=y-23;if(ab>.35){/* papel subindo de dentro */var s=R(Math.min(1,(ab-.35)/.45)*22);x.fillStyle='#2e1a10';x.fillRect(X_+7,Y+2-s,58,30);x.fillStyle='#fff3d6';x.fillRect(X_+8,Y+3-s,56,30);x.fillStyle='#b8925c';for(var i=0;i<3;i++)x.fillRect(X_+14,Y+8-s+i*4,i===2?26:44,1)}
+ x.drawImage(NTMA.env,X_,Y);/* aba */var ha=ab?Math.max(-1,1-ab*6):1,L=[],h=R(26*Math.abs(ha));x.fillStyle='#2e1a10';for(var j=0;j<=h;j++){var w=R(35*(1-j/(h+1)));x.fillStyle='#2e1a10';x.fillRect(X_+35-w,ha>0?Y+1+j:Y-j,w*2+2,1);if(w>1&&j<h){x.fillStyle=ha>0?(j<2?'#ffffff':'#fae9c6'):'#e6c890';x.fillRect(X_+36-w,ha>0?Y+1+j:Y-j,w*2,1)}}
+ if(ab<.5){var sy=ab?R(ab*ab*160-ab*20):0,bx=!ab&&!m&&t%2>1.5?[0,1,-1,1,0][Math.floor((t%2-1.5)*10)]||0:0;x.drawImage(NTMA.selo,X_+28+bx,Y+17+sy)}
+ if(ab>.8&&!m){var r=Math.min(1,(ab-.8)/.6)*Math.hypot(W,H)*.62;x.fillStyle='#fff2a0';ntmBola(x,cx,y-10,r);x.fillStyle='#ffffff';ntmBola(x,cx,y-10,r*.8)}}
+function ntmBola(x,cx,cy,r){r=Math.round(r);for(var y=-r;y<=r;y+=2){var w=Math.round(Math.sqrt(Math.max(0,r*r-y*y))/2)*2;x.fillRect(cx-w,cy+y,w*2,2)}}
+function ntmPts(P,x,dt){P.pt=P.pt.filter(function(p){p.a-=dt;p.vy+=p.g*dt;p.x+=(p.vx+(p.s?Math.sin(P.now/500+p.s)*7:0))*dt;p.y+=p.vy*dt;if(p.a<=0||p.y>P.H+4)return false;if(p.a<.35&&Math.floor(p.a*16)%2)return true;x.fillStyle=p.c;x.fillRect(Math.round(p.x),Math.round(p.y),p.w,p.w);return true})}
+/* luzes da árvore: linha, quantas e meia largura */
+var NTMLZ=(function(){var L=[],q=0;[[22,3,6],[33,4,10],[43,5,13],[55,6,18],[70,7,22],[83,8,27]].forEach(function(r){for(var i=0;i<r[1];i++){var u=i/(r[1]-1)*2-1;L.push([40+Math.round(u*r[2]),r[0]+Math.round((1-u*u)*3),q++])}});return L})();
+function ntmCena(P,x,dt){var W=P.W,H=P.H,n=P.now,m=FXCALMO,R=Math.round,cx=P.cx,GY=P.GY,t=ntmT(),B=ntmBat(t),py=GY-42,te=(n-P.t0)/1000,poupa=FXPOUCO();P.par=!!P.esp;P.virou=P.bt!==B.s+'/'+B.n;P.bt=B.s+'/'+B.n;
+ /* roteiro: o trenó chega com os guizos */
+ if(!P.g&&!P.tr&&t>NTMP.C+1&&t<NTMP.D){P.tr=n}
+ var chei=B.s>=3||P.g===3;
+ x.drawImage(P.ceu,0,0);var sy=py-6;
+ P.st.forEach(function(s){var f=m?1:(Math.floor(n/500+s[3]*40)%9),c=s[2]>.86?'#fff2a0':s[2]>.5?'#ffffff':'#9fb4dc';if(!f&&s[2]>.4)return;x.fillStyle=c;x.fillRect(s[0],s[1],1,1);if(s[2]>.93){x.fillStyle='#7186bb';x.fillRect(s[0]-1,s[1],1,1);x.fillRect(s[0]+1,s[1],1,1);x.fillRect(s[0],s[1]-1,1,1);x.fillRect(s[0],s[1]+1,1,1)}});
+ var lx=P.lua[0],ly=P.lua[1];ntmLuz(x,74,'#9fb4dc',lx,ly,.35);x.fillStyle='#e2ecf8';ntmBola(x,lx,ly,11);x.fillStyle='#ffffff';ntmBola(x,lx-2,ly-2,7);x.fillStyle='#b9c9e6';[[4,-4,3,2],[-4,3,4,2],[2,5,3,2],[-7,-3,2,2]].forEach(function(c){x.fillRect(lx+c[0],ly+c[1],c[2],c[3])});
+ /* fogos no tempo forte, só na parte cheia */
+ if(chei&&!m&&P.virou&&(B.s===4?1:B.n%(poupa?16:8)===0)){var rr=Math.random(),fx=R(W*(rr<.5?rr*.7+.04:rr*.7+.27)),fy=R(12+Math.random()*Math.max(14,(py-90)*.6));ntmFaz(P,fx,fy,poupa?16:34,[['#f0645a','#ffaa9a','#fff2a0'],['#f5cf3a','#fff2a0','#ffffff'],['#58a8f0','#bfe6ff','#ffffff'],['#6cc04a','#b8e86c','#fff2a0']][Math.floor(Math.random()*4)],38);P.cl=[fx,fy,n]}
+ if(P.cl&&n-P.cl[2]<260)ntmLuz(x,90,'#fff2a0',P.cl[0],P.cl[1],.4*(1-(n-P.cl[2])/260));
+ var vx=((175-cx)%480+480)%480;for(var a=-vx;a<W;a+=480)x.drawImage(NTMA.vale,a,sy-108);
+ /* janelas da vila piscando de leve já vêm no desenho; o chão da praça */
+ x.drawImage(P.chao,0,sy);ntmLuz(x,Math.min(260,W+60),'#d49a1c',cx,GY-10,.3);
+ var pos=xa('fe_natal'),la=A.lamp3_on;
+ /* árvore: as luzes acendem de baixo para cima no começo */
+ var ay=Math.max(9,py-102),ax=cx-40,li=m||P.g||P.tr?99:P.par?-1:Math.floor(te*5.5);
+ /* raios da estrela */
+ if(li>34){var rc_=m?0:Math.floor(n/125)/8;ntmLuz(x,chei?96:70,'#fff2a0',cx,ay+1,chei&&B.f<.4?.6:.42);for(var i=0;i<8;i++){var g=i*Math.PI/4+rc_*.25,l=(i%2?14:21)+(chei&&B.f<.4?5:0);for(var j=11;j<l;j+=2){x.fillStyle=j>l-5?'#f5cf3a':'#fff2a0';x.fillRect(R(cx+Math.cos(g)*j),R(ay+1+Math.sin(g)*j),1,1)}}}
+ x.fillStyle='rgba(18,26,54,.35)';x.fillRect(cx-20,py+1,40,3);x.drawImage(NTMA.arv,ax,ay);
+ NTMLZ.forEach(function(L,k){if(32-L[2]>li)return;var c=['#f5cf3a','#f0645a','#58a8f0','#b8e86c'][k%4],on=m||(k+(B.s?B.n:Math.floor(n/600)))%3!==0,X_=ax+L[0],Y=ay+L[1];if(!on){x.fillStyle='#1d4734';x.fillRect(X_,Y,2,2);return}ntmLuz(x,12,c,X_+1,Y+1,.55);x.fillStyle=c;x.fillRect(X_,Y,2,2);x.fillStyle='#ffffff';x.fillRect(X_,Y,1,1)});
+ x.globalAlpha=li>34?1:.45;x.drawImage(NTMA.estr,cx-8,ay-8);x.globalAlpha=1;
+ if(la)[-1,1].forEach(function(s){var X_=cx+s*78;if(X_>8&&X_<W-8){x.drawImage(la,X_-(la.width>>1),GY-la.height);ntmLuz(x,60,'#f5cf3a',X_,GY-la.height+7,.45)}});if(pos&&cx-112>20)x.drawImage(pos,cx-112-(pos.width>>1),GY+8-pos.height);
+ x.fillStyle='rgba(18,26,54,.4)';x.fillRect(cx-65,GY-1,132,3);x.drawImage(NTMA.palco,cx-66,py-1);
+ /* lampadazinhas do pano */
+ for(i=0;i<=8;i++){if(m||(i+B.n)%2===0)ntmLuz(x,14,'#f5cf3a',cx-64+R(Math.min(126,i*16)),py+29,.5)}
+ NTMO.forEach(function(o){if(!o[3])ntmMus(P,x,o,t,B)});NTMO.forEach(function(o){if(o[3])ntmMus(P,x,o,t,B)});
+ /* plateia: só onde a tela é larga */
+ if(!P.pl)P.pl=['rita','henrique','ana','elder','brenda','amarildo'].filter(function(k){return!!A['x_p_'+k+'_n0']});
+ P.pl.forEach(function(k,i){var s=i%2?1:-1,X_=cx+s*(88+(i>>1)*21),Y=GY+20+(i>>1)*5;if(X_<10||X_>W-10||P.l&&X_>P.W-(P.W-P.cx*2)-10)return;var im=xa('p_'+k+'_n0'),u=!m&&!P.par&&(B.n+i)%2===0&&B.f<.4?1:0;x.fillStyle='rgba(18,26,54,.35)';x.fillRect(X_-6,Y-1,12,2);x.drawImage(im,X_-16,Y-26-u)});
+ /* maestra: Dona Cida, de costas, no pódio */
+ x.fillStyle='rgba(18,26,54,.35)';x.fillRect(cx-12,GY+16,24,3);x.drawImage(NTMA.podio,cx-12,GY+3);if(!P.md){var D=DADOS.npc&&DADOS.npc.cida,st=D&&avStrip('fi',D.av,'Santa hat');P.md=st?mk(32,32,function(g){g.drawImage(st,-128,0);/* cabelo preso num coque com fita, para se ler de costas */[['#d6ccbf',14,13,5,2],['#e68e5b',13,16,7,2],['#7f7b76',14,14,5,5],['#7f7b76',13,15,7,3],['#f2eadf',14,15,5,3],['#d6ccbf',15,16,3,2],['#f2eadf',16,16,1,1],['#d8263c',14,14,5,1],['#d8263c',13,13,1,2],['#d8263c',19,13,1,2]].forEach(function(r){g.fillStyle=r[0];g.fillRect(r[1],r[2],r[3],r[4])})}):A.x_p_rita_n0}
+ var br=P.par||m?0:B.s?[1,0,2,0][(B.n*2+(B.f>.5?1:0))%4]:[0,1,2,1][Math.floor(B.n+B.f)%4],bi=ntmInst(9,br,P.md,'cida');if(P.md){x.drawImage(bi[0],bi[1],0,32,32,cx-16,GY-21,32,32);x.drawImage(P.md,cx-16,GY-21)}
+ /* notas subindo */
+ P.nt=P.nt.filter(function(q){q.a+=dt;if(q.a>1.9)return false;if(q.a>1.5&&Math.floor(q.a*16)%2)return true;var X_=R(q.x+Math.sin(q.a*4+q.s)*3),Y=R(q.y-q.a*17);[['#2e1a10',1],[q.c,0]].forEach(function(c){x.fillStyle=c[0];NTMGL[q.q].forEach(function(l,j){for(var i=0;i<l.length;i++)if(l[i]==='1')x.fillRect(X_+i+c[1],Y+j+c[1],1,1)})});return true});
+ /* jogador, vendo o concerto */
+ var jx=cx-(P.l||W>150?46:42),jy=GY+31,pl=null;if(typeof SKP!=='undefined'){var ju=P.g===3&&!m?Math.max(0,R(Math.sin(Math.min(1,(n-P.ab)/330)*3.14)*7)):P.g===3?0:!m&&!P.par&&B.f<.3?1:0;pl=A[SKP+(P.g===3?'fi_s0':'fi_n0')];if(pl){x.fillStyle='rgba(18,26,54,.35)';x.fillRect(jx-6,jy-1,12,2);x.drawImage(pl,jx-16,jy-26-ju)}}
+ ntmPts(P,x,dt);
+ /* Papai Noel */
+ var gx=cx+(W>150?46:40),gy=GY+31;
+ if(P.tr){var d=(n-P.tr)/1000,u=d/6.4,ty=Math.max(67,ay+34);if(u<1.05){var X_=R(-110+u*(W+200)),Y=R(ty+Math.sin(u*7)*7-u*16);if(!m&&P.pt.length<(poupa?60:160))for(i=0;i<3;i++)P.pt.push({x:X_-28+Math.random()*10,y:Y-6-Math.random()*12,vx:-6,vy:4+Math.random()*10,c:['#f5cf3a','#fff2a0','#ffffff'][i],a:.8+Math.random()*1.6,g:7,w:i?1:2});ntmLuz(x,110,'#f5cf3a',X_,Y-16,.3);ntmTreno(x,X_,Y,n);
+   if(!P.g&&X_>gx+24){P.g=1;P.gq={x:gx,y:Y-4,v:-46,q:0}}}else P.tr=0}
+ if(P.g===1){var q=P.gq;q.v+=230*dt;q.y+=q.v*dt;if(q.y>=gy){q.y=gy;if(q.q<2){q.v=-(62-q.q*30);q.q++;beep(130,.08,'triangle',.07);ntmFaz(P,q.x-10,gy-2,6,['#a5afbe','#eef3f8'],22);ntmFaz(P,q.x+10,gy-2,6,['#a5afbe','#eef3f8'],22)}else{P.g=2;ntmTexto()}}}
+ if(P.g){var by=P.g===1?P.gq.y:gy,sh=P.g===2&&!m&&n%1500>1100?[-1,1,-1,1][Math.floor(n%1500/50)%4]:0,X0=gx-17+sh,o_=P.g===3?(n-P.ab)/1000:0;x.fillStyle='rgba(18,26,54,.4)';x.fillRect(gx-16,gy-1,33,3);
+  if(P.g===2)ntmLuz(x,80,'#f5cf3a',gx,gy-14,.35+(m?0:R(Math.sin(n/220)*2)*.07));
+  if(o_){/* luz saindo da caixa, em leque */var hl=R(Math.min(1,o_/.35)*(gy-34-(ay>20?ay:20)));for(j=0;j<hl;j+=2){var w=R(13+j*.2);x.fillStyle='rgba(255,242,160,'+[.3,.24,.18,.13,.08,.04][Math.floor(j/hl*6)]+')';x.fillRect(gx-w+(m?0:R(Math.sin(n/600)*j*.05)),gy-24-j,w*2,2)}}
+  x.drawImage(NTMA.cx,X0,R(by)-26-6,34,34);if(o_){x.fillStyle='#2e1a10';x.fillRect(gx-15,gy-24,31,4);x.fillStyle='#fff2a0';x.fillRect(gx-14,gy-23,29,2)}
+  if(!o_)x.drawImage(NTMA.tampa,X0-2,R(by)-26-19);else{var lu=Math.min(1,o_/.9),tx=m?14:R(lu*14),tyy=m?18:R(-Math.sin(lu*3.14)*52+lu*18);x.save();x.drawImage(NTMA.tampa,X0-2+tx+3,gy-26-19+tyy+(lu>=1?8:0));x.restore();if(!P.vo){P.vo=1}
+   /* os quatro presentes sobem e ficam flutuando */
+   (P.im||[]).forEach(function(im,i){var v=m?1:Math.max(0,Math.min(1,(o_-.25-i*.28)/.6));if(!v||!im.width)return;var e=1-Math.pow(1-v,3),big=im.width>20||im.height>20,z_=big?1:1,li_=P.l?P.cx*2-3:W-3,lg=li_-cx>=96,dx=lg?[-24,2,28,52][i]+Math.min(0,li_-gx-70):[-14,10,-14,li_-gx-20][i],al=lg?[58,72,72,58][i]:[84,88,60,58][i],X_=R(gx+dx*e-(im.width*z_>>1)),Y=R(gy-22-e*al+(m?0:Math.sin(n/330+i)*1.6)-im.height*z_/2);if(!im._l)im._l=1;ntmLuz(x,38,'#fff2a0',X_+im.width/2,Y+im.height/2,.5);x.drawImage(im,X_,Y,im.width*z_,im.height*z_);if(v<1&&v>.02&&!m&&Math.random()<.5)ntmFaz(P,X_+8,Y+12,1,['#fff2a0'],12)})}
+  if(P.g===3&&!m&&!P.cf){P.cf=1;ntmFaz(P,gx,gy-26,poupa?30:70,['#f5cf3a','#f0645a','#58a8f0','#6cc04a','#ffffff'],70)}}else P.cf=0;
+ /* letreiro: cada letra pula na batida */
+ var ti=P.g===3||B.s===4&&t<NTMP.L-1.5;if(ti&&!P.sem&&P.g!==1&&!P.tr){var s='Feliz Natal!',zz=W>=170&&(P.l?P.W-P.cx*2:W)>=150?2:1,ww=0,Z=P.l||W>=125?2:1,tw=arT(x,s,-999,0,'#fff',0,0,1)*Z;if(P.l&&tw>P.W-P.cx*2-6){Z=1;tw/=2}var px=P.tix-R(tw/2),yy=P.l?P.tiy:Math.max(29,Math.min(ay-14,40));if(!P.ti0)P.ti0=n;var td=(n-P.ti0)/1000;if(!P.l){x.fillStyle='rgba(18,26,54,.5)'}
+  for(i=0;i<s.length;i++){var lw=arT(x,s[i],-999,0,'#fff',0,0,1)*Z,en=m?1:Math.min(1,Math.max(0,(td-i*.07)/.25));if(en>0&&s[i]!==' '){var up=m?0:(B.n+i)%4===0&&B.f<.4?2:0;arT(x,s[i],px,yy-up-R((1-en)*18),['#f5cf3a','#f0645a','#ffffff','#b8e86c'][i%4],0,'#2e1a10',Z)}px+=s[i]===' '?R(lw):lw}}else P.ti0=0;
+ /* abre como um círculo de luz */
+ if(te<.7&&!m&&P.f==='cena'){x.fillStyle='#ffffff';x.globalAlpha=1-Math.floor(te/.7*6)/6;x.fillRect(0,0,W,H);x.globalAlpha=1}}
+NOVS.unshift(['mensagemnatal','x_ntm_cx','Carta de Natal','A vila preparou um concerto de Natal para você, com orquestra, Papai Noel e um presente. A lembrança é a caixinha de música: coloque na fazenda e toque nela para ouvir de novo.','A carta chega sozinha nos dias 24 e 25 de dezembro']);
 requestAnimationFrame(loop);
 })();
