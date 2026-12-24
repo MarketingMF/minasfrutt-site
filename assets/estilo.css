@@ -1896,3 +1896,22 @@ html.fz-imm body{user-select:none;-webkit-user-select:none}
 @media (max-height:500px) and (max-width:799px) and (orientation:landscape){#fzRoot:has(#fzGoP[style*="grid"]) .fz-toast{visibility:hidden}}
 /* telescópio: lista de missões mais baixa, para não descer na lente */
 #fzRoot .fz-ceumis .fz-cmchip{padding:0 8px;line-height:16px}
+/* vender quantidade: uma linha com o item, outra com menos, régua, mais e tudo */
+#fzRoot .fz-list.fz-vdl{grid-template-columns:minmax(0,1fr);margin-bottom:4px}
+#fzRoot .fz-list li.fz-vdi{flex-wrap:wrap;row-gap:2px}
+#fzRoot .fz-vdi>em{font-size:16px;color:var(--ui-tx);text-align:right}#fzRoot .fz-vdi>em b{display:inline;font-size:24px;font-weight:400;color:inherit}#fzRoot .fz-vdi.on>em b{color:#285f3a}
+#fzRoot .fz-vdc{flex:1 1 100%;min-width:0;display:flex;align-items:center;gap:8px}
+#fzRoot .fz-vdc>*{scroll-margin:8px 0 84px}
+#fzRoot .fz-vdc .fz-btn{flex:none;min-width:44px;min-height:40px;font-size:16px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#fzRoot .fz-vdc [data-v="-1"],#fzRoot .fz-vdc [data-v="1"]{font-size:24px;line-height:1;padding:0!important}
+#fzRoot .fz-vdc input{-webkit-appearance:none;appearance:none;flex:1;width:0;min-width:0;height:40px;margin:0;background:linear-gradient(#5b9a31,#5b9a31) 2px 50%/calc(var(--v) - 4px) 8px no-repeat,linear-gradient(#e7cf9c,#e7cf9c) 2px 50%/calc(100% - 4px) 8px no-repeat,linear-gradient(#4a2e14,#4a2e14) 0 50%/100% 12px no-repeat;border:0;border-radius:0;cursor:pointer;touch-action:pan-y}
+#fzRoot .fz-vdc input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:24px;border-radius:0;border:2px solid #4a2e14;background:#fbf0d6;box-shadow:inset -2px -2px 0 #d2a866}
+#fzRoot .fz-vdc input::-moz-range-thumb{width:12px;height:20px;border-radius:0;border:2px solid #4a2e14;background:#fbf0d6}
+#fzRoot .fz-vdc input:focus-visible{outline:2px solid #4a2e14}
+#fzRoot .fz-vdp{position:sticky;bottom:-4px;z-index:2;display:flex;gap:8px;padding:8px 0;background:#fbf3dc;border-top:2px dashed #b79a68}
+#fzRoot .fz-vdp .fz-btn{min-height:44px;font-size:16px;line-height:1.15}#fzRoot .fz-vdp .fz-vdv{flex:1;min-width:0}
+#fzRoot .fz-vdb{display:flex;gap:8px;margin:0 0 10px}#fzRoot .fz-vdb .fz-btn{flex:1;min-width:0;min-height:44px;line-height:1.15}
+/* conversa com muitas opções no celular deitado: rola em vez de sair por cima da tela */
+@media(max-height:500px){#fzRoot .fz-dlg{padding-top:4px!important}#fzRoot .fz-dlg2{max-height:100%}#fzRoot .fz-dlgt{overflow-y:auto;min-height:0;overscroll-behavior:contain}#fzRoot .fz-dlgt>*{flex:none}}
+/* moeda na frente do preço */
+#fzRoot .fz-moe{white-space:nowrap}#fzRoot .fz-moe img.fz-moei{display:inline-block;width:16px;height:16px;min-width:0;margin:0 -1px 0 -2px;padding:0;border:0;background:none;vertical-align:-3px;image-rendering:pixelated;object-fit:fill}
