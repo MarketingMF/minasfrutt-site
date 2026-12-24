@@ -118,19 +118,25 @@ function drawer(){var t=tot(),ids=Object.keys(st.cart).filter(function(id){retur
  var sw=$('#ctSemWa');if(sw)sw.hidden=!l||!!l.whatsapp;
  $('#ctEnviar').disabled=!ids.length||!l||!l.whatsapp}
 var foco=null;
-function abre(){$('#ctVivo').classList.remove('on');EV('carrinho');drawer();var F=$('#ctForm');Object.keys(st.form).forEach(function(k){var el=F.elements[k];if(!el)return;if(el.length&&el[0]&&el[0].type==='radio'){$$('input[name="'+k+'"]',F).forEach(function(r){r.checked=r.value===st.form[k]})}else el.value=st.form[k]});toggles();var D=$('#ctDrawer');foco=document.activeElement;D.inert=false;D.classList.add('open');document.body.classList.add('ct-lock');$('#ctFecha').focus()}
+function abre(){$('#ctVivo').classList.remove('on');EV('carrinho');drawer();var F=$('#ctForm');Object.keys(st.form).forEach(function(k){var el=F.elements[k];if(!el)return;if(el.length&&el[0]&&el[0].type==='radio'){$$('input[name="'+k+'"]',F).forEach(function(r){r.checked=r.value===st.form[k]})}else el.value=st.form[k]});cidades();toggles();var D=$('#ctDrawer');foco=document.activeElement;D.inert=false;D.classList.add('open');document.body.classList.add('ct-lock');$('#ctFecha').focus()}
 function fecha(){var D=$('#ctDrawer');D.classList.remove('open');D.inert=true;if(foco&&foco.isConnected)foco.focus();document.body.classList.remove('ct-lock')}
 function val(n){var F=$('#ctForm'),el=F.elements[n];if(!el)return'';if(el.length&&el[0]&&el[0].type==='radio'){var r=$('input[name="'+n+'"]:checked',F);return r?r.value:''}return String(el.value||'').trim()}
-function toggles(){var e=val('receber')==='Entrega';$('#ctEnd').hidden=!e;$$('#ctEnd [data-req]').forEach(function(i){i.required=e});var d=val('pagamento')==='Dinheiro';$('#ctTroco').hidden=!d}
-function guardaForm(){var F=$('#ctForm'),o={};['nome','fone','receber','rua','num','bairro','comp','ref','pagamento','substituir'].forEach(function(k){o[k]=val(k)});st.form=o;save()}
+/* cidade do cliente: vem marcada a da loja; quem marcou outra continua com a dele, mesmo trocando de loja */
+var OUTRA='Outra cidade';
+function cidLoja(x){return x.end.split(' · ').pop()}
+function cidades(){var s=$('#ctForm').elements.cidade,l=loja(),f=st.form,c=l?cidLoja(l):'',C=['Contagem'];LOJAS.forEach(function(x){if(C.indexOf(cidLoja(x))<0)C.push(cidLoja(x))});C.sort(function(a,b){return a.localeCompare(b,'pt')});C.push(OUTRA);
+ s.innerHTML=C.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');s.value=C.indexOf(f.cidade)>=0&&f.cidade!==f.cidadel?f.cidade:c}
+function cidade(){return val('cidade')===OUTRA?val('cidadeq'):val('cidade')}
+function toggles(){var oc=val('cidade')===OUTRA;$('#ctOutraCid').hidden=!oc;var e=val('receber')==='Entrega';$('#ctEnd').hidden=!e;$$('#ctEnd [data-req]').forEach(function(i){i.required=e});var d=val('pagamento')==='Dinheiro';$('#ctTroco').hidden=!d}
+function guardaForm(){var F=$('#ctForm'),o={};['nome','fone','cidade','cidadeq','receber','rua','num','bairro','comp','ref','pagamento','substituir'].forEach(function(k){o[k]=val(k)});var l=loja();o.cidadel=l?cidLoja(l):'';st.form=o;save()}
 function pedido(e){e.preventDefault();var l=loja();if(!l||!l.whatsapp){abreLoja();return}
- var F=$('#ctForm'),fo=F.elements.fone;fo.setCustomValidity(val('fone').replace(/\D/g,'').length<10?'Informe o WhatsApp com DDD':'');if(!F.reportValidity())return;guardaForm();
+ var F=$('#ctForm'),fo=F.elements.fone;fo.setCustomValidity(val('fone').replace(/\D/g,'').length<10?'Informe o WhatsApp com DDD':'');F.elements.cidadeq.setCustomValidity(cidade()?'':'Informe a cidade');if(!F.reportValidity())return;guardaForm();
  var t=tot(),ids=Object.keys(st.cart).filter(function(id){return PI[id]}),L=[];
  L.push('*Novo pedido pelo site*','Loja: '+l.nome,'');
  L.push('*Itens*');ids.forEach(function(id){var p=PI[id],q=st.cart[id];L.push('• '+qtxt(p,q)+' — '+p.n+' ('+brl(p.p)+'/'+p.u+') = '+brl(p.p*q))});
  L.push('','*Subtotal:* '+brl(t.s));if(ids.some(function(id){return PI[id].u==='kg'}))L.push('_Itens por peso: valor final conforme a pesagem._');
 L.push('_Preços e itens conferidos pela loja antes de confirmar o pedido._');
- L.push('','*Cliente:* '+val('nome'),'*WhatsApp:* '+val('fone'));
+ L.push('','*Cliente:* '+val('nome'),'*WhatsApp:* '+val('fone'),'*Cidade:* '+cidade());
  if(val('receber')==='Entrega'){L.push('*Receber:* Entrega','*Endereço:* '+val('rua')+', '+val('num')+(val('comp')?' — '+val('comp'):'')+' — '+val('bairro'));if(val('ref'))L.push('*Referência:* '+val('ref'))}else L.push('*Receber:* Retirada na loja');
  var pg=val('pagamento');L.push('*Pagamento:* '+pg+(pg==='Dinheiro'&&val('troco')?' (troco para R$ '+val('troco')+')':''));
  L.push('*Se faltar algum item:* '+val('substituir'));if(val('obs'))L.push('*Observação:* '+val('obs'));
