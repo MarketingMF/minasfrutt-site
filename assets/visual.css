@@ -191,3 +191,11 @@ a.naloja,.naloja:disabled{grid-template-columns:minmax(0,auto)}
  .rgrid .rp{padding:18px 14px 14px}.rgrid .rp .cartaz{font-size:clamp(25px,15.5cqw,46px);overflow-wrap:break-word}.rgrid .rp .prato{width:100%;margin:12px auto 14px}.rp-pe{font-size:15.5px;line-height:1.25;flex-direction:column}
  #rLista:not(.filtrada) .rp:last-child,.rc-mais .rp:last-child{grid-column:span 2}.rgrid .rp:last-child:nth-child(odd) .prato{width:min(70%,260px)}}
 @media(max-width:640px){.rhero .chips{gap:7px}.rhero .chip{padding:6px 13px;min-height:46px;font-size:16.5px}}
+/* oferta programada: preço antigo pequeno e riscado, preço novo maior */
+.so-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.antes{position:relative;display:inline-block;font-weight:700;white-space:nowrap;text-decoration-line:line-through;text-decoration-thickness:.1em;opacity:.8}
+small .antes{margin-right:.4em}.ct-pr .antes,.pr .antes{display:block;font-size:20px;line-height:1.1;margin-bottom:5px;letter-spacing:0}
+.ct-pr.com,.h .pr.com{display:flex;flex-direction:column;align-items:flex-start}
+.ct-card .ct-pr.com{font-size:46px}
+@media(max-width:700px){.ct-pr .antes,.pr .antes{font-size:18px;margin-bottom:3px}.ct-card .ct-pr.com{font-size:38px}.gr .com .c3{font-size:.84em}.gr .com .c4{font-size:.62em}.of .ct-card .com .c3{font-size:.66em}.of .ct-card .com .c4{font-size:.5em}}
+.ct-itens .ct-mud{display:block;font-weight:700}.ct-itens .ct-foi{display:block;font-weight:700}

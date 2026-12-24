@@ -24,6 +24,8 @@ M.esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){ret
 M.brl=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
 /* preço como na placa da banca: os centavos menores, em cima */
 M.placa=function(v,u){var t=v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).split(',');return '<span class="placa'+(v>=1000?' c4':v>=100?' c3':'')+'"><i>R$ </i><b>'+t[0]+'<span>,</span><sup>'+t[1]+'</sup></b><small>/'+u+'</small></span>'};
+/* preço antigo riscado: só existe quando o sistema da loja mandou uma oferta programada que ainda vale */
+M.risca=function(v){return v?'<s class="antes"><span class="so-voz">De </span>'+M.brl(v)+'<span class="so-voz"> por</span></s>':''};
 M.norm=function(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()};
 
 /* ---------- planilha ---------- */
@@ -34,14 +36,25 @@ M.csv=function(t){var R=[],r=[],f='',q=false;for(var i=0;i<t.length;i++){var c=t
  return R.filter(function(x){return x.join('').trim()}).map(function(x){var o={};h.forEach(function(k,j){o[k]=(x[j]||'').trim()});return o})};
 M.num=function(v){v=String(v||'').replace(/[R$\s]/g,'');if(v.indexOf(',')>=0)v=v.replace(/\./g,'').replace(',','.');return parseFloat(v)||0};
 M.foto=function(f){if(!f)return'';if(/^https:\/\//.test(f))return f;if(/\.(jpe?g|png|webp)$/i.test(f))return '/assets/img/catalogo/'+f.replace(/[^a-z0-9.-]/gi,'');return '/assets/img/nossas/'+f.replace(/[^a-z0-9-]/gi,'')+'-640.jpg'};
-/* baixa só a loja do aparelho; sem loja, os produtos vêm sem preço. Guarda por 9 min para a próxima página abrir na hora. */
-function baixa(l){var k='mf-precos',g;try{g=JSON.parse(sessionStorage.getItem(k)||'null')}catch(e){}
- if(g&&g.l===l&&Date.now()-g.h<54e4)return Promise.resolve(g.t);
+/* oferta programada: "antes" é o preço normal e "fim" o último dia dela (AAAA-MM-DD, com ou sem HH:MM, hora de Brasília).
+   Passou do fim, o preço normal volta sozinho, mesmo com a página guardada. */
+function oferta(v,antes,fim){if(!(v>0&&antes>v))return{v:v,a:0};fim=String(fim||'').trim();if(!fim)return{v:v,a:antes};
+ if(!/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/.test(fim))return{v:v,a:0};
+ var agora=new Date(Date.now()-108e5).toISOString().slice(0,16).replace('T',' ');return agora>(fim.length===10?fim+' 23:59':fim)?{v:antes,a:0}:{v:v,a:antes}}
+/* baixa só a loja do aparelho; sem loja, os produtos vêm sem preço. Guarda por menos de 3 min para a próxima página abrir na hora. */
+function baixa(l,novo){var k='mf-precos',g;try{g=JSON.parse(sessionStorage.getItem(k)||'null')}catch(e){}
+ if(!novo&&g&&g.l===l&&Date.now()-g.h<17e4)return Promise.resolve(g.t);
  return fetch(M.fonte+'?loja='+encodeURIComponent(l),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('planilha');return r.text()}).then(function(t){if(!/^codigo,nome/.test(t))throw new Error('planilha');try{sessionStorage.setItem(k,JSON.stringify({l:l,h:Date.now(),t:t}))}catch(e){}return t})}
-M.carrega=function(){var lj=M.fixa;return baixa(lj).then(function(t){
+/* preços sempre em dia: com a página à vista, busca de novo a cada 3 minutos e assim que a pessoa volta para ela.
+   Só chama muda(lista) quando algo mudou, para a tela não piscar à toa. Sem internet, fica o que já estava. */
+var VOLTA=18e4,ultimo=0,visto='';
+M.vigia=function(muda){function vai(){if(document.hidden||Date.now()-ultimo<VOLTA-5e3)return;var antes=visto,lj=M.fixa;ultimo=Date.now();
+  M.carrega(true).then(function(L){if(lj===M.fixa&&antes&&visto!==antes)muda(L)}).catch(function(){})}
+ setInterval(vai,VOLTA);document.addEventListener('visibilitychange',vai);addEventListener('pageshow',function(e){if(e.persisted)vai()})};
+M.carrega=function(novo){var lj=M.fixa;return baixa(lj,novo).then(function(t){
  return M.csv(t).filter(function(p){return p.nome&&!/^n(ã|a)o$/i.test(p.ativo||'sim')&&p.foto}).map(function(p){var pr={};
-  var v=M.num(p.preco);if(lj&&v>0)pr[lj]=v;
-  return{id:String(p.codigo||p.nome),n0:p.nome,n:M.nome(p.nome),c:p.categoria||'Outros',u:/kg/i.test(p.unidade)?'kg':'un',pr:pr,geral:0,f:M.foto(p.foto),d:/^s/i.test(p.destaque||''),ds:p.descricao||''}})})};
+  var of=oferta(M.num(p.preco),M.num(p.antes),p.fim);if(lj&&of.v>0)pr[lj]=of.v;
+  return{id:String(p.codigo||p.nome),n0:p.nome,n:M.nome(p.nome),c:p.categoria||'Outros',u:/kg/i.test(p.unidade)?'kg':'un',pr:pr,geral:0,f:M.foto(p.foto),a:lj?of.a:0,d:!!lj&&of.a>0,ds:p.descricao||''}})}).then(function(L){if(lj===M.fixa){visto=JSON.stringify(L);if(!ultimo||novo)ultimo=Date.now()}return L})};
 
 /* ---------- nomes: o sistema da loja exporta sem acento ---------- */
 var AC={maca:'Maçã',mamao:'Mamão',limao:'Limão',melao:'Melão',pessego:'Pêssego',maracuja:'Maracujá',roma:'Romã',pinhao:'Pinhão',nespera:'Nêspera',uba:'Ubá',hawai:'Havaí',hadem:'Haden',

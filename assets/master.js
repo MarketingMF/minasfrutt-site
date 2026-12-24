@@ -74,21 +74,23 @@ function dicas(R){var t=$('#msTip');R.addEventListener('mousemove',function(e){v
 
 /* ---------- produtos ---------- */
 function foto(f){if(!f)return'';if(/^https:\/\//.test(f))return f;if(/\.(jpe?g|png|webp)$/i.test(f))return '/assets/img/catalogo/'+f.replace(/[^a-z0-9.-]/gi,'');return '/assets/img/nossas/'+f.replace(/[^a-z0-9-]/gi,'')+'-640.jpg'}
+/* lojas com oferta programada no sistema valendo agora: a mesma regra de assets/produtos.js */
+function ofertas(p,L){var ag=new Date(Date.now()-108e5).toISOString().slice(0,16).replace('T',' ');return L.filter(function(s){var f=p['fim_'+s]||'';return +p['preco_'+s]>0&&+p['antes_'+s]>+p['preco_'+s]&&(!f||/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/.test(f)&&ag<=(f.length===10?f+' 23:59':f))}).length}
 function produtos(force){if(PROD&&!force){lp();return}$('#msLista').innerHTML='<p class="ms-load">Carregando produtos…</p>';
  api({acao:'produtos',sessao:SES}).then(function(j){PROD=j.todos.map(function(p){var a=j.ajustes[p.codigo]||{},pr=j.lojas.map(function(s){return +p['preco_'+s]||0}).filter(Boolean);
-  return{c:p.codigo,n0:p.nome,cat:p.categoria,u:p.unidade,a:a,min:Math.min.apply(null,pr),max:Math.max.apply(null,pr),nl:pr.length}});
+  return{c:p.codigo,of:ofertas(p,j.lojas),n0:p.nome,cat:p.categoria,u:p.unidade,a:a,min:Math.min.apply(null,pr),max:Math.max.apply(null,pr),nl:pr.length}});
   var cs=['Todas'];PROD.forEach(function(p){if(cs.indexOf(p.cat)<0)cs.push(p.cat)});$('#msCat').innerHTML=cs.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');lp()})
  .catch(function(x){$('#msLista').innerHTML='<p class="ms-load">'+esc(x.message)+'</p>'})}
 function vis(p){return p.a.visivel==='1'&&!!p.a.foto}
 function lp(){var q=busca.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
- var L=PROD.filter(function(p){if(filtro==='site'&&!vis(p))return false;if(filtro==='fora'&&vis(p))return false;if(filtro==='oferta'&&p.a.oferta!=='1')return false;
+ var L=PROD.filter(function(p){if(filtro==='site'&&!vis(p))return false;if(filtro==='fora'&&vis(p))return false;if(filtro==='oferta'&&!p.of)return false;
   if(cat!=='Todas'&&p.cat!==cat)return false;return !q||((p.a.nome||p.n0)+' '+p.n0+' '+p.c).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().indexOf(q)>=0});
  L.sort(function(a,b){return (a.a.nome||a.n0).localeCompare(b.a.nome||b.n0,'pt')});
  var nv=PROD.filter(vis).length;$('#msConta').textContent=nv+' no site · '+(PROD.length-nv)+' fora do site · mostrando '+L.length;
  $('#msLista').innerHTML=L.length?L.slice(0,300).map(function(p){var f=p.prev||foto(p.a.foto);
   return '<article class="ms-p'+(vis(p)?'':' off')+'" data-c="'+esc(p.c)+'">'+(f?'<img src="'+esc(f)+'" alt="" loading="lazy">':'<div class="ms-sem">sem foto</div>')+
   '<div class="ms-pb"><b>'+esc(p.a.nome||p.n0)+'</b><small>'+esc(p.cat)+' · cód. '+esc(p.c)+'</small><small>'+(p.min===p.max?brl(p.min):brl(p.min)+' a '+brl(p.max))+'/'+p.u+' · '+p.nl+' loja'+(p.nl>1?'s':'')+'</small>'+
-  '<span class="ms-tags">'+(vis(p)?'<i class="ok">No site</i>':'<i>Fora do site</i>')+(p.a.oferta==='1'?'<i class="of">Oferta</i>':'')+'</span></div><button class="ms-btn" data-ed="'+esc(p.c)+'">Editar</button></article>'}).join('')+(L.length>300?'<p class="ms-sub">Mostrando 300. Use a busca para achar os outros.</p>':''):'<p class="ms-vazio">Nenhum produto.</p>'}
+  '<span class="ms-tags">'+(vis(p)?'<i class="ok">No site</i>':'<i>Fora do site</i>')+(p.of?'<i class="of">Oferta em '+p.of+' loja'+(p.of>1?'s':'')+'</i>':'')+'</span></div><button class="ms-btn" data-ed="'+esc(p.c)+'">Editar</button></article>'}).join('')+(L.length>300?'<p class="ms-sub">Mostrando 300. Use a busca para achar os outros.</p>':''):'<p class="ms-vazio">Nenhum produto.</p>'}
 $$('#msFiltro button').forEach(function(b){b.onclick=function(){filtro=b.dataset.f;$$('#msFiltro button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});lp()}});
 $('#msBusca').addEventListener('input',function(){busca=this.value;lp()});
 $('#msCat').addEventListener('change',function(){cat=this.value;lp()});
@@ -98,7 +100,7 @@ $('#msLista').addEventListener('click',function(e){var b=e.target.closest('[data
 var ED=null,CR=null,D=$('#msDlg');
 function editar(c){var p=PROD.filter(function(x){return x.c===c})[0];if(!p)return;ED=p;usaCorte(EP);
  $('#edT').textContent=p.n0+' (cód. '+p.c+')';$('#edNome').value=p.a.nome||'';$('#edNome').placeholder=p.n0;$('#edDesc').value=p.a.descricao||'';
- $('#edVis').checked=p.a.visivel==='1';$('#edOf').checked=p.a.oferta==='1';var f=p.prev||foto(p.a.foto);$('#edFoto').innerHTML=f?'<img src="'+esc(f)+'" alt="">':'<div class="ms-sem">sem foto</div>';
+ $('#edVis').checked=p.a.visivel==='1';var f=p.prev||foto(p.a.foto);$('#edFoto').innerHTML=f?'<img src="'+esc(f)+'" alt="">':'<div class="ms-sem">sem foto</div>';
  $('#edArq').value='';$('#edErro').textContent='';D.showModal()}
 $('#edFechar').onclick=function(){D.close()};
 var CW,CH,cv,cx,RC,EP={W:640,H:853,cv:$('#edCanvas'),zoom:$('#edZoom'),crop:$('#edCrop'),erro:$('#edErro')};
@@ -120,7 +122,7 @@ function ligaCorte(o,arq){var arr=null;
  o.cv.addEventListener('pointermove',function(e){if(!arr||!CR)return;var k=CW/o.cv.clientWidth;CR.ox+=(e.clientX-arr.x)*k;CR.oy+=(e.clientY-arr.y)*k;arr={x:e.clientX,y:e.clientY};desenha()});
  o.cv.addEventListener('pointerup',function(){arr=null});o.cv.addEventListener('pointercancel',function(){arr=null})}
 ligaCorte(EP,$('#edArq'));
-$('#edSalvar').onclick=function(){var p=ED,b=this,campos={nome:$('#edNome').value.trim(),descricao:$('#edDesc').value.trim(),visivel:$('#edVis').checked,oferta:$('#edOf').checked};
+$('#edSalvar').onclick=function(){var p=ED,b=this,campos={nome:$('#edNome').value.trim(),descricao:$('#edDesc').value.trim(),visivel:$('#edVis').checked};
  b.disabled=true;$('#edErro').textContent='';b.textContent=CR?'Enviando a foto…':'Salvando…';
  var du=CR?corte(1280):'',envia=function(){return api({acao:'foto',sessao:SES,codigo:p.c,jpg:du})},passo=CR?envia().catch(function(x){
   /* se o servidor recusar a foto grande, manda no tamanho antigo */

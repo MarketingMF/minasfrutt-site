@@ -35,7 +35,7 @@ $$('.ing input').forEach(function(x,i){x.checked=!!mk[i];x.addEventListener('cha
 var C=MFP.carrinho(),P={},F=$('#feira'),I=$$('.ing li[data-p]'),bar=$('#hbar');
 function item(li){return P[li.dataset.p]}
 function linhas(){I.forEach(function(li){var p=item(li),v=p&&C.preco(p),h=$('.ing-c',li);li.style.cssText=p?MFP.estilo(p):'';var q=+C.st.cart[li.dataset.p]||0,b=$('.ing-v',li);if(!b){b=document.createElement('div');b.className='ing-v';h.after(b)}
-  b.innerHTML=!v?(p&&C.st.loja?'<small>Não está nesta loja agora</small>':''):'<small>'+esc(p.n)+', <b>'+brl(v)+'/'+p.u+'</b></small>'+(q?'<div class="ct-q sm"><button type="button" data-a="-" aria-label="Diminuir '+esc(p.n)+'">−</button><span>'+C.qtd(p)+'</span><button type="button" data-a="+" aria-label="Aumentar '+esc(p.n)+'">+</button></div>':'<button type="button" class="mais" data-a="+" aria-label="Colocar '+esc(p.n)+' no carrinho">Colocar '+C.qtd(p,+li.dataset.q)+'</button>')})}
+  b.innerHTML=!v?(p&&C.st.loja?'<small>Não está nesta loja agora</small>':''):'<small>'+esc(p.n)+', '+MFP.risca(p.a)+'<b>'+brl(v)+'/'+p.u+'</b></small>'+(q?'<div class="ct-q sm"><button type="button" data-a="-" aria-label="Diminuir '+esc(p.n)+'">−</button><span>'+C.qtd(p)+'</span><button type="button" data-a="+" aria-label="Aumentar '+esc(p.n)+'">+</button></div>':'<button type="button" class="mais" data-a="+" aria-label="Colocar '+esc(p.n)+' no carrinho">Colocar '+C.qtd(p,+li.dataset.q)+'</button>')})}
 /* o quadro muda com a situação: sem loja, faltando itens ou tudo no carrinho */
 function quadro(){var tem=I.filter(function(li){var p=item(li);return p&&C.preco(p)}),fal=tem.filter(function(li){return!C.st.cart[li.dataset.p]}),s=0;F.hidden=false;
  fal.forEach(function(li){s+=C.preco(item(li))*li.dataset.q});
@@ -52,8 +52,9 @@ function voa(li){MFA.voa($('.ing-c img',li),bar.firstChild)}
 F.addEventListener('change',function(e){if(e.target.id!=='qual')return;C.st.loja=e.target.value||null;C.save();if(window.MF_EV)MF_EV('loja_cat',e.target.value);if(C.st.loja&&MFP.escolhe)MFP.escolhe(C.st.loja);pinta();busca();var q=$('#qual');if(q)q.focus()});
 F.addEventListener('click',function(e){if(e.target.id==='verPreco'){quer1=true;quadro();$('#qual').focus();return}if(!e.target.closest('#todos'))return;var n=0;I.forEach(function(li){var p=item(li);if(p&&C.preco(p)&&!C.st.cart[p.id]){C.poe(p,+li.dataset.q);setTimeout(voa,n++*110,li)}});pinta();var b=$('#pronto');if(b)b.focus({preventScroll:true})});
 $('.ing').addEventListener('click',function(e){var b=e.target.closest('[data-a]'),li=b&&b.closest('li[data-p]');if(!li)return;var p=item(li),m=b.dataset.a==='+',tinha=C.st.cart[p.id];C.poe(p,m?(tinha?C.passo(p):+li.dataset.q):-C.passo(p));pinta();if(m)voa(li);var f=$('[data-a="'+b.dataset.a+'"]',li)||$('[data-a]',li);if(f)f.focus({preventScroll:true})});
-function busca(){var l=C.st.loja;MFP.carrega().then(function(T){if(l!==C.st.loja)return;P={};T.forEach(function(p){P[p.id]=p});var f=document.activeElement&&document.activeElement.id==='qual';pinta();if(f&&$('#qual'))$('#qual').focus()}).catch(function(){})}
-if(I.length)busca();
+function busca(){var l=C.st.loja;MFP.carrega().then(function(T){if(l!==C.st.loja)return;poe(T)}).catch(function(){})}
+function poe(T){P={};T.forEach(function(p){P[p.id]=p});var f=document.activeElement&&document.activeElement.id==='qual';pinta();if(f&&$('#qual'))$('#qual').focus()}
+if(I.length){busca();MFP.vigia(poe)}
 addEventListener('pageshow',function(e){if(e.persisted){C.le();if(Object.keys(P).length)pinta()}});
 
 /* ---------- tempo: um relógio por vez, continua contando ao trocar de passo ---------- */
