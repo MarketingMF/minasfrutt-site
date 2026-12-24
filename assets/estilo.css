@@ -1893,3 +1893,5 @@ html.fz-imm body{user-select:none;-webkit-user-select:none}
 }
 @media (max-height:500px) and (min-width:800px) and (orientation:landscape){#fzRoot .fz-gop{grid-template-columns:1fr 1fr 1fr}}
 @media (max-height:500px) and (max-width:799px) and (orientation:landscape){#fzRoot:has(#fzGoP[style*="grid"]) .fz-toast{visibility:hidden}}
+/* telescópio: lista de missões mais baixa, para não descer na lente */
+#fzRoot .fz-ceumis .fz-cmchip{padding:0 8px;line-height:16px}
