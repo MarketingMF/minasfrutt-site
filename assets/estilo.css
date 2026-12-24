@@ -1973,3 +1973,6 @@ html.fz-imm body{user-select:none;-webkit-user-select:none}
 #fzRoot .fz-tqr{display:block}#fzRoot .fz-tqr .fz-esp{margin:6px 0}#fzRoot .fz-tqc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#fzRoot .fz-tqc .fz-btn{display:flex;align-items:center;gap:4px;margin:0}#fzRoot .fz-tqc img{width:16px;height:16px;image-rendering:pixelated}
 #fzRoot .fz-cms{margin-top:8px}
 #fzRoot .fz-pqt{font-size:16px}
+/* máquinas com cara própria: 1 pixel da arte = 2 na tela */
+#fzRoot #fzPanel .fz-card2 img.fz-mqi{width:auto;height:auto;max-width:none;max-height:none;margin:auto -10px 4px}
+#fzRoot .fz-mqh{display:flex;align-items:center;gap:12px;margin:0 0 8px}#fzRoot .fz-mqh img{image-rendering:pixelated;flex:none}#fzRoot .fz-mqh p{flex:1;min-width:0;margin:0;font:16px/1.3 FzPixel,monospace;color:#4a2e14}
