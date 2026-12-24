@@ -15825,7 +15825,7 @@ pnStars=function(v){var s='',n=v/20,c=Math.round(n*2)/2;for(var i=1;i<=5;i++)s+=
 /* jogador novo: as sementes só abrem sozinhas no passo da semente; antes cobriam a dica "Pegue a Enxada" */
 (function(){function f(){var sb=$('fzSeedBar');if(!sb)return;var on=!!(S&&S.lv<2&&(S.coach||0)===3&&tool!=='semente');if(sb.classList.contains('tut')!==on)sb.classList.toggle('tut',on)}
 var _sb=semBUpd;semBUpd=function(){_sb.apply(this,arguments);f()};var _co=coachUI;coachUI=function(){_co.apply(this,arguments);f()}})();
-COACH[7].t='Os pedidos das lojas ficam no Menu. Eles pagam bem!';COACH[8].t='Missões e prêmios do dia também ficam no Menu.';
+COACH[7].t='Os pedidos das lojas ficam no Menu. Eles pagam bem!';COACH[8].t='O quadro do dia também fica no Menu.';
 /* ================= IR JUNTO: quem visita acompanha o dono para todos os lugares =================
    Cada lugar tem uma chave (vvLug): "ana:fora", "ana:fora/casa", "*:cidade/casa1", "*:mina/7", "~trem/praia/0". Ela vai em p.l, dentro da pose, e o servidor não muda.
    Na fazenda do dono é a visita de sempre (VISIT). Fora dela, cada um está no próprio mundo e com o próprio save, e um aparece para o outro (VP).
@@ -16092,7 +16092,7 @@ function capChips(L){return'<ul class="fz-list fz-capl">'+L.map(function(x){retu
 function capGuard(){var g=Object.keys(S.cap.g||{});return g.map(function(k){var r=capItem(k,1);return'<li class="pres"><img src="'+r.ic+'" alt=""><span><b>'+r.t+'</b><small>Presente guardado. É de graça.</small></span><button class="fz-btn sm" data-cap="poe" data-k="'+k+'">'+(TREES[k]?'Plantar':'Colocar')+'</button></li>'}).join('')}
 function capAbre(C){return C.ab.filter(function(k){return k!=='fzAmi'}).map(function(k){var b=$(k),i=b&&b.querySelector('img');return'<span class="fz-rw">'+(i&&i.src?'<img src="'+i.src+'" alt="">':'')+capNome(k)+'</span>'}).join('')}
 function capTela(){var c=S.cap,C=CAPS[c.n],T=$('fzPTitle'),h='',g;
- if(panel==='capfim'&&CAPFIM){var D=CAPS[CAPFIM.i],N=CAPS[CAPFIM.i+1];T.textContent='Capítulo '+(CAPFIM.i+1)+' completo!';h=capQuem(D,'Muito bem! '+(N?'Isto aqui é para você começar a próxima parte.':'Agora a fazenda é toda sua. O Guia mostra o que mais dá para fazer.'))+'<p class="fz-p"><b>Você ganhou</b></p>'+capChips(CAPFIM.L)+(S.cap.old?'':'<p class="fz-p"><b>Abriu no Menu</b></p><span class="fz-rws">'+capAbre(D)+'</span>')+'<button class="fz-btn wide" data-cap="prox">'+(N?'Próximo: '+N.t:'Oba!')+'</button>'}
+ if(panel==='capfim'&&CAPFIM){var D=CAPS[CAPFIM.i],N=CAPS[CAPFIM.i+1];T.textContent='Capítulo '+(CAPFIM.i+1)+' completo!';h=capQuem(D,'Muito bem! '+(N?'Isto aqui é para você começar a próxima parte.':'Sua rocinha está pronta para crescer: toque no cartão para virar Sítio.'))+'<p class="fz-p"><b>Você ganhou</b></p>'+capChips(CAPFIM.L)+(S.cap.old?'':'<p class="fz-p"><b>Abriu no Menu</b></p><span class="fz-rws">'+capAbre(D)+'</span>')+'<button class="fz-btn wide" data-cap="prox">'+(N?'Próximo: '+N.t:'Oba!')+'</button>'}
  else if(panel==='capret'&&CAPRET){T.textContent='Presente para você';h='<p class="fz-p">A Fazendinha ganhou <b>8 capítulos</b> para quem está começando. '+(CAPRET.n>=CAPS.length?'Você já passou por todos, então os prêmios são seus:':'Pelo seu nível, você já passou por '+CAPRET.n+'. Estes prêmios são seus:')+'</p>'+capChips(CAPRET.L.filter(function(x){return!x.g||!capPres(x.g)}))+(g=capGuard(),g?'<ul class="fz-list">'+g+'</ul>':'')+'<button class="fz-btn wide" data-cap="ret">Oba!</button>'}
  else{g=capGuard();if(!C){T.textContent='Capítulos';h=(g?'<ul class="fz-list">'+g+'</ul>':'')+'<p class="fz-empty">Você completou os 8 capítulos. Parabéns!</p>'}
   else{T.textContent='Capítulo '+(c.n+1)+' de '+CAPS.length;h='<h3 class="fz-caph">'+C.t+'</h3>'+capQuem(C,C.f)+'<ul class="fz-list">'+g+C.ts.map(function(t){var q=capQ(t),ok=q>=t.n;return'<li class="'+(ok?'ok':'')+'"><span><b>'+t.t+'</b>'+(t.n>1?'<i class="fz-pb"><em style="width:'+Math.round(q/t.n*100)+'%"></em></i>':'')+'</span><em>'+(ok?'Feito':t.n>1?q+'/'+t.n:'Falta')+'</em></li>'}).join('')+'</ul>'+(capTar()?'<button class="fz-btn wide" data-cap="mostra">Mostrar onde é</button>':'')+
@@ -16851,5 +16851,274 @@ var _fpRit=fpsAlvo;fpsAlvo=function(){var f=_fpRit.apply(this,arguments);return 
 guiaMais({id:'brcordel',cap:'jeito',ic:'x_cordel',n:'Varal de cordel',r:'Oito histórias em versos',p:['Compre o varal na Loja, em Decoração, <b>Brasil</b>. Toque nele para ler os folhetos.','Dois já vêm pendurados. Leia todos e, no dia seguinte, chega mais um. Os oito lidos valem '+fmtN(CDLP[2])+' moedas.'],lv:CDLP[1],ir:['Ver o varal',function(){if((S.place||[]).some(function(p){return p.k==='x_cordel'})){CDLU.i=-1;openPanel('cdl')}else{CATF='brasil';openPanel('loja','deco')}}],fez:function(){return!!(S.cdl&&cdLidos())}});
 guiaMais({id:'brritmos',cap:'jeito',ic:'x_rit0',n:'Ritmos do Brasil',r:'Forró, frevo, maracatu, carimbó, samba de roda e vaneira',p:['Toque no <b>terreiro</b> e escolha a música. Três moradores tocam, e os outros dançam com você.','A primeira dança do dia, até o fim, dá '+RITP[3]+' de energia. À noite os lampiões acendem.'],lv:RITP[1],ir:['Ver o terreiro',function(){if(ritOnde())openPanel('rit');else{CATF='brasil';openPanel('loja','deco')}}],fez:function(){return!!(S.rit&&ritN())}});
 NOVS.unshift(['brcordel','x_cordel','Varal de cordel','Oito folhetos com histórias em versos: a abóbora que queria ser lua, o Saci, o carcará e o pequi e muito mais.','Loja → Decoração → Brasil']);NOVS.unshift(['brritmos','x_rit0','Terreiro dos ritmos','Dance forró, frevo, maracatu, carimbó, samba de roda e vaneira com os moradores.','Loja → Decoração → Brasil']);NOVV='2026-12-24ritmos';
+/* ================= ETAPAS DA FAZENDA: depois dos capítulos a fazenda sobe de Rocinha a Fazenda famosa =================
+   O nível abre sementes, bichos, árvores e máquinas. A etapa abre construções, passeios e mecânicas (tabela ETK: chave -> etapa).
+   Save: S.et={n:etapa (1 a 6), c:{objetivo:quanto}, l:{fazendas visitadas nesta etapa}, ab:{chave já usada antes das etapas:1}, g:[etapas com construção de graça para escolher], a:[novidades que faltam apresentar], ad:dia da última visita, h:1 (cartão escondido), ini:1 (tela de boas-vindas pendente), q:cesta do dia, m:metas da estação, mv:{estação:1 (enfeite ganho)}}.
+   Fechado = o nível da coisa vira 900+etapa; os textos "nível 903" são trocados pelo nome da etapa em etTxt. O que a pessoa já usa não fecha (ab).
+   Objetivo novo: uma linha em ETM. k = evento contado por etEv(k); v = conta pronta tirada do save. */
+var ETN=['','Rocinha','Sítio','Chácara','Fazenda','Fazenda grande','Fazenda famosa'],ETO=['','a Rocinha','o Sítio','a Chácara','a Fazenda','a Fazenda grande','a Fazenda famosa'],ETP=5,ETT=0,ETL={},ETFT=null,ETVI=null,ETG={},ETSH={},ETGMAX=36000,ETUI='',ETS0='',
+ETK={praia:2,floresta:2,enc:2,bjar:2,mata:2,erv:2,mjb:2,mut:2,grm:2,
+ mina:3,serra:3,mlago:3,pasto:3,equipe:3,orq:3,vrl:3,cna:3,mjm:3,
+ mar:4,mmar:4,cura:4,cbo:4,hti:4,cvv:4,crm:4,jar:4,pai:4,atl:4,ctv:4,poc:4,bio:4,ipe:4,
+ ilha:5,jno:5,bbz:5,arz:5,frn:5,mje:5,tnq:6,est:6,trator:6,ilcasa:6},
+/* construções que contam no objetivo e podem sair de graça */
+ETB=[0,[],['mjb','grm','erv','mut'],['orq','vrl','cna','mjm'],['hti','cvv','crm','jar','pai','atl','ctv','cbo','poc'],['jno','bbz','arz','frn','mje'],['tnq','est']],
+/* ficha do Guia de cada chave */
+ETGU={praia:'praia',floresta:'floresta',enc:'encomendas',bjar:'bjar',mata:'mata',erv:'ervas',mjb:'mjb',mut:'mutirao',grm:'galrod',mina:'mina',serra:'serra',mlago:'mergulho',pasto:'pasto',equipe:'equipe',orq:'orquideas',vrl:'varal',cna:'cna',mjm:'mjm',mar:'mar',cura:'cura',cbo:'cbo',hti:'hotelins',cvv:'cercaviva',crm:'caram',jar:'jardimflor',pai:'paiol',atl:'atelie',ctv:'catavento',poc:'poco',bio:'brbiomas',ipe:'bripes',ilha:'ilha',jno:'jardimnoite',bbz:'bambuzal',arz:'arrozal',frn:'farinha',mje:'mje',tnq:'tanque',est:'estufa',trator:'trator'},
+ETM=[0,[],
+[{k:'colher',n:600,t:'Colha 600 plantas',ic:'r_cenoura'},{k:'obra',n:2,t:'Tenha 2 construções do Sítio',ic:'x_et_porteira',v:function(){return etObras(2)}},{k:'pedido',n:15,t:'Entregue 15 pedidos das lojas',ic:'i_coin'},{k:'cesta',n:5,t:'Entregue 5 cestas do quadro',ic:'x_et_cesta'},{k:'mata',n:2,t:'Cuide de 2 bichos da mata e solte',ic:'x_bm_pata'},{k:'peixe',n:20,t:'Pesque 20 peixes',ic:'p_carpa'},{k:'amigo',n:3,t:'Tenha 2 corações com 3 moradores',ic:'x_i_alianca',v:function(){return vRoster().concat(Object.keys(DADOS.npc)).filter(function(k){return npcHearts(k)>=2}).length}},{k:'prato',n:15,t:'Faça 15 pratos',ic:'i_bolo'}],
+[{k:'colher',n:2500,t:'Colha 2.500 plantas',ic:'r_tomate'},{k:'obra',n:3,t:'Tenha 3 construções da Chácara',ic:'x_et_porteira',v:function(){return etObras(3)}},{k:'pedido',n:30,t:'Entregue 30 pedidos das lojas',ic:'i_coin'},{k:'cesta',n:9,t:'Entregue 9 cestas do quadro',ic:'x_et_cesta'},{k:'orq',n:1,t:'Veja 1 orquídea florir',ic:'x_orquidario',v:function(){var s=orS(),k;if(s)for(k in s.m)if(s.m[k].t||orFlor(k.charCodeAt(0)-97))return 1;return 0}},{k:'mina',n:12,t:'Chegue ao andar 12 da mina',ic:'barraferro',v:function(){return S.mina&&S.mina.max||0}},{k:'mut',n:1,t:'Faça 1 mutirão na horta',ic:'x_mu_sino',v:function(){return S.mut&&S.mut.w===mtSem()?1:0}},{k:'monj',n:30,t:'Faça 30 fubás ou canjicas',ic:'fuba'}],
+[{k:'colher',n:6000,t:'Colha 6.000 plantas',ic:'r_abobora'},{k:'obra',n:5,t:'Tenha 5 construções da Fazenda',ic:'x_et_porteira',v:function(){return etObras(4)}},{k:'enc',n:8,t:'Entregue 8 encomendas',ic:'i_coin'},{k:'cesta',n:11,t:'Entregue 11 cestas do quadro',ic:'x_et_cesta'},{k:'buq',n:6,t:'Monte 6 buquês',ic:'x_jardim'},{k:'amar',n:8,t:'Pesque 8 peixes em alto-mar',ic:'i_p_dourado'},{k:'crm',n:8,t:'Receba 8 visitas no caramanchão',ic:'x_caram'},{k:'cura',n:1,t:'Tire 1 queijo curado',ic:'cura_m3'}],
+[{k:'colher',n:12000,t:'Colha 12.000 plantas',ic:'r_melancia'},{k:'obra',n:4,t:'Tenha 4 construções da Fazenda grande',ic:'x_et_porteira',v:function(){return etObras(5)}},{k:'enc',n:10,t:'Entregue 10 encomendas',ic:'i_coin'},{k:'cesta',n:12,t:'Entregue 12 cestas do quadro',ic:'x_et_cesta'},{k:'marip',n:4,t:'Conheça 4 mariposas da noite',ic:'x_jardimnoite',v:function(){var s=jnS();return s?Object.keys(s.m).length:0}},{k:'ilha',n:4,t:'Faça 4 receitas da ilha',ic:'x_il_poke'},{k:'viz',n:5,t:'Visite 5 fazendas diferentes',ic:'x_i_camera',v:function(){return Object.keys(S.et.l||{}).length}},{k:'farinha',n:15,t:'Torre 15 farinhas de mandioca',ic:'farinhamand'}],[]],
+/* quem vem contar cada novidade: [chave, morador, fala, ajuda (m madeiras, c moedas, a adubos)] */
+ETNV=[0,0,
+[['praia','olivia','O trem da vila agora leva você até a praia! Lá tem pesca no píer, conchas na areia e um mar lindo.',{c:30}],
+ ['floresta','izador','Abriram o caminho da floresta. É de lá que sai a madeira das construções, e cada árvore cortada nasce de novo.',{c:30}],
+ ['mjb','elder','Achei uma nascente no seu barranco! Com uma biquinha, a água limpinha fica pertinho da horta.',{m:40}],
+ ['grm','ingrid','Já viu galinheiro com rodinhas? Você empurra até um pedaço vazio da horta, e as galinhas limpam o mato e adubam a terra.',{m:40}],
+ ['erv','leila','Que tal um canteiro de ervas? Elas nascem de novo sozinhas, viram chá e ajudam as plantas ao lado.',{m:30}],
+ ['mata','leila','Às vezes aparece um bichinho machucado na beira da mata. Cuide dele com carinho e solte quando sarar.',{a:3}],
+ ['bjar','isabela','Trouxe uma ideia colorida! Cada planta do jardim das borboletas atrai uma espécie do Brasil.',{c:200}],
+ ['mut','jordania','Aqui na vila a gente se ajuda! Ponha um sino na fazenda: uma vez por semana, você toca e todo mundo vem cuidar da horta.',{m:40}],
+ ['enc','luis','Sua colheita já chamou atenção! Agora clientes pedem quantidades grandes de um produto só, e pagam bem.',{a:3}]],
+[['mina','gabriel','Consertaram a escada da mina! Lá dentro tem minério, baú e pedra preciosa. Leve comida, porque cansa.',{c:200}],
+ ['orq','karla','Orquídea gosta de tronco de árvore. Com um orquidário, você prende cada muda onde quiser e elas florescem uma por mês.',{m:30}],
+ ['vrl','jordania','Tomate seco vale mais do que fresco! Com um varal, o sol trabalha para você. Só corra se chover.',{m:30}],
+ ['serra','waiton','O trem agora sobe a serra! Tem neve, trenó, pesca no gelo e chocolate quente na cabana.',{c:60}],
+ ['mjm','herculano','Meu avô tinha um monjolo. A água do rio bate o pilão sozinha, e o milho da horta vira fubá e canjica.',{m:80}],
+ ['pasto','daniel','Seus bichos querem passear! Toque o berrante do cercado: eles pastam na frente da casa e deixam adubo para a horta.',{a:4}],
+ ['cna','iago','Você já teve uma casa na árvore? Lá de cima dá para ver a fazenda inteira e achar bicho raro com a luneta.',{m:60}],
+ ['equipe','amarildo','A horta cresceu, hein? Agora dá para contratar um ajudante por dia. Ele colhe com você.',{c:300}],
+ ['mlago','kleyson','Dizem que o fundo do lago esconde tesouro. Com máscara de mergulho, dá para descobrir.',{c:300}]],
+[['hti','gustavo','Gafanhoto na horta? Com um hotel de insetos, a joaninha e o louva-a-deus cuidam disso para você.',{m:24}],
+ ['crm','olivia','Um caramanchão deixa a fazenda com cara de domingo. Todo dia alguém da vila vem comer algo da sua horta.',{m:80}],
+ ['mar','kleyson','O mar aberto está calmo hoje! No fim do píer da praia, dá para pegar o barco e pescar peixe grande.',{c:300}],
+ ['jar','isabela','Rosas, tulipas, lavandas e hortênsias! Com um jardim de flores, você monta buquês do seu jeito.',{m:40}],
+ ['cvv','izador','A cerca da horta também dá fruta! Maracujá e chuchu sobem por ela sem ocupar canteiro.',{a:5}],
+ ['cura','jhonathan','Queijo bom precisa de tempo. Na sala de cura da Queijaria, quanto mais dias, mais ele vale.',{c:400}],
+ ['pai','luciano','Não venda tudo de uma vez! Com um paiol, você guarda a colheita e vende na época em que ela paga mais.',{m:100}],
+ ['ctv','gabriel','Aqui venta bastante, e o vento também trabalha! Um catavento puxa água do poço para a caixa nos dias sem chuva.',{m:60}],
+ ['atl','karla','Beterraba tinge de vermelho, sabia? Num ateliê, a colheita vira tinta e você desenha suas próprias colchas.',{m:60}],
+ ['bio','gustavo','Do Cerrado ao Pampa: agora dá para plantar na fazenda um jardim de cada canto do Brasil.',{a:5}],
+ ['cbo','daniel','Tenho um carro de boi parado no galpão. Ele leva a colheita até a Feira enquanto você cuida da horta.',{m:80}],
+ ['ipe','ingrid','Um ipê florido para qualquer um na estrada. Plante o roxo, o amarelo ou o branco e espere a época.',{a:5}],
+ ['poc','iago','Escutei uma cachoeira no seu terreno! Faça um poço de banho para descansar com os seus bichinhos.',{m:60}]],
+[['ilha','kleyson','Descobri uma ilha com vulcão e cachoeira! O barco leva até lá. Dá para plantar banana, coco, mamão e manga.',{c:400}],
+ ['jno','leila','Tem flor que só abre de noite. Num jardim da noite, vaga-lumes e mariposas vêm visitar.',{m:30}],
+ ['bbz','herculano','Bambu cresce rápido e canta com o vento. As varas viram balaios que ajudam na colheita.',{m:30}],
+ ['arz','amarildo','Arroz gosta de pé na água. Faça um arrozal: os patos comem as pragas e a palha protege a horta.',{m:80}],
+ ['frn','jhonathan','Mandioca-brava só fica boa na casa de farinha. Rala, prensa, torra, e sai um beiju quentinho!',{m:100}],
+ ['mje','herculano','Agora sim, um engenho! A roda d’água toca a moenda, e a cana da horta vira garapa, melado e rapadura.',{m:150}]],
+[['tnq','kleyson','Com um tanque de peixes, o que sobra da horta vira comida, e a água volta como adubo.',{m:100}],
+ ['est','gustavo','Quer morango o ano inteiro? Na estufa, planta de fora de época cresce protegida.',{m:120}],
+ ['trator','elder','Uma fazenda famosa merece um trator! Ele colhe só de passar por cima.',{c:1000}]]];
+function etS(){return S&&!VISIT&&S.et&&typeof S.et==='object'?S.et:null}
+function etDono(){return VISIT?VISIT.own:S}
+function etAberta(k){var s=etDono(),e=s&&s.et;return!e||!ETK[k]||e.n>=ETK[k]||!!(e.ab&&e.ab[k])}
+function etLv(k,o){return etAberta(k)?o:900+ETK[k]}
+function etTem(k){return k==='mjb'||k==='mjm'||k==='mje'?mjTem(k.charAt(2)):k==='cna'?!!cnS():k==='cvv'?!!S.cvv:k==='cbo'?cbNv()>0:ESO[k]?esTem(k):false}
+function etObras(n){return ETB[n].filter(etTem).length}
+function etCat(k){return k==='cna'?CATK.x_cna:k==='cbo'?CATK.x_cbo:ESO[k]?CATK[ESO[k].k]:null}
+function etNome(k){var c=etCat(k),g=ETGU[k]&&guiaMais.L.filter(function(e){return e.id===ETGU[k]})[0];return k==='mjb'||k==='mjm'||k==='mje'?MJO[k.charAt(2)].n:k==='cvv'?'Cerca viva':c?c.n:k==='mmar'?'Mergulho no mar':k==='ilcasa'?'Casa da ilha':ETNO[k]||g&&g.n||k}
+var ETNO={praia:'Praia',floresta:'Floresta',enc:'Encomendas',bjar:'Jardim das borboletas',mata:'Bichos da mata',mina:'Mina',serra:'Serra com neve',mlago:'Mergulho no lago',pasto:'Bichos no pasto',equipe:'Ajudante da roça',mar:'Alto-mar',cura:'Queijo curado',bio:'Jardins dos biomas',ipe:'Ipês',ilha:'Ilha tropical',trator:'Trator'};
+function etIc(k){var c=etCat(k),g;if(c)return catIcon(c);if(k==='mjb'||k==='mjm'||k==='mje')return ic(MJO[k.charAt(2)].ic);if(k==='cvv')return ic('x_cv_maracuja');if(k==='mmar')return ic('x_mg_mascara');if(k==='ilcasa')return ic('x_il_poke');if(k==='trator')return trIc('t');if(k==='enc')return ic('x_et_convite');if(k==='bio')return catIcon(CATK.x_bio_cerrado);if(k==='ipe')return catIcon(CATK.x_ipe_amarelo);g=ETGU[k]&&guiaMais.L.filter(function(e){return e.id===ETGU[k]})[0];return g?guIc(g.ic):''}
+function etPreco(k){return k==='mjb'||k==='mjm'||k==='mje'?MJO[k.charAt(2)].c:k==='cna'?CNN[1].c:k==='cvv'?CVC:k==='cbo'?CBN[1].c:ESO[k]?ESO[k].c:0}
+
+/* ---------- o que está aberto ---------- */
+function etSync(){if(!S)return;var L=ETL,k,i;
+ if(!L.ok){L.ok=1;L.cat={};CATL.forEach(function(c){if(c.g==='bjar'||/^x_bio_|^x_ipe_/.test(c.k))L.cat[c.k]=c.lv});L.qj=QJLV[0]}
+ for(k in ESO)if(ETK[k]){ESO[k].lv=etLv(k,1);if(CATK[ESO[k].k])CATK[ESO[k].k].lv=ESO[k].lv}
+ MJO.b.lv=etLv('mjb',1);MJO.m.lv=etLv('mjm',1);MJO.e.lv=etLv('mje',1);CNLV=CATK.x_cna.lv=etLv('cna',1);CBLV=CATK.x_cbo.lv=etLv('cbo',1);CVLV=etLv('cvv',1);BMLV=etLv('mata',1);QJLV[0]=etLv('cura',1);ILNV=etLv('ilcasa',1);MRGLV.lago=etLv('mlago',1);MRGLV.mar=etLv('mmar',1);TRN.lv=etLv('trator',1);EQT.lv=etLv('equipe',1);
+ BARCO_DEST.forEach(function(d){if(ETK[d.k])d.lv=etLv(d.k,1)});
+ for(k in L.cat)CATK[k].lv=etLv(k.indexOf('x_bio_')===0?'bio':k.indexOf('x_ipe_')===0?'ipe':'bjar',L.cat[k]);
+ if(!VISIT&&S.et){var P=etPort();if(P){P.et=S.et.n;P.fl=0}}}
+/* "nível 903" nunca aparece: vira o nome da etapa */
+function etTxt(s){return typeof s==='string'&&/90[2-6]/.test(s)?s.replace(/(libera|abre)( só)? (no seu |no |a partir do )?n[íi]vel 90([2-6])/gi,function(a,b,c,d,n){return(b.charAt(0)<'a'?'Abre':'abre')+' na etapa '+ETN[+n]}).replace(/n[íi]vel 90([2-6])/gi,function(a,n){return'Etapa '+ETN[+n]}):s}
+function etTela(){var B=$('fzBody'),s=etS();if(!B||!s||!/90[2-6]/.test(B.textContent))return;var W=document.createTreeWalker(B,4),t,L=[];while(t=W.nextNode())if(/90[2-6]/.test(t.data))L.push(t);
+ L.forEach(function(t){var m=/n[íi]vel 90([2-6])/i.exec(t.data);if(!m)return;var n=+m[1],c=t.parentNode&&t.parentNode.closest('.fz-card2,.fz-gul,li');if(c&&n>s.n+1){c.remove();return}t.data=etTxt(t.data);if(c)c.classList.add('fz-etsb')})}
+var _rpEt=renderPanel;renderPanel=function(){var s=etS(),R=null,r;if(panel==='etapa'||panel==='etsobe'||panel==='etini'){if(s){etPainel();return}panel=null;return}
+ if(panel==='loja'&&s&&sub==='deco'){R=CATL.slice();for(var i=CATL.length-1;i>=0;i--)if(CATL[i].lv>900+s.n+1||CATL[i].k==='x_porteira')CATL.splice(i,1);if(!CATL.some(function(c){return c.g===CATF}))CATF=CATL[0].g}
+ try{r=_rpEt.apply(this,arguments)}finally{if(R){CATL.length=0;R.forEach(function(c){CATL.push(c)})}}
+ if(s){if(panel==='missoes')etQuadro();else if(panel==='negocios'&&NGSUB==='encomendas'&&!etAberta('enc')){var e=$('fzBody').querySelector('.fz-empty');if(e)e.textContent='As encomendas abrem na etapa Sítio.'}etTela()}return r};
+var _toEt=toast;toast=function(t){var a=[].slice.call(arguments);if(typeof t==='string')a[0]=etTxt(t).replace(/^Missão cumprida: /,'Convite do quadro: ');return _toEt.apply(this,a)};
+function etLugar(t){return/praia/i.test(t)?'praia':/floresta/i.test(t)?'floresta':/serra/i.test(t)?'serra':/alto-mar/i.test(t)&&!/passeio/i.test(t)?'mar':/^ilha/i.test(t)?'ilha':''}
+var _dgEt=dlg;dlg=function(k,n,t,b){if(S&&!VISIT&&S.et&&Array.isArray(b)){var N=S.et.n;b=b.filter(function(q){var z=q&&q[0]&&/moedas|n[íi]vel/i.test(q[0])?etLugar(q[0]):'',m=/n[íi]vel 90([2-6])/i.exec(q&&q[0]||'');return!(z&&!etAberta(z)&&ETK[z]>N+1)&&!(m&&+m[1]>N+1)}).map(function(q){if(!q||typeof q[0]!=='string')return q;var z=/moedas|n[íi]vel/i.test(q[0])?etLugar(q[0]):'';if(z&&!etAberta(z)){q=q.slice();q[0]=ETNO[z]+' · abre na etapa '+ETN[ETK[z]]}else if(/90[2-6]/.test(q[0])){q=q.slice();q[0]=etTxt(q[0])}return q})}return _dgEt.call(this,k,n,etTxt(t),b)};
+function etFecho(k){if(etAberta(k)||JT)return false;var n=ETK[k];toast(ETNO[k]+': abre quando a sua fazenda virar '+ETN[n]+'.',3400);return true}
+var _vpEt=viajarPara;viajarPara=function(v,d,pr){if(ETK[d]&&etFecho(d))return;return _vpEt.apply(this,arguments)};
+var _vgEt=viagem;viagem=function(v,d){if(ETK[d]&&!VIAG&&etFecho(d))return;return _vgEt.apply(this,arguments)};
+var _elEt=elevAbre;elevAbre=function(){if(!VISIT&&SCENE==='fora'&&etFecho('mina')){F.q=[];F.t=null;return}return _elEt.apply(this,arguments)};
+var _enEt=encTick;encTick=function(){if(S&&!VISIT&&!S.enc&&!etAberta('enc'))return;return _enEt.apply(this,arguments)};
+var _ilEt=irLugares;irLugares=function(){var L=_ilEt.apply(this,arguments);if(!etS())return L;L=L.filter(function(l){return!(l[1]==='Mina'&&!etAberta('mina')||l[1]==='Mergulho no lago'&&!etAberta('mlago'))});var p=etPort();if(p)L.push(['<img class="fz-irm" alt="" src="'+ic('x_et_quadro')+'">','Porteira e quadro do dia',p.x+4,p.y+1]);return L};
+var _tpEt=tip;tip=function(id){if(id==='mina0'&&!etAberta('mina'))return;return _tpEt.apply(this,arguments)};
+var _glEt=guLv;guLv=function(e){for(var k in ETGU)if(ETGU[k]===e.id)return etAberta(k)?k==='bjar'||k==='bio'||k==='ipe'?_glEt(e):1:900+ETK[k];return _glEt(e)};
+var _guEt=guLista;guLista=function(){var L=_guEt.apply(this,arguments),s=etS();return s?L.filter(function(e){return guLv(e)<=901+s.n||guFez(e)}):L};
+/* cerca viva longe da vez não aparece na Loja */
+var _clEt=cercaLinha;cercaLinha=function(){return(etS()&&!etAberta('cvv')&&ETK.cvv>S.et.n+1?_clCv:_clEt).apply(this,arguments)};
+/* o berrante do pasto só aparece quando a etapa abre */
+var _pzEt=pzTem;pzTem=function(){return(VISIT||etAberta('pasto'))&&_pzEt.apply(this,arguments)};
+
+/* ---------- porteira: fica no mapa e muda de lugar pelo Decorar ---------- */
+CATK.x_porteira={k:'x_porteira',n:'Porteira da fazenda',g:'_et',c:0,c0:0,lv:1,nv:1,fw:5,fh:1,light:40,_px:1};
+[['verao','Barraquinha de melancia'],['outono','Abóboras da colheita'],['inverno','Caldeirão de canjica'],['primavera','Carrinho florido']].forEach(function(q){var k='x_et_'+q[0];CATK[k]={k:k,n:q[1],g:'_et',c:0,c0:0,lv:1,nv:1,fw:3,fh:1,_px:1}});
+function etPort(){var L=S&&S.place||[];for(var i=0;i<L.length;i++)if(L[i].k==='x_porteira')return L[i];return null}
+function etPlanta(){if(VISIT||SCENE!=='fora'||etPort()||S.dinv&&S.dinv.x_porteira>0||MODE)return;var f=function(x,y){return x>0&&canPlace('x_porteira',x,y,-1)&&!blocked(x+1,y+1)&&!blocked(x+4,y+1)},b=f(80,15)?[80,15]:mjPerto('',80,15,f);if(!b){S.dinv=S.dinv||{};S.dinv.x_porteira=1;return}
+ S.cut=S.cut||{};NAT.forEach(function(q){if(q[2]>=b[0]-1&&q[2]<=b[0]+5&&q[3]>=b[1]-1&&q[3]<=b[1]+2)S.cut[q[2]+','+q[3]]=1});S.place.push({k:'x_porteira',x:b[0],y:b[1],fl:0,et:S.et.n});try{rebuildNat()}catch(e){}rebuildOcc();save()}
+/* a passagem fica livre: tira o bloqueio e esconde a plantinha fixa que nasce ali, sem apagar (volta se a porteira mudar) */
+var _roEt=rebuildOcc;rebuildOcc=function(){var r=_roEt.apply(this,arguments);STATIC.forEach(function(o){if(o._et){o._et=0;o._sp=undefined}});if(SCENE==='fora')PL().forEach(function(p,i){if(p.k==='x_porteira')for(var d=1;d<3;d++){var q=(p.x+d)+','+p.y,o=OCC[q];if(o&&o.i===i)delete OCC[q];STATIC.forEach(function(s){if((SMALLPL[s.n]||!s.c&&s.w<=18&&s.h<=24&&s.n!=='house')&&Math.floor((s.x+s.w/2)/TS)+','+Math.floor((s.y+s.h-1)/TS)===q){s._sp=p.x+','+p.y;s._et=1}})}});return r};
+(function(){function L(n,f){var im=new Image();im.onload=function(){f(im)};im.src=asrc('/assets/img/fz/ui/et_'+n+'.png?v=1')}
+ L('porteira',function(im){ETG.im=im;etMonta()});
+ L('enfeite',function(im){['verao','outono','inverno','primavera'].forEach(function(q,i){A['x_et_'+q]=SP['x_et_'+q]=mk(48,40,function(x){x.drawImage(im,-i*48,0)});delete ICON['x_et_'+q]})});
+ L('itens',function(im){['porteira','quadro','cesta','convite','meta'].forEach(function(q,i){A['x_et_'+q]=SP['x_et_'+q]=mk(16,16,function(x){x.drawImage(im,-i*16,0)});delete ICON['x_et_'+q]});ETUI=''})})();
+function etMonta(){if(!ETG.im)return;for(var n=1;n<7;n++)ETG[n]=ETG[n]||(function(n){return mk(80,64,function(x){x.drawImage(ETG.im,-(n-1)*80,0)})})(n);SP.x_porteira=ETG[S&&S.et&&S.et.n||1];delete ICON.x_porteira}
+var _dsEt=decoSprite;decoSprite=function(p){if(p&&p.k==='x_porteira'){var n=Math.max(1,Math.min(6,Math.floor(p.et||S&&S.et&&S.et.n||1)));if(ETFT&&!ETFT.troca&&!VISIT)n=ETFT.de;return ETG[n]||null}return _dsEt.apply(this,arguments)};
+var _flEt=flDeco;flDeco=function(p,c){if(p&&p.k==='x_porteira'){var n=p.et||S&&S.et&&S.et.n||1;if(n<4)return null;var r=_flEt.apply(this,arguments);if(r){r.x=p.x*TS+32;r.y=(p.y+1)*TS-30}return r}return _flEt.apply(this,arguments)};
+var _dbEt=decoAct;decoAct=function(d){if(GHOST&&GHOST.k==='x_porteira'&&d==='flip'){toast('A porteira fica sempre de frente.');return}if(d==='rot'&&MODE==='edit'&&SEL!=null&&PL()[SEL]&&PL()[SEL].k==='x_porteira'){toast('A porteira fica sempre de frente.');return}var r=_dbEt.apply(this,arguments);if(d==='ok'&&S&&S.et&&!VISIT)etSync();return r};
+var _vtEt=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!MODE){if(ETFT){ETFT.pula=1;return true}if(!VISIT&&ETVI&&!ETVI.sai&&Math.abs(w.x-ETVI.x)<12&&w.y>ETVI.y-40&&w.y<ETVI.y+8){etVai();return true}
+  var i=placedHit(w),p=i>=0&&PL()[i];if(p&&p.k==='x_porteira'){var x=w.x-p.x*TS,y=(p.y+1)*TS-w.y;if(!(x>=14&&x<50&&y<30)){if(VISIT){toast('A fazenda de '+VISIT.u+' está na etapa '+ETN[Math.max(1,Math.min(6,Math.floor(+p.et||1)))]+'.',3000);return true}var q=x>=63;enqueue(p.x+(q?4:1),p.y+1,function(){F.dir='up';if(q){msCheck();openPanel('missoes')}else openPanel('etapa')},8,8);return true}}}return _vtEt.apply(this,arguments)};
+
+/* desenho grande (mais de 32) também tem ícone no Guia */
+var _giEt=guIc;guIc=function(k){return _giEt(k)||(typeof k==='string'&&(A[k]||SP[k])?ic(k):'')};
+
+/* ---------- objetivos ---------- */
+function etLista(){var s=etS();return s?ETM[s.n]||[]:[]}
+function etQt(o){var s=etS();if(!s)return 0;if(o.v&&!((s.c[o.k]||0)>=o.n)){var v=0;try{v=+o.v()||0}catch(e){}if(v>=o.n)s.c[o.k]=o.n;else return v}return Math.min(o.n,s.c[o.k]||0)}
+function etFeitos(){return etLista().filter(function(o){return etQt(o)>=o.n}).length}
+function etPronta(){var s=etS();return!!s&&(s.n===1?!!S.cap&&S.cap.n>=CAPS.length:s.n<6&&etFeitos()>=ETP)}
+function etEv(k,q){var s=etS();if(!s)return;etMetaEv(k,q);var o=etLista().filter(function(x){return x.k===k&&!x.v})[0];if(!o||(s.c[k]||0)>=o.n)return;s.c[k]=Math.min(o.n,(s.c[k]||0)+(q||1));if(s.c[k]>=o.n){beep(1046,.06,'triangle',.04);setTimeout(function(){beep(1318,.08,'triangle',.04)},80);toast('Objetivo da etapa cumprido: '+o.t+'!',3000)}ETT=0;save()}
+var _mpEt=mprog;mprog=function(k,q){var r=_mpEt.apply(this,arguments);if(!VISIT){if(k==='colher'||k==='pedido')etEv(k,q);else if(k==='pescar'){etEv('peixe',q);if(SCENE==='mar')etEv('amar',q)}else if(k==='produzir'&&ETIL[CAPADD])etEv('ilha',1)}return r};
+var ETIL={bananada:1,docemamao:1,aguacoco:1,vitmamao:1,sucotrop:1,bolococo:1,quindim:1,poke:1,fd_mango_sticky_rice:1,fd_banana_pudding:1,fd_banana_bread:1};
+var _eeEt=encEntrega;encEntrega=function(){var a=S.enc,r=_eeEt.apply(this,arguments);if(a&&!S.enc)etEv('enc');return r};
+var _ceEt=capEv;capEv=function(k){var r=_ceEt.apply(this,arguments);if(k==='prato'&&!VISIT){etEv('prato');mprog('cv_prato',1)}else if(k==='foto'&&!VISIT)mprog('cv_foto',1);else if(k==='visita'&&VISIT){var e=VISIT.own&&VISIT.own.et,u=VISIT.u;if(e&&u){e.l=e.l||{};if(!e.l[u]&&Object.keys(e.l).length<40)e.l[u]=1}}return r};
+var _bsEt=bmSolta;bmSolta=function(){var r=_bsEt.apply(this,arguments);etEv('mata');return r};
+var _mjEt=mjPega;mjPega=function(k){var q=_mjEt.apply(this,arguments);if(q>0&&k==='m'){etEv('monj',q);mprog('cv_monj',q)}return q};
+var _jfEt=jaFaz;jaFaz=function(){var s=jaS(),n=s?s.q.length:0,r=_jfEt.apply(this,arguments);if(s&&s.q.length>n){etEv('buq');mprog('cv_buq',1)}return r};
+var _csEt=cmServe;cmServe=function(){var s=cmS(),v=s?s.v:0,r=_csEt.apply(this,arguments);if(s&&s.v>v){etEv('crm');mprog('cv_crm',1)}return r};
+var _qtEt=qjTira;qjTira=function(i){var C=qjSt(),p=C&&C.q[i],f=p?qjFase(p):0,r=_qtEt.apply(this,arguments);if(p&&f&&!C.q[i])etEv('cura');return r};
+var _fcEt=fnColhe;fnColhe=function(){var a=S.inv.farinhamand||0,r=_fcEt.apply(this,arguments),n=(S.inv.farinhamand||0)-a;if(n>0)etEv('farinha',n);return r};
+
+/* ---------- entrada: fazenda nova ou que já existia ---------- */
+function etIni(had){if(!S||VISIT)return;var s=S.et,k,n=1,g;if(s&&typeof s==='object'){s.n=Math.max(1,Math.min(6,Math.floor(+s.n)||1));if(!s.c||typeof s.c!=='object')s.c={};['g','a'].forEach(function(q){if(!Array.isArray(s[q]))s[q]=[]});if(s.ab&&typeof s.ab!=='object')delete s.ab;etSync();return}
+ if(had&&S.cap&&S.cap.old||had&&(S.lv||1)>8){var l=S.lv||1;n=l>=30?6:l>=22?5:l>=15?4:l>=8?3:l>=4||S.cap&&S.cap.n>=CAPS.length?2:1;for(k=3;k<7;k++)if(etObras(k)>=2)n=Math.max(n,k)}
+ S.et=s={n:n,c:{},g:[],a:[],ab:{}};
+ if(had)for(k in ETK)if(ETK[k]>n){g=ETGU[k]&&guiaMais.L.filter(function(e){return e.id===ETGU[k]})[0];if(etTem(k)||g&&guFez(g)||k==='enc'&&S.enc||k==='mina'&&S.mina&&S.mina.max>0||k==='mmar'&&S.merg&&S.merg.mar||k==='ilcasa'&&S.ilha&&S.ilha.casa||k==='trator'&&S.tr)s.ab[k]=1}
+ if(n>1){for(k=2;k<=Math.min(5,n);k++)s.g.push(k);s.a=etNovas(n);s.ini=1}else if(!had)delete s.ab;etSync();save()}
+function etNovas(n){return(ETNV[n]||[]).map(function(q){return q[0]}).filter(function(k){return!etUsou(k)})}
+function etUsou(k){var g=guiaMais.L.filter(function(e){return e.id===ETGU[k]})[0];return etTem(k)||!!(g&&guFez(g))}
+var _boEt=boot;boot=function(st){var had=!!st,r=_boEt.apply(this,arguments);ETFT=null;ETVI=null;try{etIni(had);etMonta()}catch(e){console.warn('Fazendinha: etapas',e&&e.stack||e)}return r};
+
+/* ---------- subir de etapa: a vila comemora na porteira ---------- */
+function etSobe(){var s=etS();if(!etPronta()||ETFT)return;closePanel();if(SCENE!=='fora'){toast('Volte para a fazenda: a vila vai comemorar com você na porteira!',3600);return}
+ var de=s.n,n=de+1;s.n=n;s.c={};s.l={};if(n<6&&s.g.indexOf(n)<0)s.g.push(n);s.a=etNovas(n);s.ad='';if(n===6)etMeta();etSync();saveNow();try{SP.x_porteira=ETG[n];delete ICON.x_porteira}catch(e){}
+ var p=etPort(),x=p?p.x*TS+32:Math.round(F.x),y=p?(p.y+1)*TS:Math.round(F.y)-8,K=vRoster().filter(function(k){return xaf('p_'+k+'_i',0)}).sort(function(a,b){return(npcSt(b).pt||0)-(npcSt(a).pt||0)||hshS(a+n)-hshS(b+n)}).slice(0,8);
+ ETFT={de:de,n:n,t:0,u:performance.now(),x:x,y:y,L:K.map(function(k,i){var a=[-46,46,-34,34,-20,20,-58,58][i],b=[14,14,28,28,40,40,30,30][i];return{k:k,i:i,x:x+(a<0?-150:150)-(a<0?1:-1)*i*9,y:y+b+8,tx:x+a,ty:y+b,a:0,mv:true,d:a<0?'e':'w'}}),f:[]};F.q=[];F.t=null;MONT=null;F.x=x;F.y=y+20;F.dir='up';centerOn(x,y-18);FOLLOW=false;SFX.up();root.classList.add('fz-etft')}
+/* durante a festa nenhuma cena ou aviso automático abre por cima */
+var _ovEt=ovOn;ovOn=function(){return!!ETFT||_ovEt.apply(this,arguments)};var _bpEt=bvPode;bvPode=function(){return!ETFT&&_bpEt.apply(this,arguments)};var _nlEt=noelLivre;noelLivre=function(){return!ETFT&&_nlEt.apply(this,arguments)};
+function etFim(){var E=ETFT;ETFT=null;root.classList.remove('fz-etft');FOLLOW=true;etSync();save();panel=null;openPanel('etsobe')}
+function etPasso(){var E=ETFT;if(!E)return;var u=performance.now(),dt=Math.min(.1,(u-E.u)/1000);E.u=u;if(document.hidden)return;E.t+=dt;if(SCENE!=='fora'||VISIT){ETFT=null;root.classList.remove('fz-etft');return}
+ var T1=FXCALMO?1.2:3.4,T2=FXCALMO?3:8.4;if(E.pula){if(!E.troca)E.t=Math.max(E.t,T1);else if(E.t>T1+1)E.t=T2;E.pula=0}
+ E.L.forEach(function(o){o.a=Math.min(1,o.a+dt*2.4);if(E.troca&&o.mv){o.x=o.tx;o.y=o.ty}var dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy),v=Math.min(d,62*dt);o.mv=d>1;if(o.mv){o.x+=dx/d*v;o.y+=dy/d*v}});
+ if(!E.troca&&E.t>=T1){E.troca=1;SFX.up();shake(.25);confetti();for(var i=0;i<26;i++)parts.push({x:E.x-32+i*2.5,y:E.y-4-(i%5)*9,vx:(Math.random()-.5)*60,vy:-Math.random()*40,c:['#eed4a0','#d8b47a','#fae9c6'][i%3],a:1});[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,.16,'triangle',.06)},i*130)})}
+ if(E.troca&&!FXCALMO&&E.t-(E.uf||0)>.62&&E.t<T2-.8){E.uf=E.t;var a=E.x-60+Math.random()*120,b=E.y-78-Math.random()*26,c=['#f5cf3a','#f0645a','#6cc04a','#58a8f0','#ff9ac6'][Math.floor(E.t*3)%5];E.f.push({x:a,y:b,t:E.t,c:c});sndNoise(.12,1800,.03)}
+ if(E.t>=T2)etFim()}
+function etFogos(){var E=ETFT;if(!E)return;E.f.forEach(function(q){var u=(E.t-q.t)/.9;if(u<0||u>1)return;X.globalAlpha=Math.min(1,(1-u)*2);for(var i=0;i<14;i++){var a=i/14*6.283,r=4+Math.sqrt(u)*20*(i%2?1:.62),x=Math.round(q.x+Math.cos(a)*r),y=Math.round(q.y+Math.sin(a)*r+u*u*8);fxPx(i%3?q.c:'#ffffff',x,y,2,2)}});X.globalAlpha=1}
+function etGente(o,t,at){var E=ETFT,im=o.mv?xaf('p_'+o.k+'_'+o.d,Math.floor(t/110+o.i*2)%6):xaf('p_'+o.k+'_i',Math.floor(t/260+o.i)%4),x=Math.round(o.x),y=Math.round(o.y),pu=E.troca&&!FXCALMO&&!o.mv?Math.max(0,Math.round(Math.sin(E.t*9+o.i*1.9)*4)):0;X.globalAlpha=o.a;fxPx('rgba(0,0,0,.2)',x-5,y-1,10,2);if(im)at(im,x,y+7-pu,false);X.globalAlpha=1}
+var _voEt=vidaObjs;vidaObjs=function(objs){_voEt(objs);if(SCENE!=='fora'||VISIT)return;if(ETFT){etPasso();if(ETFT){ETFT.L.forEach(function(o){objs.push({b:o.y,vida:function(t,at){if(ETFT)etGente(o,t,at)}})});objs.push({b:1e6,vida:etFogos})}}
+ if(ETVI){etVisPasso();if(ETVI)objs.push({b:ETVI.y+6,vida:etVisDraw})}};
+
+/* ---------- um morador por dia conta uma novidade ---------- */
+function etNv(){var s=etS();if(!s||!s.a.length)return null;var L=ETNV[s.n]||[],k=s.a[0];return L.filter(function(q){return q[0]===k})[0]||null}
+function etVisStep(){var s=etS();if(!s||s.n<2||s.ini||SCENE!=='fora'||!AOK||!AUTH||ETFT)return;while(s.a.length&&(etUsou(s.a[0])||!etNv())){s.a.shift();save()}var h=gHr(),N=etNv();if(ETVI){if(!N||ETVI.c!==N[0])ETVI.sai=1;return}if(!N||s.ad===today()||h<5||h>=23||VISITA||MODE||panel||ovOn())return;
+ var P=visitaPonto();ETVI={c:N[0],k:N[1],x:P.x+96,y:P.y+2,tx:P.x+22,a:0,u:performance.now(),mv:true};if(!etVisStep.d||etVisStep.d!==today()+N[0]){etVisStep.d=today()+N[0];toast(vNome(N[1])+' veio contar uma novidade! Está na frente da sua casa.',4200);SFX.plant()}}
+function etVisPasso(){var V=ETVI,u=performance.now(),dt=Math.min(.1,(u-V.u)/1000);V.u=u;var P=visitaPonto(),tx=V.sai?P.x+100:P.x+22,dx=tx-V.x,d=Math.abs(dx);V.y=P.y+2;V.mv=d>1;if(V.mv)V.x+=Math.sign(dx)*Math.min(d,34*dt);V.a=V.sai?Math.max(0,Math.min(V.a,d/50)):Math.min(1,V.a+dt*2);V.fl=dx<0;if(V.sai&&!V.mv)ETVI=null}
+function etVisDraw(t,at){var V=ETVI;if(!V)return;var im=V.mv?xaf('p_'+V.k+'_'+(V.fl?'w':'e'),Math.floor(t/120)%6):xaf('p_'+V.k+'_i',Math.floor(t/260)%4),x=Math.round(V.x),y=Math.round(V.y);X.globalAlpha=V.a;fxPx('rgba(0,0,0,.2)',x-5,y-1,10,2);if(im)at(im,x,y+7,false);X.globalAlpha=1;if(!V.mv&&!V.sai){V.e0=V.e0||performance.now();emoteDraw('exclama',x,y-26,V.e0)}}
+function etVai(){if(!ETVI)return;var P=visitaPonto(),n=nearFree(Math.floor((P.x+8)/TS),Math.floor((P.y+4)/TS));enqueue(n[0],n[1],etConversa,8,10)}
+/* pede algo que a horta já deu; quem está com o Armazém vazio escolhe depois */
+function etPede(){var L=Object.keys(CROPS).filter(function(k){return(S.inv[k]||0)>=3}).sort(function(a,b){return S.inv[b]-S.inv[a]}),k=L[0],n=3;if(!k){L=Object.keys(CROPS).filter(function(c){return CROPS[c].lv<=S.lv});k=L[hshS(today())%Math.min(3,L.length)]||'cenoura'}return[k,n]}
+function etAjuda(a){return a.m?a.m+' madeiras':a.c?fmtN(a.c)+' moedas':a.a+' adubos'}
+function etConversa(){var s=etS(),N=etNv(),V=ETVI;if(!N||!V||V.sai)return;var q=etPede(),nm=vNome(N[1]),it=ITEMS[q[0]].n.toLowerCase(),tem=(S.inv[q[0]]||0)>=q[1];diaReg('visita');
+ dlg(N[1],nm,N[2]+' Preciso de um pouco de '+it+' da sua horta: '+q[1]+' já bastam. Em troca, deixo '+etAjuda(N[3])+' para você começar.',[[tem?'Dar '+it+' ('+q[1]+')':'Ainda não tenho '+it,function(){if((S.inv[q[0]]||0)<q[1]){toast('Guarde '+it+' no Armazém ('+q[1]+' já bastam) e volte a falar com '+nm+'. Se não der hoje, amanhã tem visita de novo.',4600);return}
+  S.inv[q[0]]-=q[1];if(!S.inv[q[0]])delete S.inv[q[0]];var a=N[3];if(a.m)add('madeira',a.m);if(a.c)S.coins+=a.c;if(a.a){S.adubo=(S.adubo||0)+a.a;try{adHud()}catch(e){}}npcSt(N[1]).pt+=4;gain(10+s.n*5,0);SFX.harvest();float(V.x,V.y-28,null,'♥ +amizade');s.a.shift();s.ad=today();V.sai=1;save();hud();
+  var g=guiaMais.L.filter(function(e){return e.id===ETGU[N[0]]})[0];setTimeout(function(){dlg(N[1],nm,'Obrigado! Ficou '+etAjuda(a)+' para você. '+etNome(N[0])+': está no Guia, se quiser ver com calma.',[['Mostrar como é',function(){if(g)guiaVer(g.id)}],['Até logo!',null]])},350)}],['Agora não',null]])}
+
+/* ---------- quadro do dia: 2 convites e 1 cesta ---------- */
+var ETCV=[['colher','Colha {n} plantas',20,40,30,1],['plantar','Plante {n} sementes',14,26,20,1],['regar','Regue {n} vezes',12,20,20,1],['pedido','Entregue {n} pedidos das lojas',2,3,45],['pescar','Pesque {n} peixes',3,5,40],
+ ['alimentar','Dê ração aos animais {n} vezes',3,6,30,0,function(){return S.animals.length}],['recolher','Recolha {n} produtos dos animais',5,10,35,0,function(){return S.animals.length}],['produzir','Produza {n} itens nas máquinas',2,4,40,0,function(){return S.mach.length}],['cv_prato','Faça {n} pratos',1,2,40,0,function(){return mqTem('fogao')}],['cv_foto','Tire {n} foto da fazenda',1,1,30],
+ ['minerar','Quebre {n} pedras na mina',10,18,50,0,function(){return S.mina&&S.mina.max>1&&etAberta('mina')}],['cv_monj','Pegue {n} fubás ou canjicas no monjolo',2,4,50,0,function(){return etTem('mjm')}],['cv_buq','Monte {n} buquê',1,1,50,0,function(){return etTem('jar')}],['cv_crm','Receba {n} visita no caramanchão',1,1,50,0,function(){return etTem('crm')}]];
+function etConvites(){var h=hshS(today()+(AUTH&&AUTH.u||'')),L=ETCV.filter(function(c){return!c[6]||c[6]()}),a=L.filter(function(c){return c[5]}),b=L.filter(function(c){return!c[5]}),R=[a[h%a.length],b[(h>>>5)%b.length]];return R.map(function(c,i){var n=c[2]+(h>>>(9+i*3))%(c[3]-c[2]+1),z=1+Math.min(S.lv,40)/10;return{k:c[0],t:c[1].replace('{n}',n),n:n,p:0,c:Math.round((c[4]+n*3)*z/5)*5,xp:5+Math.min(n,20)+Math.floor(S.lv/2),ok:false}})}
+var _msEt=msCheck;msCheck=function(){if(VISIT)return _msEt.apply(this,arguments);var d=S&&S.ms&&S.ms.day,r=_msEt.apply(this,arguments);if(S&&S.ms&&(d!==S.ms.day||!S.ms.list||!S.ms.list.length)&&S.et){S.ms.list=etConvites();save()}etCesta();return r};
+/* só entra na cesta o que a fazenda consegue dar: horta aberta, bicho, árvore, máquina e construção que a pessoa tem */
+function etDa(){var G={horta:[],bicho:[],pomar:[],cozinha:[],roca:[]},ok={},k;Object.keys(CROPS).forEach(function(c){if(CROPS[c].lv<=S.lv&&ITEMS[c]&&CROPS[c].t<=36e3&&c!=='graocafe'&&c!=='algodao'&&c!=='mandiocabrava'&&c!=='cana'){G.horta.push(c);ok[c]=1}});
+ S.animals.forEach(function(a){var o=ANIMALS[a.k]&&ANIMALS[a.k].out;if(o&&ITEMS[o]&&o!=='trufa'&&!ok[o]){ok[o]=1;G.bicho.push(o)}});S.trees.forEach(function(t){var o=TREES[t.k]&&TREES[t.k].out;if(o&&ITEMS[o]&&!ok[o]){ok[o]=1;G.pomar.push(o)}});
+ if((S.place||[]).some(function(p){return p.k==='x_api'&&p.ab})){ok.mel=1;G.bicho.push('mel')}
+ if(etTem('mjm')&&ok.milho){G.roca.push('fuba','canjica')}if(etTem('arz'))G.roca.push('arroz');if(etTem('frn'))G.roca.push('farinhamand');if(etTem('cvv'))G.roca.push('chuchu','maracuja');G.roca=G.roca.filter(function(i){return ITEMS[i]});
+ S.mach.forEach(function(m){if(['prensa','tacho','forno','queijaria','fogao','barril','panela'].indexOf(m.k)<0||m.up)return;MACH[m.k].r.forEach(function(r){var i=r.in;if(!ITEMS[r.out]||ok[r.out]||r.t>5400||!i||ITEMS[r.out].p>40*S.lv+120)return;for(k in i)if(!ok[k]||G.cozinha.indexOf(k)>=0)return;ok[r.out]=1;G.cozinha.push(r.out)})});return G}
+function etCesta(){var s=etS(),d=today();if(!s||S.lv<2||s.q&&s.q.d===d)return;var h=hshS(d+'cesta'+(AUTH&&AUTH.u||'')),G=etDa(),c=G.horta.slice().sort(function(a,b){return CROPS[b].lv-CROPS[a].lv}),I=[],T=['cozinha','bicho','roca','pomar'].filter(function(k){return G[k].length}),i,z,l;
+ if(!c.length)return;z=c[h%Math.min(5,c.length)];I.push([z,Math.min(12,4+Math.floor(S.lv/3))]);
+ for(i=0;i<2&&T.length;i++){l=T.splice((h>>>(4+i*4))%T.length,1)[0];var g=G[l],o=g[(h>>>(7+i*5))%g.length];I.push([o,l==='cozinha'?1+(S.lv>=12?1:0):l==='roca'?2:3])}
+ if(I.length<3&&c.length>1){var o2=c.filter(function(k){return k!==z})[(h>>>11)%Math.min(4,c.length-1)];I.push([o2,3])}
+ var v=I.reduce(function(a,q){return a+ITEMS[q[0]].p*q[1]},0),K=vRoster();s.q={d:d,i:I,q:K[(h>>>3)%K.length],n:h%4,c:Math.round((v*1.5+15*S.lv)/5)*5,x:12+S.lv*2,ok:0};save()}
+var ETCN=['Vou receber visita hoje','Quero dar uma cesta de presente','Hoje tem almoço em família','Estou montando uma cesta bem mineira'];
+function etPodeCesta(){var s=etS(),q=s&&s.q;return!!q&&!q.ok&&q.d===today()&&q.i.every(function(i){return(S.inv[i[0]]||0)>=i[1]})}
+function etEntrega(){var s=etS(),q=s&&s.q;if(!etPodeCesta())return;q.i.forEach(function(i){S.inv[i[0]]-=i[1];if(S.inv[i[0]]<=0)delete S.inv[i[0]]});q.ok=1;S.coins+=q.c;npcSt(q.q).pt+=3;SFX.coin();SFX.up();gain(q.x,0);etEv('cesta');mprog('presente',1);saveNow();hud();toast('Cesta entregue! +'+fmtMoeda(q.c)+' moedas e a amizade de '+vNome(q.q)+' cresceu.',4200);if(panel==='missoes')renderPanel()}
+function etQuadro(){var B=$('fzBody'),s=etS(),q=s&&s.q,h='',P;if(!B||!s)return;$('fzPTitle').textContent='Quadro do dia';B.querySelectorAll('p.fz-p b').forEach(function(b){if(b.textContent==='Missões de hoje')b.textContent='Convites de hoje';if(b.textContent==='Missões da semana')P=b.parentNode});if(!P)return;
+ if(q&&q.d===today()){h='<p class="fz-p"><b>Cesta de hoje</b></p><div class="fz-etc'+(q.ok?' ok':'')+'">'+capQuem({q:q.q,n:vNome(q.q)},(q.ok?'Que capricho! Obrigado pela cesta. Amanhã tem outra.':ETCN[q.n]+'. Pode juntar para mim?'))+'<div class="fz-eti">'+q.i.map(function(i){var t=S.inv[i[0]]||0;return'<span class="'+(q.ok||t>=i[1]?'ok':'')+'"><img src="'+ic(ITEMS[i[0]].ic||i[0])+'" alt=""><b>'+ITEMS[i[0]].n+'</b><i>'+(q.ok?i[1]:fmtN(Math.min(t,9999))+'/'+i[1])+'</i></span>'}).join('')+'</div>'+(q.ok?'':'<p class="fz-p small">Prêmio: '+fmtMoeda(q.c)+' moedas, '+q.x+' de experiência e amizade.</p><button class="fz-btn wide" data-et="cesta" '+(etPodeCesta()?'':'disabled')+'>Entregar a cesta</button>')+'</div>'}
+ else h='<p class="fz-p small">As cestas começam no nível 2.</p>';P.insertAdjacentHTML('beforebegin',h)}
+var _mbEt=msBadge;msBadge=function(){return _mbEt.apply(this,arguments)+(etPodeCesta()?1:0)};
+(function(){var b=$('fzMis'),s=b&&b.querySelector('span');if(s)s.textContent='Quadro';if(b)b.title='Quadro do dia'})();
+
+/* ---------- depois da última etapa: metas da estação ---------- */
+function etEst(){var d=new Date(now()),m=d.getMonth()+1,y=d.getFullYear(),e=m===12||m<3?'verao':m<6?'outono':m<9?'inverno':'primavera';return[e,(m===12?y+1:y)+e]}
+var ETEN={verao:'Verão',outono:'Outono',inverno:'Inverno',primavera:'Primavera'},ETEM={verao:[12,1,2],outono:[3,4,5],inverno:[6,7,8],primavera:[9,10,11]};
+function etMeta(){var s=etS();if(!s||s.n<6)return null;var e=etEst();if(s.m&&s.m.id===e[1])return s.m;var L=Object.keys(CROPS).filter(function(k){return CROPS[k].lv<=S.lv&&EPOCA[k]&&ITEMS[k]&&EPOCA[k].some(function(m){return ETEM[e[0]].indexOf(m)>=0})}).sort(function(a,b){return CROPS[b].lv-CROPS[a].lv});if(L.length<2)L=L.concat(['cenoura','morango'].filter(function(k){return L.indexOf(k)<0})).slice(0,2);
+ s.m={id:e[1],e:e[0],k:[L[0],L[1]],c:{},ok:0};save();return s.m}
+function etMetaL(m){return[{k:'d0',n:60,t:'Leve '+ITEMS[m.k[0]].n.toLowerCase()+' para a vila',ic:ITEMS[m.k[0]].ic,d:m.k[0]},{k:'d1',n:100,t:'Leve '+ITEMS[m.k[1]].n.toLowerCase()+' para a vila',ic:ITEMS[m.k[1]].ic,d:m.k[1]},{k:'cesta',n:15,t:'Entregue 15 cestas do quadro',ic:'x_et_cesta'},{k:'colher',n:10000,t:'Colha 10.000 plantas',ic:'r_cenoura'}]}
+function etMetaEv(k,q){var s=S.et,m=s&&s.n>5&&etMeta();if(!m||m.ok||k!=='cesta'&&k!=='colher')return;m.c[k]=Math.min(1e6,(m.c[k]||0)+(q||1))}
+function etMetaN(m){return etMetaL(m).filter(function(o){return(m.c[o.k]||0)>=o.n}).length}
+function etLeva(k){var m=etMeta(),o=m&&etMetaL(m).filter(function(x){return x.k===k&&x.d})[0];if(!o||m.ok)return;var f=o.n-(m.c[k]||0),q=Math.min(f,S.inv[o.d]||0);if(q<1){toast('Guarde '+ITEMS[o.d].n.toLowerCase()+' no Armazém primeiro.');return}S.inv[o.d]-=q;if(!S.inv[o.d])delete S.inv[o.d];m.c[k]=(m.c[k]||0)+q;var v=q*ITEMS[o.d].p;S.coins+=v;SFX.coin();save();hud();toast('A vila recebeu '+ITEMS[o.d].n.toLowerCase()+' ('+q+') e pagou '+fmtMoeda(v)+' moedas.',3200);renderPanel()}
+function etPremio(){var m=etMeta();if(!m||m.ok||etMetaN(m)<3)return;m.ok=1;S.et.mv=S.et.mv||{};S.et.mv[m.e]=(S.et.mv[m.e]||0)+1;var k='x_et_'+m.e;S.dinv=S.dinv||{};S.dinv[k]=(S.dinv[k]||0)+1;SFX.up();confetti();saveNow();toast(CATK[k].n+' é seu! Está em Minhas decorações.',4600);renderPanel()}
+
+/* ---------- construção de graça ---------- */
+function etLivres(n){return(ETB[n]||[]).filter(function(k){return etPreco(k)<=ETGMAX&&!etTem(k)&&!(k==='cvv'&&!S.cercaH)})}
+function etGanha(n,k){var s=etS(),i=s?s.g.indexOf(n):-1,j;if(i<0||etLivres(n).indexOf(k)<0)return;if(SCENE!=='fora'){toast('Volte para a fazenda para escolher o lugar.');return}
+ j=k==='mjb'||k==='mjm'?MJO[k.charAt(2)]:k==='cna'?CNN[1]:k==='cbo'?CBN[1]:k==='cvv'?null:ESO[k];var c=j?j.c:CVC,m=j?j.m:0;s.g.splice(i,1);
+ try{if(j){j.c=0;j.m=0}else CVC=0;if(k==='mjb'||k==='mjm')mjCompra(k.charAt(2));else if(k==='cna')cnSobe();else if(k==='cbo')cbSobe();else if(k==='cvv')cvCompra();else esCompra(k)}finally{if(j){j.c=c;j.m=m}else CVC=c}
+ if(!etTem(k)){s.g.push(n);s.g.sort();return}if(s.ini)delete s.ini;saveNow()}
+/* quem já tem todas recebe o valor da mais barata */
+function etTroca(n){var s=etS(),i=s?s.g.indexOf(n):-1;if(i<0||etLivres(n).length)return;var v=etValor(n);s.g.splice(i,1);S.coins+=v;SFX.coin();saveNow();hud();toast('+'+fmtMoeda(v)+' moedas!',2600);renderPanel()}
+function etValor(n){return Math.min.apply(null,ETB[n].map(etPreco))}
+
+/* ---------- telas ---------- */
+function etImg(n){var i=ETG[n];return'<div class="fz-etg">'+(i?'<img src="'+(ETSH[n]&&ETSH[n].i===i?ETSH[n].u:(ETSH[n]={i:i,u:i.toDataURL()}).u)+'" alt="">':'')+'</div>'}
+function etEscolha(){var s=etS();return s.g.map(function(n){var L=etLivres(n);return'<p class="fz-p"><b>Presente d'+ETO[n]+'</b></p>'+(L.length?'<p class="fz-p small">Escolha 1 construção de graça, já com a madeira.</p><div class="fz-grid">'+L.map(function(k){return card(etIc(k),etNome(k),'Vale '+fmtMoeda(etPreco(k))+' moedas','<button class="fz-btn sm" data-et="ganha" data-n="'+n+'" data-k="'+k+'">Escolher</button>')}).join('')+'</div>':'<ul class="fz-list"><li><img src="'+ic('i_coin')+'" alt=""><span><b>Você já tem tudo desta etapa</b><small>Receba '+fmtMoeda(etValor(n))+' moedas no lugar.</small></span><button class="fz-btn sm" data-et="troca" data-n="'+n+'">Receber</button></li></ul>')}).join('')}
+function etAbriu(n,sb){return'<div class="fz-eta'+(sb?' sb':'')+'">'+Object.keys(ETK).filter(function(k){return ETK[k]===n&&!(S.et.ab&&S.et.ab[k])}).map(function(k){return'<span><img src="'+etIc(k)+'" alt=""><b>'+etNome(k)+'</b></span>'}).join('')+'</div>'}
+function etPainel(){var s=etS(),T=$('fzPTitle'),B=$('fzBody'),h='',n=s.n,N=etNv();
+ if(panel==='etsobe'){T.textContent='Agora é '+ETN[n]+'!';h=etImg(n)+'<p class="fz-p etc">A vila inteira veio ver. '+(n<6?'Muita coisa nova abriu, e cada dia um morador vem mostrar uma. Comece pela que você quiser!':'Todo mundo já ouviu falar da sua fazenda. Agora, a cada estação, chega uma lista nova de metas.')+'</p>'+etEscolha()+'<p class="fz-p"><b>Abriu agora</b></p>'+etAbriu(n)+'<button class="fz-btn wide ghost" data-et="fecha">'+(s.g.length?'Escolher depois':'Oba!')+'</button>'}
+ else if(panel==='etini'){T.textContent='Sua fazenda tem etapa!';h=etImg(n)+'<p class="fz-p">Agora a fazenda cresce por etapas, de Rocinha até Fazenda famosa. Pelo que você já construiu, a sua entra como <b>'+ETN[n]+'</b>.</p><p class="fz-p small">Tudo o que você já usa continua aberto. A porteira nova fica na estrada da estação e muda de lugar no Decorar.</p>'+etEscolha()+'<button class="fz-btn wide ghost" data-et="fecha">'+(s.g.length?'Escolher depois':'Oba!')+'</button>'}
+ else{T.textContent=n<4?'Sua fazenda: '+ETN[n]:n===4?'Sua Fazenda':ETN[n];h=etImg(n)+'<div class="fz-etp">'+[1,2,3,4,5,6].map(function(i){return'<i class="'+(i<n?'ok':i===n?'eu':'')+'"></i>'}).join('')+'</div><p class="fz-p etc small">Etapa '+n+' de 6</p>';
+  if(N&&ETVI&&!ETVI.sai)h+='<ul class="fz-list"><li><span><b>'+vNome(N[1])+' tem uma novidade</b><small>Está na frente da sua casa.</small></span><button class="fz-btn sm" data-et="vis">Ir até lá</button></li></ul>';
+  h+=etEscolha();
+  if(etPronta())h+='<button class="fz-btn wide" data-et="sobe">Virar '+ETN[n+1]+'!</button>';
+  if(n===1&&!etPronta())h+='<p class="fz-p">Termine os 8 capítulos para a sua rocinha virar Sítio. Você já fez '+Math.min(8,S.cap?S.cap.n:0)+'.</p><button class="fz-btn wide" data-et="cap">Ver o capítulo</button>';
+  else if(n>1&&n<6){var f=etFeitos();h+='<p class="fz-p"><b>Para virar '+ETN[n+1]+'</b></p><p class="fz-p small">Cumpra '+ETP+' destes '+etLista().length+' objetivos, na ordem que quiser. Você já cumpriu '+f+'.</p><ul class="fz-list">'+etLista().map(function(o){var q=etQt(o),ok=q>=o.n;return'<li class="'+(ok?'ok':'')+'"><img src="'+ic(o.ic)+'" alt=""><span><b>'+o.t+'</b><i class="fz-pb"><em style="width:'+Math.round(q/o.n*100)+'%"></em></i></span><em>'+(ok?'Feito':fmtN(q)+'/'+fmtN(o.n))+'</em></li>'}).join('')+'</ul><p class="fz-p"><b>Na próxima etapa</b></p>'+etAbriu(n+1,1)}
+  else if(n===6){var m=etMeta(),L=etMetaL(m),f2=etMetaN(m),k='x_et_'+m.e;h+='<p class="fz-p"><b>Metas de '+ETEN[m.e]+'</b></p><ul class="fz-list"><li><img src="'+ic(k)+'" alt=""><span><b>'+CATK[k].n+'</b><small>'+(m.ok?'Já é seu. Na próxima estação tem outro.':'Enfeite que só sai nesta estação. Cumpra 3 das 4 metas.')+'</small></span>'+(!m.ok&&f2>=3?'<button class="fz-btn sm" data-et="premio">Pegar</button>':'<em>'+(m.ok?'Feito':f2+'/3')+'</em>')+'</li></ul><ul class="fz-list">'+L.map(function(o){var q=Math.min(o.n,m.c[o.k]||0),ok=q>=o.n;return'<li class="'+(ok?'ok':'')+'"><img src="'+ic(o.ic)+'" alt=""><span><b>'+o.t+'</b><i class="fz-pb"><em style="width:'+Math.round(q/o.n*100)+'%"></em></i>'+(o.d&&!ok?'<small>'+q+' de '+o.n+' · tem '+fmtN(S.inv[o.d]||0)+' no Armazém</small>':'')+'</span>'+(o.d&&!ok&&!m.ok?'<button class="fz-btn sm" data-et="leva" data-k="'+o.k+'">Levar</button>':'<em>'+(ok?'Feito':fmtN(q)+'/'+fmtN(o.n))+'</em>')+'</li>'}).join('')+'</ul>'}
+  if(n>1)h+='<button class="fz-btn wide ghost" data-et="quadro">Quadro do dia</button><button class="fz-btn wide ghost" data-et="some">'+(s.h?'Mostrar o cartão na fazenda':'Esconder o cartão da fazenda')+'</button>'}
+ B.innerHTML=h;$('fzPCoins').textContent=fmtMoeda(S.coins);var ch=panel+n;if(ETUI!==ch){ETUI=ch;B.scrollTop=0;var cd=B.closest('.fz-card');if(cd)cd.scrollTop=0}}
+$('fzBody').addEventListener('click',function(e){var b=e.target.closest('[data-et]'),a=b&&b.dataset.et,s;if(!a||VISIT||!(s=etS()))return;
+ if(a==='sobe')etSobe();else if(a==='ganha')etGanha(+b.dataset.n,b.dataset.k);else if(a==='troca')etTroca(+b.dataset.n);else if(a==='cesta')etEntrega();else if(a==='leva')etLeva(b.dataset.k);else if(a==='premio')etPremio();else if(a==='quadro'){msCheck();openPanel('missoes')}else if(a==='cap')openPanel('cap');else if(a==='vis'){closePanel();if(SCENE==='fora'){if(ETVI){FOLLOW=true;etVai()}}else toast('Volte para a fazenda primeiro.')}
+ else if(a==='some'){s.h=s.h?0:1;save();closePanel();toast(s.h?'Cartão escondido. Toque na porteira para ver a etapa.':'O cartão voltou para a fazenda.',3500)}else closePanel()});
+var _cpEt=closePanel;closePanel=function(){var p=panel,r=_cpEt.apply(this,arguments);ETUI='';if(p==='etini'&&S&&S.et&&S.et.ini){delete S.et.ini;save()}return r};
+setTimeout(function(){if(typeof DGT==='undefined')return;var q={etapa:{t:'campo',c:'campo'},etsobe:{t:'trofeu',c:'trofeu'},etini:{t:'campo',c:'campo'},missoes:{t:'mural',c:'missoes'}};for(var k in q)if(!DGT[k])DGT[k]=q[k]});
+
+/* ---------- cartão da etapa ---------- */
+var ETC=document.createElement('button');ETC.type='button';ETC.id='fzEtC';ETC.className='fz-capc fz-etk';ETC.style.display='none';ETC.innerHTML='<img alt=""><span><b></b><i></i></span><em></em>';root.appendChild(ETC);ETC.onclick=function(e){e.stopPropagation();if(ETC._a==='vis'&&ETVI&&SCENE==='fora'){FOLLOW=true;etVai()}else openPanel('etapa')};
+function etLivreUi(){var d=$('fzDlg');return AOK&&!!AUTH&&(SCENE==='fora'||SCENE==='cidade'||SCENE==='casa')&&!panel&&!MODE&&!coachOn()&&!VIAG&&!RLX&&!BVS&&!FISHING&&!CENA&&!ELV&&!ETFT&&!ovOn()&&!(d&&d.classList.contains('on'))&&!TUTF&&!($('fzTip')&&$('fzTip').style.display==='block')&&!tutVivo()&&!$('fzIntro').classList.contains('on')}
+function etCartao(){var s=etS(),pr=s&&etPronta(),vi=s&&ETVI&&!ETVI.sai&&!ETVI.mv&&SCENE==='fora',cp=capAgora()&&!S.cap.h,on=!!s&&!cp&&!CAPFIM&&!s.ini&&(s.n>1||pr)&&(!s.h||pr||vi)&&etLivreUi();stw(ETC,'display',on?'':'none');if(!on)return;
+ var q=ETC.children,f=s.n<6?etFeitos():0,a=pr?'pronta':vi?'vis':s.g.length?'pres':'';if(s.n===6){var m=etMeta();f=etMetaN(m)}var k=[a,s.n,f,vi?ETVI.k:''].join();if(ETC._k===k)return;ETC._k=k;ETC._a=a;ETC.classList.toggle('pronta',a==='pronta');var im=ic(a==='vis'?'x_et_convite':'x_et_porteira');if(im&&q[0].src!==im)q[0].src=im;else if(!im)ETC._k='';
+ txw(q[1].children[0],pr?'Tudo pronto!':ETN[s.n]);txw(q[1].children[1],pr?'Toque para virar '+ETN[s.n+1]:vi?vNome(ETVI.k)+' tem uma novidade':a==='pres'?'Escolha a sua construção':s.n===6?'Metas da estação':'Objetivos da etapa');txw(q[2],a?'':s.n===6?f+'/3':f+'/'+ETP)}
+setInterval(function(){try{var t=Date.now();if(!S||!AUTH)return;if(t-ETT>700){ETT=t;if(!VISIT&&S.et){if(SCENE==='fora'){etPlanta();if(!MODE)etVisStep()}var h=S.et.n+(VISIT?'v':'')+Object.keys(S.et.ab||{}).length;if(h!==ETS0){ETS0=h;etSync()}if(S.lv>=2&&(!S.et.q||S.et.q.d!==today()))etCesta();if(S.et.ini&&etLivreUi()&&SCENE==='fora'&&!CAPRET&&!(typeof CQR!=='undefined'&&CQR))openPanel('etini')}}etCartao()}catch(e){console.warn('Fazendinha: etapas',e&&e.stack||e)}},250);
+
+guiaMais({id:'etapas',cap:'faz',ic:'x_et_porteira',n:'Etapas da fazenda',r:'De Rocinha até Fazenda famosa',p:['Depois dos capítulos, a fazenda cresce por etapas. Cada uma pede <b>5 de 8 objetivos</b>, na ordem que você quiser.','Quando sobe, a porteira muda, a vila comemora e você escolhe <b>1 construção de graça</b>. O nível abre sementes, bichos, árvores e máquinas; a etapa abre construções e passeios.','Todo dia um morador pode vir contar uma novidade. Na última etapa, cada estação traz metas novas e um enfeite só dela.'],lv:1,ir:['Ver a minha etapa',function(){openPanel('etapa')}],fez:function(){return!!(S.et&&S.et.n>1)}});
+(function(){var e=guiaMais.L.filter(function(q){return q.id==='missoes'})[0];if(e){e.n='Olhar o quadro do dia';e.r='2 convites e 1 cesta por dia';e.ic='x_et_quadro';e.p=['O quadro fica na <b>porteira</b> e também no Menu. Todo dia ele traz dois convites simples e uma cesta que junta coisas da horta, dos bichos e da cozinha.','As missões da semana continuam ali, e uma delas dá um <b>cupom</b> de desconto.'];e.ir=['Ver o quadro',guP('missoes')]}})();
+NOVS.unshift(['etapas','x_et_porteira','Etapas da fazenda','Sua fazenda agora cresce de Rocinha até Fazenda famosa. A cada etapa a porteira muda, a vila comemora e você ganha uma construção.','Toque na porteira, na estrada da estação']);NOVV='2026-12-24et';
 requestAnimationFrame(loop);
 })();

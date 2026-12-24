@@ -2229,3 +2229,29 @@ html.fz-imm body{user-select:none;-webkit-user-select:none}
 #fzRoot .fz-cdt p{margin:0;font-size:16px;line-height:22px;color:#2e1a10!important;text-align:left;white-space:nowrap}#fzRoot .fz-cdv{display:grid;gap:16px;justify-content:center}
 @media(min-width:620px){#fzRoot .fz-cdt{flex-direction:row;align-items:flex-start;justify-content:center;gap:24px}#fzRoot .fz-cdv{flex:1;grid-template-columns:repeat(auto-fit,256px);gap:16px 20px}}
 #fzRoot .fz-rtl li img{width:48px;height:48px;flex:none;image-rendering:pixelated}#fzRoot .fz-rtl li{align-items:center;gap:8px}#fzRoot .fz-rtl li>span{flex:1;min-width:0}#fzRoot .fz-rtl .fz-btn{margin:0;flex:none}
+/* etapas da fazenda */
+#fzRoot .fz-etg{display:flex;justify-content:center;align-items:flex-end;margin:0 0 8px;padding:8px 0 0;background:#8fce4a;border:2px solid #6b4220}
+#fzRoot .fz-etg img{display:block;width:160px;height:128px;image-rendering:pixelated}
+#fzRoot #fzBody .etc{text-align:center}
+#fzRoot .fz-etp{display:flex;justify-content:center;gap:6px;margin:0 0 6px}
+#fzRoot .fz-etp i{width:28px;height:8px;background:#e6c890;border:2px solid #6b4220}
+#fzRoot .fz-etp i.ok{background:#6cc04a}
+#fzRoot .fz-etp i.eu{background:#f5cf3a}
+#fzRoot .fz-eta{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:0 0 12px}
+#fzRoot .fz-eta span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0;padding:6px 2px;background:#fff3d6;border:2px solid #b8925c;text-align:center}
+#fzRoot .fz-eta img{width:48px;height:40px;object-fit:contain;image-rendering:pixelated}
+#fzRoot .fz-eta b{font-weight:400;font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+#fzRoot .fz-eta.sb img,#fzRoot .fz-etsb img{filter:brightness(0) opacity(.45)}
+#fzRoot .fz-etsb{opacity:.85}
+#fzRoot .fz-etc{margin:0 0 12px;padding:8px;background:#fff3d6;border:2px solid #b8925c}
+#fzRoot .fz-eti{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}
+#fzRoot .fz-eti span{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:6px 2px;background:#fffaf0;border:2px solid #b8925c;text-align:center}
+#fzRoot .fz-eti span.ok{border-color:#3f8a35;background:#e6f6cc}
+#fzRoot .fz-eti img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
+#fzRoot .fz-eti b{font-weight:400;font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+#fzRoot .fz-eti i{font-style:normal;color:#285f3a}
+#fzRoot .fz-etk.pronta{animation:fzetp 1s steps(2) infinite}
+@keyframes fzetp{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){#fzRoot .fz-etk.pronta{animation:none}}
+
+.fz-etft #fzTip{display:none!important}
