@@ -48,11 +48,11 @@ var DENOVO='<br><button type="button" class="sp-b" data-a="denovo">Tentar de nov
 function rota(){D.close();var id=location.hash.slice(1);if(/^P[A-Z2-9]{10}$/.test(id))abre(id);else{O=null;LINK=false;lista()}}
 window.addEventListener('hashchange',function(){if(S)rota()});
 function daLoja(p){return !FL||p.l===FL}
-function topoLista(){if(!rede7()){FL='';if(aba==='lojas')aba='fazer'}var n=function(f){return L?L.filter(daLoja).filter(f).length:0},A=(rede7()?[['lojas','Lojas',function(){return false}]]:[]).concat([['fazer','Para separar',aFazer],['pronto','Prontos',function(p){return p.st==='pronto'}],['cancelado','Descartados',function(p){return p.st==='cancelado'}]]);
+function topoLista(){if(!rede7()){FL='';if(aba==='lojas')aba='fazer'}var n=function(f){return L?L.filter(daLoja).filter(f).length:0},A=(rede7()?[['lojas','Lojas',function(){return false}]]:[]).concat([['fazer','Para separar',aFazer],['pronto','Prontos',function(p){return etp(p)==='pronto'}]],abasE(),[['cancelado','Descartados',function(p){return p.st==='cancelado'}]]);
  T.innerHTML='<div class="sp-l1"><div><b>'+esc(nLoja(S.l))+'</b><small>'+esc(S.n)+'</small></div><button type="button" data-a="sair">Sair</button></div><div class="sp-abas">'+A.map(function(a){var q=n(a[2]);return '<button type="button" data-aba="'+a[0]+'" aria-pressed="'+(aba===a[0])+'">'+a[1]+(q?' ('+q+')':'')+'</button>'}).join('')+'</div>'}
 function aFazer(p){return p.st==='novo'||p.st==='separando'}
 function lista(quieto){if(!L){topoLista();C.innerHTML=vazio('Carregando os pedidos…')}else if(!quieto)pLista();
- return api({acao:'lista'}).then(function(j){L=j.pedidos;S.n=j.nome;S.l=j.loja;poe(KS,S);ruim='';if(!O)pLista()}).catch(function(x){if(!S||O)return;if(L){ruim=x.message;pLista()}else C.innerHTML=vazio('Não conseguimos abrir a lista.',x.message,DENOVO)})}
+ return api({acao:'lista'}).then(function(j){L=j.pedidos;ENT=!!j.ent;S.n=j.nome;S.l=j.loja;poe(KS,S);ruim='';if(!O)pLista()}).catch(function(x){if(!S||O)return;if(L){ruim=x.message;pLista()}else C.innerHTML=vazio('Não conseguimos abrir a lista.',x.message,DENOVO)})}
 function resumo(r){var q=[];if(r.kg)q.push(qt('kg',r.kg));if(r.un)q.push(r.un+(r.un>1?' unidades':' unidade'));return vezes(r.ni,'produto','produtos')+': '+q.join(' e ')}
 /* uma linha por loja, a que tem pedido esperando há mais tempo primeiro */
 function pLojas(){var hoje=fd.format(Date.now()),R=Object.keys(LOJA).map(function(k){var P=L.filter(function(p){return p.l===k}),H=P.filter(function(p){return fd.format(p.h)===hoje&&p.st!=='cancelado'}),f=P.filter(aFazer);
@@ -62,17 +62,17 @@ function pLojas(){var hoje=fd.format(Date.now()),R=Object.keys(LOJA).map(functio
   return '<button type="button" class="sp-ped" data-l="'+r.k+'"><b class="lj">'+esc(LOJA[r.k])+'</b><span class="q">'+(e.join(', ')||'Nada esperando')+'</span>'+(e.length?'<span class="d">Mais antigo: '+quando(r.v)+'</span>':'')+'<span class="d">'+(r.h?'Hoje: '+vezes(r.h,'pedido','pedidos')+', '+vezes(r.pr,'pronto','prontos')+', '+brl(r.t):'Nenhum pedido hoje')+'</span></button>'}).join('')+'</div>'}
 function filtro(){return rede7()?'<label class="sp-lj">Loja<select id="spLj"><option value="">Todas as lojas</option>'+Object.keys(LOJA).map(function(k){return '<option value="'+k+'"'+(FL===k?' selected':'')+'>'+esc(LOJA[k])+'</option>'}).join('')+'</select></label>':''}
 function pLista(){topoLista();if(aba==='lojas'){C.innerHTML=(ruim?'<p class="sp-rede" role="status">'+esc(ruim)+' Os números podem estar desatualizados.</p>':'')+pLojas();return}
- var M=L.filter(daLoja).filter(aba==='fazer'?aFazer:function(p){return p.st===aba});if(aba==='fazer')M.reverse();
+ var M=L.filter(daLoja).filter(aba==='fazer'?aFazer:function(p){return etp(p)===aba});if(aba==='fazer')M.reverse();
  C.innerHTML=(ruim?'<p class="sp-rede" role="status">'+esc(ruim)+' A lista pode estar desatualizada.</p>':'')+filtro()+(M.length?'<div class="sp-peds">'+M.map(function(p){var r=p.r;
-  return '<button type="button" class="sp-ped" data-p="'+esc(p.id)+'"><b>'+esc(r.n||'Sem nome')+'</b><span class="hr">'+quando(p.h)+'</span>'+(rede7()&&!FL?'<span class="d lj">'+esc(nLoja(p.l))+'</span>':'')+'<span class="q">'+resumo(r)+'</span><span class="d">'+cod(p.id)+' · '+esc(r.r)+(r.b?' · '+esc(r.b):'')+(p.st==='pronto'?' · '+brl(r.t||0):'')+'</span>'+
-  (p.st==='separando'?'<span class="d">'+esc(r.q||'')+': '+r.f+' de '+r.ni+'</span><span class="sp-barra"><i style="width:'+r.f/r.ni*100+'%"></i></span>':'')+(p.st==='novo'&&!r.w?'<span class="z">Confira se a mensagem chegou no WhatsApp</span>':'')+'</button>'}).join('')+'</div>':
-  aba==='fazer'?vazio('Nenhum pedido para separar.','Os pedidos do site aparecem aqui assim que o cliente envia.'):vazio(aba==='pronto'?'Nenhum pedido pronto.':'Nenhum pedido descartado.','Os pedidos ficam guardados por 30 dias.'))}
+  return '<div class="sp-cx"><button type="button" class="sp-ped" data-p="'+esc(p.id)+'"><b>'+esc(r.n||'Sem nome')+'</b><span class="hr">'+quando(p.h)+'</span>'+(rede7()&&!FL?'<span class="d lj">'+esc(nLoja(p.l))+'</span>':'')+'<span class="q">'+resumo(r)+'</span><span class="d">'+cod(p.id)+' · '+esc(r.r)+(r.b?' · '+esc(r.b):'')+(p.st==='pronto'?' · '+brl(r.t||0):'')+'</span>'+
+  (p.st==='separando'?'<span class="d">'+esc(r.q||'')+': '+r.f+' de '+r.ni+'</span><span class="sp-barra"><i style="width:'+r.f/r.ni*100+'%"></i></span>':'')+(p.st==='novo'&&!r.w?'<span class="z">Confira se a mensagem chegou no WhatsApp</span>':'')+'</button>'+avB(p)+'</div>'}).join('')+'</div>':
+  aba==='fazer'?vazio('Nenhum pedido para separar.','Os pedidos do site aparecem aqui assim que o cliente envia.'):vazio(EN[aba],'Os pedidos ficam guardados por 30 dias.'))}
 
 /* ---------- pedido ---------- */
 function abre(id,quieto){if(!quieto){O=null;RAS={};so=false;T.innerHTML=cab('Pedido '+cod(id),'');C.innerHTML=vazio('Abrindo o pedido…');scrollTo(0,0)}
  var l=LINK;return api({acao:'abre',id:id,link:l?1:0}).then(function(j){if(location.hash.slice(1)!==id)return;LINK=false;recebe(j.pedido,quieto)}).catch(function(x){if(!S||quieto||location.hash.slice(1)!==id)return;C.innerHTML=vazio('Não abrimos esse pedido.',x.message,x.rede?DENOVO:'')})}
 /* junta o que veio do servidor com o que ainda está na fila deste aparelho */
-function recebe(p,quieto){var velho=O;p.s.it=p.s.it||{};var m=F[p.id]||{};if(p.st==='pronto'||p.st==='cancelado'){delete F[p.id];poe(KF,F)}else Object.keys(m).forEach(function(i){aplica(p,i,m[i])});O=p;
+function recebe(p,quieto){if('e' in p)ENT=true;var velho=O;p.s.it=p.s.it||{};var m=F[p.id]||{};if(p.st==='pronto'||p.st==='cancelado'){delete F[p.id];poe(KF,F)}else Object.keys(m).forEach(function(i){aplica(p,i,m[i])});O=p;
  if(!quieto||!velho||velho.st!==p.st){pinta();return}
  p.p.it.forEach(function(_,i){if(JSON.stringify(velho.s.it[i])!==JSON.stringify(p.s.it[i]))pItem(i)});conta()}
 function aplica(p,i,y){if(y.s)p.s.it[i]=y;else delete p.s.it[i]}
@@ -151,18 +151,37 @@ D.addEventListener('submit',function(e){e.preventDefault();var t=$('#spCq').valu
 D.addEventListener('input',function(e){if(e.target.id==='spBu')lTroca()});
 D.addEventListener('click',function(e){if(e.target===D)D.close()});
 
+/* ---------- entrega: depois de fechado, o separador avança a etapa e o cliente vê em /acompanhar/ ---------- */
+/* ENT só liga quando o servidor sabe guardar a etapa (campo "ent" da lista ou "e" do pedido) */
+var ENT=false,EN={fazer:'',pronto:'Nenhum pedido pronto.',saiu:'Nenhum pedido em entrega.',entregue:'Nenhum pedido concluído.',cancelado:'Nenhum pedido descartado.'};
+function etp(p){return p.st==='pronto'?p.r.e||'pronto':p.st}
+function abasE(){return ENT?[['saiu','Em entrega',function(p){return etp(p)==='saiu'}],['entregue','Concluídos',function(p){return etp(p)==='entregue'}]]:[]}
+/* próxima etapa: [valor, texto do botão, aviso] */
+function prox(e,ent){return e==='entregue'?null:e==='saiu'||!ent?['entregue',ent?'Marcar como entregue':'Cliente já retirou',ent?'entregue':'retirado']:['saiu','Saiu para entrega','saiu para entrega']}
+function avB(p){var x=ENT&&p.st==='pronto'&&prox(p.r.e||'',p.r.r==='Entrega');return x?'<button type="button" class="sp-b cheio" data-av="'+esc(p.id)+'">'+x[1]+'</button>':''}
+function etapaH(){if(!ENT)return '';var ent=O.p.receber==='Entrega',x=prox(O.e||'',ent),s=O.s;
+ return '<div class="sp-etp"><p><b>'+(O.e==='saiu'?'Saiu para entrega':O.e==='entregue'?ent?'Entregue':'Retirado pelo cliente':ent?'Esperando sair para entrega':'Esperando o cliente buscar')+'</b>'+(O.e?quando(O.e==='saiu'?s.saiu:s.entregue)+(s.levou?', por '+esc(s.levou):'')+'. ':'')+'O cliente vê essa etapa no link dele.</p>'+
+  (x?'<button type="button" class="sp-b cheio" data-a="avanca">'+x[1]+'</button>':'')+(O.e?'<button type="button" class="sp-link" data-a="recua">Voltar uma etapa</button>':'')+'</div>'}
+function linkCli(){return location.origin+'/acompanhar/#'+O.id}
+function vai(id,de,para,b,msg){var t=b.textContent;b.disabled=true;b.textContent='Salvando…';
+ return api({acao:'entrega',id:id,de:de,e:para}).then(function(j){depois(j.pedido);aviso(msg)},function(x){if(!S)return;aviso(x.message);if(x.j&&x.j.pedido)depois(x.j.pedido);else{b.disabled=false;b.textContent=t}});
+ function depois(p){(L||[]).forEach(function(q){if(q.id===id){q.st=p.st;q.r.e=p.e}});if(O&&O.id===id){recebe(p);scrollTo(0,0)}else if(!O&&!location.hash.slice(1))pLista()}}
+function avL(b){var p=L.filter(function(q){return q.id===b.dataset.av})[0],x=p&&prox(p.r.e||'',p.r.r==='Entrega');if(x)vai(p.id,p.r.e||'',x[0],b,(p.r.n||'Pedido '+cod(p.id))+': '+x[2])}
+function avO(b,volta){var ent=O.p.receber==='Entrega',e=O.e||'',x=volta?[e==='entregue'&&ent?'saiu':'','','voltou uma etapa']:prox(e,ent);if(x)vai(O.id,e,x[0],b,'Pedido '+cod(O.id)+': '+x[2])}
+
 /* ---------- fechar e responder ---------- */
 function st(novo,b){var id=O.id;if(b){b.disabled=true;b.textContent='Salvando…'}
  return manda().then(function(){if(caiu){var e=new Error('Sem internet. Tente de novo quando a conexão voltar.');e.rede=true;throw e}return api({acao:'salva',id:id,st:novo})}).then(function(j){D.close();L=null;if(O&&O.id===id){recebe(j.pedido);scrollTo(0,0)}},function(x){aviso(x.message);if(x.j&&x.j.pedido&&O&&O.id===id)recebe(x.j.pedido);else if(b){b.disabled=false;b.textContent=b.dataset.n}})}
 function fecha(){var s=O.p.it.filter(function(x,i){var y=O.s.it[i];return x[2]==='kg'&&y.s==='ok'&&!y.q}).length,b=$('#spFecha');if(!s){b.dataset.n='Fechar pedido';st('pronto',b);return}
  janela('<h2>'+(s>1?s+' produtos estão sem o peso da balança':'1 produto está sem o peso da balança')+'</h2><p>'+(s>1?'Eles entram':'Ele entra')+' no total com o peso que o cliente pediu.</p><div class="sp-duo" style="margin-top:18px"><button type="button" class="sp-b" data-a="x">Voltar e pesar</button><button type="button" class="sp-b cheio" data-a="fechasim" data-n="Fechar assim">Fechar assim</button></div>')}
-function resposta(){var p=O.p,A=[];A.push('Olá'+(p.nome?', '+p.nome.split(' ')[0]:'')+'! Seu pedido '+cod(O.id)+' na '+(LOJA[O.l||S.l]||'loja')+' está separado.','','*Itens*');
+function resposta(){var p=O.p,A=[];if(O.e==='saiu')return 'Olá'+(p.nome?', '+p.nome.split(' ')[0]:'')+'! Seu pedido '+cod(O.id)+' na '+(LOJA[O.l||S.l]||'loja')+' saiu para entrega.\nAcompanhe aqui: '+linkCli();A.push('Olá'+(p.nome?', '+p.nome.split(' ')[0]:'')+'! Seu pedido '+cod(O.id)+' na '+(LOJA[O.l||S.l]||'loja')+' está separado.','','*Itens*');
  p.it.forEach(function(_,i){var x=prod(i),y=O.s.it[i]||{s:'ok'};if(y.s==='falta')return;var t=y.s==='troca'?prodT(y):x;A.push('• '+(y.q?pesado(t.u,y.q):qt(x.u,x.q))+' de '+t.n+(y.s==='troca'?' (no lugar de '+x.n+')':'')+' = '+brl(valor(i)))});
  var f=p.it.map(function(_,i){return O.s.it[i]&&O.s.it[i].s==='falta'?prod(i).n:''}).filter(Boolean);if(f.length)A.push('','*Não tinha hoje:* '+f.join(', '));
- A.push('','*Total dos produtos:* '+brl(total()));if(p.receber==='Entrega')A.push('A taxa de entrega, se houver, é combinada à parte.');else A.push('Já pode vir buscar na loja.');return A.join('\n')}
+ A.push('','*Total dos produtos:* '+brl(total()));if(p.receber==='Entrega'){A.push('A taxa de entrega, se houver, é combinada à parte.');if(ENT)A.push('','Acompanhe a entrega: '+linkCli())}else A.push('Já pode vir buscar na loja.');return A.join('\n')}
 function fim(){$('#spBar').parentNode.hidden=true;var s=O.s,q=(s.fechou?' por '+s.fechou:'')+(s.fim?', '+quando(s.fim).toLowerCase():'');
  if(O.st==='cancelado'){C.innerHTML='<div class="sp-fim"><h2>Pedido descartado</h2><p>Descartado'+esc(q)+'.</p><button type="button" class="sp-b" data-a="reabre" data-n="Voltar para a separação">Voltar para a separação</button></div>';return}
- C.innerHTML='<div class="sp-fim"><h2>Pedido separado: '+brl(total())+'</h2><p>Fechado'+esc(q)+'. Copie a resposta e cole na conversa do cliente no WhatsApp. Se precisar, mude o texto antes.</p><textarea id="spTxt" aria-label="Resposta para o cliente" spellcheck="false"></textarea><div class="sp-duo"><button type="button" class="sp-b cheio" data-a="copia">Copiar resposta</button>'+(navigator.share?'<button type="button" class="sp-b" data-a="manda">Compartilhar</button>':'')+'</div><button type="button" class="sp-link" data-a="reabre" data-n="Reabrir para corrigir">Reabrir para corrigir</button>'+IMPB+'</div>';
+ if(O.e==='entregue'){C.innerHTML='<div class="sp-fim"><h2>'+(O.p.receber==='Entrega'?'Pedido entregue: ':'Pedido retirado: ')+brl(total())+'</h2><p>Separado'+esc(q)+'.</p>'+etapaH()+'</div>';return}
+ C.innerHTML='<div class="sp-fim"><h2>Pedido separado: '+brl(total())+'</h2><p>Fechado'+esc(q)+'.</p>'+etapaH()+'<p>Copie a resposta e cole na conversa do cliente no WhatsApp. Se precisar, mude o texto antes.</p><textarea id="spTxt" aria-label="Resposta para o cliente" spellcheck="false"></textarea><div class="sp-duo"><button type="button" class="sp-b cheio" data-a="copia">Copiar resposta</button>'+(navigator.share?'<button type="button" class="sp-b" data-a="manda">Compartilhar</button>':'')+'</div>'+(O.e?'':'<button type="button" class="sp-link" data-a="reabre" data-n="Reabrir para corrigir">Reabrir para corrigir</button>')+''+IMPB+'</div>';
  var t=$('#spTxt');t.value=resposta();t.style.height=Math.min(t.scrollHeight+8,620)+'px'}
 function copia(){var t=$('#spTxt'),ok=function(){aviso('Resposta copiada. Cole na conversa do cliente.')},na=function(){t.focus();t.select();var c=false;try{c=document.execCommand('copy')}catch(e){}if(c)ok();else aviso('Segure o dedo no texto e toque em Copiar.')};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(ok,na);else na()}
 
@@ -170,6 +189,7 @@ function copia(){var t=$('#spTxt'),ok=function(){aviso('Resposta copiada. Cole n
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!S&&b.id!=='spEntrar')return;var a=b.dataset.a,it=b.closest('.sp-it'),i=it&&+it.dataset.i,p;
  if(b.dataset.p){location.hash=b.dataset.p;return}
  if(b.dataset.l){FL=b.dataset.l;aba='fazer';pLista();scrollTo(0,0);return}
+ if(b.dataset.av){avL(b);return}
  if(b.dataset.aba){if(b.dataset.aba==='lojas')FL='';aba=b.dataset.aba;pLista();return}
  if(b.dataset.t){cTroca(b.dataset.t);return}
  if(a==='x')D.close();else if(a==='volta')location.hash='';else if(a==='denovo')rota();
@@ -178,7 +198,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
  else if(a==='-'||a==='+'){p=prod(i);RAS[i]=Math.max(1,Math.min(999,(RAS[i]||p.q)+(a==='+'?1:-1)));$('.sp-qn span',it).textContent=RAS[i]}
  else if(a==='ok')separei(i);
  else if(a==='imprime'){folha();window.print()}
- else if(a==='fecha')fecha();else if(a==='fechasim')st('pronto',b);else if(a==='reabre')st('separando',b);else if(a==='copia')copia();
+ else if(a==='fecha')fecha();else if(a==='fechasim')st('pronto',b);else if(a==='avanca')avO(b);else if(a==='recua')avO(b,true);else if(a==='reabre')st('separando',b);else if(a==='copia')copia();
  else if(a==='manda')navigator.share({text:$('#spTxt').value}).catch(function(){});
  else if(a==='descarta')janela('<h2>Descartar este pedido?</h2><p>Use quando o cliente desistiu ou a mensagem não chegou no WhatsApp. Ele vai para "Descartados" e pode voltar.</p><div class="sp-duo" style="margin-top:18px"><button type="button" class="sp-b" data-a="x">Manter</button><button type="button" class="sp-b cheio" data-a="cancela" data-n="Descartar">Descartar</button></div>');
  else if(a==='cancela')st('cancelado',b)});

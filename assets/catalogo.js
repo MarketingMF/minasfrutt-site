@@ -153,23 +153,27 @@ L.push('_Preços e itens conferidos pela loja antes de confirmar o pedido._');
  var sp=spPedido(l,ids);if(sp)L.push('',sp);
  var url='https://wa.me/'+l.whatsapp+'?text='+encodeURIComponent(L.join('\n'));
  st.ped=JSON.parse(JSON.stringify(st.cart));save();
- EV('pedido',l.slug,t.s.toFixed(2),ids.map(function(id){return PI[id].n0+'~'+st.cart[id]}).join('|'));window.open(url,'_blank','noopener');$('#ctOk').hidden=false}
+ EV('pedido',l.slug,t.s.toFixed(2),ids.map(function(id){return PI[id].n0+'~'+st.cart[id]}).join('|'));window.open(url,'_blank','noopener');$('#ctOk').hidden=false;spAco()}
 
 /* ---------- cópia do pedido para a equipe separar ----------
    Só para lojas que têm separador (o servidor diz quais). Vai sem telefone, rua nem número. O pedido continua sendo o do WhatsApp. */
-var SPK='mf-sep-ped',SPL='mf-sep-lojas',spH=0;
+var SPK='mf-sep-ped',SPL='mf-sep-lojas',SPA='mf-sep-acomp',spH=0;
 function spLe(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function spPoe(k,v){try{if(v)localStorage.setItem(k,JSON.stringify(v));else localStorage.removeItem(k)}catch(e){}}
 function spPost(o){return fetch(MFP.fonte,{method:'POST',keepalive:true,body:JSON.stringify(o)}).then(function(r){return r.json()})}
-function spLojas(){if(Date.now()-spH<3e5)return;spH=Date.now();spPost({acao:'sep_tem'}).then(function(j){spPoe(SPL,j.ok&&j.lojas&&j.lojas.length?j.lojas:null)}).catch(function(){spH=0})}
+function spLojas(){if(Date.now()-spH<3e5)return;spH=Date.now();spPost({acao:'sep_tem'}).then(function(j){spPoe(SPL,j.ok&&j.lojas&&j.lojas.length?j.lojas:null);spPoe(SPA,j.ok&&j.acomp||null)}).catch(function(){spH=0})}
 function spManda(x){return spPost(Object.assign({acao:'pedido',id:x.id},x.o)).then(function(){var a=spLe(SPK);if(a&&a.id===x.id){a.ok=1;delete a.o;spPoe(SPK,a)}}).catch(function(){})}
 /* devolve a linha do link para a mensagem; tocar de novo em Enviar com o mesmo pedido usa o mesmo link */
-function spPedido(l,ids){if((spLe(SPL)||[]).indexOf(l.slug)<0||!window.crypto)return '';
+var spU='';
+function spPedido(l,ids){spU='';if((spLe(SPL)||[]).indexOf(l.slug)<0||!window.crypto)return '';
  var o={loja:l.slug,itens:ids.map(function(id){return [id,st.cart[id]]}),nome:val('nome'),cidade:typeof cidade==='function'?cidade():'',bairro:val('receber')==='Entrega'?val('bairro'):'',receber:val('receber'),substituir:val('substituir'),obs:val('obs')},k=JSON.stringify(o),h=0,i,a=spLe(SPK);
  for(i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))|0;
  if(!a||a.k!==h||Date.now()-a.h>36e5){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',id='P';[].forEach.call(crypto.getRandomValues(new Uint8Array(10)),function(x){id+=A[x%32]});a={id:id,k:h,h:Date.now(),o:o};spPoe(SPK,a)}
  if(!a.ok)spManda(a);
- return 'Separação (uso da loja): '+location.origin+'/separar/#'+a.id}
+ spU=spLe(SPA)?location.origin+'/acompanhar/#'+a.id:'';
+ return (spU?'*Acompanhe seu pedido:* '+spU+'\n\n':'')+'Separação (uso da loja): '+location.origin+'/separar/#'+a.id}
+/* depois do envio, o mesmo link aparece aqui embaixo do aviso */
+function spAco(){var a=$('#ctAco');if(!a){a=document.createElement('a');a.id='ctAco';a.className='ct-aco';a.target='_blank';a.rel='noopener';a.textContent='Acompanhar meu pedido';$('#ctOk').insertAdjacentElement('afterend',a)}a.hidden=!spU;if(spU)a.href=spU}
 /* a internet caiu bem na hora: manda a cópia na próxima vez que o catálogo abrir, até 1 hora depois */
 (function(){var a=spLe(SPK);if(a&&!a.ok&&a.o){if(Date.now()-a.h<36e5)spManda(a);else spPoe(SPK,null)}})();
 
