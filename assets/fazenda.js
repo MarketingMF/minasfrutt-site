@@ -12583,7 +12583,7 @@ if(TUTS.perfil){TUTS.perfil.p[0]=['🏅','Conquistas','Medalhas de bronze, prata
 NOVS.unshift(['conquistas','x_nv_m2','Conquistas que pagam','Agora são '+CQ.length+' conquistas, com medalhas de bronze, prata, ouro e diamante. Cada medalha rende de '+fmtN(CQV[0])+' a '+fmtN(CQV[3])+' moedas, e é você que pega o prêmio.','Menu → Conquistas']);NOVV='2026-12-23conq';
 /* ================= RODA DE VIOLA E VIOLÃO: jogo de ritmo na fogueira da fazenda =================
    Dez músicas próprias (RVM), cinco no violão (v) e cinco na viola caipira (c). O jogo acontece no próprio mapa: a câmera fica na fogueira e o braço do instrumento aparece embaixo (ou do lado, deitado).
-   Melodia: grau/duração, ' oitava acima, ',' oitava abaixo, # e b acidentes, 0 pausa, * rasgueado (vale qualquer corda). Compassos entre |. Acordes escritos com a tônica em C.
+   Melodia: grau/duração, ' oitava acima, ',' oitava abaixo, # e b acidentes, 0 pausa, * rasgueado: acorde inteiro com um toque só (cai em uma corda, vale qualquer uma). Compassos entre |. Acordes escritos com a tônica em C.
    Som: som/viola.mp3 é uma folha de notas (rv.sons.py do pacote) e RVA diz onde cada uma começa. O acompanhamento é montado na hora, por isso dá para tocar devagar.
    Save (só campos novos): S.vl={v:1,c:1 instrumentos comprados, s:{música:estrelas}, p:{música:melhor %}, n:rodas, d:dia do último chapéu, pr:{v,c} enfeites}. Preços e prêmios em RVP. */
 var RVA={"v":{"d":1.5,"n":{"40":0.26,"44":1.82,"48":3.38,"52":4.94,"56":6.5,"60":8.06,"64":9.62,"68":11.18,"72":12.74,"76":14.3,"80":15.86,"84":17.42}},"c":{"d":1.5,"n":{"52":18.98,"56":20.54,"60":22.1,"64":23.66,"68":25.22,"72":26.78,"76":28.34,"80":29.9,"84":31.46,"88":33.02}},"s":{"d":1.6,"n":{"60":34.58,"66":36.24,"72":37.9,"78":39.56,"84":41.22}},"p":{"palma":[42.88,0.35],"pand":[43.29,0.3],"pandg":[43.65,0.35],"pe":[44.06,0.4],"maraca":[44.52,0.2]}};
@@ -12625,7 +12625,7 @@ function rvPart(m,k){var u=m.s/k,E=m.e?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],N=[],V=
    W.forEach(function(n){V.push({t:p*u,k:'s',n:n+12,g:6,v:.13,d:m.un*u*.96})});p+=q})});
  /* corda de cada nota: a altura decide, e nota diferente em seguida nunca cai na mesma corda */
  var L=m.f===1?3:4,H=[];N.forEach(function(n){if(H.indexOf(n.n)<0)H.push(n.n)});H.sort(function(a,b){return a-b});
- N.forEach(function(n){var l=Math.min(L-1,Math.floor(H.indexOf(n.n)*L/H.length));if(pr&&!pr.r&&!n.r&&l===pr.l&&n.n!==pr.n){l+=n.n>pr.n?1:-1;if(l<0)l=1;if(l>=L)l=L-2}n.l=l;pr=n});
+ N.forEach(function(n){var l=Math.min(L-1,Math.floor(H.indexOf(n.n)*L/H.length));if(pr&&l===pr.l&&(n.n!==pr.n||pr.r&&n.r&&n.t-pr.t<2.1*u)){l+=n.n>=pr.n?1:-1;if(l<0)l=1;if(l>=L)l=L-2}n.l=l;pr=n});
  V.sort(function(a,b){return a.t-b.t});return{N:N,V:V,L:L,fim:p*u,bt:2*u,cp:m.un/2}}
 /* ---------- som ---------- */
 var RVS={b:null,w:0,at:0,l:[]};
@@ -12737,7 +12737,7 @@ function rvMede(){var W=root.clientWidth||innerWidth,H=root.clientHeight||innerH
  RV.dei=dei;c.width=160;c.height=h;c.style.width=160*k+'px';c.style.height=h*k+'px';c.style.left=(dei?W-160*k:Math.floor((W-160*k)/2))+'px';c.style.top=H-h*k+'px';RV.H=h;RV.x=c.getContext('2d');RV.x.imageSmoothingEnabled=false;$('fzRv').classList.toggle('dei',dei);
  $('fzRv').style.setProperty('--rvd',dei?160*k+'px':'0px');RV.liv=dei?[W-160*k,H]:[W,H-h*k];var z=Math.floor(Math.min(RV.liv[0]/138,(RV.liv[1]-34)/92)*DPR)/DPR;RV.z=Math.max(cam.minZ||1,1,Math.min(6,z))}
 function rvJoga(m){var a=RV,dv=RVU.dv,P=rvPart(m,dv?.7:1);if(a)cancelAnimationFrame(a.raf);rvCala();
- RV={m:m,dv:dv,P:P,st:'joga',i:0,e:0,cb:0,mx:0,pt:0,pf:0,bm:0,er:0,sol:0,fx:[],vib:[-9,-9,-9,-9],ap:[-9,-9,-9,-9],txt:null,cz:a?a.cz:cam.z,lat:0,ck:0,raf:0,w:a?a.w:null};
+ RV={m:m,dv:dv,P:P,st:'joga',i:0,e:0,cb:0,mx:0,pt:0,pf:0,bm:0,er:0,sol:0,ac:-9,fx:[],vib:[-9,-9,-9,-9],ap:[-9,-9,-9,-9],txt:null,cz:a?a.cz:cam.z,lat:0,ck:0,raf:0,w:a?a.w:null};
  RV.t0=-(P.cp*P.bt)-.7;RV.p0=performance.now()-RV.t0*1000;RV.a0=null;RV.im=P.V;
  if(!(USO&&USO.pp&&USO.pp.rv)){if(USO)usoSai();var p=FZC.tor[0];fzSenta('tor',p[0]+2,p[1]+10,'down',0,'');USO.pp.rv=m.i}USO.pp.rv=m.i;
  var n=rvCabe();if(!RVG)RVG={g:rvTurma(),fim:0};RVG.fim=0;if(gcChove())avLoad(function(){});RVG.g.forEach(function(g){g.foi=0;if(g.sai&&g.on){g.sai=0;g.r=[[FZC.fogo.x+g.p[0],FZC.fogo.y+g.p[1]]];g.i=0}});RV.cabe=Math.min(n,RVG.g.length);if(RV.cabe&&!rvOnt())rvChega();
@@ -12753,16 +12753,18 @@ function rvRetoma(){if(!RV||RV.st!=='pausa')return;var t=Math.max(RV.t0,RV.tp-1.
 function rvSai(fica){if(!RV)return;cancelAnimationFrame(RV.raf);rvCala();var z=RV.cz,w=RV.w;RV=null;if(w)try{w.release()}catch(e){}root.classList.remove('fz-rvon');$('fzRv').classList.remove('on');rvCartao('');cam.z=clamp(z,cam.minZ||1,6);FOLLOW=true;centerOn(F.x,F.y-10);NATK=1;if(MUS.on&&MUS.g&&AC)MUS.g.gain.setTargetAtTime(.9*volFat('m'),AC.currentTime,.6);
  if(RVG){if(!rvOnt())RVG=null;else RVG.fim=now()+(fica?9e4:2e4)}if(!fica&&USO)usoSai();hud()}
 /* ---------- tocar uma corda ---------- */
-var RVJ={p:.075,b:.16};
-function rvToca(l){if(!RV||RV.st!=='joga')return;var t=rvTv(),N=RV.P.N,m=null,md=9,perto=0;RV.bat=now();for(var i=RV.i;i<N.length;i++){var n=N[i],d=n.t-t;if(d>.34)break;if(n.h)continue;if(Math.abs(d)<.34)perto=1;if(Math.abs(d)<=RVJ.b&&(n.r||l<0&&0||n.l===l)&&Math.abs(d)<md){m=n;md=Math.abs(d)}}
+var RVJ={p:.075,b:.16,m:.08};
+function rvToca(l){if(!RV||RV.st!=='joga')return;var t=rvTv();/* a mão inteira no acorde é um toque só: os outros dedos não contam nem descontam */if(l>=0&&t-RV.ac>=0&&t-RV.ac<RVJ.m){RV.ap[l]=t;return}var N=RV.P.N,m=null,md=9,perto=0;RV.bat=now();for(var i=RV.i;i<N.length;i++){var n=N[i],d=n.t-t;if(d>.34)break;if(n.h)continue;if(Math.abs(d)<.34)perto=1;if(Math.abs(d)<=RVJ.b&&(n.r||l<0&&0||n.l===l)&&Math.abs(d)<md){m=n;md=Math.abs(d)}}
  if(l>=0){RV.ap[l]=t}else RV.ap=[t,t,t,t];
  if(!m){if(l>=0)RV.vib[l]=t;if(perto){RV.sol++;RV.cb=0;rvSom({k:RV.m.i,n:45,v:.12,d:.09})}return}
- var pf=md<=RVJ.p;m.h=pf?2:1;RV.pt+=m.h;RV[pf?'pf':'bm']++;RV.cb++;RV.mx=Math.max(RV.mx,RV.cb);if(m.r)RV.vib=[t,t,t,t];else RV.vib[l]=t;rvNota(m);RV.txt=[pf?'Na mosca!':'Boa!',pf?'#fff2a0':'#b8e86c',t];
+ var pf=md<=RVJ.p;m.h=pf?2:1;RV.pt+=m.h;RV[pf?'pf':'bm']++;RV.cb++;RV.mx=Math.max(RV.mx,RV.cb);if(m.r){RV.vib=[t,t,t,t];RV.ac=t}else RV.vib[l]=t;rvNota(m);RV.txt=[pf?'Na mosca!':'Boa!',pf?'#fff2a0':'#b8e86c',t];
  var L=RV.P.L,y=RV.H-46,cs=[['#f5cf3a','#fff2a0'],['#6cc04a','#b8e86c'],['#f0645a','#ffaa9a'],['#58a8f0','#bfe6ff']];(m.r?[0,1,2,3].slice(0,L):[l]).forEach(function(q){for(var j=0;j<(FXPOUCO()?4:pf?9:6);j++){var a=-Math.PI*(.1+.8*Math.random()),v=40+Math.random()*60;RV.fx.push({x:rvX(q),y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:0,d:.3+Math.random()*.25,c:cs[q][j%2]})}});
  if(RVNO.length<9&&(m.r||RV.cb%2===0))RVNO.push({x:FZC.tor[0][0]+2+Math.random()*12,y:FZC.tor[0][1]-20,a:0,f:RV.cb%7});
  if(RV.cb===16&&RV.cabe>1)RV.txt=['A roda animou!','#ffaa9a',t];
  /* a turma chega conforme a música vai saindo certa */
  while(rvOnt()<RV.cabe&&RV.pt>=rvOnt()/RV.cabe*N.length*1.1)if(!rvChega())break}
+/* nota do acorde: a mesma nota da corda, com contorno dourado */
+function rvAcIm(l){var k='r'+l;return RVD[k]||(RVD[k]=mk(26,18,function(g){function sil(c){return mk(22,14,function(h){h.drawImage(RVD['n'+l],0,0);h.globalCompositeOperation='source-in';h.fillStyle=c;h.fillRect(0,0,22,14)})}var e=sil('#2e1a10'),o=sil('#fff2a0');for(var a=0;a<5;a++)for(var b=0;b<5;b++)if(a%4||b%4)g.drawImage(e,a,b);for(a=1;a<4;a++)for(b=1;b<4;b++)g.drawImage(o,a,b);g.drawImage(RVD['n'+l],2,2)}))}
 function rvX(l){return Math.round(12+136/RV.P.L*(l+.5))}
 /* pontos de 0 a 1; toque fora de hora desconta pouco */
 function rvPc(){return Math.max(0,(RV.pt-RV.sol*.5)/(RV.P.N.length*2))}
@@ -12784,7 +12786,7 @@ function rvDesenha(t,dt){var R=RV,x=R.x,H=R.H,v=R.m.i==='c',yT=H-46,ol=R.dv?2:1.
   var am=t-R.vib[i],w=am>=0&&am<.35&&!FXCALMO?(Math.floor(t*30)%2?1:-1)*(am<.18?1:Math.floor(t*15)%2):0;(v?[-2,1]:[0]).forEach(function(o,j){x.fillStyle='#24110c';x.fillRect(X0+o+1+w,14,1,H-14);x.fillStyle=j?'#eef3f8':i<L/2&&!v?'#e6c890':'#a5afbe';x.fillRect(X0+o+w,14,1,H-14)});
   x.drawImage(RVD[d>=0&&d<.12?'a1':'a0'],X0-14,yT-9);if(FZPC)arT(x,(L===3?'DFK':'DFJK')[i],X0,yT+5,'#fff2a0','c','#2e1a10')}
  for(i=R.i;i<R.P.N.length;i++){var n=R.P.N[i];if(n.h)continue;y=Math.round(yT-(n.t-t)*vel);if(y<4)break;if(y>H+8)continue;
-  if(n.r){arR(x,'#2e1a10',13,y-5,134,10);arR(x,'#f5cf3a',14,y-4,132,8);arR(x,'#fff2a0',14,y-4,132,2);arR(x,'#d49a1c',14,y+2,132,2);for(var j=0;j<L;j++){arR(x,'#ffffff',rvX(j)-2,y-2,5,4);arR(x,'#ffffff',rvX(j)-1,y-3,3,6)}}else x.drawImage(RVD['n'+n.l],rvX(n.l)-11,y-7)}
+  if(n.r)x.drawImage(rvAcIm(n.l),rvX(n.l)-13,y-9);else x.drawImage(RVD['n'+n.l],rvX(n.l)-11,y-7)}
  R.fx=R.fx.filter(function(p){p.a+=dt;p.vy+=190*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.a>p.d)return false;x.fillStyle=p.c;x.fillRect(Math.round(p.x),Math.round(p.y),2,2);return true});
  /* faixa de cima: estrelas que enchem e sequência */
  arR(x,'#2e1a10',0,0,160,16);arR(x,'#d49a1c',0,15,160,1);var pc=rvPc(),bw=100;arR(x,'#542a12',5,5,bw,6);arR(x,'#f5cf3a',5,5,Math.round(bw*Math.min(1,pc)),6);arR(x,'#fff2a0',5,5,Math.round(bw*Math.min(1,pc)),2);RVC.forEach(function(c,j){rvStar(x,5+Math.round(bw*c),8,pc>=c&&(!R.dv||!j),R.dv&&j)});
@@ -12809,10 +12811,10 @@ var _cfRv=camFollow;camFollow=function(dt){if(!RV||!RV.liv)return _cfRv.apply(th
 var _fpRv=fpsAlvo;fpsAlvo=function(){var f=_fpRv.apply(this,arguments);if(RV)return OTECO?30:60;return RVG&&f>8?Math.max(f,30):f};
 var _ovRv=ovOn;ovOn=function(){return!!RV||_ovRv.apply(this,arguments)};
 var _usRv=usoStep;usoStep=function(){var u=USO&&USO.pp&&USO.pp.rv,r;if(u&&RV&&(F.q.length||F.t)){F.q=[];F.t=null}r=_usRv.apply(this,arguments);if(RV&&!USO)rvSai();return r};
-if(typeof guiaMais==='function')guiaMais({id:'roda',cap:'faz',ic:'x_rv_c',n:'Tocar na roda de viola',r:'Violão, viola e a turma na fogueira',p:['Toque na <b>plaquinha com notas</b>, na fogueira da fazenda. As notas descem pelas cordas: toque a corda quando a nota chegar no anel. Na barra dourada vale qualquer corda.','São dez músicas, cinco no <b>violão</b> e cinco na <b>viola caipira</b>. Quanto melhor você toca, mais moradores chegam. À noite a roda é maior e passa o chapéu uma vez por dia.'],tut:'roda',ir:['Ir para a fogueira',function(){closePanel();var n=rvNao();if(n)toast(n);else FZI.roda()}],fez:function(){return!!(S.vl&&S.vl.n)}});
+if(typeof guiaMais==='function')guiaMais({id:'roda',cap:'faz',ic:'x_rv_c',n:'Tocar na roda de viola',r:'Violão, viola e a turma na fogueira',p:['Toque na <b>plaquinha com notas</b>, na fogueira da fazenda. As notas descem pelas cordas: toque a corda quando a nota chegar no anel, uma corda por vez. A nota de <b>contorno dourado</b> é um acorde: um toque só faz soar o instrumento inteiro.','São dez músicas, cinco no <b>violão</b> e cinco na <b>viola caipira</b>. Quanto melhor você toca, mais moradores chegam. À noite a roda é maior e passa o chapéu uma vez por dia.'],tut:'roda',ir:['Ir para a fogueira',function(){closePanel();var n=rvNao();if(n)toast(n);else FZI.roda()}],fez:function(){return!!(S.vl&&S.vl.n)}});
 NOVS.unshift(['roda','x_rv_c','Roda de viola na fogueira','Aprenda dez músicas no violão e na viola caipira. Quanto melhor você toca, mais moradores se juntam à fogueira, batendo palmas e cantando junto.','Toque na plaquinha com notas, na fogueira']);NOVV='2026-12-23roda';
 tutMais('roda',{t:'Roda de viola',fixo:1,q:'elder',n:'Elder',p:[
- [function(){return A.x_rv_v},'Toque na hora certa','As notas descem pelas cordas. Quando a nota chega no anel, '+(typeof FZPC!=='undefined'&&FZPC?'aperte D, F, J ou K, ou clique na corda.':'toque naquela corda.')],
+ [function(){return A.x_rv_v},'Toque na hora certa','As notas descem pelas cordas. Quando a nota chega no anel, '+(typeof FZPC!=='undefined'&&FZPC?'aperte D, F, J ou K, ou clique na corda.':'toque naquela corda.')+' É sempre uma corda por vez.'],
  [function(){return A.x_p_leila_i0},'A turma chega','Cada acerto anima a roda. Os moradores vêm, batem palmas e trazem pandeiro e sanfona. À noite vem mais gente.'],
  [function(){return A.x_rv_c},'Violão e viola','A primeira música de cada um você toca sem comprar nada. Com o instrumento na mão, as estrelas liberam as outras.']],
  cx:function(){return panel==='roda'},onde:'Toque na plaquinha com notas, na fogueira, e eu mostro o primeiro passo.',
