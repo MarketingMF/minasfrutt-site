@@ -2270,3 +2270,59 @@ html.fz-imm body{user-select:none;-webkit-user-select:none}
 #fzRoot .fz-jcg .fz-insi img.so{filter:brightness(0);opacity:.35}
 #fzRoot .fz-jcg .fz-insi.ok{cursor:pointer}
 #fzRoot .fz-jcg .fz-insi small{font-size:12px}
+/* ===== PEDIDOS COM VIDA (pdo) ===== */
+#fzRoot #fzPanel .pdo.dg-bil{padding:22px 0 0!important}
+#fzRoot #fzPanel .pdo.pronto::before{animation:pdoToldo 1.6s steps(1,end) infinite}
+@keyframes pdoToldo{0%,100%{height:26px}25%{height:27px}50%{height:28px}75%{height:27px}}
+.pdo-h{display:flex;align-items:center;gap:8px;min-width:0}
+#fzRoot .pdo-r{display:block;flex:none;width:56px;height:56px;background-color:#bfe0d0;background-size:400% 200%;background-repeat:no-repeat;border:4px solid;border-image:url(/assets/img/fz/dg/cx_galpao.png?v=1) 4/8px round;image-rendering:pixelated}
+.pdo-n{flex:1;min-width:0}
+#fzRoot #fzPanel .pdo-n small{display:block;font-size:12px;line-height:14px;color:#6b4a2a!important}
+#fzRoot #fzPanel .pdo-n b{display:block;font-size:16px;line-height:18px;color:#2c1608;overflow-wrap:anywhere}
+.pdo-v{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:16px;line-height:18px;color:#5e2c0b}
+#fzRoot #fzPanel .pdo-v small{font-size:12px;line-height:14px;color:#6b4a2a!important}
+#fzRoot #fzPanel p.pdo-f{position:relative;margin:8px 0;padding:4px 8px;background:#f2e2b8;border:2px solid #b8945a;color:#4a2a14!important;font-size:12px;line-height:15px}
+.pdo-f::before{content:"";position:absolute;left:22px;top:-8px;width:8px;height:8px;background:linear-gradient(#b8945a,#b8945a) 0 4px/2px 4px no-repeat,linear-gradient(#b8945a,#b8945a) 2px 0/2px 4px no-repeat,linear-gradient(#b8945a,#b8945a) 4px 2px/2px 4px no-repeat,linear-gradient(#b8945a,#b8945a) 6px 4px/2px 4px no-repeat,linear-gradient(#f2e2b8,#f2e2b8) 2px 4px/4px 6px no-repeat}
+.pdo-g{display:grid;gap:8px;margin:0 0 8px}
+#fzRoot .pdo-it{position:relative;min-width:0;border:4px solid;border-image:url(/assets/img/fz/dg/cx_galpao.png?v=1) 4 fill/8px round;image-rendering:pixelated;overflow:hidden}
+#fzRoot #fzPanel .pdo-tela{display:block;margin:0 auto;max-width:100%;flex:none;image-rendering:pixelated}
+#fzRoot #fzPanel .pdo-it em{position:absolute;left:2px;top:2px;padding:1px 5px;background:#a03224;color:#fff6e0;font-size:16px;line-height:17px;box-shadow:0 0 0 2px #2c1608}
+#fzRoot #fzPanel .pdo-it.ok em{background:#28703a}
+.pdo-it>span{display:block;padding:4px 4px 2px;text-align:center;min-width:0}
+#fzRoot #fzPanel .pdo-it b{display:block;font-size:16px;line-height:17px;color:#2c1608;overflow-wrap:anywhere}
+#fzRoot #fzPanel .pdo-it small{display:block;font-size:12px;line-height:14px;color:#97301f!important}
+#fzRoot #fzPanel .pdo-it.ok small{color:#1f5a30!important}
+#fzRoot .pdo-it.larga{grid-column:1/-1;display:flex;align-items:center}
+#fzRoot .pdo-it.larga>span{flex:1}
+#fzRoot #fzPanel .pdo .fz-ob [data-a=deliver]{flex:1}
+#fzRoot #fzPanel .pdo.pronto [data-a=deliver]:not(:disabled){animation:pdoChama 1.8s steps(1,end) infinite}
+@keyframes pdoChama{0%,60%{transform:none;filter:none}65%{transform:translateY(-3px);filter:brightness(1.3)}75%{transform:none;filter:brightness(1.15)}80%{transform:translateY(-2px)}90%,100%{transform:none;filter:none}}
+#fzRoot #fzPanel .pdo-s{position:absolute;right:2px;top:-8px;padding:2px 8px;background:#ffd86a;color:#4a2410;font-size:16px;line-height:18px;box-shadow:0 0 0 2px #2c1608,0 4px 0 #b07a14;z-index:1}
+#fzRoot #fzPanel .pdo.nova{animation:pdoNova .5s steps(1,end)!important}
+@keyframes pdoNova{0%{transform:translateY(-40px);opacity:0}15%{transform:translateY(-24px);opacity:1}30%{transform:translateY(0)}45%{transform:translateY(6px)}60%{transform:translateY(-4px)}80%{transform:translateY(2px)}100%{transform:none}}
+.pdo-cai{position:absolute;overflow:hidden;pointer-events:none;z-index:8}
+#fzRoot .pdo-cai .dg-bil{animation:pdoCai .45s steps(9,end) forwards!important}
+@keyframes pdoCai{0%{transform:none}25%{transform:translate(8px,-14px)}100%{transform:translate(46px,560px)}}
+.pdo-e .pdo-g{margin-top:8px}
+/* cena da entrega */
+#fzRoot .pdo-cena{z-index:7;cursor:pointer}
+#fzRoot .pdo-cena>.fz-card{width:auto;max-width:100%;overflow:hidden}
+#fzRoot .pdo-cena h2{margin:0 0 6px;line-height:1}
+#fzRoot .pdo-cena canvas{display:block;margin:0 auto;image-rendering:pixelated;max-width:none;outline:4px solid #5e2c0b;outline-offset:-2px}
+.pdo-b{display:grid;margin-top:10px}.pdo-b>*{grid-area:1/1;min-width:0}.pdo-l{align-self:center}.pdo-l.sai{visibility:hidden}
+#fzRoot .pdo-l p{margin:0 0 8px;font-size:16px;line-height:18px;color:#6b4a2a}
+#fzRoot .pdo-l ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px}
+#fzRoot .pdo-l li{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px;line-height:18px;color:#2c1608;min-width:64px;max-width:104px;text-align:center}
+#fzRoot .pdo-l img{width:48px;height:44px;object-fit:contain;image-rendering:pixelated}#fzRoot .pdo-l img.px{width:72px}
+.pdo-fim{visibility:hidden}.pdo-fim.on{visibility:visible;animation:pdoSobe .24s steps(4,end)}
+@keyframes pdoSobe{0%{transform:translateY(12px);opacity:0}100%{transform:none;opacity:1}}
+.pdo-q{display:flex;align-items:center;gap:10px;text-align:left}
+#fzRoot .pdo-q b{display:block;font-size:16px;line-height:18px;color:#2c1608}#fzRoot .pdo-q p{margin:2px 0 0;font-size:16px;line-height:18px;color:#4a2a14}
+.pdo-p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 14px;margin:8px 0;font-size:16px;line-height:20px;color:#5e2c0b}
+#fzRoot .pdo-p .pdo-m{font-size:24px;line-height:28px}#fzRoot .pdo-p .pdo-m .fz-moei{width:24px;height:24px}
+#fzRoot .pdo-p small{flex:0 0 100%;font-size:12px;line-height:14px;color:#1f5a30}
+#fzRoot .pdo-cena .btn{margin:0 auto}
+#fzRoot .pdo-cena.lado>.fz-card{display:grid;grid-template-columns:auto 220px;column-gap:14px;align-items:center}
+#fzRoot .pdo-cena.lado h2{grid-column:2;grid-row:1;align-self:end}#fzRoot .pdo-cena.lado canvas{grid-column:1;grid-row:1/3}#fzRoot .pdo-cena.lado .pdo-b{grid-column:2;grid-row:2;align-self:start;margin-top:4px}
+@media(max-width:700px){#fzRoot .pdo-cena{padding:4px}}
+@media(prefers-reduced-motion:reduce){#fzRoot #fzPanel .pdo,#fzRoot #fzPanel .pdo::before,#fzRoot #fzPanel .pdo [data-a=deliver],.pdo-fim.on{animation:none!important}}
