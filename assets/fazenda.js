@@ -14809,7 +14809,9 @@ var _voPc=vidaObjs;vidaObjs=function(objs){var r=_voPc.apply(this,arguments);if(
 function pcAlvo(w){var p=esObj('poc'),o;if(p){o=pcXY(p);if(w.x>=o[0]+8&&w.x<o[0]+158&&w.y<o[1]&&w.y>=o[1]-108){if(w.x>o[0]+134&&w.y<o[1]-12&&w.y>o[1]-46&&!VISIT&&pcQuem())return'gente';return w.x>o[0]+126&&w.y>o[1]-34?'banco':'poc'}}p=esObj('orq');if(p){o=pcXY(p);if(w.x>=o[0]&&w.x<o[0]+64&&w.y<o[1]&&w.y>=o[1]-54)return'orq'}return''}
 function orAlvo(w){var L=orLista(),b=-1;L.forEach(function(l){var c=orPos(l.a);if(Math.abs(w.x-c[0])<12&&w.y<c[1]+3&&w.y>c[1]-30)b=l.i});return b}
 function pcProsa(){var k=pcQuem(),s=pcS();if(!k||!s)return;var f=['Essa água está uma delícia hoje!','Trouxe até toalha. Quer sentar?','O barulhinho da água descansa a gente.','Depois da horta, nada melhor.','Vi um peixinho ali no fundo!'][hshS(today()+k)%5];if(s.g!==today()){s.g=today();npcSt(k).pt+=3;gain(5,0);SFX.harvest();toast(vNome(k)+': '+f+' (amizade +3)',3600);save()}else toast(vNome(k)+': '+f,2600)}
-var _vtPc=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!VISIT&&!MODE&&S){if(ORQM>=0){orColoca(w);return true}var i=S.orq&&tool==='mao'?orAlvo(w):-1;if(i>=0){var a=orArv()[orS().m[orL(i)].a],n=nearFree(a.tx,a.ty+1);enqueue(n[0],n[1],function(){if(panel||MODE||!orS()||!orS().m[orL(i)].a)return;var c=orPos(a);gsVira(c[0],c[1]);orToca(i)},8,8);return true}
+/* vale com qualquer ferramenta na mão. Sem nada para fazer na orquídea, a fruta madura da mesma árvore recebe o toque */
+function orDedo(w){var i=orAlvo(w);if(i<0)return i;var a=orArv()[orS().m[orL(i)].a],o=orS().m[orL(i)];return a&&a.tr&&now()>=a.tr.r&&orHoje(o)&&!(orFlor(i)&&!o.t)?-1:i}
+var _vtPc=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!VISIT&&!MODE&&S){if(ORQM>=0){orColoca(w);return true}var i=S.orq?orDedo(w):-1;if(i>=0){var a=orArv()[orS().m[orL(i)].a],n=nearFree(a.tx,a.ty+1);enqueue(n[0],n[1],function(){if(panel||MODE||!orS()||!orS().m[orL(i)].a)return;var c=orPos(a);gsVira(c[0],c[1]);orToca(i)},8,8);return true}
   var q=pcAlvo(w);if(q&&(q==='orq'?esTem('orq'):esTem('poc'))){if(q==='banco'){pcSenta();return true}var p=esObj(q==='orq'?'orq':'poc'),e=q==='gente'?8:q==='orq'?2:6;n=nearFree(p.x+e,p.y+1);enqueue(n[0],n[1],function(){if(panel||MODE||SCENE!=='fora')return;gsVira((p.x+e)*TS,p.y*TS);if(q==='gente')pcProsa();else esVer(q)},8,6);return true}}return _vtPc.apply(this,arguments)};
 var _tpPc=tap;tap=function(cx,cy){if(VISIT&&SCENE==='fora'&&!MODE){var w=toWorld(cx,cy),i=orAlvo(w),q=i<0&&pcAlvo(w);if(i>=0){popClose();toast(ORQ[i][0]+', '+ORQ[i][1]+': '+ORQ[i][3],3200);return}if(q){popClose();toast(q==='orq'?'O orquidário desta fazenda. As flores estão nos troncos.':'O poço de banho desta fazenda.',2600);return}}return _tpPc.apply(this,arguments)};
 /* ---------- janelas ---------- */
@@ -15231,6 +15233,13 @@ function rTxt(k){return(S.inv[k]||0)+rsL(k).filter(function(x){return x!==k}).ma
 /* iPhone, jogo aberto pelo ícone: o iOS às vezes entrega a tela mais curta (falta a altura da barra de cima) e sobra uma faixa embaixo.
    Com a página em 100vh ele cresce até a tela inteira em cerca de 1 segundo e avisa por resize (virAjusta refaz o desenho). */
 if(IOS&&isStandalone())document.documentElement.classList.add('fz-app');
+/* ================= BALÃO TOCÁVEL =================
+   Todo balão da fazenda fica acima do seu dono, muitas vezes fora da área de toque dele. Aqui o toque no balão vale como um toque logo embaixo dele. O da colmeia já colhe sozinho. */
+var BALV=[],BALT=0,_bbBal=bubble;bubble=function(x,y,k){if(SCENE==='fora'&&!VISIT&&!MODE&&k&&BALV.length<400&&!/^mg_/.test(k))BALV.push([Math.round(x),Math.round(y)]);return _bbBal.apply(this,arguments)};
+/* a lista vale só pelo quadro que está na tela */
+var _voBal=vidaObjs;vidaObjs=function(){BALV.length=0;return _voBal.apply(this,arguments)};
+function balEm(w){for(var i=BALV.length-1;i>=0;i--){var b=BALV[i];if(Math.abs(w.x-b[0])<=9&&w.y>b[1]-19&&w.y<=b[1]+1)return b}return null}
+var _tpBal=tap;tap=function(cx,cy){if(SCENE!=='fora'||VISIT||MODE||FISHING||VIAG||DORME||!S||ORQM>=0)return _tpBal.apply(this,arguments);var w=toWorld(cx,cy),b=balEm(w),r;if(!b||abAcha(w))return _tpBal.apply(this,arguments);BALT=1;try{r=_tpBal.call(this,cx+(b[0]-w.x)*cam.z,cy+(b[1]+6-w.y)*cam.z)}finally{BALT=0}if(TAPFX){TAPFX.x=w.x;TAPFX.y=w.y}return r};
 /* caixote não vai para outras cenas */
 var _xePt=xEnter;xEnter=function(k){if(k==='cidade')rmTodos();return _xePt.apply(this,arguments)};
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
@@ -15319,7 +15328,7 @@ var QDESC=0;function qualidade(ms,dt){if(!GVIS||document.hidden||QDESC>=2)return
  if(PSLOW>2.5&&QDPR>1){QDPR=QDPR>1.5?1.5:1;PSLOW=0;PEMA=6;resize()}
  else if(PFAST>20&&QDPR<2&&dev>QDPR){QDPR=QDPR<1.5?1.5:2;PFAST=0;resize()}}
 var KXY={};function kxy(k){return KXY[k]||(KXY[k]=k.split(',').map(Number))}
-var _vtH=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&tool!=='mao'&&!GMP&&!GMV&&!gmPronto(w)&&inFieldAll(Math.floor(w.x/TS),Math.floor(w.y/TS)))return false;return _vtH(w)};
+var _vtH=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!BALT&&tool!=='mao'&&!GMP&&!GMV&&!gmPronto(w)&&inFieldAll(Math.floor(w.x/TS),Math.floor(w.y/TS)))return false;return _vtH(w)};
 /* ================= IR PARA: o fazendeiro vai sozinho até o lugar escolhido ================= */
 function irLugares(){var L=[],sz=fieldSize(),hp=housePos(),st=function(c){return STATIC.filter(function(o){return o.c===c})[0]};
  L.push(['🌱','Horta',FIELD.x+Math.floor(sz[0]/2),FIELD.y+sz[1]]);
