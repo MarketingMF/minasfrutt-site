@@ -2255,3 +2255,18 @@ html.fz-imm body{user-select:none;-webkit-user-select:none}
 @media (prefers-reduced-motion:reduce){#fzRoot .fz-etk.pronta{animation:none}}
 
 .fz-etft #fzTip{display:none!important}
+/* colheita: cada planta tem seu jeito */
+#fzRoot .fz-jc{position:absolute;inset:0;z-index:82;display:none;overflow:hidden;background:#3a6f2e;touch-action:none;user-select:none;-webkit-user-select:none}
+#fzRoot .fz-jc.on{display:block}
+.fz-jc canvas{position:absolute;left:0;top:0;image-rendering:pixelated;touch-action:none}
+#fzRoot .fz-jct{position:absolute;left:0;right:0;top:calc(12px + env(safe-area-inset-top,0px));display:flex;justify-content:center;pointer-events:none}
+#fzRoot .fz-jct b{border-style:solid;border-width:8px;border-image:url(/assets/img/fz/ui/fr_bar.png?v=2) 4 fill/8px round;image-rendering:pixelated;padding:4px 10px;font:400 16px/1.2 FzPixel,monospace;color:#3d1a05;max-width:calc(100% - 24px);text-align:center}
+#fzRoot .fz-jcp{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#fzRoot .fz-jcp span{font:400 16px/1.2 FzPixel,monospace;color:#fff;text-shadow:0 2px 0 #3b2412,2px 0 #3b2412,-2px 0 #3b2412,0 -2px #3b2412;text-align:center}
+#fzRoot .fz-jcp button{pointer-events:auto;min-height:44px}
+#fzRoot .fz-jcb{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0}
+#fzRoot .fz-jcb img{width:24px;height:24px;image-rendering:pixelated}
+#fzRoot .fz-jcg .fz-insi img{width:48px;height:48px;object-fit:contain}
+#fzRoot .fz-jcg .fz-insi img.so{filter:brightness(0);opacity:.35}
+#fzRoot .fz-jcg .fz-insi.ok{cursor:pointer}
+#fzRoot .fz-jcg .fz-insi small{font-size:12px}
