@@ -1181,7 +1181,7 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-gob,#fzRoot .fz-morebtn,#fzRoot #fzPanel .fz-lta,#fzRoot #fzPanel input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]){border-style:solid!important;border-image:url(/assets/img/fz/ui/fr_btnt.png?v=2) 4 fill/8px round!important;border-radius:0!important;background:none!important;image-rendering:pixelated}
 #fzRoot .fz-sw,#fzRoot .fz-need,#fzRoot .fz-pb,#fzRoot .fz-pc,#fzRoot .fz-cqb,#fzRoot .fz-tool,#fzRoot .fz-sd,#fzRoot .fz-en{border-radius:0!important}
 #fzRoot #fzPanel .fz-oh small,#fzRoot #fzPanel .fz-hc .fz-small,#fzRoot #fzPanel .fz-espl small,#fzRoot #fzPanel .fz-cq small{color:#5e2c0b!important}
-#fzRoot #fzPanel .fz-hc .fz-small span{color:#8a1d10!important}
+#fzRoot #fzPanel .fz-hc .fz-small span[style*="color"]{color:#8a1d10!important}
 #fzRoot #fzPanel .fz-day.hoje,#fzRoot #fzPanel .fz-day.hoje *{color:#2e1204!important}
 #fzRoot .fz-tabs button{border-style:solid!important;border-image:url(/assets/img/fz/ui/fr_btnt.png?v=2) 4 fill/8px round!important;border-radius:0!important;background:none!important;color:#3d1a05!important;image-rendering:pixelated}
 #fzRoot .fz-tabs button.on{border-image-source:url(/assets/img/fz/ui/fr_btno.png?v=2)!important;color:#2e1204!important}
