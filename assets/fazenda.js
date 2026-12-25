@@ -1410,7 +1410,7 @@ function penLabels(){if(!AOK)return;for(var k in PENS){var P=PENS[k],st=penState
   if(st==='ok')lt=P.n+' '+(VISIT?VISIT.S:S).animals.filter(function(a){return a.k===k}).length+'/'+penMax(k);else if(st==='obra')lt='Obra: '+fmt((pensOf()[k].e-now())/1000);else lt=VISIT?'Terreno vazio':'Construir '+P.n.toLowerCase()+' · '+fmtN(PENC[k].c)+' moedas';
   if(st!=='ok'){X.setLineDash([3,3]);X.strokeStyle='rgba(255,250,220,.55)';X.lineWidth=1;X.strokeRect((P.x-1)*TS+.5,(P.y-1)*TS+.5,(P.w+2)*TS-1,(P.h+2)*TS-1);X.setLineDash([])}
   if(st==='obra'&&A.obra){var ob=A.obra;X.drawImage(ob,Math.round((P.x+P.w/2)*TS-ob.width/2),Math.round((P.y+P.h/2)*TS-ob.height/2));var pr=1-(pensOf()[k].e-now())/(PENC[k].t*1000);X.fillStyle='#3b2412';X.fillRect((P.x+P.w/2)*TS-20,(P.y+P.h/2)*TS+16,40,4);X.fillStyle='#f6c445';X.fillRect((P.x+P.w/2)*TS-19,(P.y+P.h/2)*TS+17,38*Math.max(0,Math.min(1,pr)),2)}
-  X.font='bold 6px Montserrat,sans-serif';var lw=mtw(lt)+8;X.fillStyle=st==='ok'?'rgba(59,36,18,.85)':'rgba(120,70,20,.92)';X.fillRect(lx-lw/2,ly-5,lw,9);X.fillStyle='#fbeccc';X.textAlign='center';X.fillText(lt,lx,ly+2)}}
+  X.font='bold 6px Montserrat,sans-serif';var lw=mtw(lt)+8;/* ninho na fileira do portão: a placa dá lugar ao balão dele */var pf=typeof PTPOS!=='undefined'&&PTPOS[k];if(pf&&pf.fr&&pf.y===P.gate[1]+1)lx=Math.round(pf.x>P.gate[0]?Math.min(lx,pf.x*TS+5-lw/2):Math.max(lx,(pf.x+2)*TS+lw/2));X.fillStyle=st==='ok'?'rgba(59,36,18,.85)':'rgba(120,70,20,.92)';X.fillRect(lx-lw/2,ly-5,lw,9);X.fillStyle='#fbeccc';X.textAlign='center';X.fillText(lt,lx,ly+2)}}
 function animIm(a,fr,mv){var v=a.v||0,im=A['an_'+a.k+v+(mv?'w':'i')+fr];if(im)return im;var BIG={vaca:'cow',ovelha:'sheep',cabra:'goat',porco:'pig'}[a.k];return a.k==='galinha'?A[(mv?'chk':'chki')+fr]:a.k==='pato'?A['duckw'+fr]:A[BIG+(mv?fr:0)]}
 function animIcon(k,v){var im=A['an_'+k+(v||0)+'i0'];return im?ic('an_'+k+(v||0)+'i0'):ic(ANIMALS[k].sp)}
 var curPen='galinha',curAn=0;
@@ -11051,11 +11051,23 @@ function ptTem(a){return a.bb?0:(a.g||0)+(a.r&&now()>=a.r?1:0)}
 function ptBichos(k){return(ptSt().animals||[]).filter(function(a){return a&&a.k===k})}
 function ptN(k){return ptBichos(k).reduce(function(s,a){return s+ptTem(a)},0)}
 function ptCabe(k){return ptBichos(k).filter(function(a){return!a.bb}).length*ptNv(k)}
-/* lugar: na cerca de baixo, à direita; se já houver decoração ali, o primeiro lugar livre */
-function ptAcha(k){var P=PENS[k],oc={};(ptSt().place||[]).forEach(function(p){var f=foot(p);if(f.flat)return;for(var j=0;j<f.h;j++)for(var i=0;i<f.w;i++)oc[(p.x+i)+','+(p.y-j)]=1});
- function liv(x,y){var q=x+','+y;return!oc[q]&&!PENB[q]&&(FZ_MAP.walk[y]||'#').charAt(x)!=='#'&&terr(x,y)!=='w'}
- for(var y=P.y+P.h-1;y>P.y+1;y--)for(var i=0;i<P.w-1;i++){var x=P.x+(i<3?P.w-4+i:P.w-2-i);if(x<P.x+(y===P.y+P.h-1?4:0))continue;if(liv(x,y)&&liv(x+1,y)&&(liv(x,y-1)||liv(x+1,y-1)))return{x:x,y:y,px:liv(x,y-1)?x:x+1}}
+/* quadros do cercado em que dá para pisar entrando pelo portão. No lago dos patos o rio separa o lado direito: ninho ali só se alcançava por fora da cerca */
+function ptOcupa(){var oc={};(ptSt().place||[]).forEach(function(p){var f=foot(p);if(f.flat)return;for(var j=0;j<f.h;j++)for(var i=0;i<f.w;i++)oc[(p.x+i)+','+(p.y-j)]=1});return oc}
+function ptLivre(oc,x,y){var q=x+','+y;return!oc[q]&&!PENB[q]&&(FZ_MAP.walk[y]||'#').charAt(x)!=='#'&&terr(x,y)!=='w'}
+function ptPisa(k,oc,n){var P=PENS[k],g=P.gate,V={n:0},Q=[[g[0],g[1]+1],[g[0]+1,g[1]+1]],i,c,q;for(i=0;i<Q.length;i++){c=Q[i];q=c[0]+','+c[1];if(V[q]||c[0]<P.x||c[0]>=P.x+P.w||c[1]<P.y||c[1]>=P.y+P.h||n&&c[1]===n.y&&(c[0]===n.x||c[0]===n.x+1)||!ptLivre(oc,c[0],c[1]))continue;V[q]=1;V.n++;Q.push([c[0]+1,c[1]],[c[0]-1,c[1]],[c[0],c[1]+1],[c[0],c[1]-1])}return V}
+/* lugar: na cerca de baixo, à direita, com o chão da frente alcançável pelo portão; sem isso, em qualquer canto que se alcance de lado. px,py = onde o fazendeiro para; fr = o bicho chega pela frente */
+function ptAcha(k){var P=PENS[k],oc=ptOcupa(),V=ptPisa(k,oc),g=P.gate,y,i,x,c;
+ function liv(x,y){return ptLivre(oc,x,y)}
+ function cabe(x,y){return liv(x,y)&&liv(x+1,y)}
+ /* o ninho não pode fechar o portão nem a passagem para o resto do cercado (na fileira do portão pode sobrar atrás dele um quadrado sem saída) */
+ function passa(x,y){if(y===g[1]+1&&x<=g[0]+1&&x+1>=g[0])return false;/* poste do pasto */if(y===g[1]+1&&Math.abs((x+1)*TS-pzPost(k)[0])<26)return false;var m=(V[x+','+y]?1:0)+(V[(x+1)+','+y]?1:0);return ptPisa(k,oc,{x:x,y:y}).n>=V.n-m-(y===g[1]+1?1:0)}
+ function xs(y,i){var x=P.x+(i<3?P.w-4+i:P.w-2-i);return x<P.x+(y===P.y+P.h-1?4:0)?-1:x}
+ for(y=P.y+P.h-1;y>P.y+1;y--)for(i=0;i<P.w-1;i++){x=xs(y,i);if(x<0||!cabe(x,y))continue;c=V[x+','+(y-1)]?x:V[(x+1)+','+(y-1)]?x+1:0;if(c&&passa(x,y))return{x:x,y:y,px:c,py:y-1}}
+ for(y=P.y+P.h-1;y>=P.y;y--)for(x=P.x+P.w-2;x>=P.x;x--){if(!cabe(x,y)||!passa(x,y))continue;c=V[(x-1)+','+y]?[x-1,y]:V[(x+2)+','+y]?[x+2,y]:V[x+','+(y+1)]?[x,y+1]:V[(x+1)+','+(y+1)]?[x+1,y+1]:null;if(c)return{x:x,y:y,px:c[0],py:c[1],fr:1}}
+ for(y=P.y+P.h-1;y>P.y+1;y--)for(i=0;i<P.w-1;i++){x=xs(y,i);if(x>=0&&cabe(x,y)&&(liv(x,y-1)||liv(x+1,y-1)))return{x:x,y:y,px:liv(x,y-1)?x:x+1,py:y-1}}
  return null}
+/* onde parar para dar comida a um bicho: perto dele, sem sair do cercado */
+function ptBeira(k,x,y){var V=ptPisa(k,ptOcupa()),b=[x,y],m=1e9,q,c,d;if(V[x+','+y]&&!blocked(x,y))return b;for(q in V){if(q==='n')continue;c=q.split(',');d=Math.hypot(c[0]-x,c[1]-y);if(d<m&&!blocked(+c[0],+c[1])){m=d;b=[+c[0],+c[1]]}}return b}
 var _rbPt=rebuildPens;rebuildPens=function(){_rbPt.apply(this,arguments);PTPOS={};for(var k in PENS){if(!PTL[k]||penState(k)!=='ok')continue;var p=ptAcha(k);if(!p)continue;PTPOS[k]=p;PENB[p.x+','+p.y]=1;PENB[(p.x+1)+','+p.y]=1}};
 /* recolhe tudo do cercado de uma vez; com o silo cheio, o resto fica esperando. Passa pelo toque de sempre, com o bônus dos raros e as missões */
 var _atPt=animalTap;
@@ -11066,7 +11078,7 @@ function ptPega(k){if(VISIT)return 0;var L=ptBichos(k).filter(function(a){return
  finally{float=_f;save=_s;hud=_h;SFX.harvest=_sh;gsVira=_v;gsGesto=_g}
  if(n){var p=PTPOS[k],wx=p?(p.x+1)*TS:F.x,wy=p?p.y*TS:F.y-10;SFX.harvest();gsVira(wx,wy+8);gsGesto('gc',.45);for(i=0;i<Math.min(5,n);i++)popItem(ITEMS[o].ic,wx+(i-2)*4,wy);float(wx,wy-8,ITEMS[o].ic,'+'+((S.inv[o]||0)-i0)+' '+ITEMS[o].n);save();hud()}
  if(cheio)siloSem();return n}
-function ptAnda(k,fn){var p=PTPOS[k];if(!p){fn();return}enqueue(p.px,p.y-1,fn,8,12)}
+function ptAnda(k,fn){var p=PTPOS[k];if(!p){fn();return}/* sem chão alcançável ao lado do ninho (enfeites no caminho): recolhe do ponto mais perto, por dentro */var o=ptBeira(k,p.px,p.py);enqueue(o[0],o[1],fn,8,12)}
 function ptVai(k){if(!ptN(k)){toast(PTL[k][1]+': nada pronto ainda.');return}ptAnda(k,function(){ptPega(k)})}
 /* cocho: um toque alimenta quem está com fome */
 function ptCocho(k){var P=PENS[k],fome=ptBichos(k).filter(function(a){return!a.bb&&!a.r});if(!ptBichos(k).length){openPen(k);return}if(!fome.length){toast('Ninguém está com fome agora.');return}
@@ -11075,17 +11087,20 @@ function ptCocho(k){var P=PENS[k],fome=ptBichos(k).filter(function(a){return!a.b
   if(f)toast(f+(f>1?' ficaram':' ficou')+' com fome: falta comida da horta ou moedas.');save();hud()},8,12)}
 /* tocar num bicho que já tem produto leva ao ponto de coleta */
 animalTap=function(a){if(!VISIT&&a&&a.r&&ptTem(a)>0&&now()>=a.r&&PTPOS[a.k]){ptVai(a.k);return}return _atPt.apply(this,arguments)};
+/* tocar num pato que está na água é cuidar do pato, não entrar no lago para nadar */
+function ptPatoEm(w){if(penState('pato')!=='ok')return false;return ptBichos('pato').some(function(a){return Math.hypot(w.x-a.x,w.y-(a.y-5))<11})}
+var _ntPt=nadoTap;nadoTap=function(){if(SCENE==='fora'&&!VISIT&&!MODE&&!F.swim&&TAPFX&&ptPatoEm(TAPFX))return false;return _ntPt.apply(this,arguments)};
 var _vtPt=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!VISIT&&!MODE){var k=inPen(Math.floor(w.x/TS),Math.floor(w.y/TS));if(k&&PTL[k]&&penState(k)==='ok'){
   var P=PENS[k],p=PTPOS[k],b=(P.y+P.h)*TS;
   if(p&&w.x>=p.x*TS-5&&w.x<(p.x+2)*TS+5&&w.y>=(p.y+1)*TS-28&&w.y<(p.y+1)*TS+5){ptVai(k);return true}
   if(w.x>=(P.x+1)*TS-5&&w.x<(P.x+3)*TS+5&&w.y>=b-22&&w.y<b+5){ptCocho(k);return true}
   var best=null,bd=20;ptBichos(k).forEach(function(a){var d=Math.hypot(w.x-a.x,w.y-(a.y-5));if(d<bd){bd=d;best=a}});
-  if(best){var a=best;if(a.bb||a.r){animalTap(a);return true}a._pa=Date.now()+4000;enqueue(Math.floor(a.x/TS),Math.floor(a.y/TS),function(){a._pa=0;if(!a.r)animalTap(a)},0,12);return true}}}
+  if(best){var a=best;if(a.bb||a.r){animalTap(a);return true}a._pa=Date.now()+4000;var o=ptBeira(k,Math.floor(a.x/TS),Math.floor(a.y/TS));enqueue(o[0],o[1],function(){a._pa=0;gsVira(a.x,a.y);if(!a.r)animalTap(a)},0,12);return true}}}
  return _vtPt.apply(this,arguments)};
 /* o bicho leva o produto até o ponto; com o ponto melhorado, volta a ter fome e pode produzir de novo */
 var _wdPt=wander;wander=function(dt){_wdPt(dt);if(VISIT||SCENE!=='fora')return;var t=now(),mud=false;S.animals.forEach(function(a){if(a._pa&&a._pa>Date.now()){a.tx=a.x;a.ty=a.y;a.mv=false}
   if(a.bb)return;var pr=a.r&&t>=a.r;if(a.r&&!pr)a._es=1;else if(pr){if(a._es){a._es=0;if(PTPOS[a.k])a._lv=Date.now()+9000}if((a.g||0)<ptNv(a.k)-1){a.g=(a.g||0)+1;a.r=0;mud=true}}
-  if(a._lv){var p=PTPOS[a.k];if(!p||!ptTem(a)){a._lv=0;return}var gx=(p.x+1)*TS+((a.ph||0)%1-.5)*16,gy=p.y*TS-1,dx=gx-a.x,dy=gy-a.y,d=Math.hypot(dx,dy);
+  if(a._lv){var p=PTPOS[a.k];if(!p||!ptTem(a)){a._lv=0;return}var gx=(p.x+1)*TS+((a.ph||0)%1-.5)*16,gy=p.fr?(p.y+1)*TS+5:p.y*TS-1,dx=gx-a.x,dy=gy-a.y,d=Math.hypot(dx,dy);
    if(d<3||Date.now()>a._lv){a._lv=0;a.tx=undefined;popItem(ITEMS[ANIMALS[a.k].out].ic,(p.x+1)*TS,p.y*TS+4)}else{var s=Math.min(d,20*dt);a.x+=dx/d*s;a.y+=dy/d*s;a.tx=gx;a.ty=gy;a.mv=true;a.fl=dx>0}}});if(mud)save()};
 /* desenho: ponto, balão do cocho e portão que abre para quem chega */
 function ptPerto(k){var g=PENS[k].gate,x=(g[0]+1)*TS,y=(g[1]+.6)*TS;function pt(q){return q&&Math.abs(q.x-x)<24&&Math.abs(q.y-y)<26}return pt(F)?2:(ptSt().pets||[]).some(pt)?1:0}
