@@ -2329,3 +2329,5 @@ html.fz-imm body{user-select:none;-webkit-user-select:none}
 /* celular estreito com o jogo dentro da página: número embaixo do outro na venda e botões de tempo do Relaxar inteiros */
 #fzRoot #fzRlxC .fz-rlxt .fz-btn{padding-left:2px!important;padding-right:2px!important}
 @media(max-width:480px){#fzRoot .fz-vdi>em b{display:block;line-height:24px}}
+/* iPhone pelo ícone: página do tamanho da tela inteira, para o iOS não deixar faixa embaixo */
+html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
