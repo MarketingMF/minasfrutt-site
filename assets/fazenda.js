@@ -10198,7 +10198,7 @@ var _cdPs=cidDraw;cidDraw=function(objs){var r=_cdPs.apply(this,arguments);if(MO
 var PSPL=null,_obPs=obPlaca;obPlaca=function(x,y){if(!PSPL){if(!A.obra||!(A.obra.naturalWidth||A.obra.width))return _obPs(x,y);PSPL=mk(27,28,function(g){var X0=X;g.imageSmoothingEnabled=false;X=g;try{_obPs(13,27)}finally{X=X0}})}X.drawImage(PSPL,x-13,y-27)};
 /* ================= AMBIENTAÇÃO: rio, mar e natureza atrás da música, modo Relaxar, boas-vindas da noite e momentos raros =================
    Sons: gravações reais em assets/som/nat (autores e licenças em assets/som/LICENCA.txt). Cada cenário baixa só os seus.
-   natQuer() diz o que se ouve em cada lugar; a água nunca some do mapa e cresce perto da beira. Volumes ficam no aparelho (fz-vol), fora do save. */
+   natQuer() diz o que se ouve em cada lugar; a água cresce perto da beira e some longe dela (NATR: até onde se ouve, em pixels do mapa). Volumes ficam no aparelho (fz-vol), fora do save. */
 var NATT={"rio":36,"mar":44,"passaros":40,"grilos":40,"vento":11,"fogueira":21,"chuva":30},NTS={b:{},w:{},f:{},n:{},u:{},g:null,lp:null},NATK=1,NATAG={},NATV=1;
 /* volume de cada som em relação ao arquivo, todos gravados no mesmo volume: a música toca em volta de -33 LUFS e a água no fundo uns 10 dB abaixo dela */
 var NATG={rio:.19,mar:.24,passaros:.1,grilos:.055,vento:.12,fogueira:.13,chuva:.45};
@@ -10214,14 +10214,15 @@ function natAgua(){var k=SCENE+(SCENE==='fora'?MW:'');if(NATAG[k])return NATAG[k
 function natPerto(L,x,y){var m=1e9;for(var i=0;i<L.length;i++){var a=L[i][0]-x,b=L[i][1]-y,d=a*a+b*b;if(d<m)m=d}return Math.sqrt(m)}
 /* de 0 (longe) a 1 (na beira), em curva suave */
 function natCurva(d,r){var u=1-Math.min(1,Math.max(0,d-20)/r);return u*u*(3-2*u)}
+var NATR={rio:200,mar:420};
 /* de onde se ouve: do boneco ou, no modo Relaxar, do meio da tela */
 function natOuv(){return RLX&&RLX.anda?[cam.x+VW/cam.z/2,cam.y+VH/cam.z/2]:[F.x,F.y]}
 function natQuer(){var q={},m=musTema(),h=gHr(),noite=isNight(),ch=CKE.chuva>.1,dia=h>=5.5&&h<18.6&&!ch,o=natOuv(),d;
  if(!S||otAbre()||/^(entrada|viagem|merg_|fliperama|pedido|casamento|festa|treno|mina)/.test(m)||$('fzCeu')&&$('fzCeu').style.display==='flex')return q;
  if(typeof MARV==='function'&&MARV()||SCENE==='mar'){q.mar=1.5;q.vento=.3+CKE.vento*.7;q.chuva=CKE.chuva;return q}
  if(SCENE==='casa'||MOR){if(MOR&&MOR.lj)return q;if(noite&&!ch)q.grilos=.5;else if(dia)q.passaros=.4;q.abafa=1;return q}
- if(SCENE==='fora'||SCENE==='floresta')q.rio=1+.9*natCurva(natPerto(natAgua(),o[0],o[1]),150);
- else if(SCENE==='praia'||SCENE==='ilha')q.mar=1+.8*natCurva(natPerto(natAgua(),o[0],o[1]),130);
+ if(SCENE==='fora'||SCENE==='floresta')q.rio=1.9*natCurva(natPerto(natAgua(),o[0],o[1]),NATR.rio);
+ else if(SCENE==='praia'||SCENE==='ilha')q.mar=1.8*natCurva(natPerto(natAgua(),o[0],o[1]),NATR.mar);
  else if(SCENE==='cidade'&&typeof CID!=='undefined'&&CID.fonte)q.rio=1.4*natCurva(Math.hypot((CID.fonte[0]+1.5)*TS-o[0],(CID.fonte[1]+1.5)*TS-o[1]),110);
  if(SCENE==='serra'){q.vento=.75+CKE.vento*.7}else{if(dia)q.passaros=SCENE==='floresta'?1.2:SCENE==='praia'?.5:1;if(noite&&!ch)q.grilos=SCENE==='praia'?.5:1;if(CKE.vento>.3)q.vento=CKE.vento}
  if(SCENE==='fora'&&noite&&typeof FZC!=='undefined'){d=natCurva(Math.hypot(FZC.fogo.x-o[0],FZC.fogo.y-o[1]),90);if(d>.02)q.fogueira=d*1.3}
