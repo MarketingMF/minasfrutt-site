@@ -12205,7 +12205,7 @@ function avListas(t){if(t<AVV.ck)return;AVV.ck=t+800;var sg=VISIT?VISIT.u:'';if(
  P.forEach(function(p){if(p.mo==null||!AVBR[p.mo]||!AVO[p.k].h)return;if(!L.some(function(b){return b.p===p}))L.push(avNasce(p.mo,p))});
  var n=L.filter(function(b){return!b.p&&b.st!=='sai'}).length;if(t>AVV.nx){AVV.nx=t+(C?9e3+Math.random()*9e3:4e4+Math.random()*4e4)*(CKE.chuva>.15?2:1);if(n<(C?6:2)&&!apChove()&&!(MODE==='place')){var e=avSorteia(),b=e>=0&&avNasce(e);if(b)L.push(b)}}}
 /* a ave que gostou da comida fica morando na casinha vazia do tipo dela */
-function avMuda(b){if(VISIT||b.p||!AVBR[b.e].h||!AVV.P.some(avComida)||Math.random()>.4)return;var p=AVV.P.filter(function(p){return p.mo==null&&AVO[p.k].h===AVBR[b.e].h})[0];if(!p||p.k==='x_av_bar')return;p.mo=b.e;b.p=p;save();SFX.up();toast(AVBR[b.e].n+' veio morar: '+AVO[p.k].n.toLowerCase()+' com morador!',3600);if(panel==='aves')renderPanel()}
+function avMuda(b){if(VISIT||b.p||!AVBR[b.e].h||!AVV.P.some(avComida)||Math.random()>.4)return;var p=AVV.P.filter(function(p){return p.mo==null&&AVO[p.k].h===AVBR[b.e].h})[0];if(!p||p.k==='x_av_bar')return;p.mo=b.e;b.p=p;save();SFX.up();toast(AVBR[b.e].n+' veio morar: '+AVO[p.k].n.toLowerCase()+'. Agora traz sementes todo dia!',4200);if(panel==='aves')renderPanel()}
 /* a casa de barro fica pronta 3 dias depois do primeiro encontro com o joão-de-barro */
 function avBarro(){var s=avS();if(!s.jb||now()-s.jb<AVJB||AVV.P.some(function(p){return p.k==='x_av_bar'})||(S.dinv||{}).x_av_bar||s.g.x_av_bar&&s.g.x_av_bar.length||MODE||SCENE!=='fora')return;
  var o=AVV.P[0]?[AVV.P[0].x,AVV.P[0].y]:housePos(),r,x,y,i,j;for(r=2;r<12;r++)for(y=o[1]-r;y<=o[1]+r;y++)for(x=o[0]-r;x<=o[0]+r;x++){if(Math.max(Math.abs(x-o[0]),Math.abs(y-o[1]))!==r||terr(x,y)!=='g'||!canPlace('x_av_bar',x,y,-1))continue;var ok=1;for(j=-1;j<2&&ok;j++)for(i=-1;i<2;i++)if(blocked(x+i,y+j)||natAt(x+i,y+j,'t')||Math.floor(F.x/TS)===x+i&&Math.floor(F.y/TS)===y+j){ok=0;break}
@@ -12289,13 +12289,13 @@ function avPainel(){var T=$('fzPTitle'),s=avS(),h='<div class="fz-tabs">'+[['alb
    if(!ks.length)h+='<p class="fz-empty">Sem fruta nem grão no Armazém. Colha morango, tomate, trigo, milho ou frutas das árvores.</p>';else{h+='<ul class="fz-list">';ks.forEach(function(k){var g=AVBR.filter(function(v,e){return s.a[e]&&v.g.indexOf(k)>=0}).map(function(v){return v.n});h+=line(ic(k),ITEMS[k].n+' ×'+S.inv[k],(epDaEpoca(k)?'Da época · ':'')+(g.length?'Preferida de: '+epJunta(g).toLowerCase():'Serve para todas'),'<button class="fz-btn sm" data-a="av_come" data-k="'+k+'" '+(S.inv[k]<AVCQ?'disabled':'')+'>Pôr '+AVCQ+'</button>')});h+='</ul>'}
    h+='<button class="fz-btn ghost wide" data-a="av_volta">Ver casinhas</button>'}
   else{var P=avLug(),g=Math.round(avGuarda()*100),md=S.inv.madeira||0;
-   if(P.length){h+='<p class="fz-p"><b>Na sua fazenda</b></p><ul class="fz-list">';P.forEach(function(p){var o=AVO[p.k],i=S.place.indexOf(p),c=avComida(p);if(p.k==='x_av_pul')return;h+=line(ic(p.k),o.n,p.k==='x_av_com'?(c?'Tem '+ITEMS[c].n.toLowerCase()+' por mais '+avTempo(p.cf.e-now()):'Vazio. Sem comida, vêm menos aves.'):p.mo!=null&&AVBR[p.mo]?'Mora: '+AVBR[p.mo].n:'Sem morador. Ponha comida no comedouro.',p.k==='x_av_com'?'<button class="fz-btn sm" data-a="av_pick" data-i="'+i+'">'+(c?'Trocar':'Pôr comida')+'</button>':'')});h+='</ul>'}
-   h+='<p class="fz-p small">Ave moradora traz sementes de presente: 1 vez por dia cada uma, até 5 por dia.</p><p class="fz-p"><b>Construir</b> · você tem '+fmtN(md)+' madeiras</p><ul class="fz-list">';
+   if(P.length){h+='<p class="fz-p"><b>Na sua fazenda</b></p><ul class="fz-list">';P.forEach(function(p){var o=AVO[p.k],i=S.place.indexOf(p),c=avComida(p);if(p.k==='x_av_pul')return;h+=line(ic(p.k),o.n,p.k==='x_av_com'?(c?'Tem '+ITEMS[c].n.toLowerCase()+' por mais '+avTempo(p.cf.e-now()):'Vazio. Sem comida, vêm menos aves.'):p.mo!=null&&AVBR[p.mo]?'Mora: '+AVBR[p.mo].n+avDiz(p):'Sem morador. Ponha comida no comedouro.',p.k==='x_av_com'?'<button class="fz-btn sm" data-a="av_pick" data-i="'+i+'">'+(c?'Trocar':'Pôr comida')+'</button>':'')});h+='</ul>'}
+   h+='<p class="fz-p"><b>Construir</b> · você tem '+fmtN(md)+' madeiras</p><ul class="fz-list">';
    ['x_av_com','x_av_pul','x_av_cas','x_av_cab','x_av_oco'].forEach(function(k){var o=AVO[k],n=decoCount(k),gd=(S.dinv||{})[k]||0,b;if(gd)b='<button class="fz-btn sm" data-a="dplace" data-k="'+k+'">Colocar</button>';else if(n>=o.mx)b='<em>Máximo</em>';else if(o.lv>S.lv)b='<em>Nível '+o.lv+'</em>';else if(o.c)b='<button class="fz-btn sm" data-a="av_loja">Ver na Loja</button>';else b='<button class="fz-btn sm" data-a="av_faz" data-k="'+k+'" '+(md<o.md||S.coins<o.mo?'disabled':'')+'>Construir</button>';
     h+=line(ic(k),o.n+' · '+n+' de '+o.mx,o.t+(o.c?'':' Custa '+o.md+' madeiras'+(o.mo?' e '+fmtN(o.mo)+' moedas':'')+'.'),b);if(k==='x_av_cab')h+=avLinhaBarro()});h+='</ul><p class="fz-p small">Madeira vem de cortar árvores.</p>'}}
  var B=$('fzBody');B.innerHTML=h;$('fzPCoins').textContent=fmtMoeda(S.coins);B.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){doAction(b.dataset)}});
  B.querySelectorAll('[data-av]:not(.ok)').forEach(function(el){el.onclick=function(){var e=+el.dataset.av,v=AVBR[e];zoomVer({campo:1,src:avFig(e,12,20,20,1,1),t:v.n,s:'Ainda não está no álbum',d:avDica(e)})}});
- B.querySelectorAll('[data-av].ok').forEach(function(el){el.onclick=function(){var e=+el.dataset.av,v=AVBR[e],a=s.a[e];avCanto(e,1);zoomVer({campo:1,src:avFig(e,12,20,20,0,1),t:v.n,s:'<i>'+v.s+'</i> · '+AVR[v.r].n+' · vista '+fmtN(a[0])+(a[0]>1?' vezes':' vez'),d:v.d+(v.g.length?' Comida preferida: '+epJunta(v.g.map(function(k){return ITEMS[k].n})).toLowerCase()+'.':'')})}})}
+ B.querySelectorAll('[data-av].ok').forEach(function(el){el.onclick=function(){var e=+el.dataset.av,v=AVBR[e],a=s.a[e];avCanto(e,1);zoomVer({campo:1,src:avFig(e,12,20,20,0,1),t:v.n,s:'<i>'+v.s+'</i> · '+AVR[v.r].n+' · vista '+fmtN(a[0])+(a[0]>1?' vezes':' vez'),d:v.d+(v.g.length?' Comida preferida: '+epJunta(v.g.map(function(k){return ITEMS[k].n})).toLowerCase()+'.':'')+avServe(e)})}})}
 var _rpAv=renderPanel;renderPanel=function(){if(panel==='aves'){avPainel();return}_rpAv.apply(this,arguments);try{var B=$('fzBody'),m=epMes(),t;if(!B)return;
  if(panel==='armazem'&&!B.querySelector('.fz-epmk')){t=B.querySelector('.fz-ngmk');var x='<p class="fz-p small fz-epmk">Da época em '+EPM[m-1]+': <b>'+epJunta(epNomes(m))+'</b> (30% a mais).</p>';if(t)t.insertAdjacentHTML('afterend',x);else B.insertAdjacentHTML('afterbegin',x)}
  if(panel==='negocios'&&NGSUB==='mercado'&&!B.querySelector('.fz-epmk')){B.insertAdjacentHTML('beforeend','<p class="fz-p small fz-epmk"><b>Da época em '+EPM[m-1]+'</b> (30% a mais): '+epJunta(epNomes(m))+'.</p>')}
@@ -18915,5 +18915,73 @@ var PHZO=0;setInterval(function(){if(panel!=='phz'||!S||document.hidden)return;v
 SP.x_phz=mk(16,16,function(x){function R(c,a,b,w,h){x.fillStyle=c;x.fillRect(a,b,w,h)}R('#2e1a10',2,9,4,7);R('#2e1a10',10,9,4,7);R('#8a4f24',3,9,2,6);R('#8a4f24',11,9,2,6);R('#2e1a10',0,0,16,12);R('#a9e05c',1,1,14,1);R('#4f8f2b',1,2,14,9);R('#ffffff',7,2,2,8);R('#ffffff',6,3,4,1);R('#ffffff',5,4,6,1);R('#ffffff',4,5,8,1)});delete ICON.x_phz;
 setTimeout(function(){if(typeof DGT!=='undefined'&&!DGT.phz)DGT.phz={t:'horta',c:'horta'}});
 NOVS.unshift(['placahorta','x_phz','Placa de ampliar a horta','A placa na frente da horta mostra quanto falta. Toque nela para ver o tamanho novo e começar a obra.','Na fazenda, no canto da horta']);
+/* ================= AVES À VISTA: o que os passarinhos fazem pela fazenda =================
+   Continua igual: cada ave moradora traz 1 ou 2 sementes, uma vez por dia, até 5 presentes por dia no total. Antes a semente caía direto na conta, com um aviso
+   que sumia. Agora a ave busca a semente, volta com ela no bico e deixa na casinha: um balão espera o toque, sem prazo.
+   Save: no enfeite (S.place), ps = {produto: sementes esperando} e gd = dia do último presente; S.psv.rs = {n presentes, q sementes, v valor em moedas}.
+   Folha: ui/sementes_ave.png (16x16 folha com sementes; 5x4 sementinha do bico, em x=16). */
+var AVSI=new Image(),AVSB=null,AVGE=new WeakMap(),AVBC={};
+AVSI.onload=function(){SP.x_av_sem=mk(16,16,function(x){x.drawImage(AVSI,0,0,16,16,0,0,16,16)});AVSB=mk(5,4,function(x){x.drawImage(AVSI,16,0,5,4,0,0,5,4)});delete ICON.x_av_sem};
+AVSI.src=asrc('/assets/img/fz/ui/sementes_ave.png?v=1');
+var AVNA={x_av_cas:'na casinha',x_av_cab:'na cabaça',x_av_oco:'no tronco oco',x_av_bar:'na casa de barro'},AVTOP={x_av_cas:36,x_av_cab:35,x_av_oco:39,x_av_bar:31};
+function avRs(){var s=avS(),r=s.rs;if(!r||typeof r!=='object')r=s.rs={};['n','q','v'].forEach(function(k){if(!(r[k]>0))r[k]=0});return r}
+function avCasas(){return avLug().filter(function(p){return AVO[p.k].h&&p.mo!=null&&AVBR[p.mo]})}
+function avPs(p){var o={},k;if(p&&p.ps&&typeof p.ps==='object')for(k in p.ps)if(CROPS[k]&&p.ps[k]>0)o[k]=Math.floor(p.ps[k]);return o}
+function avTemPs(p){return!!AVO[p.k]&&Object.keys(avPs(p)).length>0}
+function avPronto(p){return avTemPs(p)&&!AVGE.has(p)}
+function avSemN(q,k){return q+(q>1?' sementes de ':' semente de ')+mxMin(k)}
+function avHoje(){var a=mxO('av');return a.d===today()?a.n||0:0}
+/* a ave busca a semente na horta e volta com ela no bico; fora da vista, à noite ou com movimento reduzido, o presente já aparece na casinha */
+function avTraz(p,k,q){var r=avRs(),b=null;p.ps=avPs(p);p.ps[k]=(p.ps[k]||0)+q;p.gd=today();r.n++;r.q+=q;r.v+=q*CROPS[k].seed;save();
+ AVGE.set(p,{k:k,q:q});if(SCENE==='fora'&&!FXCALMO)AVV.L.forEach(function(o){if(o.p===p)b=o});
+ if(b&&!avDorme(b.e)&&!apChove()){b.tz={f:0}}else{avChegou(p);return}
+ setTimeout(function(){if(b.tz)b.tz=null;avChegou(p)},35e3)}
+function avChegou(p){var g=AVGE.get(p);if(!g)return;AVGE.delete(p);if(!S||VISIT||S.place.indexOf(p)<0||!avTemPs(p)||!AVBR[p.mo])return;
+ if(SCENE==='fora'){var h=avBase(p);particles(h.x,h.y-20,FXP.rampa.ouro[2],7);beep(1320,.05,'sine',.025)}
+ toast(AVBR[p.mo].n+' deixou '+avSemN(g.q,g.k)+' '+AVNA[p.k]+'. Toque para pegar!',3600);if(panel==='aves')renderPanel();if(!(S.tips&&S.tips.tut_avesem))tutEspera('avesem',2500)}
+var _pxSe=avProx;avProx=function(b){if(!b.tz||!b.p)return _pxSe.apply(this,arguments);if(b.tz.f===0&&!avDorme(b.e)&&!apChove()){var a=AVBR[b.e].gr?avEscolhe(b):avChao(b);if(a){b.tz.f=1;avVoa(b,a);return}}b.tz.f=2;avCasa(b)};
+var _psSe=avPasso;avPasso=function(b){var st=b.st,r=_psSe.apply(this,arguments);if(b.tz){/* chamada: termina o voo em que está e sai logo */if(b.tz.f===0&&(b.st==='dentro'||b.st==='pousa'))b.d=Math.min(b.d,b.t);if(b.tz.f===1&&b.st==='pousa'&&b.d>2.6)b.d=2.6;if(b.tz.f===2&&st==='casa'&&b.st==='dentro'){b.tz=null;if(b.p)avChegou(b.p)}}return r};
+/* a sementinha no bico: a ponta do bico é o pixel mais à frente da ave voando */
+function avBico(e){if(AVBC[e])return AVBC[e];var d=AVQ[e][2].getContext('2d').getImageData(0,0,22,18).data,x,y;for(x=21;x>=0;x--)for(y=0;y<18;y++)if(d[(y*22+x)*4+3])return AVBC[e]=[x,y];return AVBC[e]=[14,8]}
+var _ptSe=avPinta;avPinta=function(b,t,no){var r=_ptSe.apply(this,arguments);if(b.tz&&b.tz.f===2&&b.st==='casa'&&AVSB&&b._r&&!no){var c=avBico(b.e);X.drawImage(AVSB,b._r.x+(b.fl?21-c[0]:c[0])-2,b._r.y+c[1])}return r};
+/* balão em cima da casinha; sobe quando a ave está pousada no telhado */
+function avBalY(p){var h=avBase(p).y-AVTOP[p.k];return AVV.L.some(function(b){return b.st==='pousa'&&b.a&&b.a.p===p})?h-13:h}
+var _voSe=vidaObjs;vidaObjs=function(objs){var r=_voSe.apply(this,arguments);if(SCENE!=='fora'||!S||VISIT||MODE||!AVSB)return r;var t=performance.now();AVV.P.forEach(function(p){if(!p.ps||!avPronto(p))return;var h=avBase(p);if(!azVe(h.x,h.y-20,50))return;objs.push({b:h.y+.6,vida:function(){bubble(h.x,avBalY(p)+Math.round(FXCALMO?0:Math.sin(t/250)),'x_av_sem')}})});return r};
+function avPega(p){var o=avPs(p),ks=Object.keys(o),h=avBase(p),n=0;delete p.ps;AVGE.delete(p);ks.forEach(function(k){S.seeds[k]=(S.seeds[k]||0)+o[k];n+=o[k];if(SCENE==='fora'){popItem('r_'+k,h.x,h.y-16);float(h.x,h.y-46-ks.indexOf(k)*11,'r_'+k,'+'+o[k]+(o[k]>1?' sementes':' semente'))}});return n}
+function avColhe(p){if(S.place.indexOf(p)<0||!avPronto(p))return;var h=avBase(p);F.anim={k:'co',t:0,d:320};gsVira(h.x,h.y-4);avPega(p);particles(h.x,h.y-18,FXP.rampa.ouro[2],8);SFX.harvest();renderSeeds();save();hud()}
+var _vtSe=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!VISIT&&!MODE&&S){var m=null;avCasas().forEach(function(p){if(!avPronto(p))return;var h=avBase(p);if(Math.abs(w.x-h.x)<=(CATK[p.k].fw>1?14:9)&&w.y<=h.y&&w.y>=avBalY(p)-19)m=p});if(m){var s=nearFree(m.x,m.y+1);enqueue(s[0],s[1],function(){avColhe(m)},8,6);return true}}return _vtSe.apply(this,arguments)};
+/* guardar a casinha entrega o que estava nela */
+var _dcSe=decoAct;decoAct=function(d){if(d==='store'&&SCENE==='fora'&&!VISIT&&typeof SEL==='number'){var p=PL()[SEL];if(p&&AVO[p.k]&&avTemPs(p)){var n=avPega(p);renderSeeds();toast('Você pegou '+n+(n>1?' sementes':' semente')+' que estava'+(n>1?'m':'')+' '+AVNA[p.k]+'.')}}return _dcSe.apply(this,arguments)};
+/* até 5 presentes por dia; quem ainda não trouxe hoje vai primeiro */
+mxAves=function(){if(!S||VISIT||!AUTH||document.hidden||MODE)return;var a=mxO('av'),d=today(),t=now(),P=avCasas(),n=Math.min(5,P.length);if(a.d!==d){a.d=d;a.n=0;a.t=t+rnd(20,60)*1000}if(!P.length||a.n>=n||t<(a.t||0)||isNight())return;
+ var N=P.filter(function(p){return p.gd!==d});if(N.length)P=N;var p=P[rnd(0,P.length-1)],L=Object.keys(CROPS).filter(function(k){return CROPS[k].lv<=S.lv}),k=L[Math.floor(Math.pow(Math.random(),1.4)*L.length)];a.n++;a.t=t+rnd(300,900)*1000;avTraz(p,k,CROPS[k].seed<120?2:1)};
+/* ---------- textos: na lista das casinhas, no álbum e ao tocar na ave ---------- */
+function avDiz(p){return avPronto(p)?'. Tem semente esperando você!':p.gd===today()?'. Já trouxe semente hoje.':avHoje()>=5?'. Amanhã traz mais.':isNight()?'. Traz semente de dia.':'. Hoje ainda traz semente.'}
+function avServe(e){var h=AVBR[e].h;if(!h)return' Não mora em casinha: o prêmio é o do álbum.';for(var k in AVO)if(AVO[k].h===h)return' Se morar '+AVNA[k]+', traz sementes para a horta.';return''}
+var _tqSe=avToque;avToque=function(b){var n=avN(),t=b.tc,r=_tqSe.apply(this,arguments);if(b.tc===t||avN()!==n)return r;var v=AVBR[b.e];toast(v.n+(b.p?' mora na sua fazenda'+avDiz(b.p):' está de visita.'+avServe(b.e)),3200);return r};
+/* ---------- quadro no alto do Álbum e das Casinhas ---------- */
+function avQuadro(){var P=avCasas(),r=avRs(),alb=0,e,s=avS(),h='<div class="fz-hc ok fz-avq"><b>O que as aves fazem por você</b>';for(e in s.a)if(AVBR[e])alb+=AVR[AVBR[e].r].c;
+ if(!P.length){var cm=avLug().some(function(p){return p.k==='x_av_com'}),co=avLug().some(avComida),cs=avLug().some(function(p){return AVO[p.k].h});
+  function ps(k,t,d,ok,b){return line(ic(k),t,d,ok?'<em class="fz-up">Feito</em>':b||'<em>Falta</em>')}
+  return h+'<p>Elas pagam moedas quando você registra no álbum. As que moram na fazenda trazem <b style="display:inline;font-size:inherit">sementes todo dia</b>.</p></div><ul class="fz-list fz-avp">'+
+   ps('x_av_com','1. Comida','Com fruta ou grão no comedouro, as aves vêm. Cada espécie nova paga de '+fmtN(AVR[0].c)+' a '+fmtN(AVR[3].c)+' moedas.',co,AVT==='album'?'<button class="fz-btn sm" data-a="av_tab" data-s="casas">'+(cm?'Pôr comida':'Construir')+'</button>':'')+
+   ps('x_av_cas','2. Casinha','Uma ave que gostou da comida passa a morar nela.',cs)+ps('x_av_sem','3. Sementes','Cada moradora traz 1 ou 2 sementes por dia e deixa na casinha.',false)+'</ul>'}
+ var mx=Math.min(5,P.length),W=P.filter(avPronto),q=0;W.forEach(function(p){var o=avPs(p);for(var k in o)q+=o[k]});
+ return h+'<div class="fz-plg"><span><img alt="" src="'+ic('x_av_cas')+'"><em>'+P.length+'</em><small>'+(P.length>1?'moram aqui':'mora aqui')+'</small></span><span><img alt="" src="'+ic('x_av_sem')+'"><em>'+Math.min(avHoje(),mx)+' de '+mx+'</em><small>presentes hoje</small></span><span><img alt="" src="'+ic('i_coin')+'"><em>'+ngFmt(r.v+alb)+'</em><small>já renderam</small></span></div>'+
+ '<p>Cada ave moradora traz 1 ou 2 sementes por dia'+(P.length>5?', até 5 presentes no total':'')+'. Quando o balão aparecer na casinha, toque para pegar.</p>'+
+ (r.n?'<p class="fz-small">Já trouxeram '+fmtN(r.q)+(r.q>1?' sementes':' semente')+', que na loja custam '+moeH(r.v)+'</p>':'')+(alb?'<p class="fz-small">O álbum já pagou '+moeH(alb)+'</p>':'')+
+ (q?'<button class="fz-btn wide" style="margin-top:8px" data-a="av_pega">Pegar '+fmtN(q)+(q>1?' sementes':' semente')+'</button>':'')+'</div>'}
+var _apSe=avPainel;avPainel=function(){var r=_apSe.apply(this,arguments),B=$('fzBody'),t=B&&B.querySelector('.fz-tabs');if(!t||AVT==='epoca'||AVPICK>=0&&S.place[AVPICK]&&S.place[AVPICK].k==='x_av_com')return r;t.insertAdjacentHTML('afterend',avQuadro());B.querySelectorAll('.fz-avq [data-a],.fz-avp [data-a]').forEach(function(b){b.onclick=function(){doAction(b.dataset)}});return r};
+var _daSe=doAction;doAction=function(d){if(d.a!=='av_pega')return _daSe.apply(this,arguments);if(VISIT)return;var n=0;avCasas().forEach(function(p){if(avPronto(p))n+=avPega(p)});if(n){SFX.harvest();renderSeeds();save();hud();toast('+'+n+(n>1?' sementes das aves!':' semente das aves!'),2400)}renderPanel()};
+/* ---------- guia, tutorial e novidade ---------- */
+(guiaMais.L||[]).forEach(function(q){if(q.id==='aves'){q.r='Pagam moedas e trazem sementes';q.p=['Faça um <b>comedouro</b> com madeira e ponha fruta ou grão. As aves chegam, comem e cantam. Toque em cada espécie nova: o álbum <b>paga moedas</b>.','Com uma <b>casinha</b> vazia, uma delas passa a morar na fazenda. Cada moradora traz <b>sementes todo dia</b>, até 5 presentes por dia.','A semente fica guardada na casinha. Quando o <b>balão</b> aparecer, toque para pegar.']}});
+function avEspera1(){return avCasas().filter(avPronto)[0]}
+tutMais('avesem',{gu:'aves',t:'Presente das aves',q:'olivia',n:'Olivia',p:[
+ [function(){return SP.x_av_sem},'Semente de presente','Quem mora na sua fazenda agradece! A ave buscou uma semente e deixou na casinha dela.'],
+ [function(){return ic('x_av_cas')},'Todo dia tem mais','Cada ave moradora traz 1 ou 2 sementes por dia. Mais casinhas com morador, mais sementes, até 5 presentes.']],
+ cx:function(){return SCENE==='fora'&&!MODE&&!panel&&!!avEspera1()},onde:'Volte para a fazenda e procure o balão em cima da casinha.',
+ faz:function(){var p=avEspera1();if(!p)return null;var h=avBase(p);return{solto:1,t:'Toque na casinha para pegar a semente.',w:function(){return[h.x,avBalY(p)-18]},h:58,ok:function(){return!avTemPs(p)||S.place.indexOf(p)<0}}},
+ pr:['1 adubo',function(){S.adubo=(S.adubo||0)+1;try{adHud()}catch(e){}}]});
+NOVS.unshift(['avesem','x_av_sem','Presente das aves','As aves que moram na fazenda buscam sementes e deixam na casinha. Toque no balão para pegar. O quadro mostra quanto elas já renderam.','Fazenda, e Menu → Aves']);NOVV='2026-12-26aves';
 requestAnimationFrame(loop);
 })();
