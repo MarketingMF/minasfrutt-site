@@ -2411,3 +2411,16 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 
 /* treliça só onde ajuda */
 #fzRoot .fz-tlb{flex-wrap:wrap;justify-content:center;gap:6px}#fzRoot .fz-tlb .fz-btn{white-space:nowrap}.fz-tlc{margin:8px 0 4px}
+/* Loja e Menu organizados */
+#fzRoot #fzPanel .fz-ljt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:4px;margin:0 0 10px}
+#fzRoot #fzPanel .fz-ljt .fz-lt{width:auto;min-width:0;min-height:68px;gap:4px;padding:0;border-width:6px!important}
+#fzRoot #fzPanel .fz-ljt .fz-lt img{width:32px;height:32px}
+#fzRoot #fzPanel .fz-ljt .fz-lt span{white-space:nowrap}
+#fzRoot #fzPanel .fz-ljp{margin:0 0 12px}#fzRoot #fzPanel .fz-ljp>.fz-h3{margin:8px 0}
+#fzRoot #fzPanel .fz-ljv{display:flex;align-items:center;gap:10px;margin:0 0 10px}#fzRoot #fzPanel .fz-ljv b{font:16px/1.1 FzPixel,monospace;color:var(--ui-tx)}
+#fzRoot #fzPanel .fz-ljc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 4px}
+#fzRoot #fzPanel .fz-ljc button{border:10px solid;border-image:url(/assets/img/fz/dg/cx_loja.png?v=1) 5 fill/10px round;background:none;border-radius:0;padding:0;min-width:0;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ui-tx);cursor:pointer}
+#fzRoot #fzPanel .fz-ljc img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}#fzRoot #fzPanel .fz-ljc b{font:12px/1.15 FzPixel,monospace}#fzRoot #fzPanel .fz-ljc small{font:12px/1 FzPixel,monospace;color:#7a5a3a}
+#fzRoot #fzPanel .fz-ljc button:active{transform:translateY(2px)}
+@media(min-width:560px){#fzRoot #fzPanel .fz-ljt{grid-template-columns:repeat(2,minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr))}#fzRoot #fzPanel .fz-ljc{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#fzRoot .fz-mnsec:nth-child(5) h4{border-image-source:url(/assets/img/fz/dg/lt_loja.png?v=1)}#fzRoot .fz-mnsec:nth-child(6) h4{border-image-source:url(/assets/img/fz/dg/lt_potes.png?v=1)}#fzRoot .fz-mnsec.aj h4{border-image-source:url(/assets/img/fz/dg/lt_doca.png?v=1)}
