@@ -3928,11 +3928,11 @@ function insNasce(cena){var i=insSorteia(cena);if(!i)return;var vx0=cam.x,vy0=ca
 function insStep(dt,cena){var lim=cena==='praia'?2:cena==='floresta'?5:4;INST-=dt;if(INST<=0){INST=3+Math.random()*5;if(INSV.length<lim)insNasce(cena)}
  INSV=INSV.filter(function(b){b.t+=dt;b.life-=dt;var I=b.i,df=Math.hypot(F.x-b.x,F.y-b.y);if(b.fuga){b.a-=dt*1.5;b.x+=b.fvx*dt;b.y+=b.fvy*dt;return b.a>0}
   b.a=Math.min(1,b.a+dt*2);if(b.life<0){b.a-=dt*3;if(b.a<=0)return false}
-  if(I.voa){if(b.pouso>0){b.pouso-=dt;b.mv=false;if(df<26&&tool!=='rede'){b.pouso=0}}else{b.mv=true;var sp=I.id==='libelula'?38:16;b.bx+=Math.cos(b.t*.4+b.ph)*sp*dt;b.by+=Math.sin(b.t*.33+b.ph*2)*sp*.7*dt;var ox=Math.sin(b.t*2.1+b.ph)*10,oy=Math.sin(b.t*3.3+b.ph)*5;var nx=b.bx+ox;b.fl=nx<b.x;b.x=nx;b.y=b.by+oy;if(Math.random()<dt*.08&&I.id!=='libelula')b.pouso=2+Math.random()*4}
+  if(I.id==='libelula')lbVoa(b,dt,df);else if(I.voa){if(b.pouso>0){b.pouso-=dt;b.mv=false;if(df<26&&tool!=='rede'){b.pouso=0}}else{b.mv=true;var sp=I.id==='libelula'?38:16;b.bx+=Math.cos(b.t*.4+b.ph)*sp*dt;b.by+=Math.sin(b.t*.33+b.ph*2)*sp*.7*dt;if(b.pv===undefined){b.pv=b.ph;b.tv=b.t}b.tv+=dt;var ox=Math.sin(b.tv*2.1+b.pv)*10,oy=Math.sin(b.tv*3.3+b.pv)*5;var nx=b.bx+ox;b.fl=nx<b.x;b.x=nx;b.y=b.by+oy;if(Math.random()<dt*.08&&I.id!=='libelula')b.pouso=2+Math.random()*4}
    if(df<22&&tool!=='rede'&&!b.pouso){b.bx+=(b.x-F.x)/df*40*dt;b.by+=(b.y-F.y)/df*40*dt}}
   else{if(!b.alvo||Math.hypot(b.alvo[0]-b.x,b.alvo[1]-b.y)<1){b.esp=(b.esp||0)-dt;b.mv=false;if(b.esp<=0){var q=[b.x+(Math.random()-.5)*40,b.y+(Math.random()-.5)*30];if(!blocked(Math.floor(q[0]/TS),Math.floor(q[1]/TS))&&!insAgua(q[0],q[1]))b.alvo=q;b.esp=1.5+Math.random()*3}}else{var dx=b.alvo[0]-b.x,dy=b.alvo[1]-b.y,d=Math.hypot(dx,dy),s=(I.id.indexOf('caracol')===0?3:I.id==='pulga'?18:7)*dt;b.x+=dx/d*Math.min(s,d);b.y+=dy/d*Math.min(s,d);b.fl=I.id.indexOf('caracol')===0?dx<0:dx>0;b.mv=true}}
   return Math.abs(b.x-(cam.x+VW/cam.z/2))<VW/cam.z+120&&Math.abs(b.y-(cam.y+VH/cam.z/2))<VH/cam.z+120})}
-function insDraw(objs){var t=performance.now();INSV.forEach(function(b){objs.push({b:b.y+(b.i.voa?6:0),f:function(){var I=b.i,f=b.mv?Math.floor(t/(I.voa?90:160))%I.fr:0,im=xa(I.anim+f)||xa(I.anim+'0');if(!im)return;X.globalAlpha=Math.max(0,Math.min(1,b.a));if(I.voa){X.fillStyle='rgba(0,0,0,.15)';X.fillRect(Math.round(b.x)-2,Math.round(b.y)+8,4,1)}var x0=Math.round(b.x),y0=Math.round(b.y-im.height/2);if(b.fl){X.save();X.translate(x0,0);X.scale(-1,1);X.drawImage(im,-8,y0);X.restore()}else X.drawImage(im,x0-8,y0);if(tool==='rede'&&Math.hypot(F.x-b.x,F.y-b.y)<70&&(Math.floor(t/400)%2)){X.fillStyle='rgba(255,255,255,.8)';X.fillRect(x0-1,y0-4,2,2)}X.globalAlpha=1}})})}
+function insDraw(objs){var t=performance.now();INSV.forEach(function(b){objs.push({b:b.y+(b.i.voa?6:0),f:function(){if(b.i.id==='libelula'){X.globalAlpha=Math.max(0,Math.min(1,b.a));lbPoe(b.x,b.y,b.by+9,b.fuga?lbLado(b.fvx,b.fvy):b.lb?b.lb.d:0,t);if(tool==='rede'&&Math.hypot(F.x-b.x,F.y-b.y)<70&&(Math.floor(t/400)%2)){X.fillStyle='rgba(255,255,255,.8)';X.fillRect(Math.round(b.x)-1,Math.round(b.y)-12,2,2)}X.globalAlpha=1;return}var I=b.i,f=b.mv?Math.floor(t/(I.voa?90:160))%I.fr:0,im=xa(I.anim+f)||xa(I.anim+'0');if(!im)return;X.globalAlpha=Math.max(0,Math.min(1,b.a));if(I.voa){X.fillStyle='rgba(0,0,0,.15)';X.fillRect(Math.round(b.x)-2,Math.round(b.y)+8,4,1)}var x0=Math.round(b.x),y0=Math.round(b.y-im.height/2);if(b.fl){X.save();X.translate(x0,0);X.scale(-1,1);X.drawImage(im,-8,y0);X.restore()}else X.drawImage(im,x0-8,y0);if(tool==='rede'&&Math.hypot(F.x-b.x,F.y-b.y)<70&&(Math.floor(t/400)%2)){X.fillStyle='rgba(255,255,255,.8)';X.fillRect(x0-1,y0-4,2,2)}X.globalAlpha=1}})})}
 /* desenho: fazenda via vidaObjs (precisa de .vida); cenas extras via xExtraObjs */
 var _voIns=vidaObjs;vidaObjs=function(objs){_voIns(objs);if(SCENE!=='fora'||VISIT)return;var tn=performance.now(),dt=INSLAST?Math.min(.1,(tn-INSLAST)/1000):0;INSLAST=tn;try{insStep(dt,'fora')}catch(e){}var tmp=[];insDraw(tmp);tmp.forEach(function(o){objs.push({b:o.b,vida:o.f})})};
 var INSSC='';
@@ -10492,7 +10492,7 @@ var _voFa=vidaObjs;vidaObjs=function(o){var r=_voFa.apply(this,arguments);if(SCE
  /* banco de frente para a cachoeira */
  if(FAZ.cach&&azVe(FACH.px,FACH.py,50))faObj(o,FACH.py-2,function(tt,at){var im=A.dc253;if(!im)return;fxPx('rgba(6,42,52,.24)',FACH.px-25,FACH.py-1,50,4);var q=at(im,FACH.px,FACH.py+2);if(!VISIT)CLICK.push({r:{x:q.x,y:q.y-4,w:q.w,h:q.h+6},o:{st:'fz_cach'}})});
  faBruma(t,o);
- if(seco&&!isNight()&&FAZ.T.length)for(var i=0;i<4;i++)(function(i){var v=faVoa(i,FXCALMO?0:t,FAZ.T,9),im=xa('bg_libelula0');if(im&&azVe(v.x,v.y,20))faObj(o,v.y+16,function(tt,at){fxPx('rgba(0,0,0,.16)',v.x-2,v.y+9,4,1);at(im,v.x,v.y+5+(FXCALMO?0:Math.floor(tt/70+i)%2),v.fl)})})(i);
+ if(seco&&!isNight()&&FAZ.T.length)for(var i=0;i<4;i++)(function(i){var v=lbRio(i,FXCALMO?0:t);if(azVe(v.x,v.y,20))faObj(o,v.y+16,function(tt){lbPoe(v.x,v.y+v.o,v.y+9,v.d,FXCALMO?0:tt)})})(i);
  if(seco&&hr==='tarde'&&FAZ.F.length)for(i=0;i<9;i++)(function(i){var v=faVoa(i+20,FXCALMO?0:t,FAZ.F,7),im=A['bf'+i+'_'+(FXCALMO?0:Math.floor(t/(v.mv?90:260)+i)%2)]||A.bf0_0;if(im&&azVe(v.x,v.y,20))faObj(o,v.y+14,function(tt,at){at(im,v.x,v.y+3,v.fl)})})(i);
  return r};
 /* luzinhas depois do escuro da noite: faíscas da fogueira, vaga-lumes no jardim e mariposas nas lanternas */
@@ -18983,5 +18983,23 @@ tutMais('avesem',{gu:'aves',t:'Presente das aves',q:'olivia',n:'Olivia',p:[
  faz:function(){var p=avEspera1();if(!p)return null;var h=avBase(p);return{solto:1,t:'Toque na casinha para pegar a semente.',w:function(){return[h.x,avBalY(p)-18]},h:58,ok:function(){return!avTemPs(p)||S.place.indexOf(p)<0}}},
  pr:['1 adubo',function(){S.adubo=(S.adubo||0)+1;try{adHud()}catch(e){}}]});
 NOVS.unshift(['avesem','x_av_sem','Presente das aves','As aves que moram na fazenda buscam sementes e deixam na casinha. Toque no balão para pegar. O quadro mostra quanto elas já renderam.','Fazenda, e Menu → Aves']);NOVV='2026-12-26aves';
+/* ================= LIBÉLULA: asas batendo, sem contorno branco, e voo de parar e disparar ================= */
+var LBC={},LBT={T:null,s:[]};
+/* o pacote traz 2 dos 4 quadros com contorno branco (de seleção): as asas saem do quadro limpo, e o corpo gira para o lado do voo (0 cima, 1 direita, 2 baixo, 3 esquerda) */
+function lbIm(d,t){var f=[0,1,0,2][Math.floor(t/75)%4],k=d+'_'+f,o=xa('bg_libelula0');if(LBC[k]||!o)return LBC[k];
+ var b=mk(15,15,function(x){var s=f===1?-1:f===2?1:0;x.drawImage(o,4,0,7,15,4,0,7,15);x.drawImage(o,0,0,4,15,0,s,4,15);x.drawImage(o,11,0,4,15,11,s,4,15)});
+ return LBC[k]=d?mk(15,15,function(x){x.imageSmoothingEnabled=false;x.translate(7.5,7.5);x.rotate(d*Math.PI/2);x.drawImage(b,-7.5,-7.5)}):b}
+function lbLado(x,y){return Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0)}
+/* anda de ponto em ponto da tela do aparelho, e não de 1 em 1 ponto do desenho: o voo não engasga */
+function lbPoe(x,y,sy,d,t){var im=lbIm(d,t),z=cam.z*DPR,q=function(v){return Math.round(v*z)/z};if(!im)return;x=q(x-7.5);X.fillStyle='rgba(0,0,0,.15)';X.fillRect(x+5,q(sy),5,1);X.drawImage(im,x,q(y-7.5))}
+function lbVoa(b,dt,df){var g=b.lb||(b.lb={d:0,e:.4+Math.random(),v:null}),perto=df<22&&tool!=='rede',v=g.v;b.mv=true;
+ if(v){v.u=Math.min(1,v.u+dt/v.t);var k=v.u*v.u*(3-2*v.u);b.bx=v.x+v.dx*k;b.by=v.y+v.dy*k;if(v.u>=1){g.v=null;g.e=.9+Math.random()*1.6}}
+ else if((g.e-=dt)<=0||perto){if(!g.c)g.c=[b.bx,b.by];g.e=.4;for(var i=0;i<14;i++){var a=Math.random()*6.283,r=20+Math.random()*30;if(perto&&i<9)a=Math.atan2(b.by-F.y,b.bx-F.x)+(Math.random()-.5)*1.8;var dx=Math.cos(a)*r,dy=Math.sin(a)*r*.8;if(Math.hypot(b.bx+dx-g.c[0],b.by+dy-g.c[1])>76)continue;for(var j=1,ok=true;j<=10&&ok;j++)ok=colArL(b.bx+dx*j/10,b.by+dy*j/10);if(!ok)continue;g.v={x:b.bx,y:b.by,dx:dx,dy:dy,u:0,t:r/52};g.d=lbLado(dx,dy);break}}
+ b.x=b.bx;b.y=b.by+Math.sin(b.t*2.6+b.ph)*1.6*Math.min(1,b.t)}
+/* as quatro de enfeite do rio: cada uma cuida de um pedaço da margem */
+function lbRio(i,t){var T=FAZ.T,n=Math.floor(t/6000+i*.37),u=(t/6000+i*.37)%1;if(LBT.T!==T)LBT={T:T,s:[]};
+ var s=LBT.s[i]||(LBT.s[i]=(function(c){return T.filter(function(p){return Math.hypot(p[0]-c[0],p[1]-c[1])<60})})(T[Math.floor(faH('lb',i)*T.length)])),P=function(m){return s[Math.floor(faH('lb'+i,m)*s.length)]};
+ var a=P(n),b=P(n+1),k=Math.min(1,u/.36),d=0;k=k*k*(3-2*k);for(var j=0;j<5;j++){var p=P(n-j),q=P(n-j+1);if(p!==q){d=lbLado(q[0]-p[0],q[1]-p[1]);break}}
+ return{x:a[0]+(b[0]-a[0])*k,y:a[1]+(b[1]-a[1])*k-11,o:Math.sin(t/420+i*2)*1.6,d:d}}
 requestAnimationFrame(loop);
 })();
