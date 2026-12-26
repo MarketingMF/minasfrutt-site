@@ -772,7 +772,7 @@ function pestTap(w){for(var i=0;i<PEST.length;i++){var p=PEST[i],hy=p.k==='rat'?
 function tap(cx,cy){popClose();var w0_=toWorld(cx,cy);TAPFX={x:w0_.x,y:w0_.y,t:Date.now()};if(FISHING){if(FISHING._pd){FISHING._pd=0;return}fishTap();return}var w=toWorld(cx,cy);if(MODE&&placeAtTile(Math.floor(w.x/TS),Math.floor(w.y/TS)))return;if(VIAG)return;if(DORME){DORME=null;delete S.dorme;save();toast('Levantou! Bom dia.');return}if(XSC[SCENE]){xTap(w);return}if(SCENE==='casa'){tapInside(w);return}if(!VISIT&&nadoTap(Math.floor(w.x/TS),Math.floor(w.y/TS)))return;if(F.swim)return;
  if(!VISIT&&vidaTap(w))return;if(!VISIT&&pestTap(w))return;if(!VISIT&&festaHit(w)){enqueue(Math.floor(BARRACA.x/TS),Math.floor(BARRACA.y/TS)+1,function(){festaAbrir()},8,8);return}if(!VISIT){var nh_=npcHit(w);if(nh_){npcAbrir(nh_);return}}
  var pi=placedHit(w),pt=petHit(w);if(VISIT){if(pt){popMenu(pt.x,pt.y-18,esc(pt.n||PETS_N[pt.t]||'Pet'),[['Fazer carinho',function(){drPet(pt)}],['Agora não',null]]);return}var hs=hit(w);if(hs.st&&drToque(hs.st))return;if(pi>=0){toast(CATK[S.place[pi].k].n);return}var hv=hit(w);if(hv.an){toast(ANIMALS[hv.an.k].n+' de '+VISIT.u);return}enqueue(Math.floor(w.x/TS),Math.floor(w.y/TS),null,8,12);return}
- if(pt&&!inFieldAll(Math.floor(w.x/TS),Math.floor(w.y/TS))){petMenu(pt);return}
+ if(pt&&!inField(Math.floor(w.x/TS),Math.floor(w.y/TS))){petMenu(pt);return}
  var ttx=Math.floor(w.x/TS),tty=Math.floor(w.y/TS),ntr=natAt(ttx,tty,'t');if(ntr&&pi<0&&!pomToque(w,ntr)){popMenu(ntr[2]*TS+8,ntr[3]*TS-30,'Árvore',[['Cortar · '+TREE_COST+' moedas (+3 madeiras)',function(){cutTree(ntr)}],['Deixar como está',null]]);return}
  if(pi>=0){var pp=S.place[pi],cc=CATK[pp.k];if(cc&&cc.arcade){enqueue(pp.x,pp.y+1,function(){openArcade(cc.arcade)},8,6);return}}
  var h=hit(w);if(!h.an&&!h.tr&&!h.m&&!h.st){var pk=inPen(ttx,tty);if(pk&&!(penState(pk)==='ok'&&inPen(ttx,tty)&&h.tile)){var gt=PENS[pk].gate;enqueue(gt[0],gt[1]-1,null,8,12);openPen(pk);return}}
@@ -785,7 +785,7 @@ function tap(cx,cy){popClose();var w0_=toWorld(cx,cy);TAPFX={x:w0_.x,y:w0_.y,t:D
   if(stt==='horta'){toast('Sua horta! Use a Enxada nos canteiros de terra e depois plante.');return}toast({logo_ct:'Hortifruti Carinho da Terra: a gente cuida da sua família.',logo_mf:'Hortifruti Minas Frutt: frutas fresquinhas todo dia.',logo_abc:'ABC San Marino: o seu sacolão de confiança.',house:'Lar doce lar. Aqui a família descansa depois da colheita.',coop:'O galinheiro. Compre galinhas na Loja.',well:'Água fresquinha do poço.',mail:'Nenhuma carta hoje. Que tal um pedido das lojas?'}[stt]||'');return}
  var wt={x:Math.floor(w.x/TS),y:Math.floor(w.y/TS)};
  if(isWater(wt.x,wt.y)&&!h.st){if(tool==='vara'){var sf=standFor(wt.x,wt.y);if(sf)enqueue(sf.x,sf.y,function(){startFish(sf.d)},8,10);else toast('Chegue mais perto da margem.')}else toast('Pegue a vara de pesca na barra de ferramentas para pescar aqui.');return}
- if(h.tile){var tt=h.tile;if(!inField(tt.x,tt.y)){toast('Amplie a horta na Loja para usar esta área.');return}actQ(tt.x,tt.y,8,15);return}
+ if(h.tile){var tt=h.tile;if(!inField(tt.x,tt.y)){/* terreno ainda não ampliado é chão comum: o boneco anda; ferramenta da horta avisa e não larga o serviço em andamento */if(/^(enxada|semente|regador|adubo|aspersor)$/.test(tool)){toast('Amplie a horta na Loja para usar esta área.');if(F.t&&F.t.fn||F.q.some(function(q){return q.fn}))return}enqueue(tt.x,tt.y,null,8,12);return}actQ(tt.x,tt.y,8,15);return}
  enqueue(h.walk.x,h.walk.y,null,8,12)}
 
 var painted={};
