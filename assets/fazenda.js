@@ -14353,7 +14353,7 @@ var FGK={x_farinheira:'frn',x_galrod:'grm'},FGL=['frn','grm'],FNT=[0,6e5,18e5,12
 if(!CROPS.mandiocabrava){CROPS.mandiocabrava={n:'Mandioca-brava',seed:70,t:10800,p:150,xp:42,lv:10,leaf:'#4f8f2b'};COLD.mandiocabrava=10;COLHE_TIPO.mandiocabrava='arranca';EPOCA.mandiocabrava=[4,5,6,7,8];if(DADOS.estacao.outono)DADOS.estacao.outono.push('mandiocabrava')}
 EAT.beiju=22;PUBK.push('frn','grm');
 FGL.slice().reverse().forEach(function(q){var o=ESO[q];CATK[o.k]={k:o.k,n:o.n,g:'lazer',c:o.c,c0:o.c,lv:o.lv,fw:o.fw,fh:o.fh,_px:1};for(var i=0;i<CATL.length&&CATL[i].g!=='lazer';i++);CATL.splice(i,0,CATK[o.k])});
-(function(){function L(n,f){var im=new Image();im.onload=function(){f(im)};im.src=asrc('/assets/img/fz/ui/fg_'+n+'.png?v=1')}function C(im,x,w,h){return mk(w,h,function(c){c.drawImage(im,-x,0)})}
+(function(){function L(n,f){var im=new Image();im.onload=function(){f(im)};im.src=asrc('/assets/img/fz/ui/fg_'+n+'.png?v='+(n==='gal'?2:1))}function C(im,x,w,h){return mk(w,h,function(c){c.drawImage(im,-x,0)})}
  [['casa',128,100,'x_farinheira',9],['gal',64,56,'x_galrod',21],['roda',36,36,0,8],['rosca',26,32,0,8]].forEach(function(o){L(o[0],function(im){FGI[o[0]]=[];for(var i=0;i<o[4];i++)FGI[o[0]].push(C(im,i*o[1],o[1],o[2]));if(o[3]){SP[o[3]]=FGI[o[0]][0];delete ICON[o[3]]}})});
  L('dentro',function(im){FGI.dentro=im});
  L('planta',function(im){for(var i=0;i<6;i++)A['c_mandiocabrava'+i]=C(im,i*16,16,32);try{renderSeeds()}catch(e){}});
