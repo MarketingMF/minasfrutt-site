@@ -5499,7 +5499,7 @@ var FLM={"agua":["mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmwwwmmmmmmmmmmm","mmm
 if(FLO){FLO.agua=FLM.agua;FLO.arv=FLM.arv}
 var FLIM={},FLR={},FLF=[],FLFT=0,FLT=0,FLLEN=0,FLSEG=[],FLP=[['.11.','1122','.22.'],['.1.','112','122','.2.'],['11..','1122','..22'],['..1','112','122','2..']];
 /* as imagens entram depois que o jogo abriu, ou na hora da viagem */
-function flmCarrega(){if(FLIM.chao||!FLO)return;['chao','borda','copas','sombra'].forEach(function(k){var i=new Image();i.src=asrc('/assets/img/fz/cena/mata_'+k+'.png?v=1');FLIM[k]=i});XBG.floresta=FLIM.chao}
+function flmCarrega(){if(FLIM.chao||!FLO)return;['chao','borda','copas','sombra'].forEach(function(k){var i=new Image();i.src=asrc('/assets/img/fz/cena/mata_'+k+'.png?v='+(k==='chao'?2:1));FLIM[k]=i});XBG.floresta=FLIM.chao}
 function flmPronta(k){var i=FLIM[k];return i&&i.complete&&i.naturalWidth?i:null}
 setTimeout(flmCarrega,6000);
 var _xeFlm=xEnter;xEnter=function(k){if(k==='floresta'){flmCarrega();FLF=[]}return _xeFlm.apply(this,arguments)};
@@ -5735,7 +5735,7 @@ var AZR={vila:.8,fazenda:.75,praia:.5,serra:.55},AZA={fazenda:['#4fb4d8','#c4f0f
 /* chaminés acesas: [x, y] no mapa da vila */
 var AZC=[[127,72],[560,86],[702,115],[606,100],[63,226],[256,257],[36,409],[451,414],[797,93],[988,88],[1088,98],[1230,92],[798,237],[988,232],[1087,242],[1322,223],[844,441],[942,445],[1234,448]];
 function azK(){if(SCENE==='fora'){var k='fazenda_'+ASEA;return AZD[k]?k:null}if(typeof MOR!=='undefined'&&MOR)return null;return AZD[AZN[SCENE]]?AZN[SCENE]:null}
-function azCarrega(k){if(!AZD[k]||AZI[k])return;var o=AZI[k]={};['chao','borda'].concat(/^mina/.test(k)?[]:['copas','sombra']).forEach(function(p){var i=new Image();if(p==='chao'&&k.indexOf('fazenda_')===0)i.onload=function(){if(k==='fazenda_'+ASEA)drawBG()};i.src=asrc('/assets/img/fz/cena/'+(k==='vila'?'obras/':'')+k+'_'+p+'.png?v='+(k.indexOf('fazenda_')===0?p==='chao'?4:2:1));o[p]=i})}
+function azCarrega(k){if(!AZD[k]||AZI[k])return;var o=AZI[k]={};['chao','borda'].concat(/^mina/.test(k)?[]:['copas','sombra']).forEach(function(p){var i=new Image();if(p==='chao'&&k.indexOf('fazenda_')===0)i.onload=function(){if(k==='fazenda_'+ASEA)drawBG()};i.src=asrc('/assets/img/fz/cena/'+(k==='vila'?'obras/':'')+k+'_'+p+'.png?v='+(k.indexOf('fazenda_')===0?p==='chao'?5:2:p==='chao'&&/^(praia|serra|ilha)$/.test(k)?2:1));o[p]=i})}
 function azImg(k,p){var i=AZI[k]&&AZI[k][p];return i&&i.complete&&i.naturalWidth?i:null}
 azCarrega('fazenda_'+ASEA);
 ['vila','praia','serra','mina_1'].forEach(function(k,i){setTimeout(function(){azCarrega(k)},9000+i*2500)});
@@ -10502,7 +10502,7 @@ function natTem(x,y){return NAT.some(function(n){return n[2]===x&&n[3]===y&&!nat
 function faFlor(k,w){var im=A[k];if(!im)return null;if(!w)return im;return FAC['f'+k]||(FAC['f'+k]=mk(im.width+2,im.height,function(g){var h=Math.round(im.height*.6);g.drawImage(im,0,h,im.width,im.height-h,1,h,im.width,im.height-h);g.drawImage(im,0,0,im.width,h,2,0,im.width,h)}))}
 /* ---------- hora do dia: névoa e passarinhos de manhã, borboletas à tarde, vaga-lumes e faíscas à noite ---------- */
 function faHora(){var h=gHr();return h>=5&&h<9?'manha':h>=14.5&&h<18.5?'tarde':isNight()?'noite':'dia'}
-function faBruma(t,obs){var q=FZ_MAP.queda,cx=59*TS,cy=90,ch=insChove(),n=FXCALMO?9:20;
+function faBruma(t,obs){var q=FZ_MAP.queda,cx=59*TS,cy=A.pxq0?109:90,ch=insChove(),n=FXCALMO?9:20;
  if(azVe(cx,cy,60))faObj(obs,cy+40,function(){for(var i=0;i<n;i++){var u=FXCALMO?i/n:((t/2600+i/n)%1),s=3+Math.round(u*5),x=cx-22+((i*17)%44)+Math.round(Math.sin(t/900+i*2)*3*(FXCALMO?0:1)),y=cy+3-Math.round(u*26);X.fillStyle='rgba(232,246,255,'+(Math.round((1-u)*5)/5*.6).toFixed(2)+')';X.fillRect(x-(s>>1),y-(s>>1),s,s-1);X.fillRect(x-(s>>1)-1,y-(s>>1)+1,s+2,Math.max(1,s-3))}});
  if(ch||gHr()<5||gHr()>=9)return;var h=gHr(),f=Math.min(1,(h-5)*1.5,(9-h)*1.2);if(f<=.02)return;
  faObj(obs,9e5,function(){for(var ty=8;ty<34;ty+=2)for(var tx=57;tx<79;tx+=3){if(terr(tx,ty)!=='w'||!azVe(tx*TS,ty*TS,40))continue;var z=faH('b'+tx,ty),x=Math.round(tx*TS+z*18+(FXCALMO?0:Math.sin(t/4200+z*9)*12)),y=ty*TS+Math.round(z*10),w=26+Math.round(z*22);X.fillStyle='rgba(236,246,250,'+(f*.2).toFixed(2)+')';X.fillRect(x-(w>>1),y,w,3);X.fillRect(x-(w>>1)+5,y-2,w-10,7);X.fillRect(x-(w>>1)+10,y-4,Math.max(4,w-22),11)}})}
@@ -19477,5 +19477,61 @@ var _ipBus=irPara;irPara=function(i){if(FISHING||XS&&XS.pesca){irFecha();toast('
 /* trocou de mapa ou de andar com a lista aberta: fecha */
 var IRC='',_ibBus=irBtn;irBtn=function(){var r=_ibBus.apply(this,arguments),c=SCENE+(XS&&XS.andar||''),b=$('fzGoB');if(c!==IRC){IRC=c;irFecha();montBtn()}if(b)b.classList.toggle('mina',SCENE==='mina');return r};
 NOVS.unshift(['bussola','x_mg_r_bussola','Bússola em todo lugar','O botão da bússola agora aparece também na vila, na praia, na floresta, na serra, na ilha e na mina. Escolha o lugar e o seu personagem vai sozinho.','Na vila → botão da bússola']);
+/* ================= TÉCNICAS DE PIXEL ART: volume e mudança de tom, sombra ondulada na água, neve em montinhos, dobras no pano =================
+   Só desenho: nada no save, no caminho nem nos bloqueios. Prefixo pxa. */
+/* rampas das copas, do contorno ao brilho. A luz puxa para o amarelo e a sombra para o azul */
+var PXAR=['07232e 0f6542 1a8321 38a129 6ebd3c b4d948','07232e 174438 1a8321 38a129 6ebd3c b4d948','08292b 115536 2c8d20 4ca32b 7ec433 c0de4e','08292b 174438 509129 74ab2c a4c93c dfe070','113038 174438 388129 74ab2c a4c93c dfe070','113038 174438 118a21 1ba824 40c025 8fdc3e','08292b 0c4231 1f6d1f 367f28 5a982e 94bf3e','07232e 0f444d 006655 058567 08a67e 4fcf8c','47141d 801620 c41b24 ee6a0e ff9d0e ffd447','1c0a18 47141d 801620 c41b24 e63535 ff8050','4b5096 767ede 96a4e6 d2e0ee ffffff ffffff','29172e 8d1e5e ff666e ff9e93 ffb8a8 ffe6d2'].map(function(l){return l.split(' ').map(function(h){return parseInt(h,16)})});
+function pxaPinta(im,f){return mk(im.width,im.height,function(x){x.drawImage(im,0,0);var q=x.getImageData(0,0,im.width,im.height);f(q.data,im.width,im.height);x.putImageData(q,0,0)})}
+function pxaPoe(d,i,c,a){d[i]=c>>16;d[i+1]=c>>8&255;d[i+2]=c&255;d[i+3]=a===undefined?255:a}
+/* copa em 3 zonas de luz. A divisa segue o desenho das folhas, então não vira um círculo liso */
+function pxaCopa(im,neve){return pxaPinta(im,function(d,W,H){
+ var best=null,bn=0,i,x,y,c,cor=function(i){return d[i+3]>200?d[i]<<16|d[i+1]<<8|d[i+2]:-1},C={};for(i=0;i<d.length;i+=4){c=cor(i);C[c]=(C[c]||0)+1}
+ PXAR.forEach(function(r){var n=(C[r[2]]||0)+(C[r[3]]||0)+(C[r[4]]||0);if(C[r[3]]&&n>bn){bn=n;best=r}});if(!best||bn<60)return;
+ var M={},x0=W,x1=0,y0=H,y1=0;for(i=0;i<6;i++)if(M[best[i]]===undefined)M[best[i]]=i;
+ for(y=0;y<H;y++){var n=0;for(x=0;x<W;x++){c=M[cor((y*W+x)*4)];if(c>1&&c<5)n++}if(n<3)continue;for(x=0;x<W;x++){c=M[cor((y*W+x)*4)];if(c>1){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=y}}}
+ var cx=(x0+x1)/2,cy=(y0+y1)/2,rx=(x1-x0)/2+1,ry=(y1-y0)/2+1,pin=best===PXAR[7]||best===PXAR[10];
+ for(y=y0;y<=y1;y++)for(x=x0;x<=x1;x++){i=(y*W+x)*4;c=M[cor(i)];if(c===undefined||c===0)continue;var u=(x-cx)/rx,v=(y-cy)/ry,l=pin?-u*1.25-v*.18:-u*.62-v*.72;l+=[0,-.16,-.07,0,.12,.12][c]+(((x>>1)*7+(y>>1)*13)%5-2)*.035;
+  if(l>.42)c=c===4?5:c===3&&(l>.72||((x+y*3)%4)<1)?4:c===2?3:c;else if(pin&&best===PXAR[10]&&l>-.55);else if(l<-.62)c=c>2?c-2+(c===4&&l>-.8?1:0):1;else if(l<-.26)c=c>1?c-1:1;
+  pxaPoe(d,i,best[c])}
+ if(neve)pxaMonte(d,W,H)})}
+/* montinho de neve no pé: três calombos com brilho em cima e azul embaixo */
+function pxaMonte(d,W,H){var b=0,a=W,e=0,x,y,i;for(y=0;y<H;y++)for(x=0;x<W;x++){i=(y*W+x)*4+3;if(d[i]>200){b=y}else if(d[i]>0){pxaPoe(d,i-3,0x3a4a8c,96);a=Math.min(a,x);e=Math.max(e,x)}}if(a>=e)return;
+ a+=2;e-=2;var L=e-a+1;for(x=a;x<=e;x++){var u=(x-a+.5)/L,h=2+Math.round(3.2*Math.pow(Math.abs(Math.sin(u*Math.PI*3)),.7)*(u>.33&&u<.67?.55:1));for(y=0;y<=h;y++){var yy=b+1-y;if(yy<0||yy>=H)continue;if(y===0&&(x===a||x===e))continue;pxaPoe(d,(yy*W+x)*4,y===h?0xfffdf4:y===h-1?0xe6eefa:y>1?0xcad8f0:y===1?0xa9bbe2:0x8496cc)}}}
+/* cor vizinha: a sombra do amarelo vai para o laranja e a do resto para o azul; a luz não acinzenta */
+function pxaTom(c,n){var r=c>>16,g=c>>8&255,b=c&255,q=r>b+50,k=n<0?q?[.9,.72,.6]:[.7,.76,.9]:q?[.5,.5,.45]:[.3,.36,.45];return n<0?Math.round(r*k[0])<<16|Math.round(g*k[1])<<8|Math.round(b*k[2]):Math.round(r+(255-r)*k[0])<<16|Math.round(g+(255-g)*k[1])<<8|Math.round(b+(255-b)*k[2])}
+/* toalha com dobras: sulco escuro com a crista clara em cima, lado direito na sombra e a ponta virada */
+function pxaPano(im){return pxaPinta(im,function(d,W,H){var o=d.slice(),x,y,i,x0=W,x1=0,y0=H,y1=0;for(y=0;y<H;y++)for(x=0;x<W;x++)if(d[(y*W+x)*4+3]>200){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ var L=x1-x0,A_=y1-y0,vz=function(x,y,n){i=(y*W+x)*4;if(x>x0&&x<x1&&y>y0+1&&y<y1&&o[i+3]>200&&o[i]+o[i+1]+o[i+2]>130)pxaPoe(d,i,pxaTom(o[i]<<16|o[i+1]<<8|o[i+2],n))};
+ for(y=y0+2;y<y1;y++)vz(x1-1,y,-1);
+ [[.2,.34,0,.72],[.52,-.3,.3,1],[.66,.26,0,.55]].forEach(function(f){var a=Math.round(x0+1+f[2]*(L-2)),e=Math.round(x0+1+f[3]*(L-2));for(var x=a;x<=e;x++){var y=Math.round(y0+f[0]*A_+(x-a)*f[1]);vz(x,y,-1);if(x>a&&x<e-1)vz(x,y-1,1);if(x-a>(e-a)*.35&&x<e-2&&f[1]>0||f[1]<0&&x-a>2&&x-a<(e-a)*.6)vz(x,y+1,-1)}});
+ var q=6;for(y=0;y<=q;y++)for(x=0;x<=q;x++){i=((y1-y)*W+x1-x)*4;if(x+y<q)d[i+3]=0;else if(x+y===q||x===q&&y<q&&y>0||y===q&&x<q&&x>0)pxaPoe(d,i,0x2e1a10);else if(x<q&&y<q)pxaPoe(d,i,x+y===q+1?0xffffff:x===q-1||y===q-1?0xa9bbe2:0xe2ecf8)}})}
+/* as peças do pacote passam pela luz na hora em que são criadas, uma vez só */
+var _mpPxa=mkPreg;mkPreg=function(o,k,f){var t=o!==A?0:/^((tree|treem|cherry)_|(laranjeira|macieira)_[gr]$|x_tv\d_)/.test(k)?1:/^x_pinheiro_[nv]$/.test(k)?2:0;return _mpPxa(o,k,t?function(){var im=f();try{return pxaCopa(im,t===2)}catch(e){return im}}:f)};
+/* as toalhas vêm da folha das decorações novas: a dobra entra no mesmo desenho, uma vez */
+var _dpPxa=dnPoe;dnPoe=function(){if(DNOK)for(var i=0;i<4;i++){var c=DNC['x_b_toalha'+i];if(c&&!c._pxa){c._pxa=1;try{var n=pxaPano(c),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(n,0,0)}catch(e){}}}return _dpPxa.apply(this,arguments)};
+/* ---------- neve em cima de telhado: calombos que passam da beira, contorno azul no lugar do preto ---------- */
+function pxaNeve(im,fundo,cima){return mk(im.width,im.height+cima,function(g){g.drawImage(im,0,cima);var W=im.width,H=im.height+cima,q=g.getImageData(0,0,W,H),d=q.data,T=[],a,b;for(a=0;a<W;a++){T[a]=-1;for(b=0;b<H;b++)if(d[(b*W+a)*4+3]>200){T[a]=b;break}if(T[a]>H*.62)T[a]=-1}
+ for(a=0;a<W;a++){if(T[a]<0)continue;var L=9+hsh(Math.floor(a/9),fundo)%3,s=Math.pow(Math.abs(Math.sin((a+.5)*Math.PI/L)),.6),sobe=Math.round(s*(fundo>3?3:2)),n=fundo+Math.round(s*2)+(hsh(a>>1,5)%3===0?1:0),t=T[a]-sobe,dir=(T[Math.min(W-1,a+2)]>T[Math.max(0,a-2)]+1&&T[Math.min(W-1,a+2)]>=0)?1:0,h=sobe+n;
+  for(var k=0;k<=h;k++){b=t+k;if(b<0||b>=H)continue;var i=(b*W+a)*4;if(k>sobe&&!d[i+3])break;var p=k/h;pxaPoe(d,i,k===0?0x7484c4:k===h?0x7484c4:k===h-1?0x9fb0de:p<.34?(dir?0xe6eefa:0xfffdf4):p<.68?(dir?0xcad8f0:0xe6eefa):dir?0xb3c4e8:0xcad8f0)}}g.putImageData(q,0,0)})}
+nvNeve=function(im,fundo){return pxaNeve(im,fundo,fundo>3?3:2)};
+cabSpr=function(){if(CABSPR)return CABSPR;var h=A.house_l2||A.house_l3||A.house_l1;return h?CABSPR=pxaNeve(h,5,0):null};
+/* ---------- cachoeira da fazenda ---------- */
+(function(){var i=new Image();i.onload=function(){for(var f=0;f<8;f++)(function(f){A['pxq'+f]=mk(72,124,function(x){x.drawImage(i,f*72,0,72,124,0,0,72,124)})})(f);BGOBJ.forEach(function(o){if(o.n==='wf_{s}'&&o.x===912){o.n='pxq';o.x=908;o.y=0;o.w=72;o.h=124}})};i.src=asrc('/assets/img/fz/ui/px_queda.png?v=1')})();
+/* ---------- sombra ondulada: ponte e píer escurecem a água em volta, em faixas que balançam ----------
+   região: x, y, largura e altura da madeira, quanto a sombra anda para a direita e para baixo */
+var PXAO={};
+function pxaRegs(){if(SCENE==='fora')return FZ_MAP.pontes.filter(function(p){return p.y>8}).map(function(p){return[p.x*TS,p.y*TS-4,p.w*TS,p.h*TS+8,4,7]});if(SCENE==='floresta')return FLM.pontes.map(function(p){return[p[0],p[1],p[2],p[3],7,3]});if(SCENE==='praia'){var P=FZ_M.praia;return[[31*TS,P[2]*TS,32,6*TS,6,4]]}if(SCENE==='ilha')return[[ILPIER[0]*TS,ILPIER[2]*TS,(ILPIER[1]-ILPIER[0]+1)*TS,(ILPIER[3]-ILPIER[2]+1)*TS+4,6,4]];return[]}
+function pxaChao(){return SCENE==='floresta'?(FLIM.chao&&FLIM.chao.complete&&FLIM.chao.naturalWidth?FLIM.chao:null):azImg(azK(),'chao')}
+function pxaFaz(ch,r){var x0=Math.max(0,r[0]-2),y0=Math.max(0,r[1]-2),W=Math.min(ch.width-x0,r[2]+r[4]+8),H=Math.min(ch.height-y0,r[3]+r[5]+8),s=mk(W,H,function(g){g.drawImage(ch,-x0,-y0)}).getContext('2d').getImageData(0,0,W,H).data;if(W<1||H<1)return null;
+ return{x:x0,y:y0,w:W,h:H,f:[0,1,2,3].map(function(f){return mk(W,H,function(g){var q=g.createImageData(W,H),d=q.data,a=f*Math.PI/2;for(var y=0;y<H;y++)for(var x=0;x<W;x++){var i=(y*W+x)*4,R=s[i],G=s[i+1],B_=s[i+2];if(!(B_>R+38&&B_>=G-12))continue;
+  var X_=x+x0-r[0],Y_=y+y0-r[1],ex=r[2]+r[4]+Math.round(Math.sin(Y_*.75+a)*1.6),ey=r[3]+r[5]+Math.round(Math.sin(X_*.42+a)*1.4);if(X_<r[4]/2||Y_<r[5]/2||X_>=ex||Y_>=ey)continue;
+  var fx=X_-r[2],fy=Y_-r[3],fora=Math.max(fx/r[4],fy/r[5]);if(fora>.45&&(Y_+f)%4===3&&((X_>>2)*7+Y_*3)%5<3)continue;
+  pxaPoe(d,i,Math.round(R*.72)<<16|Math.round(G*.76)<<8|Math.round(B_*.84))}g.putImageData(q,0,0)})})}}
+function pxaOnda(t){var ch=pxaChao();if(!ch)return;var f=FXCALMO?0:Math.floor(t/260)%4;pxaRegs().forEach(function(r){if(r[0]>cam.x+VW/cam.z||r[0]+r[2]+14<cam.x||r[1]>cam.y+VH/cam.z||r[1]+r[3]+14<cam.y)return;var k=SCENE+r.join(),o=PXAO[k];if(!o||o.ch!==ch){try{o=pxaFaz(ch,r)||{f:null}}catch(e){o={f:null}}o.ch=ch;PXAO[k]=o}if(o.f)X.drawImage(o.f[f],o.x,o.y)})}
+/* reflexo tremido embaixo de cada pato do lago */
+function pxaSil(im){return im._pxa||(im._pxa=pxaPinta(im,function(d){for(var i=0;i<d.length;i+=4)if(d[i+3]>200)pxaPoe(d,i,0x083a62);else d[i+3]=0}))}
+function pxaPatos(t){AMB.ducks.forEach(function(k){if(!azVe(k.x,k.y,14))return;var im=A[k.c+0];if(!im||!im.width)return;var s=pxaSil(im),f=FXCALMO?0:Math.floor(t/200+k.p*3);X.globalAlpha=.42;for(var r=0;r<6;r++){if(r>2&&(r+f)%3===0)continue;var o=r?Math.round(Math.sin((r+f)*1.6)*(r>2?1:.6)):0,x=Math.round(k.x-8)+o,y=Math.round(k.y+2)+r;if(k.fl){X.save();X.translate(Math.round(k.x)*2,0);X.scale(-1,1);X.drawImage(s,0,im.height-5-r*1.6|0,im.width,1,x,y,im.width,1);X.restore()}else X.drawImage(s,0,im.height-5-r*1.6|0,im.width,1,x,y,im.width,1)}X.globalAlpha=1})}
+var _pdPxa=ponteDraw;ponteDraw=function(){_pdPxa.apply(this,arguments);var t=performance.now();pxaOnda(t);if(AOK)pxaPatos(t)};
+var _xoPxa=xExtraObjs;xExtraObjs=function(objs){pxaOnda(performance.now());return _xoPxa.apply(this,arguments)};
 requestAnimationFrame(loop);
 })();
