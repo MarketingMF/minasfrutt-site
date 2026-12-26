@@ -2381,3 +2381,11 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 @media(max-height:480px){#fzRoot .fz-fqv{flex-direction:row;gap:12px}#fzRoot .fz-fqv canvas{max-height:calc(100vh - 60px)}}
 /* celular deitado: a foto recém-tirada e a do álbum ficam de lado, com os botões à vista */
 @media(max-height:480px){#fzRoot .fz-camc{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-content:center;max-width:620px;width:auto;max-height:calc(100% - 8px);overflow:auto;box-sizing:border-box}#fzRoot .fz-camc>*{grid-column:2}#fzRoot .fz-camc>.fz-camimg{grid-column:1;grid-row:1/span 5;width:auto;height:min(300px,calc(100vh - 80px));margin:0;align-self:center}}
+/* convite curto: dormir também, sentar na roda, bater palmas */
+#fzRoot .fz-drc{position:absolute;z-index:4;left:12px;right:12px;bottom:12px;width:fit-content;max-width:calc(100% - 24px);margin:0 auto;box-sizing:border-box;display:none;align-items:center;gap:8px;border-style:solid;border-width:8px;border-image:url(/assets/img/fz/ui/fr_btnt.png?v=2) 4 fill/8px round;image-rendering:pixelated;color:#3d1a05;font:400 16px/20px FzPixel,monospace;padding:2px 4px}
+#fzRoot .fz-drc.on{display:flex}
+#fzRoot .fz-drc span{min-width:0;overflow-wrap:anywhere}
+#fzRoot .fz-drc .fz-btn{flex:none;min-height:44px;white-space:nowrap}
+#fzRoot .fz-drx{flex:none;width:44px;height:44px;margin:0 -4px 0 -4px;border:0;background:none;color:#3d1a05;font:400 24px/1 FzPixel,monospace;cursor:pointer}
+/* deitado na casa do amigo com o celular na horizontal: a placa sai de cima das camas (tocar na tela levanta e ela volta) */
+@media(max-height:460px){#fzRoot.fz-drdor .fz-visit{display:none!important}}
