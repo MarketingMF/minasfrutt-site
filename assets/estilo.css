@@ -2400,3 +2400,7 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-rlxs>.fz-chvb{width:100%}
 #fzRoot #fzRlxC [data-ok]{position:sticky;bottom:0;z-index:1}
 @media(max-height:500px) and (min-width:560px){#fzRoot #fzRlxC .fz-card{max-width:600px}#fzRoot #fzRlxC .fz-rlxg{grid-template-columns:repeat(5,minmax(0,1fr))}#fzRoot .fz-mnsec.sons{grid-column:1/-1;width:auto;max-width:none}#fzRoot .fz-mnsec.sons .fz-vols{grid-template-columns:1fr 1fr;gap:4px 24px}}
+/* segurar para mudar de lugar */
+#fzRoot .fz-sgr{position:absolute;width:68px;height:68px;z-index:3;display:none;pointer-events:none;image-rendering:pixelated}
+#fzRoot .fz-decobar.fz-sgb{width:max-content;max-width:calc(100% - 24px)}#fzRoot .fz-decobar.fz-sgb b,#fzRoot .fz-decobar.fz-sgb .fz-small{flex:1 1 100%;text-align:center;line-height:1.1}
+@media(max-height:500px) and (min-width:560px){#fzRoot .fz-decobar.fz-sgb{left:max(8px,env(safe-area-inset-left));transform:none;bottom:8px;width:200px;max-width:200px}}
