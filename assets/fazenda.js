@@ -18493,5 +18493,32 @@ var _daSg=decoAct;decoAct=function(d){var g=GHOST,sg=g&&g.sg,novo=d==='ok'&&g&&!
  else if(novo&&GHOST!==g)tip('segura1','Quer mudar de lugar depois? Aperte e segure o objeto, e arraste.');return r};
 guiaMais({id:'segurar',cap:'faz',ic:'dc114',n:'Segurar para mudar de lugar',r:'Aperte, segure e arraste qualquer objeto',p:['Aperte e <b>segure</b> uma decoração, máquina, árvore do pomar, construção ou móvel. Quando a rodinha enche, ele vem para o seu dedo: <b>arraste e solte</b> no lugar novo.','Verde cabe, vermelho não. Se soltar sem arrastar, aparecem os botões <b>Virar</b> e <b>Cancelar</b>.','Casa, cercados, fogueira e obras do rio pedem para apertar <b>Colocar</b>. Fruta madura e a horta continuam sendo colhidas quando você segura.'],lv:1,ir:['Minhas decorações',function(){openPanel('decos')}],fez:function(){return(S.place||[]).length>0}});
 NOVS.unshift(['segurar','dc114','Segure e arraste','Aperte e segure qualquer decoração, máquina, árvore ou móvel para mudar de lugar. Arraste e solte onde quiser.','Na fazenda e dentro de casa']);NOVV='2026-12-26segurar';
+/* ================= ERVAS DA HORTA EM MOVIMENTO =================
+   As mudas companheiras (x_cp_*) eram um desenho fixo, enquanto as plantas ao lado balançam. Agora cada erva dobra com o vento de verdade:
+   o pé fica preso na terra e a ponta chega atrasada. Só desenho: nada muda no save, no toque nem no efeito da muda. */
+var ERM={capimlimao:2.6,lavanda:2.2,camomila:2.2,hortela:1.8,manjericao:1.8,alecrim:1.6},ERC={capimlimao:'#d2e678',lavanda:'#a07ce0',camomila:'#ffffff',hortela:'#7cc850',manjericao:'#8cd05a',alecrim:'#5ab4b4'},ERP=new Map(),ERE=new WeakMap(),ERF=0,ERU=0,ERN=16;
+function erEst(p){var e=ERE.get(p);if(!e)ERE.set(p,e={ct:-1e9,pt:-1e9,pd:1});return e}
+/* a pose: f = passo do balanço (0 a 15), a = força em décimos, b = quanto o vento deita, l = empurrão, v = linhas a mais ou a menos */
+function erPose(im,f,a,b,l,v){var M=ERP.get(im);if(!M)ERP.set(im,M={});var k=f+'_'+a+'_'+b+'_'+l+'_'+v;if(M[k])return M[k];var I=hrInfo(im),w=im.width,h=im.height,L=[],y,m=h-3-Math.round((h-3-I.T)*.4);for(y=h-1;y>=I.T;y--){if(v<0&&y>=m&&y<m-v)continue;L.push(y);if(v>0&&y===m)for(var q=0;q<v;q++)L.push(y)}
+ var N=L.length;return M[k]=mk(w+12,h+4,function(x){for(var j=0;j<N;j++){var u=Math.max(0,j-2)/Math.max(1,N-3),d=j<3?0:Math.round(a/10*Math.pow(u,1.15)*Math.sin(f/ERN*Math.PI*2-u*1.3)+(b/10+l)*Math.pow(u,1.25));x.drawImage(im,0,L[j],w,1,6+d,h+3-j,w,1)}
+  /* cada galho no seu tempo: esquerda, direita e o do meio por cima; o desenho inteiro de trás tapa as frestas */
+  if(a)[[0,6,1.1],[10,6,-1.2],[6,4,0]].forEach(function(g){for(var j=3;j<N;j++){var u=(j-2)/Math.max(1,N-3),d=Math.round(a/10*Math.pow(u,1.05)*Math.sin(f/ERN*Math.PI*2-u*1.3+g[2])+(b/10+l)*Math.pow(u,1.25));x.drawImage(im,g[0],L[j],g[1],1,6+g[0]+d,h+3-j,g[1],1)}})})}
+function erDesenha(p,im,t){var h=p.k.slice(5),e=erEst(p),x0=p.x*TS,y1=(p.y+1)*TS,wx=x0+8,tp=performance.now(),f=0,a=0,b=0,l=0,v=0,I=hrInfo(im);
+ if(p.fl){if(!im._fl)im._fl=mk(im.width,im.height,function(x){x.translate(im.width,0);x.scale(-1,1);x.drawImage(im,0,0)});im=im._fl;I=hrInfo(im)}
+ if(!FXCALMO){var vt=CKE.vento||0;/* a onda atravessa a horta da esquerda para a direita */f=((Math.floor(ERF-(wx*.05+y1*.021)*ERN/6.2832)%ERN)+ERN)%ERN;a=Math.round((ERM[h]||1.6)*10*(1+Math.round(vt*4)/4*.35));b=Math.round(vt*4)*4;
+  /* o boneco passa e abre caminho nas folhas; o toque também sacode */
+  if(F.moving&&!F.swim&&Math.abs(wx-F.x)<11&&Math.abs(y1-3-F.y)<9){e.pt=tp;e.pd=wx<F.x?-1:1}
+  var z=Math.floor((tp-e.pt)/1000*FXP.acao);if(z>=0&&z<10)l=[2,3,2,0,-2,-2,-1,1,1,0][z]*e.pd;
+  var r=Math.floor((tp-e.ct)/1000*FXP.acao);if(r>=0&&r<9)v=[-4,-3,-1,1,2,1,0,-1,0][r];else if(CKE.chuva>.1&&hsh(p.x*7+Math.floor(tp/1000*FXP.cena/2),p.y*13)%9===0)v=-1}
+ X.drawImage(erPose(im,f,a,b,l,v),x0-6,y1-im.height-4);
+ if(I.fo.length){var g=gHr(),ch=CKE.chuva>.05,na=ch||HRT[p.x+','+p.y]>tp;if(na||g>=5.5&&g<8.5){var G=FXP.rampa.agua,s=hsh(p.x*31,p.y*17),m=Math.floor(tp/1000*FXP.cena)+s%97,n=na?16:26,u=FXCALMO?3:m%n,q=I.fo[hsh(s,Math.floor(m/n))%I.fo.length],gx=x0+q[0],gy=y1-im.height+q[1];if(u<8)fxPx(u===3?G[0]:G[1],gx,gy,1,1);else if(u<11&&gy+(u-7)*3<y1)fxPx(G[2],gx,gy+(u-7)*3,1,2)}}
+ /* de vez em quando uma folhinha ou pétala se solta e vai com o vento */
+ if(!FXCALMO&&!(CKE.chuva>.1)){var c=(tp/1000+hsh(p.x*5,p.y*11)%90/10)%9,o=Math.floor(c*FXP.cena);if(o<14){var ox=Math.round(wx+2+o*(1+(CKE.vento||0)*2)),oy=Math.round(y1-im.height+I.T+2+o*.9+[0,-1,-1,0,1,1][o%6]);fxPx(ERC[h]||'#7cc850',ox,oy,o%4<2?2:1,1)}}
+ return{x:x0,y:y1-im.height,w:im.width,h:im.height}}
+var _voEr=vidaObjs;vidaObjs=function(objs){var r=_voEr.apply(this,arguments);if(SCENE!=='fora'||!S)return r;var n=performance.now(),dt=ERU?Math.min(.1,(n-ERU)/1000):0;ERU=n;ERF=(ERF+dt*(FXP.cena*.62+(CKE.vento||0)*9))%(ERN*1000);
+ for(var i=0;i<objs.length;i++)(function(o){var p=o.pl;if(!p||!/^x_cp_/.test(p.k)||!SP[p.k])return;o.vida=function(t){p._r=erDesenha(p,SP[p.k],t);if(MODE==='edit'&&SEL===o.pi){X.strokeStyle='#ffd23a';X.lineWidth=1;X.strokeRect(p._r.x-.5,p._r.y-.5,p._r.w+1,p._r.h+1)}}})(objs[i]);return r};
+/* plantou ou mudou de lugar: a muda brota da terra */
+var _daEr=decoAct;decoAct=function(d){var g=d==='ok'&&GHOST&&/^x_cp_/.test(GHOST.k)?[GHOST.k,GHOST.x,GHOST.y]:null,r=_daEr.apply(this,arguments);if(g&&SCENE==='fora')(S.place||[]).forEach(function(p){if(p.k===g[0]&&p.x===g[1]&&p.y===g[2])erEst(p).ct=performance.now()});return r};
+var _acEr=act;act=function(tx,ty){if(SCENE==='fora'&&!VISIT&&mxCpEm(key(tx,ty)))(S.place||[]).forEach(function(p){if(p.x===tx&&p.y===ty&&/^x_cp_/.test(p.k)){var e=erEst(p);e.pt=performance.now();e.pd=p.x*TS+8<F.x?-1:1}});return _acEr.apply(this,arguments)};
 requestAnimationFrame(loop);
 })();
