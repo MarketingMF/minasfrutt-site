@@ -349,9 +349,13 @@ function act(tx,ty,free){
 function fmt(s){s=Math.max(0,Math.round(s));if(s>=3600){var hh=Math.floor(s/3600),mm=Math.floor(s%3600/60);return hh+'h'+(mm?' '+mm+'min':'')}return s>=60?Math.floor(s/60)+'min '+(s%60?s%60+'s':''):s+'s'}
 /* tempo sem chuva entre uma chuva e outra: 6 a 12 min em dia de chuva ou tempestade, 10 a 20 nos outros. CHVQ: chuva que caiu com o jogo fechado, sem aviso */
 var CHVQ=0,CHVF=0;/* CHVF: conta do tempo com o jogo fechado: só rega e aspersor com água fazem a planta crescer; a sede só começa a contar na volta */function chvSeca(m){return(m?rnd(360,720):rnd(600,1200))*1000}
+/* a chuva do jogo segue existindo no céu dos outros mapas, mas só cai na fazenda (horta, aspersor, caixa d'água) com o jogador nela.
+   Tudo que MOLHA a fazenda usa chvCai(t); S.rain sozinho é só para o céu. Com o jogo fechado vale a regra de offline(). */
+function rocaLonge(){return!!XSC[SCENE]||!!VIAG&&!VIAG.volta}
+function chvCai(t){return S.rain>t&&!rocaLonge()}
 function tickWorld(dt){
  var ms=dt*1000,t=now();
- var SPC=sprCover(),chv_=S.rain>t&&!CHVF;for(var k in S.crops){var c=S.crops[k],cr0=CROPS[c.c],dur=cr0.t*1000;if(c.p)continue;if((chv_||SPC[k])&&c.w<1&&c.g/dur>=c.w-1e-4){c.w=nextW(c);c.d=0;if(SPC[k]&&!chv_){SPRT[SPC[k]]=t;aspGasta(SPC[k],SPC)}}
+ var SPC=sprCover(),chv_=chvCai(t)&&!CHVF;for(var k in S.crops){var c=S.crops[k],cr0=CROPS[c.c],dur=cr0.t*1000;if(c.p)continue;if((chv_||SPC[k])&&c.w<1&&c.g/dur>=c.w-1e-4){c.w=nextW(c);c.d=0;if(SPC[k]&&!chv_){SPRT[SPC[k]]=t;aspGasta(SPC[k],SPC)}}
   if(c.g<dur&&c.g/dur<c.w)c.g=Math.min(dur,c.g+ms*(c.e?.5:1)*(c.f?1.15:1)*(1+mLv(c.c)*.05)*(estacaoBonus(c.c)?1.2:1)*(buffOn('cresce')?1.2:1)*(1+apiPol()),c.w*dur);
   if(c.g<dur&&c.g/dur>=c.w-1e-4&&!CHVF){c.d=(c.d||0)+ms;if(c.d>lateWin(cr0))c.l=1}
   if(c.pz===undefined&&c.g>=dur*.6)plSorteia(c,!CHVQ);
@@ -364,7 +368,7 @@ function tickWorld(dt){
   var ks=Object.keys(S.crops).filter(function(k){return!S.crops[k].p&&!scareProt(k)});
   if(VISIT)return;if(cat&&ks.length&&!scare&&S.lv>=2&&S.pets&&S.pets[0]){toast(S.pets[0].n+' espantou um pássaro-preto!',2200)}if(ks.length&&!scare&&!cat&&S.lv>=2&&!avEspanta()){var kk=ks[rnd(0,ks.length-1)];S.crops[kk].p=1;S.crops[kk].pt=t;toast('Um pássaro-preto está bicando sua horta!',3000);SFX.bad();tip('passaro','Pássaro-preto na horta! Toque nele rápido para espantar.',{crop:kk,until:function(){return!S.crops[kk]||!S.crops[kk].p}})}}
  var wq_=climaHoje(),molh_=wq_==='chuva'||wq_==='tempestade';if(!S.rainNext)S.rainNext=t+rnd(240,420)*1000;if(S.rain>t&&S.rainNext<S.rain)S.rainNext=S.rain+chvSeca(molh_);if(molh_&&!(S.rain>t)&&S.rainNext-t>720000)S.rainNext=t+20000;if(!molh_&&S.rainNext-t<300000&&!(S.rain>t)&&wq_!=='sol')S.rainNext=t+rnd(600,1200)*1000;
- if(t>S.rainNext){S.rainIni=t;S.rain=t+(molh_?rnd(240,420):rnd(60,120))*1000;S.rainNext=S.rain+chvSeca(molh_);if(!CHVQ)toast(wq_==='tempestade'?'Tempestade! Ela rega a horta, mas segura lá dentro.':'Chuva! A horta está sendo regada.',3500);if(!CHVQ)tip('chuva',ceuSeco()?'A horta ganha água sozinha de vez em quando, mesmo com o céu aberto na sua cidade.':'Chuva! Ela rega a horta para você.')}
+ if(t>S.rainNext){S.rainIni=t;S.rain=t+(molh_?rnd(240,420):rnd(60,120))*1000;S.rainNext=S.rain+chvSeca(molh_);var av_=!CHVQ&&!rocaLonge();if(av_)toast(wq_==='tempestade'?'Tempestade! Ela rega a horta, mas segura lá dentro.':'Chuva! A horta está sendo regada.',3500);if(av_)tip('chuva',ceuSeco()?'A horta ganha água sozinha de vez em quando, mesmo com o céu aberto na sua cidade.':'Chuva! Ela rega a horta para você.')}
 }
 function offline(){var el=Math.min(now()-S.last,1000*60*60*24);if(el>2000){var lf_=el/1000,rn_=S.rainIni,rv_=S.rain>now();CHVQ=el>3e5?1:0;CHVF=CHVQ&&!rv_?1:0;try{while(lf_>0){var st_=Math.min(lf_,300);tickWorld(st_);lf_-=st_}if(CHVQ&&!rv_&&S.rainIni!==rn_&&!VISIT){var mo_=/^(chuva|tempestade)$/.test(climaHoje());S.rain=now()-1;S.rainNext=S.rain+chvSeca(mo_)}}finally{CHVQ=CHVF=0}var m=Math.round(el/60000);if(m>=1){var sd_=VISIT?0:Object.keys(S.crops).filter(function(k){var c=S.crops[k],q=CROPS[c.c].t*1000;return!c.p&&c.g<q&&c.g/q>=c.w-1e-4}).length;toast('Bem-vindo de volta! '+(sd_?(sd_>1?sd_+' plantas estão':'1 planta está')+' com sede. Regue a horta!':'Sua fazenda cresceu por '+fmt(el/1000)+'.'),4500)}}}
 
@@ -5216,7 +5220,7 @@ function eqFaz(k){var c=S.crops[k],q=S.eqp;if(!c)return;var p=k.split(','),wx=p[
  if(c.p){if(q.lv<3)return;c.p=0;c.pt=0;if(ve)SHOO.push({x:wx,y:wy,vx:70,vy:-60,t:2})}
  else if(c.e){if(q.lv<3)return;c.e=0;if(ve)particles(wx,wy+6,'#4f8f2b',7)}
  else if(cropState(c).ready&&!c.gi&&!c.au){var cr=CROPS[c.c],n=Math.max(1,stars(c)-1);delete S.crops[k];S.till[k]=1;cxAdd(c.c,n);q.n=(q.n||0)+1;if(ve){popItem(ITEMS[c.c].ic,wx,wy);particles(wx,wy+6,'#7fc04a',5);float(wx,wy-8,null,'+'+n)}gain(Math.ceil(cr.xp/2),0);
-  if(q.lv>=2&&S.seeds[c.c]>0){S.seeds[c.c]--;S.crops[k]={c:c.c,g:0,w:S.rain>now()?nextW({c:c.c,g:0}):0,p:0};renderSeeds()}}
+  if(q.lv>=2&&S.seeds[c.c]>0){S.seeds[c.c]--;S.crops[k]={c:c.c,g:0,w:chvCai(now())?nextW({c:c.c,g:0}):0,p:0};renderSeeds()}}
  save()}
 function eqStep(dt){if(VISIT||!eqOn()){EQP=null;return}var cx=(FIELD.x+2)*TS,cy=(FIELD.y-1)*TS+8;if(!EQP)EQP={x:cx,y:cy,w:0,d:'s',mv:false,a:null};var E=EQP;E.w-=dt;
  if(E.w>0){E.mv=false;return}
@@ -7736,7 +7740,7 @@ sprCover=function(){var m={};for(var k in(S.spr||{})){if(!aspAg(k))continue;var 
 function aspGasta(k,SPC){var v=S.spr[k];if(VISIT||!v||typeof v!=='object')return;v.a=aspAg(k)-1;if(v.a>0)return;v.a=0;var M=sprCover();for(var q in SPC)if(!M[q])delete SPC[q];for(q in M)SPC[q]=M[q];if(ASPDT<5)toast('Um aspersor '+ASPN[aspNv(k)].n+' ficou sem água. Toque nele com o Regador para encher.',3600)}
 var _twAsp=tickWorld;tickWorld=function(dt){ASPDT=dt;
  /* cada chuva põe 20% no tanque, durante o primeiro minuto; o resto vem da caixa d'água */
- if(!VISIT&&S.rain>now()&&now()-(S.rainIni||0)<60000)for(var k in(S.spr||{})){var v=S.spr[k],T=ASPN[aspNv(k)].t;if(typeof v==='object'&&v.a<T)v.a=Math.min(T,(+v.a||0)+T*.2*Math.min(dt,60)/60)}
+ if(!VISIT&&chvCai(now())&&now()-(S.rainIni||0)<60000)for(var k in(S.spr||{})){var v=S.spr[k],T=ASPN[aspNv(k)].t;if(typeof v==='object'&&v.a<T)v.a=Math.min(T,(+v.a||0)+T*.2*Math.min(dt,60)/60)}
  return _twAsp.apply(this,arguments)};
 function aspEnche(k){var v=S.spr&&S.spr[k];if(!v||VISIT)return false;var T=ASPN[aspNv(k)].t,p=k.split(','),x=p[0]*TS+8,y=p[1]*TS;if(aspAg(k)>=T){toast('O tanque já está cheio.');return false}v.a=T;SPRT[k]=now();SFX.water();fxAgua(x,y+6);float(x,y-12,null,'Tanque cheio!');save();return true}
 /* a ajuda do vizinho rega a horta e também enche os tanques; a Caixa d'água da vila só rega (AGCVILA) */
@@ -8915,7 +8919,7 @@ NOVS.unshift(['obras2','','Obras espalhadas pela vila','Cada obra agora tem o se
 TUTS.obras2={t:'Obras espalhadas pela vila',ic:'',p:[['🔧','Ache cada obra','Cada uma das seis obras tem o seu terreno na vila. A lista em Negócios, Obras, mostra o lugar de cada uma. Toque no terreno para abrir a obra.'],['🎁','Veja a obra crescer','Os materiais aparecem no terreno conforme você entrega. Depois sobe o andaime e, no fim, a obra pronta com o cantinho dela. O que você já entregou continua valendo.']]};
 try{guDe('obras').tut='obras2'}catch(e){}
 /* ================= CAIXA D'ÁGUA DA FAZENDA: a chuva do jogo enche, os canos levam aos aspersores =================
-   S.agc = {n:nível 1 a 3, a:regas guardadas, mm:última chuva, f:regas que ainda vão entrar desta chuva, r:chuva já sorteada (S.rainIni), d:dia em que a vila mandou água}.
+   S.agc = {n:nível 1 a 3, a:regas guardadas, mm:última chuva, f:regas que ainda vão entrar desta chuva, r:chuva já sorteada (S.rainIni), d:dia em que a vila mandou água, c3:1 = já passou pelo corte de 26/12/2026}.
    O objeto no mapa é uma decoração comum (x_agc em S.place), então mudar de lugar, visita e fazenda nova já funcionam. Guardada, ela mantém nível e água, mas não enche nem abastece.
    Todos os números ficam em AGCN: t = capacidade em regas, k = regas por milímetro de chuva, c = moedas, m e q = material, lv = nível do jogador. */
 var AGCN=[null,{n:'de madeira',t:120,k:3,c:8000,m:'madeira',mn:'madeiras',q:30,lv:6},{n:'de tijolo',t:400,k:4,c:25000,m:'ferro',mn:'minérios de ferro',q:15,lv:10},{n:'de metal',t:1000,k:5,c:60000,m:'ouro',mn:'minérios de ouro',q:15,lv:14}],
@@ -8969,7 +8973,7 @@ var _voAgc=vidaObjs;vidaObjs=function(objs){_voAgc.apply(this,arguments);if(SCEN
 function agcPoe(n){var v=S.agc,a=agcAg();v.a=Math.min(agcT(),a+n);return v.a-a}
 function agcMm(){var w=climaHoje();return w==='tempestade'?rnd(22,40):w==='chuva'?rnd(8,20):rnd(3,9)}
 var _twAgc=tickWorld;tickWorld=function(dt){if(!VISIT&&S.agc){var v=S.agc,p=agcObj(),t=now(),T=agcT();
-  if(p&&S.rain>t&&S.rainIni&&v.r!==S.rainIni){v.r=S.rainIni;v.mm=agcMm();v.f=v.mm*agcMmR(agcNv());if(SCENE==='fora')float((p.x+1)*TS,(p.y-2)*TS,null,ceuSeco()?'+'+v.mm+' mm de água':'Chuva: '+v.mm+' mm')}
+  if(p&&chvCai(t)&&S.rainIni&&v.r!==S.rainIni){v.r=S.rainIni;v.mm=Math.max(1,Math.round(agcMm()*Math.min(1,(S.rain-t)/Math.max(1,S.rain-S.rainIni))));v.f=v.mm*agcMmR(agcNv());if(SCENE==='fora')float((p.x+1)*TS,(p.y-2)*TS,null,ceuSeco()?'+'+v.mm+' mm de água':'Chuva: '+v.mm+' mm')}
   /* a chuva sorteada entra em 40 segundos; o que passar do tanque se perde */
   if(p&&v.f>0){var e=Math.min(v.f,v.mm*agcMmR(agcNv())*Math.min(dt,40)/40);v.f=e>=v.f?0:v.f-e;agcPoe(e)}
   if(p&&agcAg()>0&&agcRedeOk(p))for(var k in(S.spr||{})){var s=S.spr[k];if(!s||typeof s!=='object')continue;var c=ASPN[aspNv(k)].t,f=c-aspAg(k);if(f<=0||agcAg()<=0)continue;var g=Math.min(f,c*dt/45,agcAg());s.a=aspAg(k)+g;v.a=agcAg()-g;if(g>0)AGCU=t}}
@@ -8980,9 +8984,12 @@ function agcRedeOk(p){if(SCENE!=='fora')return true;var R=agcRede();return!R||R.
 var _agAgc=aspGasta;aspGasta=function(k,SPC){if(!VISIT&&S.agc&&agcAg()>=1&&agcObj()&&agcRedeOk()){S.agc.a=agcAg()-1;AGCU=now();if(S.agc.a<1&&ASPDT<5)toast("A caixa d'água da fazenda secou. Encha os aspersores com o Regador até a próxima chuva.",4200);return}return _agAgc.apply(this,arguments)};
 /* vila: rega uma vez por dia, como sempre, e manda um pouco de água para a caixa da fazenda no lugar de encher os tanques */
 var AGCVILA=0,_adAgc=aguaDia;aguaDia=function(){AGCVILA=1;try{_adAgc.apply(this,arguments)}finally{AGCVILA=0}if(!S||VISIT||!S.agc||!obvOk('agua')||!agcObj())return;var d=today();if(S.agc.d===d)return;S.agc.d=d;var n=Math.round(agcPoe(agcT()*AGCV));if(n>0)setTimeout(function(){toast("A Caixa d'água da vila mandou "+n+' regas para a caixa da sua fazenda.',4000)},4700);save()};
+/* 26/12/2026: a chuva caía com o jogador longe e enchia a caixa. Cada fazenda perde 2/3 da água uma única vez, ao carregar; a marca c3 vai no save, então vale em qualquer aparelho. Caixa nova já nasce marcada */
+function agcTerco(st){var v=st&&st.agc;if(!v||typeof v!=='object'||v.c3)return;v.a=Math.max(0,+v.a||0)/3;v.c3=1}
+var _btTe=boot;boot=function(st){agcTerco(st);return _btTe.apply(this,arguments)};
 /* ---------- comprar, melhorar e escolher o lugar ---------- */
 function agcFalta(){var L=AGCN[agcNv()+1];if(!L)return'max';if((S.lv||1)<L.lv)return'Libera no seu nível '+L.lv;if(!((S.inv[L.m]||0)>=L.q))return'Faltam '+L.mn+(L.m==='madeira'?': corte árvores':': ache na mina');if(S.coins<L.c)return'Faltam moedas';return''}
-function agcSobe(){if(VISIT||agcFalta())return;var n=agcNv()+1,L=AGCN[n],p=agcObj();S.coins-=L.c;S.inv[L.m]-=L.q;if(S.agc)S.agc.n=n;else{S.agc={n:1,a:0,mm:0,f:0,r:S.rainIni||0,d:''};S.dinv=S.dinv||{};S.dinv.x_agc=1}SFX.up();shake(.25);if(p){particles((p.x+1)*TS,(p.y-1)*TS,'#f9c719',16);fxBrilho((p.x+1)*TS,(p.y-1)*TS)}
+function agcSobe(){if(VISIT||agcFalta())return;var n=agcNv()+1,L=AGCN[n],p=agcObj();S.coins-=L.c;S.inv[L.m]-=L.q;if(S.agc)S.agc.n=n;else{S.agc={n:1,a:0,mm:0,f:0,r:S.rainIni||0,d:'',c3:1};S.dinv=S.dinv||{};S.dinv.x_agc=1}SFX.up();shake(.25);if(p){particles((p.x+1)*TS,(p.y-1)*TS,'#f9c719',16);fxBrilho((p.x+1)*TS,(p.y-1)*TS)}
  save();hud();if(n===1){toast("Caixa d'água comprada! Agora escolha o lugar dela, perto da horta.",4200);agcColoca()}else{toast("Caixa d'água "+L.n+'! Agora guarda '+ngFmt(agcCap(n))+' regas.',4200);renderPanel()}}
 function agcPerto(x,y){var a=HTM.x,b=HTM.y,c=a,d=b;/* distância até a horta de agora ou até o terreno que ela ainda vai ocupar */c=a+HTM.w-1;d=b+HTM.h-1;var q=Math.max(a-(x+1),x-c,b-y,(y-1)-d);/* 3 quadrados de folga: os canos passam por fora da horta e da cerca em qualquer tamanho */return q>=3&&q<=AGCP}
 var _cpAgc=canPlace;canPlace=function(k,x,y){var r=_cpAgc.apply(this,arguments);if(k!=='x_agc'||!r)return r;return SCENE==='fora'&&agcPerto(x,y)&&!agcTapa(x,y)&&!!agcCaminho({x:x,y:y})};
@@ -9002,7 +9009,7 @@ function agcBt(){return'<button class="fz-btn sm" data-a="agcver">Ver</button>'}
 function agcLinha(){var n=agcNv(),L=AGCN[1];return line(SP.agc1?SP['agc'+(n||1)].toDataURL():'',"Caixa d'água da fazenda",n?'Tem '+ngFmt(Math.floor(agcAg()))+' de '+ngFmt(agcT())+' regas. Enche com a chuva e abastece os aspersores.':'A chuva enche, e os canos levam a água aos aspersores. '+ngFmt(L.c)+' moedas + '+L.q+' '+L.mn+'.',agcBt())}
 var _rpAgc=renderPanel;renderPanel=function(){if(panel!=='agc'){var r=_rpAgc.apply(this,arguments);if(panel==='aspersor'){var u=$('fzBody').querySelector('.fz-aspl');if(u){u.insertAdjacentHTML('beforebegin','<ul class="fz-list" style="margin-top:12px">'+agcLinha()+'</ul>');var pp=u.previousElementSibling.previousElementSibling;if(pp&&pp.classList.contains('fz-p'))u.before(pp);agcLiga()}}return r}
  var B=$('fzBody'),n=agcNv(),L=AGCN[n||1],p=agcObj(),v=S.agc,h='';$('fzPTitle').textContent="Caixa d'água"+(n?' '+L.n:'');
- if(!n)h+='<div class="fz-hc ok"><b>Guarde a chuva</b><p>Cada chuva enche a caixa conforme os milímetros. Os canos levam a água até a horta e repõem os aspersores sozinhos. Se ela secar, encha os aspersores à mão, de graça.</p></div>';
+ if(!n)h+='<div class="fz-hc ok"><b>Guarde a chuva</b><p>Cada chuva enche a caixa conforme os milímetros. A chuva só cai na fazenda quando você está nela. Os canos levam a água até a horta e repõem os aspersores sozinhos. Se ela secar, encha os aspersores à mão, de graça.</p></div>';
  else{var a=Math.floor(agcAg());h+='<div class="fz-hc ok"><b>Nível '+n+' de 3</b><p>'+(a?ngFmt(a)+' de '+ngFmt(agcT())+' regas guardadas.':'Vazia: esperando a próxima chuva da horta.')+(ctSoCeu()?' A chuva de agora é só no céu da sua cidade e não enche a caixa.':'')+'</p><div class="fz-asptq"><i style="width:'+Math.round(a/agcT()*100)+'%"></i></div><p class="fz-small">'+(v.mm?'Última chuva: '+v.mm+' mm. ':'')+'Cada milímetro rende '+agcMmR(n)+' regas. '+(htFat()>1?'A caixa cresceu junto com a horta. ':'')+(p?(agcRedeOk(p)?'':'Os canos não alcançam a horta: mude a caixa de lugar.'):'Ela está guardada: coloque perto da horta para funcionar.')+'</p><button class="fz-btn sm" style="margin-top:8px" data-a="agcpoe">'+(p?'Mudar de lugar':'Colocar na fazenda')+'</button></div>'}
  h+='<p class="fz-p" style="margin-top:12px"><b>'+(n?'Evolução':'Níveis')+'</b></p><ul class="fz-list fz-aspl">';
  for(var i=1;i<4;i++){var N=AGCN[i],f=i===n+1?agcFalta():'';h+=line(SP['agc'+i]?SP['agc'+i].toDataURL():'',i+". Caixa "+N.n,'Guarda '+ngFmt(agcCap(i))+' regas · '+agcMmR(i)+' por milímetro'+(i>n?'<br>'+ngFmt(N.c)+' moedas + '+N.q+' '+N.mn+' (tem '+(S.inv[N.m]||0)+')'+(f?'<br>'+f:''):''),i<n?'<em>Feito</em>':i===n?'<em>Atual</em>':i===n+1?'<button class="fz-btn sm" data-a="agcsobe" '+(f?'disabled':'')+'>'+(i===1?'Comprar':'Melhorar')+'</button>':'<em>Nível '+N.lv+'</em>')}
@@ -12967,7 +12974,7 @@ function bjDur(b,e,f){return BJH[e]*BJF[b.r]*36e5*(f?.1:1)}
 function bjPasso(p){var b=bjDe(p),q,t=now();if(!b)return null;q=p.bj;if(!q||typeof q!=='object'){q=p.bj={e:0,a:0,t:0};if(!VISIT&&!bjTotal()&&!(S.place||[]).some(function(o){return o!==p&&o.bj&&o.bj.f}))q.f=1}
  q.e=Math.max(0,Math.min(5,Math.floor(+q.e)||0));if(!(q.t>=0))q.t=0;if(q.t>t)q.t=t;
  if(!VISIT){var n=bjNasc(b.k);if((q.n||0)!==n)q.n=n;if(n>=BJMAX&&q.e>0&&q.e<4)q.e=5;else if(n<BJMAX&&q.e===5){q.e=1;q.a=0;q.t=0}}
- for(var i=0;i<4&&q.e<4;i++){if(!q.a){if(VISIT||!(S.rain>t))break;q.a=1;q.t=t}var d=bjDur(b,q.e,q.f);if(t-q.t<d)break;q.t+=d;q.e++;q.a=q.e===3?1:0;if(q.e===1&&bjNasc(b.k)>=BJMAX)q.e=5}
+ for(var i=0;i<4&&q.e<4;i++){if(!q.a){if(VISIT||!chvCai(t))break;q.a=1;q.t=t}var d=bjDur(b,q.e,q.f);if(t-q.t<d)break;q.t+=d;q.e++;q.a=q.e===3?1:0;if(q.e===1&&bjNasc(b.k)>=BJMAX)q.e=5}
  return q}
 function bjSede(q){return!!q&&q.e<3&&!q.a}
 function bjFrac(b,q){return q.e>3?1:q.a?Math.max(0,Math.min(1,(now()-q.t)/bjDur(b,q.e,q.f))):0}
@@ -14573,8 +14580,8 @@ function azPatos(){return VISIT?2:Math.min(4,(S.animals||[]).filter(function(a){
 function ctS(){var s=S&&S.ctv,t=now();if(!esMapa(s))return null;if(!(s.u>0)||s.u>t)s.u=t;s.a=pqInt(s.a,1e9);return s}
 /* o que puxa por hora: brisa sempre tem; ventania dobra; com chuva a caixa enche sozinha e a bomba descansa */
 function ctRit(){return Math.max(1,agcT()*.02)*((CKV?climaVisual(now()).vento||0:CKE.vento)>.5?2:1)}
-/* a caixa d'água só enche com a chuva da horta (S.rain): é ela que faz a bomba descansar. A chuva que é só do céu da cidade não enche nada, então o catavento segue puxando */
-function ctChuva(){return S.rain>now()}
+/* a caixa d'água só enche com a chuva da horta (S.rain): é ela que faz a bomba descansar, e só com o jogador na fazenda (chvCai). A chuva que é só do céu da cidade não enche nada, então o catavento segue puxando */
+function ctChuva(){return chvCai(now())}
 function ctSoCeu(){return!ctChuva()&&!!ceuAgora()&&climaVisual(now()).chuva>.1}
 function ctTrab(){var s=!VISIT&&ctS();if(!s)return;var t=now(),d=(t-s.u)/36e5;if(!S.agc||!agcObj()||!esObj('ctv')||ctChuva()){s.u=t;return}if(d<=0)return;var g=ctRit()*Math.min(d,48),c=agcAg();if(c+g>=agcT())g=Math.max(0,agcT()-c);if(g>0){agcPoe(g);s.ac=(+s.ac||0)+g;if(s.ac>=1){s.a+=Math.floor(s.ac);s.ac-=Math.floor(s.ac)}}s.u=t}
 /* palha na horta: a terra segura a umidade e a planta com sede não perde estrela */
@@ -15266,7 +15273,7 @@ var VRX=[7,31,55];
 function vrSol(a,b){/* horas de sol (das 6 às 18) entre dois momentos, pelo relógio do jogo */if(b-a>4*864e5)a=b-4*864e5;var h=0,p=6e5,g;for(var t=a;t<b;t+=p){var d=Math.min(p,b-t),D=new Date(t+d/2);g=((D.getHours()+D.getMinutes()/60+TOFF)%24+24)%24;if(g>=6&&g<18)h+=d}return h/36e5}
 function vrE(c){var f=c.p/VRK[c.k].h;return f>=1?2:f>=.45?1:0}
 /* VARAL E CEU: vale a chuva que aparece no céu da fazenda (climaVisual), nunca S.rain sozinho: com a cidade escolhida, a chuva da horta não se vê. Corda que já molhou (m=-1) não pede mais nada até a chuva acabar */
-function vrChove(){return climaVisual(now()).chuva>.1}
+function vrChove(){return climaVisual(now()).chuva>.1&&(ceuVis()||!rocaLonge())}
 function vrRisco(c){return!!c&&!c.g&&c.p<VRK[c.k].h&&c.m!==-1}
 function vrTic(){var s=!VISIT&&vrS(),t=now(),ch;if(!s)return;ch=vrChove();s.c.forEach(function(c){if(!c)return;var d=t-c.u,h=VRK[c.k].h;c.u=t;if(d<=0)return;if(c.g||c.p>=h){if(!ch)c.m=0;return}if(ch&&d<6e4){if(c.m>=0&&(c.m+=d/1000)>VRM){c.m=-1;c.p*=.5;toast('A chuva molhou o varal! '+ITEMS[c.k].n+' perdeu metade do sol que tinha tomado.',3600)}return}if(!ch)c.m=0;c.p=Math.min(h,c.p+vrSol(t-d,t))})}
 function vrPend(i,k){var s=vrS();if(VISIT||!s||!VRK[k]||s.c[i]||(S.inv[k]||0)<VRQ)return;S.inv[k]-=VRQ;if(!S.inv[k])delete S.inv[k];s.c[i]={k:k,p:0,u:now(),g:vrChove()?1:0,m:0};s.v++;SFX.plant();gain(5,0);var L=s.c.indexOf(0);VRE=L<0?VRE:L;esCopia();save();renderPanel();toast(ITEMS[k].n+' no varal! Seca com '+VRK[k].h+' horas de sol.',2600)}
