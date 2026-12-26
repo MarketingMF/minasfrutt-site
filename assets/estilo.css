@@ -2340,3 +2340,7 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 .fz-chp small{display:block;font:16px/1.15 FzPixel,monospace;overflow-wrap:anywhere}.fz-chp b{display:block;font:400 24px/1.1 FzPixel,monospace;margin-top:4px;overflow-wrap:anywhere}.fz-chp em{display:block;font:normal 16px/1.1 FzPixel,monospace;opacity:.8;margin-top:4px}.fz-chp em:empty{display:none}
 #fzRoot .fz-ch.bx{flex-direction:row;padding-bottom:0}#fzRoot .fz-ch.bx .fz-chp{margin:0 0 0 -14px}
 @media(prefers-reduced-motion:reduce){#fzRoot .fz-chp.on{animation:none}#fzRoot .fz-ch.sai{transition:none}}
+/* prazo e calendário das festas */
+#fzRoot .fz-fesl>.pxi{--w:32px;margin:0}
+#fzRoot .fz-fesc{padding:4px 6px;margin:0;border-bottom:2px solid rgba(74,46,20,.18)}#fzRoot .fz-fesc:last-child{border-bottom:0}#fzRoot .fz-fesc.on{background:#ffe9a8;border:2px solid var(--ui-tx)}
+#fzRoot .fz-fesc em{flex:none;font:16px FzPixel,monospace;font-style:normal;color:var(--ui-tx);white-space:nowrap}
