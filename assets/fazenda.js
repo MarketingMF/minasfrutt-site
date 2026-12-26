@@ -987,6 +987,9 @@ var FTGT=60;function loop(t){requestAnimationFrame(loop);if(t-last<(FTGT<60?1000
 
 /* ================= MUNDO GRANDE: caminhos, cercados, decoração livre ================= */
 function asrc(p){if(p&&p.indexOf('data:,')===0&&window.IMG&&IMG[p.slice(6)])return IMG[p.slice(6)];if(p&&window.FZ_V&&p.indexOf('/assets/')===0&&p.indexOf('?')<0)return p+'?v='+encodeURIComponent(FZ_V);return p}
+/* medidas dos cercados: x, y, largura e altura por dentro (o portão não muda) */
+var CERCN={galinha:[39,50,7,5],pato:[50,40,7,6],vaca:[86,17,8,5],ovelha:[92,47,7,5],cabra:[72,50,7,4],porco:[55,50,7,4]};
+(function(){for(var k in CERCN){var P=FZ_MAP.pens[k],c=CERCN[k],T=FZ_MAP.terrain,x,y;for(y=P.y;y<=P.y+P.h;y++)for(x=P.x-1;x<=P.x+P.w;x++)if((x<c[0]||x>=c[0]+c[2]||y>=c[1]+c[3])&&T[y]&&T[y].charAt(x)==='d')T[y]=T[y].slice(0,x)+'g'+T[y].slice(x+1);P.x=c[0];P.y=c[1];P.w=c[2];P.h=c[3]}})();
 var WALK0=FZ_MAP.walk,PENS=FZ_MAP.pens,CATL=FZ_CAT.cat,CATK={},PETV=FZ_CAT.pets;CATL.forEach(function(c){CATK[c.k]=c});
 var VISIT=null,MODE=null,GHOST=null,SEL=null;
 function inPen(x,y,k){for(var p in PENS){if(k&&p!==k)continue;var P=PENS[p];if(x>=P.x-1&&x<=P.x+P.w&&y>=P.y-1&&y<=P.y+P.h)return p}return null}
@@ -1404,9 +1407,9 @@ function rebuildPens(){PENB={};PENOBJ=[];if(typeof MUB!=='undefined'&&MUB){muAju
   for(var x=px+1;x<px+pw;x++){if(x!==gx&&x!==gx+1)fc(x,py,'fH');fc(x,py+ph,'fH')}
   for(var y=py+1;y<py+ph;y++){fc(px,y,'fV');fc(px+pw,y,'fVR')}fc(px,py,'fTL');fc(px+pw,py,'fTR');fc(px,py+ph,'fL');fc(px+pw,py+ph,'fR');
   PENOBJ.push({n:'dc63',x:(P.x+1)*TS+8-16,y:(P.y+P.h)*TS-12,w:32,h:12});PENB[(P.x+1)+','+(P.y+P.h-1)]=1;PENB[(P.x+2)+','+(P.y+P.h-1)]=1;
-  if(k==='galinha'){PENOBJ.push({n:'coop',x:(P.x+6)*TS+8-17,y:(P.y+2)*TS-42,w:34,h:42,c:'coop'});PENB[(P.x+6)+','+(P.y+1)]=1;PENB[(P.x+5)+','+(P.y+1)]=1;PENB[(P.x+7)+','+(P.y+1)]=1}
-  if(k==='vaca'||k==='ovelha')PENOBJ.push({n:k==='vaca'?'hay':'hay1',x:(P.x+6)*TS,y:(P.y+1)*TS,w:16,h:16})}}
-function penLabels(){if(!AOK)return;for(var k in PENS){var P=PENS[k],st=penState(k),lx=(P.gate[0]+1)*TS,ly=P.gate[1]*TS-2,lt;
+  if(k==='galinha'){PENOBJ.push({n:'coop',x:(P.x+P.w)*TS-36,y:(P.y+2)*TS-42,w:34,h:42,c:'coop'});for(var cj=1;cj<4;cj++)PENB[(P.x+P.w-cj)+','+(P.y+1)]=1}
+  if(k==='vaca'||k==='ovelha')PENOBJ.push({n:k==='vaca'?'hay':'hay1',x:k==='vaca'?(P.x+6)*TS:(P.x+P.w)*TS-28,y:(P.y+1)*TS,w:16,h:16})}}
+function penLabels(){if(!AOK)return;for(var k in PENS){var P=PENS[k],st=penState(k),lx=(P.gate[0]+1)*TS,ly=P.gate[1]*TS-2-(st==='ok'&&BGSN&&bgSi(k)?14:0),lt;
   if(st==='ok')lt=P.n+' '+(VISIT?VISIT.S:S).animals.filter(function(a){return a.k===k}).length+'/'+penMax(k);else if(st==='obra')lt='Obra: '+fmt((pensOf()[k].e-now())/1000);else lt=VISIT?'Terreno vazio':'Construir '+P.n.toLowerCase()+' · '+fmtN(PENC[k].c)+' moedas';
   if(st!=='ok'){X.setLineDash([3,3]);X.strokeStyle='rgba(255,250,220,.55)';X.lineWidth=1;X.strokeRect((P.x-1)*TS+.5,(P.y-1)*TS+.5,(P.w+2)*TS-1,(P.h+2)*TS-1);X.setLineDash([])}
   if(st==='obra'&&A.obra){var ob=A.obra;X.drawImage(ob,Math.round((P.x+P.w/2)*TS-ob.width/2),Math.round((P.y+P.h/2)*TS-ob.height/2));var pr=1-(pensOf()[k].e-now())/(PENC[k].t*1000);X.fillStyle='#3b2412';X.fillRect((P.x+P.w/2)*TS-20,(P.y+P.h/2)*TS+16,40,4);X.fillStyle='#f6c445';X.fillRect((P.x+P.w/2)*TS-19,(P.y+P.h/2)*TS+17,38*Math.max(0,Math.min(1,pr)),2)}
@@ -15752,6 +15755,35 @@ root.addEventListener('click',function(e){var b=e.target.closest&&e.target.close
 var _rpLc=renderPanel;renderPanel=function(){var r=_rpLc.apply(this,arguments),B=$('fzBody'),e;if(panel==='casa'&&B&&lucPode()&&!B.querySelector('.fz-lucg')&&(e=B.querySelector('.fz-househ'))){e.insertAdjacentHTML('afterend','<p class="fz-p"><b>Luz da casa</b></p>'+lucBts())}return r};
 guiaMais({id:'luzcasa',cap:'jeito',ic:'ci130',n:'Apagar a luz de casa',r:'Acesa, meia-luz ou apagada',p:['Dentro de casa, toque no <b>interruptor</b> da parede: cada toque passa para acesa, meia-luz e apagada. Também dá pelo <b>Menu</b>, em <b>Luz da casa</b>.','No escuro brilham a lareira, as velas, a lanterna, o abajur da escrivaninha, a televisão, o aquário, os fliperamas e a árvore de Natal. De dia entra sol pela janela.','A escolha fica guardada em cada casa, e quem visita vê do jeito que você deixou.'],ir:['Entrar em casa',function(){closePanel();if(SCENE==='fora')enterHouse()}],fez:function(){return!!(S.casa&&S.casa.luz)}});
 
+/* ================= CERCADOS MENORES: seis cercados no tamanho dos bichos =================
+   As medidas novas entram em CERCN, antes de MUB copiar os lugares de origem. O portão fica no mesmo quadrado e o cercado novo cabe dentro do antigo, por isso S.pens[k].q (cercado que já mudou de lugar) e a visita valem sem conversão. */
+/* chão de terra do galinheiro e do chiqueiro: tira faixas do meio dele, numa costura torta, e guarda a beira e o pescoço do portão */
+function cdmTira(I,n,lo,hi,deita){var W=I.width,H=I.height,D=I.data,U=deita?H:W,V=deita?W:H,P=[],K=[],u,v,j,m,c;
+ function ix(u,v){return(deita?u*W+v:v*W+u)*4}
+ function dif(u,v){var a=ix(u,v),b=ix(u+n,v),s=0;for(var q=0;q<4;q++)s+=Math.abs(D[a+q]-D[b+q])*(q===3?3:1);return s}
+ for(v=0;v<V;v++){P[v]=[];K[v]=[];for(u=lo;u<=hi;u++){m=0;K[v][u]=u;if(v){m=1e12;for(j=-1;j<2;j++)if(u+j>=lo&&u+j<=hi&&P[v-1][u+j]<m){m=P[v-1][u+j];K[v][u]=u+j}}c=dif(u,v)+(u>lo?dif(u-1,v):0);P[v][u]=m+c}}
+ u=lo;for(j=lo;j<=hi;j++)if(P[V-1][j]<P[V-1][u])u=j;
+ for(v=V-1;v>=0;v--){for(j=u;j<U;j++)for(var q=0;q<4;q++)D[ix(j,v)+q]=j+n<U?D[ix(j+n,v)+q]:0;u=K[v][u]}}
+/* [quadro de origem do recorte, faixas: tamanho, início, fim, deitada?] em pontos do recorte antigo */
+var CDMTR={galinha:[[39,50,9,6],[[32,58,92,0],[16,36,60,1]]],porco:[[54,50,9,6],[[26,84,100,0],[32,34,50,1]]]};
+function cdmTerra(){try{var c0=mk(240,144,function(z){z.drawImage(azImg('fazenda_'+ASEA,'chao'),-208,-416)}),C=B,G=c0.getContext('2d').getImageData(0,0,240,144).data,g0,k;MUG={};for(g0=0;g0<G.length;g0+=4)MUG[G[g0]<<16|G[g0+1]<<8|G[g0+2]]=1;
+ for(k in CDMTR){var t=CDMTR[k],r=[(t[0][0]-1)*TS,t[0][1]*TS,(t[0][2]+2)*TS,(t[0][3]+1)*TS],I=B.getImageData(r[0],r[1],r[2],r[3]),D=I.data,N=B.createImageData(r[2],r[3]),M=N.data,W=[],x,y,i,g,q;
+  /* o capim que fecha a parte que saiu vem do cercado das cabras, na mesma altura do mapa: o mesmo tom perto da mata */var Z=C.getImageData(70*TS,r[1],r[2],r[3]).data,T=new Uint8Array(r[2]*r[3]),n,p,dx,dy;
+  for(n=0;n<T.length;n++)if(muTerra(D,n*4))T[n]=1;
+  for(y=0;y<r[3];y++)for(x=0;x<r[2];x++){n=y*r[2]+x;i=n*4;p=T[n];if(p){for(q=0;q<3;q++)M[i+q]=D[i+q];M[i+3]=255}else if(!MUG[D[i]<<16|D[i+1]<<8|D[i+2]]&&D[i]>=D[i+1])for(dy=-4;dy<5&&!p;dy++)for(dx=-4;dx<5;dx++)if(x+dx>=0&&x+dx<r[2]&&T[(y+dy)*r[2]+x+dx]){p=2;break}
+   if(!p||y<2&&p>1)continue;var o=muTerra(Z,i)?G:Z;g=o===Z?i:(((r[1]+y)%144)*240+(r[0]+x)%240)*4;W.push(i,o[g],o[g+1],o[g+2])}
+  for(n=0;n<W.length;n+=4){D[W[n]]=W[n+1];D[W[n]+1]=W[n+2];D[W[n]+2]=W[n+3]}
+  t[1].forEach(function(f){cdmTira(N,f[0],f[1],f[2],f[3])});B.putImageData(I,r[0],r[1]);B.drawImage(mk(r[2],r[3],function(z){z.putImageData(N,0,0)}),r[0],r[1])}}catch(e){if(window.console)console.error(e)}}
+var _mfCdm=muFundo;muFundo=function(){cdmTerra();return _mfCdm.apply(this,arguments)};
+/* bicho que dormia na parte que saiu entra para o cercado novo; quem está no pasto ou voltando dele continua onde está */
+var _rbCdm=rebuildPens;rebuildPens=function(){var r=_rbCdm.apply(this,arguments);if(S&&S.animals)S.animals.forEach(function(a){var P=a&&PENS[a.k],x,y,s;if(!P||penState(a.k)!=='ok'||pzOn(a.k)||PZA.has(a))return;x=a.x/TS;y=(a.y-1)/TS;if(x>=P.x&&x<P.x+P.w&&y>=P.y&&y<P.y+P.h)return;s=penSpot(a.k);a.x=s.x;a.y=s.y;a.tx=a.ty=undefined;delete a.ex;delete a.ey;delete a._ex;delete a._ey});return r};
+/* poste do berrante e casinha das galinhas dentro da cerca nova; os sinos viram um arco em cima do portão, e a placa sobe para não ficar atrás deles */
+pzPost=function(k){var g=PENS[k].gate;return[(g[0]+(k==='galinha'?2:k==='cabra'||k==='porco'?3:4))*TS+10,(g[1]+1)*TS+2]};
+bgLugar=function(k){var g=PENS[k].gate;return[(g[0]+1)*TS-18,(g[1]+1)*TS-28]};
+/* com sino, a placa é desenhada junto dos objetos, para o mato de trás não passar por cima dela */
+var CDMLB='',_plCdm=penLabels;function cdmArco(k){return penState(k)==='ok'&&!!BGSN&&bgSi(k)>0}
+penLabels=function(){var P0=PENS,Q={},k;for(k in P0)if(CDMLB?k===CDMLB:!cdmArco(k))Q[k]=P0[k];PENS=Q;try{return _plCdm.apply(this,arguments)}finally{PENS=P0}};
+var _voCdm=vidaObjs;vidaObjs=function(objs){var r=_voCdm.apply(this,arguments);if(SCENE==='fora'&&S&&AOK)Object.keys(PENS).forEach(function(k){if(!cdmArco(k))return;var g=PENS[k].gate;if(!azVe((g[0]+1)*TS,g[1]*TS,70))return;objs.push({b:g[1]*TS-12,vida:function(){CDMLB=k;try{penLabels()}finally{CDMLB=''}}})});return r};
 /* caixote não vai para outras cenas */
 var _xePt=xEnter;xEnter=function(k){if(k==='cidade')rmTodos();return _xePt.apply(this,arguments)};
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
