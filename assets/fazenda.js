@@ -2139,7 +2139,7 @@ function xEnter(k,andar){if(VISIT){toast('Volte para a sua fazenda para explorar
  WW=MW*TS;WH=MH*TS;root.classList.add('fz-mundo');resize();cam.z=Math.max(cam.minZ,3);centerOn(F.x,F.y);hud();xHud()}
 function xExit(silent){if(!XSC[SCENE])return;FISHING=null;var o=XOUT;SCENE='fora';MW=o.MW;MH=o.MH;WW=o.WW;WH=o.WH;WALK0=o.WALK0;FISH=FISH_RIO;XB={};XS=null;F.q=[];F.t=null;QEND=null;F.x=o.fx;F.y=o.fy+10;root.classList.remove('fz-mundo');resize();cam.z=o.cz;centerOn(F.x,F.y);hud();xHud();save()}
 function xHud(){var b=$('fzXBar');if(!b){b=document.createElement('div');b.id='fzXBar';b.className='fz-xbar';root.appendChild(b);b.addEventListener('click',function(e){var t=e.target.closest('[data-x]');if(!t)return;if(t.dataset.x==='sair')xExit();if(t.dataset.x==='mochila')openPanel('armazem')})}
- if(!XSC[SCENE]){b.style.display='none';return}b.style.display='flex';b.innerHTML=(SCENE==='mina'?'<b>⛏ Mina · andar '+XS.andar+'</b>':SCENE==='cidade'?'<b>🏘 Vila</b>':'<b>🌊 Praia</b>')+'<button class="fz-btn sm ghost" data-x="mochila">Mochila</button><button class="fz-btn sm" data-x="sair">Voltar à fazenda</button>'}
+ if(!XSC[SCENE]){b.style.display='none';return}b.style.display='flex';b.innerHTML=(SCENE==='mina'?'<b>⛏ Mina · andar '+XS.andar+'</b>':SCENE==='cidade'?'<b>🏘 Vila</b>':'<b>🌊 Praia</b>')+'<button class="fz-btn sm ghost" data-x="mochila">Mochila</button>'}
 /* ================= MINA ================= */
 var SLC=[['verde',1],['azul',5],['rosa',10],['roxo',15],['preto',20]],MYC=['vermelho','verde','azul','rosa','roxo'];
 function minaAndar(n){var D=FZ_M.mina,W=D[0],H=D[1];S.mina=S.mina||{max:1};if(n>S.mina.max)S.mina.max=n;var seed=hshS('mina'+n+today()),rr=function(){seed=(Math.imul(seed^(seed>>>15),2246822507)+0x9e3779b9)>>>0;return seed/4294967296};
