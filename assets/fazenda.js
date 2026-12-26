@@ -354,6 +354,7 @@ function tickWorld(dt){
  var SPC=sprCover(),chv_=S.rain>t&&!CHVF;for(var k in S.crops){var c=S.crops[k],cr0=CROPS[c.c],dur=cr0.t*1000;if(c.p)continue;if((chv_||SPC[k])&&c.w<1&&c.g/dur>=c.w-1e-4){c.w=nextW(c);c.d=0;if(SPC[k]&&!chv_){SPRT[SPC[k]]=t;aspGasta(SPC[k],SPC)}}
   if(c.g<dur&&c.g/dur<c.w)c.g=Math.min(dur,c.g+ms*(c.e?.5:1)*(c.f?1.15:1)*(1+mLv(c.c)*.05)*(estacaoBonus(c.c)?1.2:1)*(buffOn('cresce')?1.2:1)*(1+apiPol()),c.w*dur);
   if(c.g<dur&&c.g/dur>=c.w-1e-4&&!CHVF){c.d=(c.d||0)+ms;if(c.d>lateWin(cr0))c.l=1}
+  if(c.pz===undefined&&c.g>=dur*.6)plSorteia(c,!CHVQ);
   if(c.g>=dur&&c.au===undefined)c.au=Math.random()<goldP(c)?1:0}
  if(!VISIT){if(!S.weedT)S.weedT=t+rnd(40,80)*1000;if(t>S.weedT&&S.cercaH){S.weedT=t+rnd(45,95)*1000}if(t>S.weedT){S.weedT=t+rnd(45,95)*1000;var kw=Object.keys(S.crops).filter(function(k){var c=S.crops[k];return!c.p&&!c.e&&c.g<CROPS[c.c].t*1000}),nw=Object.keys(S.crops).filter(function(k){return S.crops[k].e}).length;
   if(kw.length&&nw<Math.max(1,Math.ceil(Object.keys(S.crops).length/5))){var kk2=kw[rnd(0,kw.length-1)];S.crops[kk2].e=1;tip('mato','Mato na horta! Ele atrasa a planta. Toque para arrancar.',{crop:kk2,until:function(){return!S.crops[kk2]||!S.crops[kk2].e}})}}}
@@ -2522,7 +2523,7 @@ function cxObjs(objs){if(SCENE!=='fora')return;var L=cxList();
 /* ícone da colheita pronta em cima do canteiro */
 var ICO2={};function icOut(k){if(ICO2[k])return ICO2[k];var im=itIm(k);if(!im)return null;var w=10,c=mk(w+2,w+2,function(x){x.imageSmoothingEnabled=false;var s=mk(w,w,function(y){y.imageSmoothingEnabled=false;y.drawImage(im,0,0,w,w);y.globalCompositeOperation='source-in';y.fillStyle='#fff';y.fillRect(0,0,w,w)});[[0,1],[2,1],[1,0],[1,2],[0,0],[2,2],[0,2],[2,0]].forEach(function(o){x.drawImage(s,o[0],o[1])});x.drawImage(im,1,1,w,w)});return ICO2[k]=c}
 function readyIcons(t){var vx0=cam.x-16,vx1=cam.x+VW/cam.z+16,vy0=cam.y-16,vy1=cam.y+VH/cam.z+24;
- for(var k in S.crops){var c=S.crops[k];var p=kxy(k),x=p[0]*TS,y=p[1]*TS;if(x<vx0||x>vx1||y<vy0||y>vy1||c.gi||!cropState(c).ready)continue;if(x<vx0||x>vx1||y<vy0||y>vy1)continue;var im=icOut(c.c);if(!im||trTapa(p))continue;var b=Math.sin(t/300+x*.07+y*.05)*1.5;X.drawImage(im,x+2,Math.round(y-11+b))}}
+ for(var k in S.crops){var c=S.crops[k];var p=kxy(k),x=p[0]*TS,y=p[1]*TS;if(x<vx0||x>vx1||y<vy0||y>vy1||c.gi||!cropState(c).ready)continue;if(x<vx0||x>vx1||y<vy0||y>vy1)continue;var im=icOut(c.c);if(!im||trTapa(p))continue;var b=Math.sin(t/300+x*.07+y*.05)*1.5;X.drawImage(im,x+2,Math.round(y-11+b));if(c.pz===1)plNoIcone(x+9,Math.round(y-11+b)-4,p)}}
 var _voC=vidaObjs;vidaObjs=function(objs){_voC(objs);cxObjs(objs);if(SCENE==='fora'&&!VISIT&&MODE)objs.push({b:-1e6,vida:scareArea})};
 function scareArea(t){var cs=scareCentros();if(MODE==='place'&&GHOST&&CATK[GHOST.k]&&CATK[GHOST.k].scare){var fo=foot(GHOST);cs.push([GHOST.x+Math.floor(fo.w/2),GHOST.y,1])}
  cs.forEach(function(c){var x=(c[0]-SCR)*TS,y=(c[1]-SCR)*TS,w=(SCR*2+1)*TS;X.fillStyle=c[2]?'rgba(255,230,90,.22)':'rgba(140,220,110,.16)';X.fillRect(x,y,w,w);X.strokeStyle=c[2]?'rgba(255,220,60,.9)':'rgba(150,230,120,.7)';X.lineWidth=1;X.setLineDash([3,2]);X.strokeRect(x+.5,y+.5,w-1,w-1);X.setLineDash([])})}
@@ -2594,7 +2595,7 @@ function gigPuxar(k,c,wx,wy){if(GPULL)return;if(S.carry!=null){toast('Deixe o ca
  GPULL={k:k,c:c,t0:now(),d:2800,x:wx,y:wy,n:0};F.hold=2.9;float(wx,wy-30,null,'Puxa!');beep(220,.08,'square',.05)}
 function gigStep(){if(!GPULL)return;var g=GPULL,e=now()-g.t0;if(SCENE!=='fora'||VISIT){GPULL=null;return}
  var n=Math.floor(e/700);if(n>g.n&&e<g.d-200){g.n=n;float(g.x+(n%2?8:-8),g.y-30,null,['Puxa!','Ufff...','Vai!','Quase!'][n%4]);shake(.12);particles(g.x,g.y+6,'#8a5a2a',6);beep(200+n*30,.07,'square',.05)}
- if(e>=g.d){GPULL=null;var c=S.crops[g.k];if(!c)return;var cr=CROPS[c.c],q=gigQ(c);delete S.crops[g.k];S.till[g.k]=1;S.mast=S.mast||{};S.mast[c.c]=(S.mast[c.c]||0)+1;
+ if(e>=g.d){GPULL=null;var c=S.crops[g.k];if(!c)return;var cr=CROPS[c.c],q=gigQ(c);delete S.crops[g.k];S.till[g.k]=1;plColheu(c,g.x,g.y);S.mast=S.mast||{};S.mast[c.c]=(S.mast[c.c]||0)+1;
   S.gcarry={k:c.c,q:q};S.gigN=(S.gigN||0)+1;shake(.5);particles(g.x,g.y,'#8a5a2a',16);particles(g.x,g.y-10,'#ffd23a',10);SFX.harvest();setTimeout(function(){SFX.up()},150);gain(cr.xp*4,0,g.x,g.y-20,ITEMS[c.c].ic);diaReg('gigante');
   toast('Arrancou a '+cr.n.toLowerCase()+' gigante! Vale '+q+' '+cr.n.toLowerCase()+'s. Leve até a Feira da fazenda (paga 50% a mais) ou ao Armazém.',4500);save()}}
 function gigVender(){var g=S.gcarry;if(!g)return;var it=ITEMS[g.k],v=Math.round(it.p*g.q*1.5);S.coins+=v;S.gcarry=null;gain(6,0,FEIRA.x*TS+24,FEIRA.y*TS-30);SFX.coin();float(FEIRA.x*TS+24,FEIRA.y*TS-36,null,'+'+v+' moedas');particles(FEIRA.x*TS+24,FEIRA.y*TS-20,'#ffd23a',14);toast('A '+it.n.toLowerCase()+' gigante virou atração na feira e foi vendida por '+v+' moedas!',3800);hud();save()}
@@ -2831,7 +2832,7 @@ var _dsApi=decoSprite;decoSprite=function(p,t,night){if(p.k==='x_api'){if(!p.ab|
 var _vtApi=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!VISIT&&!MODE){var pi=placedHit(w);if(pi>=0&&S.place[pi]&&S.place[pi].k==='x_api'){var p=S.place[pi];enqueue(p.x,p.y+1,function(){APX=S.place.indexOf(p);APSEL=-1;openPanel('api')},8,6);return true}}return _vtApi.apply(this,arguments)};
 function apColher(p){if(!p.ab)return 0;var B=BEES[p.ab.e];if(apFrac(p)<1)return 0;add(B.out,B.q);if(B.extra&&Math.random()<.35)add(B.extra,1);if(Math.random()<.25)add(ITEMS.fd_wax?'fd_wax':'mel',1);p.ab.t=now();gain(4+p.ab.e*2,0,p.x*TS+8,p.y*TS-12,ITEMS[B.out].ic);SFX.harvest();return B.q}
 var _rpApi=renderPanel;renderPanel=function(){if(panel!=='api')return _rpApi.apply(this,arguments);var T=$('fzPTitle'),B=$('fzBody'),p=S.place[APX];if(!p||p.k!=='x_api'){closePanel();return}T.textContent='Colmeia';S.api=S.api||{q:[]};var h='';
- if(p.ab){var b=BEES[p.ab.e],f=apFrac(p),cd=(p.ab.cz||0)-now();h+='<div class="fz-hc ok"><b><img src="'+ic('x_beeic')+'" alt="" style="width:18px;vertical-align:-4px;image-rendering:pixelated"> '+b.n+' · '+rarTag(p.ab.e)+'</b><p>Produz '+b.q+' '+ITEMS[b.out].n.toLowerCase()+' a cada '+fmt(b.t)+(b.extra?' e às vezes geleia real':'')+'. Ajuda a horta: as plantas crescem '+Math.round(b.pol*100)+'% mais rápido e dão colheita extra de vez em quando.</p>'+
+ if(p.ab){var b=BEES[p.ab.e],f=apFrac(p),cd=(p.ab.cz||0)-now();h+='<div class="fz-hc ok"><b><img src="'+ic('x_beeic')+'" alt="" style="width:18px;vertical-align:-4px;image-rendering:pixelated"> '+b.n+' · '+rarTag(p.ab.e)+'</b><p>Produz '+b.q+' '+ITEMS[b.out].n.toLowerCase()+' a cada '+fmt(b.t)+(b.extra?' e às vezes geleia real':'')+'. Esta colmeia deixa a horta '+Math.round(b.pol*100)+'% mais rápida.</p>'+
   '<div class="fz-bar" style="height:8px;background:#e8d8b0;border-radius:4px;overflow:hidden;margin:6px 0"><i style="display:block;height:100%;width:'+Math.round(f*100)+'%;background:#e8a018"></i></div>'+
   (f>=1?'<button class="fz-btn sm" data-a="apcol">Colher o mel</button>':'<p class="fz-small">Mel pronto em '+fmt((1-f)*b.t)+'.</p>')+'</div>';
   var outras=apHives().filter(function(q){return q!==p&&q.ab});
@@ -2852,7 +2853,7 @@ function apAct(d){var p=S.place[APX];S.api=S.api||{q:[]};var Q=S.api.q;
  if(d.a==='apcruza'){var o=S.place[+d.i];if(!p||!p.ab||!o||!o.ab||S.coins<APCR)return true;var t=now();if((p.ab.cz||0)>t||(o.ab.cz||0)>t)return true;S.coins-=APCR;var e=rarCruza(p.ab.e,o.ab.e),up=e>Math.max(p.ab.e,o.ab.e);p.ab.cz=t+APCD;o.ab.cz=t+APCD;Q.push({e:e});SFX.up();if(up&&confetti)confetti();toast((up?'Uau! ':'')+'Nasceu uma rainha: '+BEES[e].n+' · '+RARN[e]+'. Ela está nas reservas.',4500);gain(10+e*6,0);save();hud();renderPanel();return true}
  return false}
 /* a horta cresce mais rápido e às vezes rende mais com abelhas */
-var _hvApi=harvest;harvest=function(k,c,wx,wy){var cc=c&&c.c;_hvApi.apply(this,arguments);var pl=apiPol();if(cc&&pl>0&&Math.random()<pl*1.5){cxAdd(cc,1);float(wx,wy-18,null,'+1 das abelhas')}};
+var _hvApi=harvest;harvest=function(k,c,wx,wy){var r=_hvApi.apply(this,arguments);if(c&&c.c&&!VISIT&&S.crops[k]!==c)plColheu(c,wx,wy);return r};
 
 /* ================= MINA: veios e carrinhos raros ================= */
 (function(){var N={citrino:['Citrino',55,'cr_cobre'],topazio:['Topázio',85,'cr_ouro'],diamante:['Diamante',160,'cr_prata']};for(var k in N){MINS[k]=N[k];ITEMS[k]={n:N[k][0],p:N[k][1],ic:'x_'+N[k][2]}}})();
@@ -5042,7 +5043,7 @@ FZ_MAP.obj.forEach(function(o){if(o.n!=='beehive2')return;var x=Math.floor(o.x/T
 var _upCx2=cxPreco;cxPreco=function(){return _upCx2.apply(this,arguments)*3};
 var _migApi=migrate;migrate=function(){_migApi.apply(this,arguments);try{(S.place||[]).forEach(function(p){if(p.k==='beehive2')p.k='x_api'});if(S.dinv&&S.dinv.beehive2){S.dinv.x_api=(S.dinv.x_api||0)+S.dinv.beehive2;delete S.dinv.beehive2}}catch(e){}};
 var _rpCol=renderPanel;renderPanel=function(){_rpCol.apply(this,arguments);try{if(panel!=='loja'||sub!=='animais')return;var B=$('fzBody'),G=B&&B.querySelector('.fz-grid');if(!G||G.querySelector('[data-k="x_api"]'))return;var c=CATK.x_api,l=c.lv>S.lv,inv=(S.dinv||{}).x_api||0,n=decoCount('x_api');
- var h=card(ic('x_bh0')||catIcon(c),'Colmeia'+(inv?' · '+inv+' guardada'+(inv>1?'s':''):''),l?'Libera no nível '+c.lv:'Toque nela para pôr a rainha, colher mel e cruzar. Tem '+n+'.',l?'<em>Nível '+c.lv+'</em>':'<span class="fz-bb">'+(inv?'<button class="fz-btn sm" data-a="dplace" data-k="x_api">Colocar</button>':'')+'<button class="fz-btn sm'+(inv?' ghost':'')+'" data-a="dbuy" data-k="x_api" '+(S.coins<c.c?'disabled':'')+'>'+c.c+' moedas</button></span>');
+ var h=card(ic('x_bh0')||catIcon(c),'Colmeia'+(inv?' · '+inv+' guardada'+(inv>1?'s':''):''),l?'Libera no nível '+c.lv:'Faz mel, acelera a horta e dá colheita extra. Tem '+n+'.',l?'<em>Nível '+c.lv+'</em>':'<span class="fz-bb">'+(inv?'<button class="fz-btn sm" data-a="dplace" data-k="x_api">Colocar</button>':'')+'<button class="fz-btn sm'+(inv?' ghost':'')+'" data-a="dbuy" data-k="x_api" '+(S.coins<c.c?'disabled':'')+'>'+c.c+' moedas</button></span>');
  G.insertAdjacentHTML('beforeend',h);G.querySelectorAll('[data-k="x_api"]').forEach(function(b){b.onclick=function(){doAction(b.dataset)}})}catch(e){}};
 /* insetos: as borboletas que voam pela fazenda também podem ser pegas com a rede */
 function insBfVira(b){var L=INS.filter(function(i){return i.anim.indexOf('bf_')===0&&insPode(i,'fora')});if(!L.length)L=INS.filter(function(i){return i.anim.indexOf('bf_')===0&&i.quando!=='noite'});var tot=0;L.forEach(function(i){tot+=[0,10,5,2,.6][i.rar]});var r=Math.random()*tot,I=L[0];for(var q=0;q<L.length;q++){r-=[0,10,5,2,.6][L[q].rar];if(r<=0){I=L[q];break}}
@@ -18520,5 +18521,55 @@ var _voEr=vidaObjs;vidaObjs=function(objs){var r=_voEr.apply(this,arguments);if(
 /* plantou ou mudou de lugar: a muda brota da terra */
 var _daEr=decoAct;decoAct=function(d){var g=d==='ok'&&GHOST&&/^x_cp_/.test(GHOST.k)?[GHOST.k,GHOST.x,GHOST.y]:null,r=_daEr.apply(this,arguments);if(g&&SCENE==='fora')(S.place||[]).forEach(function(p){if(p.k===g[0]&&p.x===g[1]&&p.y===g[2])erEst(p).ct=performance.now()});return r};
 var _acEr=act;act=function(tx,ty){if(SCENE==='fora'&&!VISIT&&mxCpEm(key(tx,ty)))(S.place||[]).forEach(function(p){if(p.x===tx&&p.y===ty&&/^x_cp_/.test(p.k)){var e=erEst(p);e.pt=performance.now();e.pd=p.x*TS+8<F.x?-1:1}});return _acEr.apply(this,arguments)};
+/* ================= POLINIZAÇÃO À VISTA: o que as abelhas fazem pela horta =================
+   As contas são as de sempre (crescimento de apiPol e +1 em 1,5 vez isso das colheitas). O sorteio do +1 saiu da hora de colher e passou
+   para a planta crescendo: quem ganhou abre uma flor, e o jogador vê antes. Um sorteio por planta.
+   Save: c.pz (1 polinizada, 0 não) e S.apz={n total,v moedas,d dia,t hoje,tv moedas de hoje}. Folha: ui/polen.png (botão, meia, aberta, brilho, setinha). */
+var PLIM=new Image(),PLQ=[],PLV=new WeakMap(),PLE=[],PLN=0,PLT=0;
+PLIM.onload=function(){for(var i=0;i<5;i++)PLQ.push((function(i){return mk(8,8,function(x){x.drawImage(PLIM,i*8,0,8,8,0,0,8,8)})})(i));SP.x_pl_flor=mk(16,16,function(x){x.imageSmoothingEnabled=false;x.drawImage(PLIM,16,0,7,7,1,1,14,14)});SP.x_pl_seta=mk(16,16,function(x){x.imageSmoothingEnabled=false;x.drawImage(PLIM,32,0,7,6,1,2,14,12)});delete ICON.x_pl_flor;delete ICON.x_pl_seta};
+PLIM.src=asrc('/assets/img/fz/ui/polen.png?v=1');
+function plSorteia(c,visto){var p=VISIT?0:apiPol();if(!(p>0)||c.pz!==undefined)return;c.pz=Math.random()<p*1.5?1:0;if(c.pz&&visto)plAbre(c)}
+function plAbre(c){PLV.set(c,performance.now());if(!F.q.length&&!drag&&!(S.tips&&S.tips.tut_poli))tutEspera('poli',2200)}
+/* a abelha terminou de juntar pólen numa planta */
+var _ppPl=apPasso;apPasso=function(b){var a=b.a,st=b.st,r=_ppPl.apply(this,arguments),c,q;if(st!=='flor'||b.st==='flor'||!a||!a.c||S.crops[a.k]!==a.c)return r;c=a.c;q=cropState(c);if(q.f>=.4)plSorteia(c,true);
+ if(!q.ready&&!q.thirsty&&PLE.length<40&&azVe(a.x,a.y,20))PLE.push({x:a.x+4,y:a.y-a.z-7,b:a.y+1,t:performance.now()});
+ if(PLV.has(c)&&performance.now()-PLV.get(c)<60&&azVe(a.x,a.y,20)){beep(1320,.05,'sine',.025);particles(a.x-4,a.y-a.z,FXP.rampa.ouro[2],7)}return r};
+/* de preferência, a abelha vai às plantas que ainda esperam o sorteio */
+var _aePl=apEscolhe;apEscolhe=function(b){if(!VISIT&&Math.random()<.65){var T=APV.al,L=T.filter(function(a){return a.c&&a.c.pz===undefined&&cropState(a.c).f>=.4});if(L.length>7){APV.al=L;try{return _aePl.apply(this,arguments)}finally{APV.al=T}}}return _aePl.apply(this,arguments)};
+/* a flor na planta */
+var _hpPl=hrPlanta;hrPlanta=function(c,tx,ty,im,st){var r=_hpPl.apply(this,arguments);if(c.pz!==1||PLQ.length<5||st.ready&&!VISIT||typeof JCH!=='undefined'&&JCH&&JCH.c===c)return r;var I=hrInfo(im);if(I.H<4)return r;
+ var tp=performance.now(),h=hsh(tx*13+5,ty*29),d=h%2,v=FXCALMO?0:hrVento(tx*TS+8,ty*TS),l=v>1.4?1:v<-.9?-1:0,q=2,o=PLV.has(c)?Math.floor((tp-PLV.get(c))/1000*FXP.acao):99;
+ if(o<4)q=0;else if(o<8)q=1;else if(!FXCALMO&&(Math.floor(tp/1000*FXP.cena)+h%40)%(st.ready?16:40)<2)q=3;
+ X.drawImage(PLQ[q],tx*TS+(d?9:0)+l,ty*TS+13-Math.max(8,Math.round(I.H*.72)+4));return r};
+function plNoIcone(x,y,p){if(PLQ.length>4)X.drawImage(PLQ[!FXCALMO&&(Math.floor(performance.now()/1000*FXP.cena)+hsh(p[0],p[1])%16)%16<2?3:2],x,y)}
+/* setinha de crescimento em cima da planta que acabou de receber a abelha */
+var _voPl=vidaObjs;vidaObjs=function(objs){var r=_voPl.apply(this,arguments);if(SCENE!=='fora'||!S||!PLE.length||PLQ.length<5)return r;var t=performance.now();PLE=PLE.filter(function(e){return t-e.t<1000});PLE.forEach(function(e){var n=Math.floor((t-e.t)/1000*FXP.acao);if(n>10&&n%2)return;objs.push({b:e.b,vida:function(){X.drawImage(PLQ[4],Math.round(e.x)-3,Math.round(e.y)-Math.min(7,n))}})});return r};
+/* colheu uma polinizada: o +1 vem com a abelha e entra na conta */
+function plConta(){var a=S.apz,d=today();if(!a||typeof a!=='object')a=S.apz={};['n','v','t','tv'].forEach(function(k){if(!(a[k]>0))a[k]=0});if(a.d!==d){a.d=d;a.t=a.tv=0}return a}
+function plColheu(c,x,y){plSorteia(c);if(c.pz!==1)return;var k=c.c,a=plConta(),v=ITEMS[k]?ITEMS[k].p||0:0;cxAdd(k,1);a.n++;a.t++;a.v+=v;a.tv+=v;
+ if(SCENE==='fora'){particles(x,y+2,FXP.rampa.ouro[2],6);setTimeout(function(){float(x,y-30,'apBal','+1 das abelhas')},380)}
+ PLN++;clearTimeout(PLT);PLT=setTimeout(function(){var n=PLN;PLN=0;if(n>2&&S&&!VISIT)toast('As abelhas renderam +'+n+' nesta colheita!',3000)},2600)}
+/* o que aparece ao tocar na planta crescendo */
+var _stPl=mxSt;mxSt=function(c){var p=VISIT?0:apiPol();return _stPl.apply(this,arguments)+(p>0?' · abelhas: +'+Math.round(p*100)+'% de velocidade':'')+(c.pz===1?' · polinizada: +1 na colheita':'')};
+/* quadro da colmeia */
+function plMais(){var n={},b='',m=0,k;for(k in S.crops){var q=S.crops[k].c;n[q]=(n[q]||0)+1;if(n[q]>m){m=n[q];b=q}}return CROPS[b]?b:'alface' in CROPS?'alface':Object.keys(CROPS)[0]}
+function plTempo(s){return fmt(s>=3600?Math.round(s/60)*60:s).trim()}
+function plCartao(){var p=apiPol(),h='<div class="fz-hc ok fz-plq"><b>As abelhas na sua horta</b>';if(!(p>0))return h+'<p>Sem rainha, a colmeia não ajuda a horta. Com uma '+BEES[0].n.toLowerCase()+', as plantas crescem '+Math.round(BEES[0].pol*100)+'% mais rápido e algumas dão colheita extra.</p></div>';
+ var a=plConta(),k=plMais(),s=CROPS[k].t,x=Math.max(2,Math.round(1/(p*1.5))),bruto=0;apHives().forEach(function(q){if(q.ab)bruto+=BEES[q.ab.e].pol});
+ return h+'<div class="fz-plg"><span><img alt="" src="'+ic('x_pl_seta')+'"><em>+'+Math.round(p*100)+'%</em><small>velocidade</small></span><span><img alt="" src="'+ic('x_pl_flor')+'"><em>1 em '+x+'</em><small>dá +1</small></span><span><img alt="" src="'+ic(ITEMS[k].ic)+'"><em>+'+fmtN(a.t)+'</em><small>a mais hoje</small></span></div>'+
+ '<p>'+CROPS[k].n+': pronto em '+plTempo(s/(1+p))+', em vez de '+plTempo(s)+'. A planta que abre a flor foi polinizada e dá +1 na colheita.</p>'+
+ (a.n?'<p class="fz-small">Colheitas a mais até hoje: '+fmtN(a.n)+', que valem '+moeH(a.v)+'</p>':'<p class="fz-small">Colha uma planta com flor para começar a contar.</p>')+
+ '<p class="fz-small">'+(bruto>=.2999?'Suas colmeias já dão a ajuda máxima, de 30%.':'Mais colmeias com rainha somam, até 30%.')+'</p></div>'}
+var _rpPl=renderPanel;renderPanel=function(){var r=_rpPl.apply(this,arguments);if(panel!=='api')return r;var B=$('fzBody'),o=B&&B.querySelector('.fz-hc.ok');if(!B||B.querySelector('.fz-plq'))return r;if(o)o.insertAdjacentHTML('afterend',plCartao());else B.insertAdjacentHTML('afterbegin',plCartao());return r};
+/* guia e tutorial */
+function plHive(){return apHives().filter(function(p){return p.ab})[0]}
+guiaMais({id:'poli',cap:'horta',ic:'x_pl_flor',n:'Abelhas na horta',r:'Crescem mais rápido e dão +1',p:['Cada colmeia com rainha faz <b>todas as plantas</b> da horta crescerem mais rápido. Várias colmeias somam, até 30%.','Quando a abelha poliniza, abre uma <b>flor</b> na planta: ela dá +1 na colheita.','Toque na <b>colmeia</b> para ver a ajuda de hoje e tudo o que as abelhas já renderam.'],lv:4,ir:['Ver colmeias',function(){openPanel('loja','animais')}],fez:function(){return!!(S.apz&&S.apz.n)}});
+tutMais('poli',{t:'Abelhas na horta',q:'ingrid',n:'Ingrid',p:[
+ [function(){return SP.x_pl_flor},'Planta polinizada','Viu a flor que abriu? Uma abelha passou ali. Essa planta dá +1 na colheita.'],
+ [function(){return SP.x_pl_seta},'Tudo cresce mais rápido','Com abelhas por perto, a horta inteira cresce mais rápido. A setinha verde aparece onde elas pousam.']],
+ cx:function(){return SCENE==='fora'&&!MODE&&!!plHive()&&(!panel||panel==='api')},onde:'Volte para a fazenda e eu mostro onde ver a ajuda das abelhas.',
+ faz:function(){var p=plHive();if(!p)return null;return{t:'Toque na colmeia para ver quanto ela ajuda.',w:[p.x*TS+8,(p.y+1)*TS-10],ok:function(){return panel==='api'||S.place.indexOf(p)<0}}},
+ pr:['1 adubo',function(){S.adubo=(S.adubo||0)+1;try{adHud()}catch(e){}}]});
+NOVS.unshift(['poli','x_pl_flor','Abelhas na horta','Planta polinizada abre uma flor e dá +1 na colheita. A colmeia mostra quanto as abelhas aceleram e já renderam.','Horta, e toque na colmeia']);NOVV='2026-12-26poli';
 requestAnimationFrame(loop);
 })();

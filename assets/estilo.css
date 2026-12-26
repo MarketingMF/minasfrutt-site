@@ -2404,3 +2404,7 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-sgr{position:absolute;width:68px;height:68px;z-index:3;display:none;pointer-events:none;image-rendering:pixelated}
 #fzRoot .fz-decobar.fz-sgb{width:max-content;max-width:calc(100% - 24px)}#fzRoot .fz-decobar.fz-sgb b,#fzRoot .fz-decobar.fz-sgb .fz-small{flex:1 1 100%;text-align:center;line-height:1.1}
 @media(max-height:500px) and (min-width:560px){#fzRoot .fz-decobar.fz-sgb{left:max(8px,env(safe-area-inset-left));transform:none;bottom:8px;width:200px;max-width:200px}}
+/* polinização à vista */
+#fzRoot .fz-plq{margin-top:10px}#fzRoot .fz-plg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0}
+#fzRoot .fz-plg span{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:2px 0;border:8px solid;border-image:var(--ui-bar) 4 fill/8px round;image-rendering:pixelated;text-align:center}
+#fzRoot .fz-plg img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}#fzRoot .fz-plg em{font:16px/18px FzPixel,monospace;font-style:normal;white-space:nowrap}#fzRoot .fz-plg small{font:12px/14px FzPixel,monospace}
