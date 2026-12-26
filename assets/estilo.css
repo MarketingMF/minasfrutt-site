@@ -2522,3 +2522,5 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot.fz-vrdon .fz-gob.mina{visibility:visible}
 /* lista aberta: a barra do andar da mina e as fichas da esquerda esperam */
 #fzRoot:has(#fzGoP[style*="grid"]) .fz-xbar,#fzRoot:has(#fzGoP[style*="grid"]) .fz-espchip{visibility:hidden}
+/* celular deitado: a cena do caderno cabe inteira, com o botão */
+@media(max-height:500px){#fzRoot .fz-mrgn{padding:4px}#fzRoot .fz-mrgn .cx{max-height:calc(100% - 36px)}}
