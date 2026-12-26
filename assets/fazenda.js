@@ -15841,7 +15841,7 @@ function irBtn(){var b=$('fzGoB');if(!b){b=document.createElement('button');b.id
   var p=document.createElement('div');p.id='fzGoP';p.className='fz-gop';root.appendChild(p);
   b.onclick=function(){var vis=p.style.display==='grid';if(vis){irFecha();return}p.innerHTML=irLugares().map(function(l,i){return'<button data-i="'+i+'"><span>'+l[0]+'</span>'+esc(l[1])+'</button>'}).join('');p.style.display='grid'};
   p.addEventListener('click',function(e){var x=e.target.closest('[data-i]');if(x)irPara(+x.dataset.i)})}
- var mostra=SCENE==='fora'&&!VISIT&&!MODE;b.style.display=mostra?'':'none';if(!mostra)irFecha()}
+ var mostra=irTem();b.style.display=mostra?'':'none';if(!mostra)irFecha()}
 var _hdG=hudNow;hudNow=function(){_hdG();irBtn()};
 
 function chuvaI(t){if(!(S.rain>t))return 0;var ini=S.rainIni||(S.rain-300000);return Math.max(0,Math.min(1,(t-ini)/25000,(S.rain-t)/20000))}
@@ -19328,5 +19328,35 @@ function mrgMapa(){var c=$('fzMrgMp'),R=MRG;if(!c||!R)return;var q=R.T.s._mapa,Q
   var i=0;while(i<5&&R.x>=R.T.ar[i][2])i++;var a=R.T.ar[i],mx=Math.round(i*24+(R.x-a[1])/(a[2]-a[1])*23),my=Math.round(6+R.y/250*34);x.fillStyle='#24140c';x.fillRect(mx-3,my-3,7,7);x.fillStyle=t%2?'#ffffff':'#ff7030';x.fillRect(mx-2,my-2,5,5);x.fillStyle='#24140c';x.fillRect(mx,my,1,1);t++;setTimeout(d,350)})()}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lg=veste]');if(!b||!MRG)return;var q=mrgL();q.ve=q.ve===0?1:0;MRG.b=mrgBoneco()||MRG.b;save();var r=$('fzMrgP').querySelector('.fz-mrgr'),y=r?r.scrollTop:0;mrgPain('bichos');r=$('fzMrgP').querySelector('.fz-mrgr');if(r)r.scrollTop=y});
 NOVS.unshift(['lagogrande','x_mg_nadad','O lago ficou grande','O mergulho no lago agora tem seis áreas, 24 bichos redesenhados, passagens para abrir, prêmio por página do caderno e uma trilha de pistas por dia.','Ícone da máscara, no lago da fazenda']);NOVV='2026-12-26lagogrande';
+/* ================= BÚSSOLA NOS OUTROS LUGARES: o mesmo "Ir para" da fazenda na vila, praia, floresta, serra, ilha e mina =================
+   irTem: onde o botão aparece. IRM: lista de cada mapa, no formato de irLugares [ícone, nome, x, y, ação, dx, dy]. A ação é a mesma do toque no lugar. Mapa novo entra em IRM. */
+function irTem(){return !!(S&&!VISIT&&!MODE&&(SCENE==='fora'||IRM[SCENE]&&XS))}
+function irVolta(ic_,n){var v=VOLTA[SCENE]();return[irIm(ic_),n,v[0],v[1],v[2],v[4]||8,8]}
+function irPerto(ic_,n,x,y,fn){var p=nearFree(x,y);return[irIm(ic_),n,p[0],p[1],fn||null,8,8]}
+var IRM={
+ cidade:function(){var L=[irVolta(64,'Ônibus para a fazenda')],n={horti:['r_cenoura','Hortifruti'],minas:[32,'Atacado'],ferraria:['x_mn_pic2','Ferraria'],merc:[29,'Mercadinho 24h'],abc:['x_fd_chocolate_cake','Cozinha ABC'],clinica:['x_remedio','Clínica'],estabulo:[68,'Estábulo'],museu:[14,'Escritório e Museu'],templo:['x_mu_sino','Capela'],mago:[11,'Casa da Sônia']};
+  if(TREMC)L.push([irIm(65),'Estação de trem',TREMC.shx-1,TREMC.py0,tremDlg,8,8]);
+  Object.keys(n).forEach(function(id){var b=CID.bld.filter(function(q){return q.id===id})[0];if(b)L.push([irIm(n[id][0]),n[id][1],b.porta[0],b.porta[1],function(){cidLoja(id)},8,10])});
+  L.push(irPerto('x_mj_agua','Praça da fonte',CID.fonte[0]+1,CID.fonte[1]+3));
+  if(CID.mural)L.push([irIm('x_mural'),'Mural da vila',CID.mural[0],CID.mural[1]+1,historia,8,8]);
+  L.push(irPerto(58,S.bar?'Minha barraca':'Ponto à venda',BARX+1,BARY+1));
+  var io={agua:18,parque:41,entrega:76,moinho:'r_trigo',praca:'x_fei_flores',coop:44};
+  OBV.forEach(function(o){var t=OBL[o.k].t;L.push([irIm(io[o.k]||17),o.n,t[0],t[1],null,8,8])});return L},
+ praia:function(){return[irVolta(65,'Trem para a fazenda'),[irIm('x_b_caixapeixe'),'Barraca de peixe',15,10,gusLoja,8,10],[irIm(72),'Píer',31,19,null,8,8],[irIm('x_b_canoa'),'Barco',32,22,barcoEmbarque,8,6],[irIm('x_mg_mascara'),'Mergulho no mar',32,21,function(){F.dir='e';mrgMar()},8,8],irPerto('x_c_concha_r','Beira do mar',20,15)]},
+ floresta:function(){return[irVolta(64,'Ônibus para a fazenda'),irPerto('i_madeira','Ponte do sul',28,33),irPerto(62,'Ponte do norte',22,15),irPerto(60,'Trilha do oeste',6,20),irPerto(78,'Alto da mata',30,6),irPerto(59,'Clareira do leste',49,24),irPerto(61,'Bosque do sul',42,38)]},
+ serra:function(){var o=function(k){return NVO.filter(function(q){return q[0]===k})[0]},p=function(ic_,n,k,fn,dy){var q=o(k);return irPerto(ic_,n,Math.floor(q[1]/TS),Math.floor((q[2]-1)/TS)+(dy===undefined?1:dy),fn)},pis=function(){nvAbre('pistas')};
+  return[irVolta(65,'Trem para a fazenda'),irPerto(11,'Cabana da Sônia',SER.cab[0]+3,SER.cab[1]+6,nvSonia),p('x_i_chocolate','Loja de inverno','banca',function(){nvAbre('loja')}),p('x_nv_e_treno','Largada do trenó','portal',pis),p(43,'Placar do trenó','placar',pis),p(28,'Fogueira','bonf'),irPerto(24,'Lago congelado',SER.furos[1][0],SER.furos[1][1]+1),p(66,'Mirante','luneta')]},
+ ilha:function(){var c=ilTemCasa(),L=[irVolta('x_b_canoa','Barco'),c?[irIm(11),'Casa da ilha',33,22,ilEntra,8,6]:[irIm(11),'Casa à venda',29,23,ilPlaca,8,8],irPerto('x_il_mamao','Pomar',12,24)];
+  if(c)L.push(irPerto('x_c_coco','Pomar da casa',31,30));L.push(irPerto(18,'Cachoeira',23,17),irPerto('x_b_moai','Estátua de pedra',25,27),irPerto(28,'Fogueira da praia',15,35),irPerto('x_hn_folhas','Rede',35,33,ilRede));return L},
+ mina:function(){var M=XS,L=[[irIm(77),'Elevador',M.saida.x,M.saida.y+1,function(){F.dir='up';elevAbre(XS.andar)},8,10]];if(M.fogueira)L.push([irIm(28),'Fogueira',M.fogueira.x,M.fogueira.y+1,null,8,10]);if(M.gob)L.push([irIm(32),'Goblin',M.gob.x,M.gob.y,goblinLoja,0,10]);if(M.buraco)L.push([irIm('x_escada'),'Escada para descer',M.buraco.x,M.buraco.y+1,null,8,10]);return L}};
+var _ilBus=irLugares;irLugares=function(){return SCENE!=='fora'&&IRM[SCENE]&&XS?IRM[SCENE]():_ilBus.apply(this,arguments)};
+/* fora da fazenda: respeita pescaria, carona de outro jogador e pedra no caminho */
+var _ipBus=irPara;irPara=function(i){if(FISHING||XS&&XS.pesca){irFecha();toast('Termine a pescaria primeiro.');return}if(SCENE==='fora')return _ipBus.apply(this,arguments);
+ var l=irLugares()[i];if(!l)return;irFecha();if(MOR||VIAG)return;if(DORME||F.swim){toast('Levante primeiro para poder andar.');return}
+ if(SCENE==='mina'&&!findPath(Math.floor(F.x/TS),Math.floor((F.y-4)/TS),l[2],l[3])){toast('As pedras fecham o caminho. Quebre algumas primeiro.',2600);return}
+ F.q=[];F.t=null;QEND=null;FOLLOW=true;enqueue(l[2],l[3],jtPas()?null:l[4],l[5],l[6]);float(F.x,F.y-30,null,'Indo para: '+l[1]);beep(620,.04)};
+/* trocou de mapa ou de andar com a lista aberta: fecha */
+var IRC='',_ibBus=irBtn;irBtn=function(){var r=_ibBus.apply(this,arguments),c=SCENE+(XS&&XS.andar||''),b=$('fzGoB');if(c!==IRC){IRC=c;irFecha();montBtn()}if(b)b.classList.toggle('mina',SCENE==='mina');return r};
+NOVS.unshift(['bussola','x_mg_r_bussola','Bússola em todo lugar','O botão da bússola agora aparece também na vila, na praia, na floresta, na serra, na ilha e na mina. Escolha o lugar e o seu personagem vai sozinho.','Na vila → botão da bússola']);
 requestAnimationFrame(loop);
 })();

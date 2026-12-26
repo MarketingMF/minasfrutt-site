@@ -2516,3 +2516,9 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-mrgmp{display:block;margin:0 auto 8px;image-rendering:pixelated;box-shadow:0 0 0 2px #04202c}#fzRoot .fz-mrgp .fz-mrgl b.n{color:#ffe48c}
 @media(max-height:500px){#fzRoot .fz-mrgfx{top:max(136px,calc(0px + 132px))}#fzRoot .fz-mrgn .cx{width:min(420px,calc(100% - 32px));gap:3px}#fzRoot .fz-mrgn .nm{font-size:16px;line-height:20px}#fzRoot .fz-mrgn .fz-btn{margin:0}}
 @media (prefers-reduced-motion:reduce){#fzRoot .fz-mrgfx.on,#fzRoot .fz-mrgn .cx,#fzRoot .fz-mrgn .pg i.eu{animation:none}}
+/* bússola nos outros lugares: some dentro das casas e lojas; na mina fica acima da barra do andar */
+#fzRoot.fz-morada .fz-gob,#fzRoot.fz-morada .fz-gop{display:none!important}
+@media(max-width:700px){#fzRoot .fz-gob.mina{bottom:126px}#fzRoot .fz-gob.mina~.fz-gop{bottom:174px}}
+#fzRoot.fz-vrdon .fz-gob.mina{visibility:visible}
+/* lista aberta: a barra do andar da mina e as fichas da esquerda esperam */
+#fzRoot:has(#fzGoP[style*="grid"]) .fz-xbar,#fzRoot:has(#fzGoP[style*="grid"]) .fz-espchip{visibility:hidden}
