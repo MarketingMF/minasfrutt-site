@@ -17107,9 +17107,9 @@ function mxDose(k,quieto){var D=MXM&&MXD[MXM.k],c=S.crops[k],p=kxy(k),x=p[0]*TS+
  m=D.nao(k,c);if(m){if(!quieto)toast(m,2200);return false}D.gasta();D.faz(k,c);mxSinc();if(!quieto){if(MXM.k==='na')SFX.water();else SFX.plant();if(c)sq(c,1.3);particles(x,y+6,D.cor,9);float(x,y-10,null,D.f);save();if(D.q()<1)mxSai();else mxBar()}return true}
 /* sozinho: começa pelas plantas que valem mais */
 function mxTodos(){var D=MXM&&MXD[MXM.k];if(!D)return;var V=function(k){var c=S.crops[k];return c?ITEMS[c.c].p:0},L=Object.keys(MXM.k==='na'||MXM.k==='gig'||MXM.k==='trelica'?S.crops:Object.assign({},S.till,S.crops)).filter(function(k){var p=kxy(k);return inField(p[0],p[1])&&!D.nao(k,S.crops[k])}).sort(function(a,b){return V(b)-V(a)}),n=0,q=D.q();
- L.slice(0,q).forEach(function(k){if(mxDose(k,true)){n++;var p=kxy(k);if(n<40)particles(p[0]*TS+8,p[1]*TS+6,D.cor,5)}});if(!n){toast(MXM.k==='trelica'?'Plante tomate, pepino ou uva primeiro.':'Nenhum canteiro precisa agora.',2600);return}
+ L.slice(0,q).forEach(function(k){if(mxDose(k,true)){n++;var p=kxy(k);if(n<40)particles(p[0]*TS+8,p[1]*TS+6,D.cor,5)}});if(!n){toast(MXM.k==='trelica'?'Nenhum tomate, pepino ou uva precisa de treliça agora.':'Nenhum canteiro precisa agora.',2600);return}
  if(MXM.k==='na')SFX.water();else SFX.plant();toast(D.n+' em '+n+(n>1?' canteiros.':' canteiro.'),2400);save();hud();if(D.q()<1)mxSai();else mxBar()}
-function mxUsa(k){var D=MXD[k];if(VISIT||!D)return;if(SCENE!=='fora'){toast('Volte para a fazenda para cuidar da horta.');return}if(trOn()){toast('Desça do trator primeiro.');return}if(MODE)return;if(D.q()<1)return;
+function mxUsa(k){var D=MXD[k];if(VISIT||!D)return;if(SCENE!=='fora'){toast('Volte para a fazenda para cuidar da horta.');return}if(trOn()){toast('Desça do trator primeiro.');return}if(MODE)return;if(D.q()<1&&!(k==='trelica'&&tlNa()))return;
  closePanel();if(!MXM)MXM={t:tool};MXM.k=k;tool='adubo';root.classList.add('fz-mxon');F.q=[];F.t=null;var z=fieldSize(),x=(FIELD.x+z[0]/2)*TS,y=(FIELD.y+z[1]/2)*TS,a=(F.x-cam.x)*cam.z,b=(F.y-cam.y)*cam.z;
  if(!inField(Math.floor((cam.x+VW/cam.z/2)/TS),Math.floor((cam.y+VH/cam.z/2)/TS))){FOLLOW=false;cam.x=x-VW/cam.z/2;cam.y=y-VH/cam.z/2;clampCam()}mxBar();toast(D.dica,3200)}
 function mxSai(){if(!MXM)return;var t=MXM.t;MXM=null;root.classList.remove('fz-mxon');var b=$('fzMxb');if(b)b.style.display='none';F.q=[];setTool(t);hud()}
@@ -17159,8 +17159,8 @@ var _voMx=vidaObjs;vidaObjs=function(objs){var r=_voMx.apply(this,arguments);if(
 /* húmus num canteiro ainda sem planta */
 var _vgMx=vidaGround;vidaGround=function(t){var r=_vgMx.apply(this,arguments);if(SCENE==='fora'&&!VISIT&&S.hum)for(var k in S.hum){if(S.crops[k])continue;var p=kxy(k),x=p[0]*TS,y=p[1]*TS;if(!mxVe(x,y))continue;X.fillStyle='#3f2b22';X.fillRect(x+3,y+6,10,5);X.fillStyle='#6b4338';X.fillRect(x+5,y+7,2,1);X.fillRect(x+9,y+9,2,1);X.fillStyle='#7ec433';X.fillRect(x+4,y+9,1,1);X.fillRect(x+11,y+7,1,1)}return r};
 /* ---------- painéis: Caderno da Horta, biquinha e ervas ---------- */
-function mxCuida(){var L=[['na','Água da nascente','Mais 1 estrela na colheita. Vem da biquinha.'],['humus','Húmus','O canteiro não dá mato e rende mais por '+MXH+' colheitas. Sai do Minhocário.'],['trelica','Treliça','Tomate, pepino e uva rendem 1 a mais por '+MXT+' colheitas e não tombam no vento. Sai da Bancada.']],h='<h4 class="fz-h">Cuidados especiais</h4><ul class="fz-list fz-mjl">';
- L.forEach(function(o){var D=MXD[o[0]],q=D.q();h+=line(ic(D.ic),o[1]+(q?' <em>tem '+htNum(q)+'</em>':''),o[2],'<button class="fz-btn sm" data-mx="'+o[0]+'" '+(q>0?'':'disabled')+'>Usar</button>')});var B=mxO('sb'),K=Object.keys(B).filter(function(k){return CROPS[k]&&B[k]>0});
+function mxCuida(){var L=[['na','Água da nascente','Mais 1 estrela na colheita. Vem da biquinha.'],['humus','Húmus','O canteiro não dá mato e rende mais por '+MXH+' colheitas. Sai do Minhocário.'],['trelica','Treliça','Só entra em tomate, pepino e uva plantados: 1 a mais por colheita, e o vento não tomba. Aguenta '+MXT+' colheitas e volta para você a cada uma. Sai da Bancada.']],h='<h4 class="fz-h">Cuidados especiais</h4><ul class="fz-list fz-mjl">';
+ L.forEach(function(o){var D=MXD[o[0]],q=D.q();h+=line(ic(D.ic),o[1]+(q?' <em>tem '+htNum(q)+'</em>':'')+(o[0]==='trelica'&&tlNa()?' <em>'+htNum(tlNa())+' na horta</em>':''),o[2],'<button class="fz-btn sm" data-mx="'+o[0]+'" '+(q>0||o[0]==='trelica'&&tlNa()?'':'disabled')+'>Usar</button>')});var B=mxO('sb'),K=Object.keys(B).filter(function(k){return CROPS[k]&&B[k]>0});
  return h+'</ul>'+(K.length?'<p class="fz-p small">Sementes boas guardadas pela Nair: '+K.map(function(k){return mxMin(k)+' ×'+htNum(B[k])}).join(', ')+'. A próxima vez que você plantar, elas entram sozinhas.</p>':'')}
 function mxLiga(B){B.querySelectorAll('[data-mx]').forEach(function(b){b.onclick=function(){mxUsa(b.dataset.mx)}})}
 var _rcMx=renderCad;renderCad=function(){var r=_rcMx.apply(this,arguments),B=$('fzBody'),u=!VISIT&&B&&B.querySelector('ul.fz-list');if(u){u.insertAdjacentHTML('beforebegin',mxCuida()+'<h4 class="fz-h">Suas plantas</h4>');mxLiga(B)}return r};
@@ -17329,7 +17329,7 @@ setTimeout(function(){if(typeof DGT==='undefined')return;DGT.mxd={t:'mural',c:'s
  var q=MXDR&&MXDR.cl;if(q==='chuva'||q==='tempestade')for(i=0;i<30;i++){x.fillStyle='#8accf0';x.fillRect(i*37%w,(i*23+t*3)%h,1,3)}if(MXDR&&MXDR.de==='geada')for(i=0;i<20;i++){x.fillStyle='#fff';x.fillRect((i*37+Math.round(Math.sin(t/6+i)*3))%w,(i*23+t)%h,2,2)}if(MXDR&&MXDR.de==='vento')for(i=0;i<8;i++){x.fillStyle='rgba(255,255,255,.5)';x.fillRect((i*61+t*6)%w,i*13%h,10,1)}}});
 /* ================= GUIA, TUTORIAIS E NOVIDADES ================= */
 (function(){var G=function(id,o){var e=null;(guiaMais.L||[]).forEach(function(q){if(q.id===id)e=q});if(!e)return;for(var k in o)e[k]=o[k]};
- G('adubo',{n:'Cuidar melhor da terra',r:'Adubo, húmus, água da nascente e treliça',p:['O <b>adubo</b> dá mais uma estrela e faz a planta crescer mais rápido. Vem do mato arrancado ou do Hortifruti.','O <b>húmus</b> sai do <b>Minhocário</b>: o canteiro fica '+MXH+' colheitas sem mato e às vezes rende 1 produto a mais.','A <b>treliça</b> sai da <b>Bancada</b>: tomate, pepino e uva rendem 1 a mais por '+MXT+' colheitas e não tombam no vento.','Para usar, abra o <b>Caderno da Horta</b>, no botão Horta.'],ir:['Abrir o Caderno',function(){openPanel('caderno')}],fez:function(){return!!(S.hum||S.tre||S.mx&&S.mx.na!=null)}});
+ G('adubo',{n:'Cuidar melhor da terra',r:'Adubo, húmus, água da nascente e treliça',p:['O <b>adubo</b> dá mais uma estrela e faz a planta crescer mais rápido. Vem do mato arrancado ou do Hortifruti.','O <b>húmus</b> sai do <b>Minhocário</b>: o canteiro fica '+MXH+' colheitas sem mato e às vezes rende 1 produto a mais.','A <b>treliça</b> sai da <b>Bancada</b> e só entra em tomate, pepino e uva plantados: 1 a mais por colheita, e o vento não tomba. Depois de colher ela volta para você, até completar '+MXT+' colheitas.','Para usar, abra o <b>Caderno da Horta</b>, no botão Horta.'],ir:['Abrir o Caderno',function(){openPanel('caderno')}],fez:function(){return!!(S.hum||S.tre||S.mx&&S.mx.na!=null)}});
  G('cozinha',{p:['O <b>Fogão</b> da fazenda faz 1, 3 ou 5 porções de uma vez, e no lote cada prato sai mais rápido.','O <b>fogão de cozinha</b>, dentro de casa, faz um prato por vez, em segundos. Prato feito na hora tem o efeito em dobro.','A <b>Panela</b> inventa sopas: misture 3 ingredientes da horta e descubra '+MXSK.length+' receitas. Cada tentativa mostra se 2 combinam.']});
  G('alquimia',{p:['Na <b>Mesa de alquimia</b> você mistura ingredientes da horta, da mata e da mina.','Cada poção tem uma magia só dela: adiantar as máquinas, dobrar o fôlego ou o baú da mina, ver o peixe antes de morder, fazer chover estrelas, criar uma planta gigante ou quebrar várias pedras de uma vez.']});
  G('equipe',{p:['Contrate alguém por dia para colher a horta enquanto o jogo está aberto. O treino faz a pessoa trabalhar melhor.','A <b>Nair</b> separa sementes boas, que rendem mais. O <b>Beto</b> leva para o Armazém o que os pedidos precisam, e os pedidos pagam mais.']});
@@ -18571,5 +18571,45 @@ tutMais('poli',{t:'Abelhas na horta',q:'ingrid',n:'Ingrid',p:[
  faz:function(){var p=plHive();if(!p)return null;return{t:'Toque na colmeia para ver quanto ela ajuda.',w:[p.x*TS+8,(p.y+1)*TS-10],ok:function(){return panel==='api'||S.place.indexOf(p)<0}}},
  pr:['1 adubo',function(){S.adubo=(S.adubo||0)+1;try{adHud()}catch(e){}}]});
 NOVS.unshift(['poli','x_pl_flor','Abelhas na horta','Planta polinizada abre uma flor e dá +1 na colheita. A colmeia mostra quanto as abelhas aceleram e já renderam.','Horta, e toque na colmeia']);NOVV='2026-12-26poli';
+/* ================= TRELIÇA SÓ ONDE AJUDA =================
+   A treliça só entra em tomate, pepino e uva já plantados. Colheu ou a planta saiu: ela volta para o jogador com as colheitas que ainda aguenta.
+   Save: S.tre como antes; S.mx.tu={colheitas que faltam: quantas treliças usadas guardadas}; S.mx.tn=1 (não armar sozinha); S.mx.tv=1 (já avisou das antigas). Treliça inteira continua em S.inv.trelica. */
+var TLIM=[],TLA={};
+(function(){var im=new Image();im.onload=function(){for(var i=0;i<12;i++)TLIM.push((function(i){return mk(16,24,function(c){c.drawImage(im,-i*16,0)})})(i))};im.src=asrc('/assets/img/fz/ui/trelica.png?v=1')})();
+function tlUs(){return mxO('tu')}
+function tlUsN(){var u=tlUs(),n=0;for(var i=1;i<MXT;i++)n+=u[i]|0;return n}
+function tlNa(){return!VISIT&&S.tre?Object.keys(S.tre).length:0}
+function tlGuarda(v){v=Math.min(MXT,v|0);if(v<1)return;if(v===MXT)add('trelica',1);else{var u=tlUs();u[v]=(u[v]|0)+1}}
+/* usa primeiro a que está mais gasta */
+function tlPega(){var u=tlUs();for(var i=1;i<MXT;i++)if(u[i]>0){u[i]--;if(!u[i])delete u[i];return i}if(S.inv.trelica>0){mxGasta('trelica',1);return MXT}return 0}
+function tlSobe(k){var c=S.crops[k];return!!(c&&MXTR[c.c])}
+function tlPoe(k){if(VISIT||!tlSobe(k)||S.tre&&S.tre[k])return 0;var v=tlPega();if(!v)return 0;mxMapa('tre')[k]=v;S.crops[k].tr=1;TLA[k]=performance.now();return v}
+function tlTira(k,ve){var T=S.tre;if(VISIT||!T||!T[k])return 0;var v=T[k]|0,c=S.crops[k],p=kxy(k);delete T[k];delete TLA[k];if(c)delete c.tr;tlGuarda(v);if(ve&&SCENE==='fora')popItem('x_mx_0',p[0]*TS+8,p[1]*TS);return v}
+/* canteiro vazio ou planta que não sobe nunca fica com treliça: vale para as antigas, para vento, praga e qualquer outro jeito de a planta sair */
+function tlArruma(){if(VISIT||!S||!S.tre)return 0;var n=0;Object.keys(S.tre).forEach(function(k){if(!tlSobe(k)){tlTira(k);n++}});return n}
+var _snTl=mxSinc;mxSinc=function(){var n=tlArruma();if(n){if(!mxS().tv){mxS().tv=1;setTimeout(function(){if(!VISIT)toast(n+(n>1?' treliças estavam':' treliça estava')+' sem planta para segurar e '+(n>1?'voltaram':'voltou')+' para você. Use de novo pelo Caderno da Horta.',6500)},5000)}save()}return _snTl.apply(this,arguments)};
+var _coTl=mxColheu;mxColheu=function(k){var r=_coTl.apply(this,arguments);if(S.tre&&S.tre[k]&&!tlSobe(k)){tlTira(k,true);save()}return r};
+/* plantou tomate, pepino ou uva: a treliça guardada se arma sozinha, se a chave estiver ligada */
+var _plTl=mxPlantou;mxPlantou=function(c){var r=_plTl.apply(this,arguments);if(!VISIT&&c&&MXTR[c.c]&&!mxS().tn&&MXD.trelica.q()>0)for(var k in S.crops)if(S.crops[k]===c){tlPoe(k);break}return r};
+MXD.trelica.q=function(){return(S.inv.trelica|0)+tlUsN()};
+MXD.trelica.dica='Toque nas plantas marcadas para pôr a treliça. Toque em uma treliça para tirar.';
+MXD.trelica.nao=function(k,c){return!c?'Treliça só entra em planta que sobe: plante tomate, pepino ou uva primeiro.':!MXTR[c.c]?CROPS[c.c].n+' não sobe em treliça. Ela ajuda tomate, pepino e uva.':S.tre&&S.tre[k]?'Esta planta já tem treliça.':''};
+var _dsTl=mxDose;mxDose=function(k,quieto){if(!MXM||MXM.k!=='trelica')return _dsTl.apply(this,arguments);var D=MXD.trelica,c=S.crops[k],p=kxy(k),x=p[0]*TS+8,y=p[1]*TS,v,m;
+ if(S.tre&&S.tre[k]){if(quieto)return false;v=tlTira(k,true);SFX.hoe();if(c)sq(c,1.2);float(x,y-14,null,'Guardada: '+v+(v>1?' colheitas':' colheita'));save();mxBar();return true}
+ m=D.nao(k,c)||(D.q()<1?'Sem treliça guardada. Faça mais na Bancada, com 3 madeiras.':'');if(m){if(!quieto)toast(m,2600);return false}
+ v=tlPoe(k);if(!v)return false;if(!quieto){SFX.plant();sq(c,1.3);particles(x,y+8,D.cor,9);float(x,y-14,null,'+1 por '+v+(v>1?' colheitas':' colheita'));save();if(D.q()<1)mxSai();else mxBar()}return true};
+function tlTodas(){var L=Object.keys(S.tre||{}),n=0;L.forEach(function(k){if(tlTira(k,n<24))n++});if(!n)return;SFX.hoe();toast(n+(n>1?' treliças guardadas.':' treliça guardada.'),2400);save();hud();mxBar()}
+var _brTl=mxBar;mxBar=function(){var r=_brTl.apply(this,arguments),b=$('fzMxb');if(!b)return r;var on=!!MXM&&MXM.k==='trelica';b.classList.toggle('fz-tlb',on);if(!on)return r;
+ var t=b.querySelector('[data-m="t"]'),f=b.querySelector('[data-m="x"]');if(t){t.textContent='Pôr em todas';t.disabled=MXD.trelica.q()<1}if(f&&tlNa()){f.insertAdjacentHTML('beforebegin','<button class="fz-btn sm ghost" type="button">Tirar todas</button>');f.previousElementSibling.onclick=function(e){e.stopPropagation();tlTodas()}}return r};
+/* ---------- no mapa ---------- */
+mxTrel=function(tx,ty){if(TLIM.length<12)return;var k=key(tx,ty),c=S.crops[k];if(!c)return;var st=cropState(c),s=st.ready?5:st.f<.08?0:st.f<.25?1:st.f<.5?2:st.f<.75?3:4,v=FXCALMO?0:hrVento(tx*TS+8,ty*TS)>.6?1:0,u=TLA[k]&&!FXCALMO?Math.floor((performance.now()-TLA[k])/1000*FXP.acao):9,h=u<8?[5,10,16,21,24,22,23,24][u]:24;X.drawImage(TLIM[s*2+v],0,0,16,h,tx*TS,ty*TS+15-h,16,h)};
+function tlMarca(tx,ty,k,n){var x=tx*TS,y=ty*TS,q=FXCALMO?0:Math.floor(performance.now()/1000*FXP.cena)%8,i,G=FXP.rampa.ouro;
+ if(n){X.fillStyle='#2e1a10';X.fillRect(x,y+13,16,4);for(i=0;i<MXT;i++){X.fillStyle=i<n?'#f5cf3a':'#74502f';X.fillRect(x+1+i*3,y+14,2,2)}return}
+ X.fillStyle='#2e1a10';[[-1,-1,6,3],[-1,-1,3,6],[11,-1,6,3],[14,-1,3,6],[-1,14,6,3],[-1,11,3,6],[11,14,6,3],[14,11,3,6]].forEach(function(r){X.fillRect(x+r[0],y+r[1],r[2],r[3])});X.fillStyle=q<4?G[1]:G[2];[[0,0,4,1],[0,0,1,4],[12,0,4,1],[15,0,1,4],[0,15,4,1],[0,12,1,4],[12,15,4,1],[15,12,1,4]].forEach(function(r){X.fillRect(x+r[0],y+r[1],r[2],r[3])})}
+var _voTl=vidaObjs;vidaObjs=function(objs){var r=_voTl.apply(this,arguments);if(SCENE!=='fora'||!S||VISIT||!MXM||MXM.k!=='trelica')return r;var tem=MXD.trelica.q()>0;Object.keys(S.crops).forEach(function(k){if(!tlSobe(k))return;var n=S.tre&&S.tre[k]|0,p=kxy(k);if(!n&&!tem||!mxVe(p[0]*TS,p[1]*TS))return;objs.push({b:1e6,vida:function(){tlMarca(p[0],p[1],k,n)}})});return r};
+/* ---------- Caderno da Horta ---------- */
+var _cuTl=mxCuida;mxCuida=function(){return _cuTl.apply(this,arguments)+'<div class="fz-tlc">'+chvB(!mxS().tn,'Armar treliça ao plantar','data-tl="auto"')+'</div>'};
+var _lgTl=mxLiga;mxLiga=function(B){var r=_lgTl.apply(this,arguments);B.querySelectorAll('[data-tl]').forEach(function(b){b.onclick=function(){var s=mxS(),K=B.closest('.fz-card'),y=B.scrollTop,y2=K?K.scrollTop:0;if(s.tn)delete s.tn;else s.tn=1;beep(560,.05,'triangle',.04);save();renderPanel();B.scrollTop=y;if(K)K.scrollTop=y2}});return r};
+NOVS.unshift(['trelicas','x_mx_0','Treliça só onde ajuda','A treliça agora só entra em tomate, pepino e uva plantados. Depois da colheita ela volta para você e se arma sozinha no próximo plantio. As que estavam em canteiro vazio já voltaram.','Caderno da Horta, em Cuidados especiais']);NOVV='2026-12-26trelica';
 requestAnimationFrame(loop);
 })();
