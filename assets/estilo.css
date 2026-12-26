@@ -2526,3 +2526,4 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 @media(max-height:500px){#fzRoot .fz-mrgn{padding:4px}#fzRoot .fz-mrgn .cx{max-height:calc(100% - 36px)}}
 /* cruzar rainhas: a chance em cada par */
 #fzRoot .fz-axl{margin:8px 0 4px}#fzRoot .fz-axl .fz-axc{display:inline;color:#2f6b1c}
+#fzRoot .fz-cld .fz-clh{color:#2e6a2a;margin-top:4px}
