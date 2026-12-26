@@ -2344,3 +2344,5 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-fesl>.pxi{--w:32px;margin:0}
 #fzRoot .fz-fesc{padding:4px 6px;margin:0;border-bottom:2px solid rgba(74,46,20,.18)}#fzRoot .fz-fesc:last-child{border-bottom:0}#fzRoot .fz-fesc.on{background:#ffe9a8;border:2px solid var(--ui-tx)}
 #fzRoot .fz-fesc em{flex:none;font:16px FzPixel,monospace;font-style:normal;color:var(--ui-tx);white-space:nowrap}
+/* coletor de balão */
+.fz-mji.fz-co-im img{width:96px;height:144px}
