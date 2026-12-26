@@ -2426,3 +2426,8 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot #fzPanel .fz-ljc button:active{transform:translateY(2px)}
 @media(min-width:560px){#fzRoot #fzPanel .fz-ljt{grid-template-columns:repeat(2,minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr))}#fzRoot #fzPanel .fz-ljc{grid-template-columns:repeat(5,minmax(0,1fr))}}
 #fzRoot .fz-mnsec:nth-child(5) h4{border-image-source:url(/assets/img/fz/dg/lt_loja.png?v=1)}#fzRoot .fz-mnsec:nth-child(6) h4{border-image-source:url(/assets/img/fz/dg/lt_potes.png?v=1)}#fzRoot .fz-mnsec.aj h4{border-image-source:url(/assets/img/fz/dg/lt_doca.png?v=1)}
+
+/* luz da casa: três escolhas, no Menu e na janela da casa */
+#fzRoot .fz-lucg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+#fzRoot .fz-lucg .fz-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:66px;padding:6px 0!important;margin:0;font:14px/14px FzPixel,monospace;text-align:center}
+#fzRoot .fz-lucg img{width:32px;height:32px;image-rendering:pixelated;flex:none}
