@@ -2546,3 +2546,11 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-hbc .hbfr img{width:16px;height:16px;image-rendering:pixelated}
 #fzRoot .fz-hbc .fz-btn,#fzRoot .fz-hbc em{margin-top:auto}
 #fzRoot .fz-hbc em{font-style:normal;font-size:12px;text-align:center;padding:12px 4px;color:#2f5a1a;background:#cfe8a0}
+
+/* aviso da chuva sorteada: trevo de quatro folhas que pula ao lado do texto */
+#fzRoot .fz-toast.sorte{padding-left:32px!important;min-height:28px}
+#fzRoot .fz-toast.sorte::before{content:"";position:absolute;left:4px;top:50%;width:22px;height:26px;margin-top:-13px;background:var(--trevo) 0 0/22px 26px no-repeat;image-rendering:pixelated}
+#fzRoot .fz-toast{transition-property:opacity,transform}
+#fzRoot .fz-toast.sorte.on:not(.calmo)::before{animation:fzTrevo .8s steps(1,end) 4}
+@keyframes fzTrevo{0%,100%{transform:none}20%{transform:translateY(-2px)}40%{transform:translateY(-4px)}60%{transform:translateY(-2px)}80%{transform:none}}
+@media(prefers-reduced-motion:reduce){#fzRoot .fz-toast.sorte::before{animation:none!important}}
