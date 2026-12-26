@@ -18772,5 +18772,25 @@ var _maLj=menuAbre;menuAbre=function(on){if(on&&S){var a=$('fzBichos'),b=$('fzBo
  if(b){b.querySelector('img').src=bjUrl('G',3);if(etAberta('bjar')&&capOk('fzAves')||bjTotal()||bjPlantas().length)delete b.dataset.fora;else b.dataset.fora=1}}return _maLj.apply(this,arguments)};
 guiaMais({id:'lojanova',cap:'faz',ic:'x_paiol',n:'Achar as coisas na Loja',r:'Cada aba tem um assunto',p:['<b>Construções</b> tem tudo o que trabalha pela fazenda: o que ajuda a horta, o que produz e vende e os lugares para passear.','<b>Animais</b> junta criação, cães e gatos, aves e borboletas. <b>Casa</b> tem os móveis de dentro. <b>Decoração</b> ficou só com enfeites, separados por tipo.','No Menu, <b>Meus animais</b> mostra quem está com fome e o que está pronto para recolher.'],lv:1,ir:['Abrir a Loja',function(){openPanel('loja','deco')}],fez:function(){return true}});
 NOVS.unshift(['luzcasa','ci130','Luz da casa','Apague a luz ou deixe na meia-luz e veja a lareira, as velas e a televisão brilharem.','Dentro de casa: interruptor na parede, ou Menu → Luz da casa']);NOVV='2026-12-26luz';
+/* ================= MEL DE CADA ABELHA =================
+   A dourada fazia mel de uruçu e a mandaçaia não tinha nenhum produto. Agora cada espécie tem o seu mel e a sua bebida no Barril de fermentação.
+   Fica depois da conta dos preços (RECSUB e PRCN) de propósito: nenhum preço antigo muda. Save: só chaves novas em S.inv; o mel de uruçu guardado continua.
+   MELB = bebida: [mel, abelha]. A faixa da garrafa tem a cor da tampa do pote. */
+var MELB={hidrojat:['meljatai',1],hidromand:['melmandacaia',2],licorur:['melurucu',3],licordour:['meldourado',4]};
+(function(){var o='2e1a10',
+ POTE=['....aaaaaaaa....','...acccccccca...','...abbbbbbbba...','...abbbbbbbba...','...agffffffea...','..aggffffffeea..','..aggifffffeea..','..aggifffffeea..','..agghhhdhheea..','..agghhkakheea..','..agghhkahheea..','..agghhhhhheea..','..aggffffffeea..','..aggeeeeeeeea..','...ageeeeeeea...','....aaaaaaaa....'],
+ GARR=['......aaaa......','.....akkkka.....','.....akkkka.....','.....affffa.....','.....affffa.....','....aaffffaa....','...agffeeega....','...agifeeeea....','...agifeeeea....','...abbbbbbbba...','...ahhhkhhhha...','...ahhhkkhhha...','...ahhhhhhhha...','...agffeeeea....','...agffeeeea....','....aaaaaaaa....'];
+ /* a garrafa tem o mesmo contorno das outras: completa a linha que ficou um ponto mais curta */
+ GARR=GARR.map(function(l){return /a\.\.\.\.$/.test(l)&&/^\.\.\.ag/.test(l)?l.slice(0,11)+l.charAt(10)+'a...':l});
+ var N={meldourado:['Mel dourado',675,POTE,{b:'1c3c7c',c:'3c84d8',d:'bfe6ff',e:'f5cf3a',f:'ffe06a',g:'fff2a0',h:'fff3d6',i:'ffffff',k:'d49a1c'}],
+  hidromand:['Hidromel de mandaçaia',1750,GARR,{b:'8a4f24',e:'8a4f24',f:'c07c3c',g:'d99e58',h:'fff3d6',i:'ffffff',k:'d99e58'}],
+  licordour:['Licor de mel dourado',1900,GARR,{b:'3c84d8',e:'d49a1c',f:'f5cf3a',g:'fff2a0',h:'fff3d6',i:'ffffff',k:'d49a1c'}]};
+ Object.keys(N).forEach(function(k){var d=N[k],ic='i_'+k;SP[ic]=mk(16,16,function(x){d[2].forEach(function(l,y){for(var i=0;i<16;i++){var c=l.charAt(i);if(c!=='.')rc(x,i,y,1,1,'#'+(c==='a'?o:d[3][c]))}})});ITEMS[k]={n:d[0],p:d[1],ic:ic}});
+ MACH.barrilf.r.push({out:'hidromand',in:{melmandacaia:3},t:8400},{out:'licordour',in:{meldourado:2},t:10800});
+ BEES[4].out='meldourado';ABRM[4]={meldourado:3,geleiareal:1}})();
+/* pedido só pede bebida de mel especial a quem tem a abelha, o mel ou a bebida */
+var _avMel=availItems;availItems=function(){return _avMel.apply(this,arguments).filter(function(k){var m=MELB[k];if(!m)return true;return S.inv[k]>0||S.inv[m[0]]>0||apHives().some(function(p){return p.ab&&p.ab.e===m[1]})})};
+guiaMais({id:'melraro',cap:'faz',ic:'i_meldourado',n:'Mel de cada abelha',r:'Cinco abelhas, cinco méis',p:['Cada abelha faz o seu mel: <b>europeia</b>, <b>jataí</b>, <b>mandaçaia</b>, <b>uruçu</b> e <b>dourada</b>. Quanto mais rara, mais vale.','No <b>Barril de fermentação</b>, cada mel vira uma bebida própria, que vale mais do que o mel.'],lv:guCat('x_api'),ir:guDeco('_animal'),fez:function(){return guTem(/^x_api/)}});
+NOVS.unshift(['melabelhas','i_meldourado','Mel de cada abelha','A abelha dourada agora faz mel dourado. No Barril saem hidromel de mandaçaia e licor de mel dourado.','Colmeia e Barril de fermentação']);NOVV='2026-12-26mel';
 requestAnimationFrame(loop);
 })();
