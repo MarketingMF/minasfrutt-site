@@ -469,7 +469,7 @@ function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(
   if(o.rb){var rb=o.rb,ri=A[rb.c+(rb.mv?Math.floor(t/110)%4:0)];if(ri)at(ri,rb.x,rb.y+2,rb.fl);return}
   if(o.nat){var nn=o.nat,ni=aget(nn[1]);if(!ni)return;if(nn[0]==='t'){at(ni,nn[2]*TS+8,(nn[3]+1)*TS);return}var gx=nn[2]*TS+8+nn[4],gy=(nn[3]+1)*TS+nn[5],gs=Math.sin(t/900+gx*.13+gy*.07)*.12+Math.sin(t/430+gx)*.04;if(Math.abs(gx-F.x)<9&&Math.abs(gy-F.y)<7)gs+=(gx<F.x?-.45:.45)*(F.moving?1:.5);otInclina(ni,gx,gy,gs,z,btx_,bty_);return}
   if(o.st&&o.st.n==='house'){var hr_=houseRect();if(hr_&&MODE==='place'&&GHOST&&GHOST.k==='__casa'){X.globalAlpha=.3;X.drawImage(hr_.im,hr_.x,hr_.y);X.globalAlpha=1;return}if(hr_){X.drawImage(hr_.im,hr_.x,hr_.y);CLICK.push({r:{x:hr_.x,y:hr_.y,w:hr_.w,h:hr_.h},o:{st:'house'}});if(S.house&&S.house.up&&A.obra){var ob=A.obra;X.drawImage(ob,Math.round(hr_.x+hr_.w/2-ob.width/2),hr_.y+hr_.h-ob.height+4);var pr=1-houseUpLeft()/HL[S.house.up.lv-1].t;X.fillStyle='#3b2412';X.fillRect(hr_.x+hr_.w/2-20,hr_.y+hr_.h+6,40,4);X.fillStyle='#f6c445';X.fillRect(hr_.x+hr_.w/2-19,hr_.y+hr_.h+7,38*Math.max(0,Math.min(1,pr)),2)}}return}
-  if(o.st){var s=o.st,im=aget(s.nn&&night_?s.nn:s.n);if(im&&s.sw){var bx_=s.x+im.width/2,by_=s.y+im.height,sh=Math.sin(t/900+s.x*.13+s.y*.07)*.12+Math.sin(t/430+s.x)*.04;if(im._sol)pxlSolPoe(im,bx_,by_);otInclina(im,bx_,by_,sh,z,btx_,bty_);return}if(im){var pl_=pxlAntes(im,s.x+im.width/2,s.y+im.height);X.drawImage(im,s.x,s.y);if(pl_)pxlBorda(im,s.x,s.y,0,pl_);if(s.c)CLICK.push({r:{x:s.x,y:s.y,w:s.w,h:s.h},o:{st:s.c}})}return}
+  if(o.st){var s=o.st,im=aget(s.nn&&night_?s.nn:s.n);if(im&&s.hb){var hx_=s.x+s.w/2,hy_=s.y+s.h;if(s.sw){if(im._sol)pxlSolPoe(im,hx_,hy_);otInclina(im,hx_,hy_,Math.sin(t/900+s.x*.13+s.y*.07)*.12+Math.sin(t/430+s.x)*.04,z,btx_,bty_)}else at(im,hx_,hy_);return}if(im&&s.sw){var bx_=s.x+im.width/2,by_=s.y+im.height,sh=Math.sin(t/900+s.x*.13+s.y*.07)*.12+Math.sin(t/430+s.x)*.04;if(im._sol)pxlSolPoe(im,bx_,by_);otInclina(im,bx_,by_,sh,z,btx_,bty_);return}if(im){var pl_=pxlAntes(im,s.x+im.width/2,s.y+im.height);X.drawImage(im,s.x,s.y);if(pl_)pxlBorda(im,s.x,s.y,0,pl_);if(s.c)CLICK.push({r:{x:s.x,y:s.y,w:s.w,h:s.h},o:{st:s.c}})}return}
   if(o.cr){if(!azVe(o.tx*TS+8,o.ty*TS+8,64))return;var c=o.cr,st=cropState(c),wx=o.tx*TS+8,wy=o.ty*TS+16,stg=st.ready?5:st.f<.08?0:st.f<.25?1:st.f<.5?2:st.f<.75?3:4,im2=A['c_'+c.c+stg];
    if(st.ready&&c.gi){gigDraw(c,o.tx,o.ty,t)}else if(im2)hrPlanta(c,o.tx,o.ty,im2,st,stg,t);
    if(st.ready&&c.au){var sp_=(t/260|0)%4;X.fillStyle='#fff6b0';for(var qi_=0;qi_<4;qi_++){if(qi_!==sp_){var q=SPKQ[qi_];X.fillRect(o.tx*TS+q[0],o.ty*TS+q[1],1,3);X.fillRect(o.tx*TS+q[0]-1,o.ty*TS+q[1]+1,3,1)}}}
@@ -5741,20 +5741,21 @@ var AZN={cidade:'vila',praia:'praia',serra:'serra',mina:'mina_1'},AZI={},AZF=[],
 var AZR={vila:.8,fazenda:.75,praia:.5,serra:.55},AZA={fazenda:['#4fb4d8','#c4f0f4'],praia:['#8fe3e6','#ecfffb']};
 /* chaminés acesas: [x, y] no mapa da vila */
 var AZC=[[127,72],[560,86],[702,115],[606,100],[63,226],[256,257],[36,409],[451,414],[797,93],[988,88],[1088,98],[1230,92],[798,237],[988,232],[1087,242],[1322,223],[844,441],[942,445],[1234,448]];
-function azK(){if(SCENE==='fora'){var k='fazenda_'+ASEA;return AZD[k]?k:null}if(typeof MOR!=='undefined'&&MOR)return null;return AZD[AZN[SCENE]]?AZN[SCENE]:null}
-function azCarrega(k){if(!AZD[k]||AZI[k])return;var o=AZI[k]={};['chao','borda'].concat(/^mina/.test(k)?[]:['copas','sombra']).forEach(function(p){var i=new Image();if(p==='chao'&&k.indexOf('fazenda_')===0)i.onload=function(){if(k==='fazenda_'+ASEA)drawBG()};i.src=asrc('/assets/img/fz/cena/'+(k==='vila'?'obras/':'')+k+'_'+p+'.png?v='+(k.indexOf('fazenda_')===0?p==='chao'?6:2:p==='chao'&&/^(praia|serra|ilha)$/.test(k)?2:1));o[p]=i})}
+/* cenário da fazenda que está valendo: o habitat escolhido (bloco HABITATS) ou a estação */function fzCh(){return typeof HBX==='object'&&HBX&&HBX.k||'fazenda_'+ASEA}
+function azK(){if(SCENE==='fora'){var k=fzCh();return AZD[k]?k:null}if(typeof MOR!=='undefined'&&MOR)return null;return AZD[AZN[SCENE]]?AZN[SCENE]:null}
+function azCarrega(k){if(!AZD[k]||AZI[k])return;var o=AZI[k]={};['chao','borda'].concat(/^mina/.test(k)?[]:['copas','sombra']).forEach(function(p){var i=new Image();if(p==='chao'&&k.indexOf('fazenda_')===0)i.onload=function(){if(k===fzCh())drawBG()};i.src=asrc('/assets/img/fz/cena/'+(k==='vila'?'obras/':'')+k+'_'+p+'.png?v='+(k.indexOf('fazenda_')===0?p==='chao'?6:2:p==='chao'&&/^(praia|serra|ilha)$/.test(k)?2:1));o[p]=i})}
 function azImg(k,p){var i=AZI[k]&&AZI[k][p];return i&&i.complete&&i.naturalWidth?i:null}
-azCarrega('fazenda_'+ASEA);
+azCarrega(fzCh());
 ['vila','praia','serra','mina_1'].forEach(function(k,i){setTimeout(function(){azCarrega(k)},9000+i*2500)});
 var _xeAz=xEnter;xEnter=function(k){if(AZN[k])azCarrega(AZN[k]);AZF=[];return _xeAz.apply(this,arguments)};
 var _viAz=viagem;viagem=function(v,d){if(AZN[d])azCarrega(AZN[d]);return _viAz.apply(this,arguments)};
 /* ---------- fazenda: fundo por estação e terra que escurece na chuva ---------- */
 var AZTE=[0x3a2a24,0x543826,0x74502f,0x96693a,0xbb8448,0xd99e58,0xeebc78,0x472a24,0x5f382a,0x7a4a30,0x96603a,0xb57a4a,0xcf9862,0xe6ba86];
-var _dbAz=drawBGNow;drawBGNow=function(){var k='fazenda_'+ASEA,i=azImg(k,'chao');if(!i){bg._op=0;azCarrega(k);return _dbAz.apply(this,arguments)}B.clearRect(0,0,WW,WH);B.drawImage(i,0,0);htCampo();muFundo();
+var _dbAz=drawBGNow;drawBGNow=function(){var k=fzCh(),i=azImg(k,'chao');if(!i){bg._op=0;azCarrega(k);return _dbAz.apply(this,arguments)}B.clearRect(0,0,WW,WH);B.drawImage(i,0,0);htCampo();muFundo();
  try{if(!WETBG)WETBG=document.createElement('canvas');WETBG.width=i.width;WETBG.height=i.height;var g=WETBG.getContext('2d');g.drawImage(B.canvas,0,0);var q=g.getImageData(0,0,i.width,i.height),d=q.data,T={};AZTE.forEach(function(c){T[c]=1});var wi_=i.width,vC=Math.ceil(wi_/16),vR=Math.ceil(i.height/16),vM=new Uint8Array(vC*vR);bg._op=1;for(var n=0;n<d.length;n+=4){if(T[d[n]<<16|d[n+1]<<8|d[n+2]]){var vi=n>>2;vM[((vi/wi_|0)>>4)*vC+((vi%wi_)>>4)]=1;d[n]=d[n]*.56|0;d[n+1]=d[n+1]*.5|0;d[n+2]=d[n+2]*.52|0}else d[n+3]=0}g.putImageData(q,0,0);fxVazMapa(WETBG,vM,vC,vR)}catch(e){WETBG=null}};
 /* cachoeira e pedras do rio na cor da água nova */
 var AZAG={};[[0,146,221,16,115,166],[0,91,167,13,95,146],[0,205,249,79,180,216],[141,253,255,190,238,244]].forEach(function(c){AZAG[c[0]<<16|c[1]<<8|c[2]]=c.slice(3)});
-var _agAz=aget;aget=function(n){var im=_agAz.apply(this,arguments);if(!im||!im.width||!/^(wf_|rockw|reeds|lily)/.test(String(n))||!azImg('fazenda_'+ASEA,'chao'))return im;if(im._az)return im._az;try{return im._az=mk(im.width,im.height,function(x){x.drawImage(im,0,0);var q=x.getImageData(0,0,im.width,im.height),d=q.data;for(var i=0;i<d.length;i+=4){var c=AZAG[d[i]<<16|d[i+1]<<8|d[i+2]];if(c){d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2]}}x.putImageData(q,0,0)})}catch(e){return im}};
+var _agAz=aget;aget=function(n){var im=_agAz.apply(this,arguments);if(!im||!im.width||!/^(wf_|rockw|reeds|lily)/.test(String(n))||!azImg(fzCh(),'chao'))return im;if(im._az)return im._az;try{return im._az=mk(im.width,im.height,function(x){x.drawImage(im,0,0);var q=x.getImageData(0,0,im.width,im.height),d=q.data;for(var i=0;i<d.length;i+=4){var c=AZAG[d[i]<<16|d[i+1]<<8|d[i+2]];if(c){d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2]}}x.putImageData(q,0,0)})}catch(e){return im}};
 /* ---------- camadas ---------- */
 function azVe(x,y,m){return x>cam.x-m&&x<cam.x+VW/cam.z+m&&y>cam.y-m&&y<cam.y+VH/cam.z+m}
 function azBorda(D,k){var b=azImg(k,'borda');if(!b)return;var x=Math.max(0,Math.floor(cam.x)),w=Math.min(b.width-x,Math.ceil(VW/cam.z)+2);if(w<1)return;if(cam.y<0)X.drawImage(b,x,0,w,D.topo,x,-D.topo,w,D.topo);if(cam.y+VH/cam.z>WH)X.drawImage(b,x,D.topo,w,D.base,x,WH,w,D.base)}
@@ -5900,7 +5901,7 @@ var CKM={};
 function ckMapa(){var l=ckLocal();if(!l)return null;var k=l==='floresta'?l:azK(),im=l==='floresta'?flmPronta('chao'):k&&azImg(k,'chao');if(!im||!im.naturalWidth)return null;var id=k+(l==='mina'?XS.andar:l==='fora'?[PUD?1:0,FIELD.x,FIELD.y,FIELD.w,FIELD.h]:'');if(CKM.id===id)return CKM;
  var w=im.naturalWidth>>3,h=im.naturalHeight>>3,P=new Uint8Array(w*h),T={},cls;AZTE.forEach(function(c){T[c]=1});
  try{var q=mk(im.naturalWidth,im.naturalHeight,function(x){x.drawImage(im,0,0)}).getContext('2d').getImageData(0,0,im.naturalWidth,im.naturalHeight).data,W=im.naturalWidth;
-  cls=function(x,y){if(x<0||y<0||x>=W||y>=im.naturalHeight)return 0;var o=(y*W+x)*4,r=q[o],g=q[o+1],b=q[o+2],c;if(q[o+3]<200)c=0;else if(l==='serra')c=5;else if(l==='mina')c=3;else if(T[r<<16|g<<8|b])c=1;else if(b>r+38&&b>=g-12)c=4;else if(l==='praia')c=r>g&&g>b?2:6;else if(Math.max(r,g,b)-Math.min(r,g,b)<46&&l==='cidade')c=3;else if(g>r+8||ASEA==='outono'&&l==='fora')c=6;else c=l==='cidade'?3:1;return c};for(var j=0;j<h;j++)for(var i=0;i<w;i++)P[j*w+i]=l==='fora'&&fzMadeira(i>>1,j>>1)?0:cls(i*8+4,j*8+4)}catch(e){return null}
+  cls=function(x,y){if(x<0||y<0||x>=W||y>=im.naturalHeight)return 0;var o=(y*W+x)*4,r=q[o],g=q[o+1],b=q[o+2],c;if(q[o+3]<200)c=0;else if(l==='serra')c=5;else if(l==='mina')c=3;else if(T[r<<16|g<<8|b])c=1;else if(b>r+38&&b>=g-12)c=4;else if(l==='praia')c=r>g&&g>b?2:6;else if(Math.max(r,g,b)-Math.min(r,g,b)<46&&l==='cidade')c=3;else if(g>r+8||(ASEA==='outono'||HBX&&HBX.k)&&l==='fora')c=6;else c=l==='cidade'?3:1;return c};for(var j=0;j<h;j++)for(var i=0;i<w;i++)P[j*w+i]=l==='fora'&&fzMadeira(i>>1,j>>1)?0:cls(i*8+4,j*8+4)}catch(e){return null}
  CKM={id:id,w:w,h:h,P:P,poca:[],racha:[]};
  /* poça: [x, y, semente, tamanho 0 a 2, piso, relevo]. Grande pede distância das outras; as da fazenda que valem para o diário (PUD) entram primeiro */
  function por(x,y,s,t,tp,fixa){if(!fixa&&CKM.poca.some(function(o){return Math.hypot(o[0]-x,(o[1]-y)*1.7)<20+o[3]*12+t*12}))return;CKM.poca.push([x,y,s,t,tp])}
@@ -9456,7 +9457,7 @@ var _daRio=decoAct;decoAct=function(d){var k=d==='ok'&&GHOST&&!GHOST.mv&&SCENE==
 /* pontes, píer e escada são de madeira e a roda da fogueira fica seca: ali não junta poça */
 function fzMadeira(x,y){return x>=53&&x<=59&&y>=27&&y<=31||FZ_MAP.pontes.some(function(p){return x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h})}
 /* ---------- cantinhos: píer, banco, balanço e fogueira ---------- */
-var FZARV={};function fzArvIm(){var k=ASEA,i=FZARV[k];if(!i){i=FZARV[k]=new Image();i.src=asrc('/assets/img/fz/cena/fazenda_'+(AZD['fazenda_'+k]?k:'verao')+'_arvore.png?v=1')}return i.complete&&i.naturalWidth?i:null}
+var FZARV={};function fzArvIm(){var k=fzCh(),i=FZARV[k];if(!i){i=FZARV[k]=new Image();i.src=asrc('/assets/img/fz/cena/'+(AZD[k]?k:'fazenda_verao')+'_arvore.png?v=1')}return i.complete&&i.naturalWidth?i:null}
 var FZC=(function(){var C=FZ_MAP.cantos,P=FZ_MAP.pier,b=C.banco,a=C.arvore,f=C.fogo,ax=Math.round(a[0]*TS),ay=Math.round(a[1]*TS),fx=Math.round(f[0]*TS),fy=Math.round(f[1]*TS)-5;
  return{banco:{x:Math.round(b[0]*TS),y:Math.round(b[1]*TS)},arv:{x:ax-44,y:ay-93,b:ay},bal:{x:ax+32,y:ay+3,ga:ay-46},fogo:{x:fx,y:fy},tor:[[fx-40,fy+3],[fx+40,fy+3]],pier:{x:(P.x+P.w)*TS-9,y:(P.y+P.h)*TS-9,tx:P.x+P.w-1,ty:P.y+P.h-1}}})();
 function fzUso(q){return!!(USO&&USO.pp&&USO.pp.fz&&(!q||USO.pp.fz===q))}
@@ -9499,7 +9500,7 @@ function htNoTerreno(x,y){return x>=HTM.x&&x<HTM.x+HTM.w&&y>=HTM.y&&y<HTM.y+HTM.
 function htSg(){return FIELD.w+'x'+FIELD.h}
 var _teHt=terr;terr=function(x,y){var r=_teHt(x,y);return r==='d'&&htNoTerreno(x,y)&&!inFieldAll(x,y)?'g':r};
 /* a terra da horta: a imagem de 32x21 (com 2 quadrados de borda) é cortada em quatro cantos do tamanho certo, então a beirada desenhada aparece em qualquer tamanho */
-function htCampo(){HTSG=htSg();var k=ASEA,o=HTIM[k];if(!o){o=HTIM[k]=new Image();o.onload=function(){if(k===ASEA)drawBG()};o.src=asrc('/assets/img/fz/cena/fazenda_'+(AZD['fazenda_'+k]?k:'verao')+'_campo.png?v=1')}if(!o.complete||!o.naturalWidth)return;
+function htCampo(){HTSG=htSg();var k=fzCh(),o=HTIM[k];if(!o){o=HTIM[k]=new Image();o.onload=function(){if(k===fzCh())drawBG()};o.src=asrc('/assets/img/fz/cena/'+(AZD[k]?k:'fazenda_verao')+'_campo.png?v=1')}if(!o.complete||!o.naturalWidth)return;
  var W=o.naturalWidth,H=o.naturalHeight,w=(FIELD.w+4)*TS,h=(FIELD.h+4)*TS,x=(FIELD.x-2)*TS,y=(FIELD.y-2)*TS,a=w/2,b=Math.floor(h/2/TS)*TS,c=h-b;
  B.drawImage(o,0,0,a,b,x,y,a,b);B.drawImage(o,W-a,0,a,b,x+a,y,a,b);B.drawImage(o,0,H-c,a,c,x,y+b,a,c);B.drawImage(o,W-a,H-c,a,c,x+a,y+b,a,c)}
 var _psHt=pestStep;pestStep=function(){if(SCENE==='fora'&&HTSG&&HTSG!==htSg())drawBG();return _psHt.apply(this,arguments)};
@@ -10099,7 +10100,7 @@ var _dsFl=decoSprite;decoSprite=function(p,t,night){if(!night&&p&&p.x!==undefine
 var COLP=null,COLB={},COLSG='',CAG={};
 function colBloq(x,y){var s=F.swim;F.swim=false;var r=blocked(x,y);F.swim=s;return r}
 /* água de verdade: lida do desenho do chão, de 4 em 4 pixels, uma vez por cenário */
-function colMasc(){var k=SCENE==='fora'?'fazenda_'+ASEA:SCENE==='floresta'?'floresta':null;if(!k)return null;if(CAG[k]!==undefined)return CAG[k];
+function colMasc(){var k=SCENE==='fora'?fzCh():SCENE==='floresta'?'floresta':null;if(!k)return null;if(CAG[k]!==undefined)return CAG[k];
  var i=SCENE==='fora'?azImg(k,'chao'):XBG.floresta;if(!i||i.complete===false||!(i.naturalWidth||i.width))return null;var w=MW*4,h=MH*4,m=null;
  try{var c=mk(w,h,function(g){g.imageSmoothingEnabled=false;g.drawImage(i,0,0,MW*TS,MH*TS,0,0,w,h)}),d=c.getContext('2d').getImageData(0,0,w,h).data;m=new Uint8Array(w*h);for(var n=0;n<m.length;n++){var r=d[n*4],v=d[n*4+1],b=d[n*4+2];if(b>90&&b>r+40&&b>=v-6)m[n]=1}
   /* reflexo solto ou flor azul não é água: só vale perto de um quadro de água do mapa */
@@ -13444,7 +13445,7 @@ function cnTopo(){if(SCENE!=='fora'||!S||NAP)return null;var p=MODE==='place'&&G
 var _ccCn=clampCam;clampCam=function(){var y=cam.y,r=_ccCn.apply(this,arguments),p=y<cam.y?cnTopo():null;if(p){var m=VW/cam.z/2,d=Math.abs(cam.x+m-(p.x+CNFW/2)*TS),f=Math.max(0,Math.min(1,(m+104-d)/(m*.5+50))),t=(p.y+1)*TS-CNH-10-(40+SGT)/cam.z;if(t<cam.y)cam.y=Math.max(y,cam.y+(t-cam.y)*f)}return r};
 var _cfCn=camFollow;camFollow=function(){var p=SCENE==='fora'&&MODE!=='place'&&cnTopo();if(!p||!F||cnNv()<1)return _cfCn.apply(this,arguments);var d=Math.hypot(F.x-(p.x+CNFW/2)*TS,F.y-(p.y+1)*TS),k=Math.max(0,Math.min(1,(150-d)/80))*Math.min(150,VH/cam.z*.3),y=F.y;F.y-=k;try{return _cfCn.apply(this,arguments)}finally{F.y=y}};
 /* a mata fechada continua acima do mapa, com o rio descendo de dentro dela */
-function cnMata(b){var k='mata'+ASEA;if(CNC[k])return CNC[k];return CNC[k]=mk(b.width,240,function(x,W){for(var y=240,i=0;y>-140;y-=138,i++)x.drawImage(b,0,80,W,140,0,y-140,W,140);
+function cnMata(b){var k='mata'+fzCh();if(CNC[k])return CNC[k];return CNC[k]=mk(b.width,240,function(x,W){for(var y=240,i=0;y>-140;y-=138,i++)x.drawImage(b,0,80,W,140,0,y-140,W,140);
   /* emenda: a mata clara entra na escura em tufos */
   for(var a=0;a<W;a+=8){var h=6+Math.floor(Math.abs(Math.sin(a*1.7)*43758.5)%1*14);x.drawImage(b,a,0,8,h,a,240-h,8,h)}
   for(y=0;y<44;y+=22)x.drawImage(b,926,8,37,22,926,240-22-y,37,22);for(a=920;a<970;a+=12)x.drawImage(b,a,86,16,20,a,184+(a*5)%7,16,20)})}
@@ -14955,7 +14956,7 @@ function muLago(){var d=muD('pato'),x,y;if(d[0]||d[1])for(y=41;y<45;y++)for(x=51
 /* ---------- chão ---------- */
 function muTerra(D,i){return !MUG[D[i]<<16|D[i+1]<<8|D[i+2]]&&D[i]>120&&D[i]>D[i+1]+18&&D[i+1]>D[i+2]+8}
 function muFundo(){var L=[],k,d;for(k in MUB.p){d=muD(k);if(d[0]||d[1])L.push([k,d])}d=muD('fog');if(d[0]||d[1])L.push(['fog',d]);if(!L.length)return;
- try{/* capim limpo do próprio cenário (terreno da horta), nas cores da estação */var c0=mk(240,144,function(z){z.drawImage(azImg('fazenda_'+ASEA,'chao'),-208,-416)}),G=c0.getContext('2d').getImageData(0,0,240,144).data,P=[],g0;MUG={};for(g0=0;g0<G.length;g0+=4)MUG[G[g0]<<16|G[g0+1]<<8|G[g0+2]]=1;
+ try{/* capim limpo do próprio cenário (terreno da horta), nas cores da estação */var c0=mk(240,144,function(z){z.drawImage(azImg(fzCh(),'chao'),-208,-416)}),G=c0.getContext('2d').getImageData(0,0,240,144).data,P=[],g0;MUG={};for(g0=0;g0<G.length;g0+=4)MUG[G[g0]<<16|G[g0+1]<<8|G[g0+2]]=1;
  L.forEach(function(o){var k=o[0],b=MUB.p[k],r=k==='fog'?[842,436,124,68]:[(b.x-1)*TS,b.y*TS,(b.w+2)*TS,(b.h+1)*TS],I=B.getImageData(r[0],r[1],r[2],r[3]),D=I.data,N=B.createImageData(r[2],r[3]),M=N.data,x,y,i,g;
   for(y=0;y<r[3];y++)for(x=0;x<r[2];x++){i=(y*r[2]+x)*4;var ok=k!=='pato'&&muTerra(D,i);if(k==='fog'&&!ok){var X_=r[0]+x,Y=r[1]+y,u=(X_-904)/16,v=(Y-476)/11;ok=!MUG[D[i]<<16|D[i+1]<<8|D[i+2]]&&(Y>471&&Y<485&&(X_>846&&X_<881||X_>926&&X_<961)||u*u+v*v<1.05)}if(!ok)continue;M[i]=D[i];M[i+1]=D[i+1];M[i+2]=D[i+2];M[i+3]=255;g=(((r[1]+y)%144)*240+(r[0]+x)%240)*4;D[i]=G[g];D[i+1]=G[g+1];D[i+2]=G[g+2]}
   B.putImageData(I,r[0],r[1]);var c=mk(r[2],r[3],function(z){z.putImageData(N,0,0)});P.push([c,r[0]+o[1][0]*TS,r[1]+o[1][1]*TS]);if(k==='pato')P.push([muPoca(),816+o[1][0]*TS,646+o[1][1]*TS])});
@@ -15785,7 +15786,7 @@ function cdmTira(I,n,lo,hi,deita){var W=I.width,H=I.height,D=I.data,U=deita?H:W,
  for(v=V-1;v>=0;v--){for(j=u;j<U;j++)for(var q=0;q<4;q++)D[ix(j,v)+q]=j+n<U?D[ix(j+n,v)+q]:0;u=K[v][u]}}
 /* [quadro de origem do recorte, faixas: tamanho, início, fim, deitada?] em pontos do recorte antigo */
 var CDMTR={galinha:[[39,50,9,6],[[32,58,92,0],[16,36,60,1]]],porco:[[54,50,9,6],[[26,84,100,0],[32,34,50,1]]]};
-function cdmTerra(){try{var c0=mk(240,144,function(z){z.drawImage(azImg('fazenda_'+ASEA,'chao'),-208,-416)}),C=B,G=c0.getContext('2d').getImageData(0,0,240,144).data,g0,k;MUG={};for(g0=0;g0<G.length;g0+=4)MUG[G[g0]<<16|G[g0+1]<<8|G[g0+2]]=1;
+function cdmTerra(){try{var c0=mk(240,144,function(z){z.drawImage(azImg(fzCh(),'chao'),-208,-416)}),C=B,G=c0.getContext('2d').getImageData(0,0,240,144).data,g0,k;MUG={};for(g0=0;g0<G.length;g0+=4)MUG[G[g0]<<16|G[g0+1]<<8|G[g0+2]]=1;
  for(k in CDMTR){var t=CDMTR[k],r=[(t[0][0]-1)*TS,t[0][1]*TS,(t[0][2]+2)*TS,(t[0][3]+1)*TS],I=B.getImageData(r[0],r[1],r[2],r[3]),D=I.data,N=B.createImageData(r[2],r[3]),M=N.data,W=[],x,y,i,g,q;
   /* o capim que fecha a parte que saiu vem do cercado das cabras, na mesma altura do mapa: o mesmo tom perto da mata */var Z=C.getImageData(70*TS,r[1],r[2],r[3]).data,T=new Uint8Array(r[2]*r[3]),n,p,dx,dy;
   for(n=0;n<T.length;n++)if(muTerra(D,n*4))T[n]=1;
@@ -16251,7 +16252,7 @@ var _raRf=revelaAnim;revelaAnim=function(o){var r=_raRf.apply(this,arguments);tr
 /* ================= CADERNO: menu único por assunto, tela principal enxuta e relógio do cantinho =================
    Botão novo do jogo: basta criar um .fz-mb em .fz-menu (com img, span e, se quiser, em de contagem). Ele entra sozinho no menu, em "Vila e amigos". */
 (function(){var mn=document.querySelector('.fz-menu'),mb=$('fzMenuMain');if(!mn||!mb)return;var P=document.createElement('div');P.id='fzMn';P.className='fz-mn';root.appendChild(P);
-var SEC=[['Na fazenda',['fzShop','fzInv','fzCad','fzDecor']],['Animais',['fzBichos','fzAves','fzBorb','fzMata']],['Tarefas e ganhos',['fzOrders','fzMis','fzNeg','fzCq']],['Vila e amigos',['fzVis','fzMural','fzHist']],['Você',['fzPf','fzRoupaMb','fzFotoMb','fzDia']],['Descanso e ajuda',['fzRelax','fzGame','fzHelp','fzAcct']]],
+var SEC=[['Na fazenda',['fzShop','fzInv','fzCad','fzDecor','fzHab']],['Animais',['fzBichos','fzAves','fzBorb','fzMata']],['Tarefas e ganhos',['fzOrders','fzMis','fzNeg','fzCq']],['Vila e amigos',['fzVis','fzMural','fzHist']],['Você',['fzPf','fzRoupaMb','fzFotoMb','fzDia']],['Descanso e ajuda',['fzRelax','fzGame','fzHelp','fzAcct']]],
  NOME={fzHelp:'Guia',fzAcct:'Conta',fzMaster:'Master',fzGoField:'Ir à horta'},IC={fzVolta:64,fzHelp:87,fzAcct:83},AJ=['fzSnd','__eco','__shk'].concat(FZSH?[]:['fzFull'],COARSE?['fzVira']:[],'fzSeason'),AJIC={__eco:61,fzSnd:80,__shk:84,fzSeason:86,fzFull:82},DENTRO=['fzDecor','fzShop','fzInv'];
 function lista(){var usados={fzVolta:1},r=SEC.map(function(s){return[s[0],s[1].slice()]});r.forEach(function(s){s[1].forEach(function(k){usados[k]=1})});
  mn.querySelectorAll('.fz-mb').forEach(function(b){if(b!==mb&&b.id&&!usados[b.id])r[3][1].push(b.id)});if(AUTH&&AUTH.master)r[5][1].push('fzMaster');
@@ -19794,5 +19795,123 @@ var _fcVr=fishCatch;fishCatch=function(k){var r=_fcVr.apply(this,arguments);if(k
 guiaMais({id:'vara',cap:'passeio',ic:'x_vr_v3',n:'Melhorar a vara',r:'Cinco varas e treze peixes fortes',p:['Peixe forte <b>arrebenta a linha</b> da vara fraca. Quando isso acontece, a energia e a isca voltam.','A <b>Ferraria do Gabriel</b>, na vila, melhora a vara. Da vara de ferro em diante ela pede também 2 peixes fortes do lago. Na <b>Bigorna</b> sai mais barato.','Cada vara melhor tem rede maior, faz o peixe morder antes e segura peixes mais fortes, no lago, na praia, na ilha e em alto-mar.','Na luta com um peixe forte, olhe o aviso amarelo: ele vai <b>disparar para o outro lado</b>.'],lv:3,fez:function(){return vrLv()>0}});
 (function(){var g=typeof guDe==='function'&&guDe('bigorna');if(g&&g.p&&g.p[0])g.p[0]=g.p[0].replace('regador e picareta','regador, picareta e vara de pescar')})();
 NOVS.unshift(['vara','x_vr_v3','Vara de pescar que melhora','São 5 varas novas e 13 peixes fortes, do tucunaré ao tubarão-boca-grande. Eles valem muito e arrebentam a linha da vara fraca.','Ferraria do Gabriel, na vila, ou Bigorna']);NOVV='2026-12-26vara';
+/* ================= HABITATS DA FAZENDA =================
+   O jogador escolhe a cara da fazenda: Cerrado, Caatinga, Amazônia, Mata Atlântica, Pantanal, Pampa, ou o jeito de sempre.
+   Só o desenho muda: rio, caminhos, bloqueios, cercas e tudo o que foi construído ficam no mesmo lugar.
+   A escolha mora em S.cut.hab (o servidor já manda S.cut nas visitas, então o amigo vê o habitat do dono). Sem ela, a fazenda é a de sempre.
+   Cada habitat tem duas épocas: águas (primavera e verão) e seca (outono e inverno). Só o escolhido é baixado; até chegar, vale o cenário de sempre.
+   Cenários: habitat.py. Árvores, plantas e bichos: arvores.js, plantas.js e bichos.js. */
+var HBN={
+cerrado:{n:'Cerrado',s:'Latossolo vermelho e capim dourado',a:'Pequizeiro, lixeira, sucupira, buriti e ipê-amarelo',b:'Carcará, seriema, ema e coruja-buraqueira',f:[['pequi',0],['buriti',3]],v:[[0,'ave',2],[3,'anda',2],[1,'anda',1],[2,'ave',2]],l:[['#b8c04c','#6a7a2c'],['#e0a83c','#9a5a1c']]},
+caatinga:{n:'Caatinga',s:'Chão claro, rachado e pedregoso',a:'Umbuzeiro, mandacaru, carnaúba, catingueira e juazeiro',b:'Asa-branca, calango, jegue e carcará',f:[['umbu',0],['frmandac',1]],v:[[4,'ave',4],[5,'anda',3],[6,'anda',1],[0,'ave',1]],l:[['#d8b46c','#9a7440'],['#a8b060','#68773c']]},
+amazonia:{n:'Amazônia',s:'Terra escura coberta de folhas',a:'Açaizeiro, samaúma, seringueira, embaúba e cacaueiro',b:'Arara-vermelha, preguiça, borboleta-azul e capivara',f:[['acai',0],['cacau',4]],v:[[7,'copa',3],[8,'tronco',1],[9,'bor',4],[15,'agua',1]],l:[['#7cc04a','#3a7c34'],['#c88a3c','#7a4a22']]},
+atlantica:{n:'Mata Atlântica',s:'Massapê escuro e pedra com musgo',a:'Palmito-juçara, pau-brasil, embaúba, araucária e quaresmeira',b:'Tucano, tiê-sangue e mico-leão-dourado',f:[['jucara',0],['pinhao',3]],v:[[10,'copa',2],[11,'copa',3],[12,'anda',3]],l:[['#8ac84c','#427e34'],['#a878d8','#5c3c94']]},
+pantanal:{n:'Pantanal',s:'Campo alagado, barro cinza e aguapé',a:'Carandá, cambará, manduvi, acuri e piúva',b:'Tuiuiú, jacaré, capivara e arara-azul',f:[['acuri',3],['guavira',9]],v:[[13,'agua',2],[14,'agua',2],[15,'agua',2],[18,'copa',2]],l:[['#c8d85c','#7c9434'],['#e8a8c8','#b05088']]},
+pampa:{n:'Pampa',s:'Terra preta, campo aberto e matacões',a:'Figueira, corticeira, umbu, araçazeiro e butiazeiro',b:'Ema, quero-quero e graxaim',f:[['butia',4],['araca',3]],v:[[1,'anda',2],[16,'ave',3],[17,'anda',1]],l:[['#b8d060','#70903c'],['#d8b060','#94703c']]}},
+HBK=['cerrado','caatinga','amazonia','atlantica','pantanal','pampa'],
+/* bicho: nome, o que contar, velocidade, foge? */
+HBI=[['Carcará','Anda no chão atrás de comida e joga a cabeça para trás quando canta.',22,1],['Ema','A maior ave do Brasil. Não voa, mas corre a 60 km por hora.',26,1],['Coruja-buraqueira','Mora em buraco no chão e fica acordada de dia também.',16,1],['Seriema','O canto dela se ouve a mais de um quilômetro.',30,1],['Asa-branca','A pomba da canção: vai embora na seca e volta com a chuva.',18,1],['Calango','Fica balançando a cabeça no sol e some num piscar.',46,1],['Jegue','Aguenta sol, sede e carga. É amigo antigo do sertanejo.',14,0],['Arara-vermelha','Anda sempre em casal e abre coquinho duro com o bico.',0,1],['Preguiça','Desce da embaúba mais ou menos uma vez por semana.',0,0],['Borboleta-azul','A asa brilha como metal. É a morpho, da beira dos rios.',0,1],['Tucano-de-bico-verde','Come o fruto da juçara e espalha as sementes pela mata.',0,1],['Tiê-sangue','O macho é vermelho vivo. Só existe na Mata Atlântica.',0,1],['Mico-leão-dourado','Só existe no Rio de Janeiro e vive em família.',34,1],['Tuiuiú','Ave símbolo do Pantanal. De pé, passa de 1 metro e 40.',15,1],['Jacaré','Fica de boca aberta no sol para acertar a temperatura do corpo.',5,0],['Capivara','O maior roedor do mundo. Nada muito bem e vive em bando.',12,0],['Quero-quero','Vigia o campo dia e noite e avisa quando chega alguém.',24,1],['Graxaim','O cachorro-do-mato do sul. Come de tudo, até fruta.',24,1],['Arara-azul','Faz ninho no oco do manduvi e come coco de acuri.',0,1]],
+/* fruta: nome, preço, energia, ícone */
+HBF={pequi:['Pequi',55,9],buriti:['Buriti',45,8],umbu:['Umbu',40,8],frmandac:['Fruto do mandacaru',50,9],acai:['Açaí',55,10],jucara:['Juçara',45,8],acuri:['Coco de acuri',40,7],guavira:['Guavira',50,8],butia:['Butiá',45,8],araca:['Araçá',40,8]},HBFK=Object.keys(HBF),
+/* receita: nome, energia, máquina, ingredientes, segundos */
+HBR={hbarroz:['Arroz com pequi',42,'fogao',{pequi:3,fd_rice:1,cebola:1},900],hbumbuzada:['Umbuzada',32,'fogao',{umbu:4,leite:1,fd_sugar:1},720],hbtigela:['Tigela de açaí',38,'prensa',{acai:3,banana:1},900],hbpacoca:['Paçoca de pinhão',40,'fogao',{pinhao:5,fd_bacon:1,cebola:1},1080],hbburiti:['Doce de buriti',30,'tacho',{buriti:4,fd_sugar:1},2400],hbguavira:['Suco de guavira',26,'prensa',{guavira:4},1200],hbbutia:['Geleia de butiá',30,'tacho',{butia:4,fd_sugar:1},2400]},HBRK=Object.keys(HBR),
+HBX={k:'',h:'',q:null,ped:null,per:0,at:{},L:[],T:null,fr:null},HBMAX=6;
+function hbEp(){return ASEA==='outono'?'seca':'agua'}
+/* qual habitat vale agora: o do dono da fazenda que está na tela */
+function hbAtual(){var s=VISIT?VISIT.S:S,h;if(AUTH&&s&&s.cut)h=s.cut.hab;else try{h=localStorage.getItem('fz-hab')}catch(e){}return h&&HBN[h]?h:''}
+function hbKey(h){return'fazenda_'+h+'_'+hbEp()}
+/* baixa tudo do habitat; só vale quando o conjunto inteiro chegou */
+function hbCarrega(h,f){var k=hbKey(h),c=HBX.at[k];if(c&&c.ok){f(true);return}if(c){c.f.push(f);return}c=HBX.at[k]={f:[f],n:8,ok:false};var err=false;
+ function fim(ruim){if(err)return;if(ruim){err=true;delete HBX.at[k];delete AZI[k];delete HTIM[k];delete FZARV[k];c.f.forEach(function(g){g(false)});return}if(--c.n)return;c.ok=true;hbFolha(h,c.im);c.f.forEach(function(g){g(true)});c.f=[]}
+ function im(u){var i=new Image();i.onload=function(){fim(0)};i.onerror=function(){fim(1)};i.src=asrc(u);return i}
+ var b='/assets/img/fz/cena/'+k,o=AZI[k]={};['chao','borda','copas','sombra'].forEach(function(p){o[p]=im(b+'_'+p+'.png?v=1')});HTIM[k]=im(b+'_campo.png?v=1');FZARV[k]=im(b+'_arvore.png?v=1');c.im=im('/assets/img/fz/hab/'+h+'.png?v=1');
+ fetch(asrc(b+'.json?v=1')).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){AZD[k]=j;(j.solo||[]).forEach(function(q){if(AZTE.indexOf(q)<0)AZTE.push(q)});fim(0)}).catch(function(){fim(1)})}
+/* folha do habitat: 5 árvores x 2 épocas, 14 plantas x 2 e os bichos */
+function hbFolha(h,im){function C(x,y,w,a){return function(){return mk(w,a,function(c){c.drawImage(im,-x,-y)})}}
+ for(var e=0;e<2;e++){for(var i=0;i<5;i++)mkPreg(A,'tree_hb'+h+e+i,C((i*2+e)*44,0,44,56));for(i=0;i<14;i++)mkPreg(A,(i>6&&i<13?'fl_hb':i===6?'bushhb':'g_hb')+h+e+i,C((i*2+e)*16,56,16,16))}
+ HBN[h].v.forEach(function(v,i){for(var q=0;q<6;q++)mkPreg(A,'hbb'+v[0]+'_'+q,C((i%3)*192+q*32,72+(i/3|0)*28,32,28))})}
+var HBPL={g_tall:0,g_tall2:1,g_fern:2,g_fern2:3,g_reed:4,tallgrass:5,bushT:6};
+function hbSp(x,y){return[0,1,2,3,0,1,3,2,4][hshS('hb'+x+','+y)%9]}
+/* troca o nome de um objeto do cenário. n = nome de sempre; devolve o nome no habitat, ou null quando ele não muda */
+function hbNome(n,x,y,h,e){if(/^tree_/.test(n))return'tree_hb'+h+e+hbSp(x,y);if(/^cherry_/.test(n))return'tree_hb'+h+e+4;if(HBPL[n]!==undefined)return(n==='bushT'?'bushhb':'g_hb')+h+e+HBPL[n];if(/^(fl_|flower\d|rose$|bluefl$)/.test(n))return'fl_hb'+h+e+(7+hshS('fl'+x+','+y)%6);return null}
+function hbObj(){var h=HBX.h,e=hbEp()==='seca'?1:0;
+ STATIC.forEach(function(o){if(o.hb===undefined){if(!/^(tree_|cherry_|fl_|flower\d|rose$|bluefl$|bushT$|g_|tallgrass$)/.test(o.n))return;o._n0=o.n;o.hb=0}var n=h?hbNome(o._n0,o.x>>4,o.y>>4,h,e):null;o.n=n||o._n0;o.hb=n?1:0;if(n&&/^(g_|fl_)/.test(n))SMALLPL[n]=1});
+ NAT.forEach(function(q){if(q._n0===undefined)q._n0=q[1];if(q._n0==='tree_{s}'&&A['tree_v0_'+ASEA])q._n0='tree_v'+[0,1,3,0][hshS(q[2]+'t'+q[3])%4]+'_{s}';q[1]=h&&hbNome(q._n0,q[2],q[3],h,e)||q._n0;if(h&&/^(g_|fl_)/.test(q[1]))SMALLPL[q[1]]=1})}
+/* liga o habitat pronto (ou volta ao de sempre) e repinta o que lê a imagem do chão */
+function hbLiga(h){var k=h?hbKey(h):'';if(HBX.k===k)return;if(SCENE==='fora'&&AOK&&!FXCALMO&&HBX.pint)hbFoto();HBX.k=k;HBX.h=h;HBX.L=[];HBX.fr=null;hbObj();CKM={};COLSG='';drawBG()}
+function hbConfere(){if(!AOK)return;var h=hbAtual();if(h===HBX.q)return;HBX.q=h;if(!h){hbLiga('');return}
+ hbCarrega(h,function(ok){if(HBX.q!==h)return;if(ok)hbLiga(h);else{hbLiga('');setTimeout(function(){if(HBX.q===h)HBX.q=null},15000)}})}
+var _rnHb=rebuildNat;rebuildNat=function(){var r=_rnHb.apply(this,arguments);if(HBX.h)hbObj();return r};
+try{var hbIni=localStorage.getItem('fz-hab');if(hbIni&&HBN[hbIni])hbCarrega(hbIni,function(){})}catch(e){}
+var _fcHb=flmCores;flmCores=function(){if(SCENE==='fora'&&HBX.h)return HBN[HBX.h].l[Math.random()<.6?0:1];return _fcHb.apply(this,arguments)};
+/* ---------- a paisagem velha sai em quadradinhos, da horta para fora ---------- */
+function hbFoto(){try{HBX.T={im:mk(cv.width,cv.height,function(x){x.drawImage(cv,0,0)}),t:performance.now()}}catch(e){HBX.T=null}}
+function hbTroca(){var T=HBX.T;if(!T)return;var u=(performance.now()-T.t)/1100;if(u>=1||T.im.width!==cv.width||T.im.height!==cv.height){HBX.T=null;return}
+ X.save();X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;var q=Math.max(12,Math.round(16*cam.z*DPR)),w=T.im.width,h=T.im.height,R=Math.hypot(w,h)/2;for(var y=0,j=0;y<h;y+=q,j++)for(var x=0,i=0;x<w;x+=q,i++){var d=Math.hypot(x+q/2-w/2,y+q/2-h/2)/R*.72+(hsh(i,j)%100)/360,v=(u-d)/.16;if(v>=1)continue;var m=v>0?Math.round(q*v/2):0;X.drawImage(T.im,x+m,y+m,Math.min(q-2*m,w-x-m)||1,Math.min(q-2*m,h-y-m)||1,x+m,y+m,Math.min(q-2*m,w-x-m)||1,Math.min(q-2*m,h-y-m)||1)}X.restore()}
+var _dsHb=drawShk;drawShk=function(){hbConfere();var r=_dsHb.apply(this,arguments);HBX.pint=1;if(HBX.T)hbTroca();return r};
+/* ---------- bichos: aparecem perto de onde o jogador olha e cuidam da própria vida ---------- */
+function hbChao(x,y,agua){var a=Math.floor(x/TS),b=Math.floor(y/TS);if(a<1||b<1||a>=MW-1||b>=MH-1||colBloq(a,b)||inFieldAll(a,b)||inPen(a,b)||fzMadeira(a,b)||colAgua(x,y,5))return false;return!agua||colAgua(x,y,34)}
+function hbCopas(){var L=[];STATIC.forEach(function(o){if(o.hb&&/^tree_/.test(o.n))L.push([o.x+o.w/2,o.y+o.h,+o.n.slice(-1)])});NAT.forEach(function(q){if(q[0]==='t'&&/^tree_hb/.test(q[1])&&!natCut(q))L.push([q[2]*TS+8,(q[3]+1)*TS,+q[1].slice(-1)])});return L}
+/* um lugar dentro da vista (ou logo fora dela) */
+function hbPonto(fora,agua){var w=VW/cam.z,h=VH/cam.z;for(var i=0;i<60;i++){var x=cam.x-(fora?70:0)+Math.random()*(w+(fora?140:0)),y=cam.y-(fora?50:0)+Math.random()*(h+(fora?120:0));if(fora&&azVe(x,y,24))continue;if(Math.hypot(x-F.x,y-F.y)<44)continue;if(hbChao(x,y,agua))return[Math.round(x),Math.round(y)]}return null}
+function hbGalho(C,longe){var L=C.filter(function(c){return azVe(c[0],c[1]-20,longe?90:30)&&Math.hypot(c[0]-F.x,c[1]-F.y)>36});return L.length?L[Math.floor(Math.random()*L.length)]:null}
+function hbNasce(){var h=HBX.h;HBX.L=[];HBN[h].v.forEach(function(v){for(var i=0;i<v[2];i++)HBX.L.push({i:v[0],m:v[1],x:-999,y:-999,z:0,st:'fora',t:0,d:.2+Math.random()*(i?6:1.5),fl:Math.random()<.5,s:Math.random()*9})})}
+function hbPoe(o,C,ini){var p;if(o.m==='copa'||o.m==='tronco'){p=hbGalho(o.m==='tronco'?C.filter(function(c){return c[2]===3}):C);if(!p)return false;o.g=p;o.x=p[0]+(o.m==='tronco'?0:Math.round((Math.random()-.5)*16));o.y=p[1];o.z=o.m==='tronco'?17:27+Math.round(Math.random()*8);o.st='fica'}
+ else if(o.m==='bor'){p=hbPonto(!ini);if(!p)return false;o.x=p[0];o.y=p[1];o.z=12;o.st='voa'}else{p=hbPonto(!ini,o.m==='agua');if(!p)return false;o.x=p[0];o.y=p[1];o.z=0;o.st='fica'}o.t=0;o.d=1.5+Math.random()*4;o.off=0;return true}
+/* alvo do passo: perto, com chão livre no caminho inteiro */
+function hbAlvo(o,r,foge){for(var i=0;i<14;i++){var a=foge?Math.atan2(o.y-F.y,o.x-F.x)+(Math.random()-.5)*1.6:Math.random()*6.283,d=r*(.5+Math.random()*.6),x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d*.7,ok=true;for(var j=1;j<=6&&ok;j++)ok=hbChao(o.x+(x-o.x)*j/6,o.y+(y-o.y)*j/6,o.m==='agua'&&j===6);if(ok){o.tx=x;o.ty=y;return true}}return false}
+function hbVoo(o,x,y,z){o.st='voo';o.t=0;o.x0=o.x;o.y0=o.y;o.z0=o.z;o.x1=x;o.y1=y;o.z1=z;o.d=Math.max(.7,Math.hypot(x-o.x,y-o.y)/78);o.fl=x>o.x}
+function hbSome(o){return isNight()&&!(o.i===2||o.i===17||o.i===8||o.i===14||o.i===15||o.i===16||o.i===6)||insChove()&&(o.m==='bor'||o.i===5)}
+function hbPasso(dt){if(!HBX.h||SCENE!=='fora')return;if(!HBX.L.length)hbNasce();var C=null,I;HBX.L.forEach(function(o){o.t+=dt;I=HBI[o.i];
+ if(hbSome(o)){if(o.st!=='fora'&&(o.m==='bor'||!azVe(o.x,o.y-o.z,20)||o.t>9)){o.st='fora';o.t=0;o.d=4}if(o.st==='fora'){o.t=0;return}}
+ if(o.st==='fora'){if(o.t<o.d)return;C=C||hbCopas();if(!hbPoe(o,C,HBX.vez!==HBX.k)){o.t=0;o.d=2}return}
+ if(!azVe(o.x,o.y-o.z,90)){o.off+=dt;if(o.off>5){o.st='fora';o.t=0;o.d=Math.random()*3;return}}else o.off=0;
+ var p=Math.hypot(o.x-F.x,o.y-F.y),q;
+ if(o.st==='voo'){var u=Math.min(1,o.t/o.d);o.x=o.x0+(o.x1-o.x0)*u;o.y=o.y0+(o.y1-o.y0)*u;o.z=o.z0+(o.z1-o.z0)*u+Math.sin(u*Math.PI)*22;if(u>=1){o.st='fica';o.t=0;o.d=2+Math.random()*5}return}
+ if(o.m==='bor'){if(o.tx===undefined||Math.hypot(o.tx-o.x,o.ty-o.y)<3||o.t>o.d){o.tx=o.x+(Math.random()-.5)*90;o.ty=o.y+(Math.random()-.5)*60;o.t=0;o.d=3+Math.random()*3}var a=Math.atan2(o.ty-o.y,o.tx-o.x),v=p<22?46:18;o.x+=Math.cos(a)*v*dt;o.y+=Math.sin(a)*v*dt;o.z=12+Math.sin(performance.now()/260+o.s)*4;return}
+ if(o.m==='copa'){if(p<30&&o.t>.6||o.t>o.d*3){C=C||hbCopas();q=hbGalho(C,true);if(q&&(q[0]!==o.g[0]||q[1]!==o.g[1])){o.g=q;hbVoo(o,q[0]+Math.round((Math.random()-.5)*16),q[1],27+Math.round(Math.random()*8))}else{o.t=0}}return}
+ if(o.m==='tronco'){if(o.g&&o.t>o.d){o.t=0;o.d=3+Math.random()*5;o.jeito=!o.jeito}return}
+ if(I[3]&&p<30&&o.st!=='foge'){if(o.m==='ave'||o.i===13){q=null;for(var n=0;n<20&&!q;n++){var b=Math.atan2(o.y-F.y,o.x-F.x)+(Math.random()-.5)*2,D=90+Math.random()*70,X_=o.x+Math.cos(b)*D,Y_=o.y+Math.sin(b)*D*.8;if(hbChao(X_,Y_,o.m==='agua'))q=[X_,Y_]}if(q){hbVoo(o,q[0],q[1],0);return}}if(hbAlvo(o,70,true)){o.st='foge';o.t=0;return}}
+ if(o.st==='fica'){if(o.t>o.d){o.t=0;if(Math.random()<.4){o.jeito=!o.jeito;o.d=1.5+Math.random()*3}else if(hbAlvo(o,o.i===5?34:46)){o.st='anda';o.jeito=false}else o.d=1.5}return}
+ var s=I[2]*(o.st==='foge'?2.3:1),dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d<1.5||o.t>9){o.st='fica';o.t=0;o.d=1.2+Math.random()*(o.i===14?14:5);return}if(Math.abs(dx)>1)o.fl=dx>0;var nx=o.x+dx/d*s*dt,ny=o.y+dy/d*s*dt;if(!hbChao(nx,ny)){o.st='fica';o.t=0;o.d=1;return}o.x=nx;o.y=ny});
+ HBX.vez=HBX.k}
+var _vsHb=vidaStep;vidaStep=function(dt){var r=_vsHb.apply(this,arguments);try{hbPasso(dt)}catch(e){HBX.L=[]}return r};
+function hbQuadro(o,t){if(o.st==='voo')return 4+(Math.floor(t/110+o.s)&1);if(o.m==='bor')return Math.floor(t/95+o.s)%4;if(o.st==='anda'||o.st==='foge')return 2+(Math.floor(t/(o.st==='foge'?80:170)+o.s)&1);if(o.i===5)return Math.floor(t/420+o.s)%3===0?1:0;return o.jeito&&(o.m!=='ave'||Math.floor(t/600+o.s)%3)?1:0}
+var _voHb=vidaObjs;vidaObjs=function(objs){var r=_voHb.apply(this,arguments);if(SCENE!=='fora'||!HBX.h)return r;
+ HBX.L.forEach(function(o,n){if(o.st==='fora'||!azVe(o.x,o.y-o.z,30))return;var y=Math.round(o.y);objs.push({b:o.st==='voo'?y+60:o.m==='copa'||o.m==='tronco'?o.g[1]+.5:y,vida:function(t,at){var im=A['hbb'+o.i+'_'+hbQuadro(o,t)];if(!im)return;var x=Math.round(o.x),Z=Math.round(o.z);if(o.m!=='copa'&&o.m!=='tronco'){var w=o.m==='bor'?2:o.i===6||o.i===14||o.i===1||o.i===15?9:o.i===5?5:4;fxPx('rgba(16,32,28,'+(o.z>2?.14:.24)+')',x-w,y-1,w*2,2);fxPx('rgba(16,32,28,'+(o.z>2?.1:.16)+')',x-w-1,y,w*2+2,1)}
+  at(im,x,y-Z+(o.m==='bor'?6:3),o.fl);if(MODE!=='edit'&&MODE!=='place')CLICK.push({r:{x:x-8,y:y-Z-16,w:16,h:17},o:{st:'hbb'+o.i}})}})});
+ if(!VISIT)hbFrutas().forEach(function(p){if(!azVe(p.x,p.y,20))return;objs.push({b:p.y-1,vida:function(t){var im=hbMonte(p.f);var b=FXCALMO?0:Math.floor(t/420+p.i)%4===0?1:0;fxPx('rgba(16,32,28,.24)',p.x-6,p.y-1,12,2);X.drawImage(im,p.x-6,p.y-9-b);var w=Math.floor(t/140+p.i*3)%12;if(w<3){fxPx('#fff6b0',p.x+5,p.y-9-w,1,3);fxPx('#fff6b0',p.x+4,p.y-8-w,3,1)}if(MODE!=='edit'&&MODE!=='place')CLICK.push({r:{x:p.x-9,y:p.y-17,w:18,h:19},o:{st:'hbf'+p.i}})}})});return r};
+/* ---------- fruta nativa caída, mais perto da casa do que longe: até 6 por dia, somando todos os habitats ---------- */
+function hbDia(){var d=S.hbF;if(!d||d.d!==today())d=S.hbF={d:today(),p:[]};if(!Array.isArray(d.p))d.p=[];return d}
+function hbFrutas(){if(VISIT||!S)return[];var D=S.hbF&&S.hbF.d===today()&&Array.isArray(S.hbF.p)?S.hbF.p:[];if(D.length>=HBMAX)return[];var sg=HBX.k+today()+Object.keys(S.cut||{}).length+'|'+(S.place||[]).length+'|'+D.join();if(HBX.fr&&HBX.fr.sg===sg)return HBX.fr.L;
+ var h=HBX.h,L=[],r=cRng(hshS('hbf'+today()+h)),V=hbAlcanca(),us={},hs=housePos();HBN[h].f.forEach(function(q,j){var P=[];if(q[1]===9)NAT.forEach(function(n){if(/^bushhb/.test(n[1])&&!natCut(n))P.push([n[2]*TS+8,(n[3]+1)*TS])});else P=hbCopas().filter(function(c){return c[2]===q[1]});if(P.length<3)P=P.concat(hbCopas());
+  P=P.map(function(p){return[p,r()+Math.hypot(p[0]/TS-hs[0],p[1]/TS-hs[1])/42]}).sort(function(a,b){return a[1]-b[1]});for(var i=0,n=0;i<P.length&&n<3;i++){var a=Math.floor(P[i][0][0]/TS),b=Math.floor((P[i][0][1]-1)/TS),t=[[0,1],[1,1],[-1,1],[1,0],[-1,0]].filter(function(d){var x=a+d[0],y=b+d[1],k=x+','+y;return V[k]&&!us[k]&&!inFieldAll(x,y)&&!inPen(x,y)&&!OCC[k]&&!fzMadeira(x,y)&&hbChao(x*TS+8,y*TS+9)})[0];if(!t)continue;us[(a+t[0])+','+(b+t[1])]=1;L.push({f:q[0],i:j*3+n,tx:a+t[0],ty:b+t[1],x:(a+t[0])*TS+8,y:(b+t[1])*TS+13});n++}});
+ L=L.filter(function(p){return D.indexOf(h+p.i)<0});L=L.slice(0,HBMAX-D.length);HBX.fr={sg:sg,L:L};return L}
+/* quadros a que o jogador chega andando, a partir da porta de casa */
+function hbAlcanca(){var V={},h=housePos(),s=nearFree(h[0]+1,h[1]+2),Q=[s];V[s[0]+','+s[1]]=1;while(Q.length){var c=Q.pop();[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var x=c[0]+d[0],y=c[1]+d[1],k=x+','+y;if(!V[k]&&!colBloq(x,y)){V[k]=1;Q.push([x,y])}})}return V}
+/* montinho de três frutas no chão, no tamanho certo perto do personagem (até 12 px) */
+var HBMC={pequi:['#a4c43c','#6c8a24','#f8d048'],buriti:['#b8482c','#782418'],umbu:['#bcd464','#7c9c34'],frmandac:['#e04c6c','#98284c','#ffffff'],acai:['#5c3a78','#33204a'],cacau:['#e8a430','#a8641c'],jucara:['#3c3c70','#22223f'],pinhao:['#b8642c','#74381a'],acuri:['#d09c3c','#8c6020'],guavira:['#dccc48','#98882a'],butia:['#f8ac30','#b8701c'],araca:['#ecd850','#b09030']},HBMS={};
+function hbMonte(k){return HBMS[k]||(HBMS[k]=mk(12,9,function(c){var q=HBMC[k]||['#e8a430','#a8641c'];[[3,0,q[2]||q[0]],[0,3,q[0]],[6,3,q[0]]].forEach(function(b){function R(f,x,y,w,h){c.fillStyle=f;c.fillRect(b[0]+x,b[1]+y,w,h)}R('#2a1a16',1,0,4,6);R('#2a1a16',0,1,6,4);R(q[1],1,1,4,4);R(b[2],1,1,3,3);R('#fff4d8',2,1,1,1)})}))}
+function hbPega(i){var p=hbFrutas().filter(function(q){return q.i===i})[0];if(!p)return;var h=HBX.h;enqueue(p.tx,p.ty,function(){var D=hbDia();if(HBX.h!==h||D.p.indexOf(h+i)>=0||D.p.length>=HBMAX)return;D.p.push(h+i);add(p.f,2);gain(3,0,p.x,p.y-18);F.anim={k:'fs',t:0,d:420};SFX.harvest();float(p.x,p.y-8,ITEMS[p.f].ic,'+2');particles(p.x,p.y-8,'#ffd23a',8);var n=HBMAX-D.p.length;toast('+2 '+ITEMS[p.f].n+(n?'. Hoje ainda tem '+n+(n>1?' frutas caídas':' fruta caída')+' na fazenda.':'. Amanhã cai mais.'),2800);save();hud()},8,12)}
+var _cxHb=cxStTap;cxStTap=function(st){if(typeof st==='string'){if(st.indexOf('hbb')===0){var I=HBI[+st.slice(3)];if(I){beep(980,.05,'sine',.04);toast(I[0]+': '+I[1].charAt(0).toLowerCase()+I[1].slice(1),5200)}return true}if(st.indexOf('hbf')===0){hbPega(+st.slice(3));return true}}return _cxHb.apply(this,arguments)};
+/* ---------- itens e receitas (depois da conta dos preços: nenhum preço antigo muda) ---------- */
+(function(){HBFK.forEach(function(k){var p=HBF[k];ITEMS[k]={n:p[0],p:p[1],ic:'x_hb_'+k};EAT[k]=p[2]});if(!EAT.pinhao)EAT.pinhao=8;
+ HBRK.forEach(function(k){var p=HBR[k],c=0;for(var i in p[3]){var t=ITEMS[i];if(!t)return;c+=(t.p0!=null?t.p0:t.p)*p[3][i]}ITEMS[k]={n:p[0],p:Math.ceil(c*1.28/5)*5,ic:'x_'+k};EAT[k]=p[1];if(MACH[p[2]])MACH[p[2]].r.push({out:k,in:p[3],t:p[4]})});BCOK=null;
+ var im=new Image();im.onload=function(){HBFK.concat(HBRK,['hbmenu']).forEach(function(k,i){var q=(i<10?'x_hb_':'x_')+k;A[q]=SP[q]=mk(16,16,function(c){c.drawImage(im,-i*16,0)});delete ICON[q];delete ICON[k]});var b=$('fzHab');if(b)b.querySelector('img').src=ic('x_hbmenu')};im.src=asrc('/assets/img/fz/hab/icones.png?v=1')})();
+/* ---------- janela ---------- */
+DGT.habitat={t:'mata',c:'mata'};
+function hbPainel(){var B=$('fzBody'),R=B.closest('.fz-card')||B,st=B.querySelector('.fz-hbg')?R.scrollTop:0,at=S.cut&&HBN[S.cut.hab]?S.cut.hab:'',e=hbEp()==='seca'?1:0;$('fzPTitle').textContent='Habitat da fazenda';$('fzPCoins').textContent=fmtMoeda(S.coins);
+ function card(k,i){var q=HBN[k],us=at===k,wt=HBX.ped===k;return'<div class="fz-hbc'+(us?' on':'')+'"><div class="im"><i style="background-position:-'+i*288+'px -'+e*160+'px"></i></div><b>'+(q?q.n:'Do jeito que está')+'</b>'+(q?'<p>'+q.s+'.</p><p><u>Árvores</u> '+q.a+'.</p><p><u>Bichos</u> '+q.b+'.</p><p class="hbfr"><u>Frutas</u> '+q.f.map(function(f){return'<span><img alt="" src="'+ic(ITEMS[f[0]].ic)+'">'+ITEMS[f[0]].n+'</span>'}).join('')+'</p>':'<p>A fazenda de sempre: grama verde, flores e a mata fechada em volta. Muda com as quatro estações.</p>')+(us?'<em>É a sua fazenda agora</em>':'<button class="fz-btn wide" data-hb="'+k+'"'+(HBX.ped!=null?' disabled':'')+'>'+(wt?'Preparando...':'Escolher')+'</button>')+'</div>'}
+ B.innerHTML='<p class="fz-p">Escolha a natureza em volta da sua fazenda. É de graça e dá para trocar quando quiser. A horta, os animais e tudo o que você construiu ficam no mesmo lugar.</p><div class="fz-hbg">'+HBK.map(card).join('')+card('',6)+'</div><p class="fz-p small">Cada habitat tem a época das águas e a da seca, junto com as estações. Quem visita você vê o habitat que você escolheu.</p>';R.scrollTop=st;
+ B.querySelectorAll('[data-hb]').forEach(function(b){b.onclick=function(){hbEscolhe(b.dataset.hb)}})}
+function hbEscolhe(h){if(!S||VISIT||HBX.ped!=null)return;function poe(){S.cut=S.cut||{};if(h)S.cut.hab=h;else delete S.cut.hab;try{if(h)localStorage.setItem('fz-hab',h);else localStorage.removeItem('fz-hab')}catch(e){}S.tips=S.tips||{};S.tips.habitat=1;save();SFX.up();closePanel();toast(h?'Sua fazenda agora fica '+(h==='amazonia'||h==='caatinga'||h==='atlantica'?'na ':'no ')+HBN[h].n+'.':'A fazenda voltou ao jeito de sempre.',3200);if(SCENE==='fora'&&!MONT)FOLLOW=true}
+ if(!h){poe();return}HBX.ped=h;if(panel==='habitat')hbPainel();hbCarrega(h,function(ok){var s=HBX.ped===h;HBX.ped=null;if(!s)return;if(!S||VISIT)return;if(!ok){if(panel==='habitat')hbPainel();toast('Não deu para baixar esse habitat. Confira a internet e tente de novo.',3600);return}poe()})}
+var _rpHb=renderPanel;renderPanel=function(){if(panel==='habitat'){hbPainel();return}return _rpHb.apply(this,arguments)};
+(function(){var mn=document.querySelector('.fz-menu');if(!mn)return;var b=document.createElement('button');b.className='fz-mb';b.id='fzHab';b.title='Habitat da fazenda';b.innerHTML='<img alt=""><span>Habitat</span>';b.onclick=function(){openPanel('habitat')};mn.appendChild(b)})();
+/* convite único, quando a pessoa está à toa na fazenda */
+setInterval(function(){try{if(!S||!AUTH||VISIT||SCENE!=='fora'||S.lv<2||S.tips&&S.tips.habitat||S.cut&&S.cut.hab||panel||MODE||FISHING||MONT||TUTQ||TUTF||document.hidden||IDLE_T<4||!tutLivre())return;var o=$('fzDlg');if(o&&o.classList.contains('on'))return;S.tips=S.tips||{};S.tips.habitat=1;save();
+ dlg('cida','Dona Cida','Já pensou que lugar do Brasil é a sua fazenda? Tem Cerrado com pequi e carcará, Caatinga com mandacaru, Pantanal, Amazônia... Você escolhe, e muda quando quiser.',[['Ver os habitats',function(){openPanel('habitat')}],['Deixar como está',null]])}catch(e){}},5000);
+guiaMais({id:'habitat',cap:'faz',ic:'x_hbmenu',n:'Escolher o habitat',r:'Cerrado, Caatinga, Amazônia e outros',p:['No Menu, toque em <b>Habitat</b> e escolha entre seis naturezas do Brasil. É de graça, e dá para voltar ao jeito de sempre.','Mudam o solo, o capim, as árvores, as flores e os bichos. A horta e as construções ficam onde estão.','Todo dia caem até <b>'+HBMAX+' frutas nativas</b> perto das árvores. Elas viram receitas como arroz com pequi, umbuzada e tigela de açaí.'],lv:1,ir:['Ver os habitats',function(){openPanel('habitat')}],fez:function(){return!!(S.cut&&S.cut.hab)}});
+NOVS.unshift(['habitat','x_hbmenu','Escolha o habitat da fazenda','Cerrado, Caatinga, Amazônia, Mata Atlântica, Pantanal ou Pampa: cada um com solo, árvores, flores, bichos e frutas próprios. Ou deixe do jeito que está.','Menu → Habitat']);NOVV='2026-12-26habitat';
 requestAnimationFrame(loop);
 })();
