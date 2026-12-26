@@ -1901,7 +1901,7 @@ DADOS.auto={col:{n:'Coletor das máquinas',c:1500,lv:8,d:'Recolhe sozinho o que 
  com:{n:'Comedouro automático',c:2600,lv:10,d:'Dá ração sozinho aos animais (paga com suas moedas, guardando sempre 50 de reserva).'}};
 var AUTOG={},AUTOT=0;
 function autoTick(t){var A_=S.auto||{};if(!A_.col&&!A_.com)return;if(autoTick.n&&t<autoTick.n)return;autoTick.n=t+1500;var mudou=false;
- if(A_.col&&!coVoa()){S.mach.forEach(function(m){if(!m.up&&m.j&&t>=m.j.e&&invTot()<siloCap()){var q=m.j.q||1;add(m.j.out,q);coDireto(m,m.j.out,q);AUTOG[m.j.out]=(AUTOG[m.j.out]||0)+q;mprog('produzir');m.j=null;mudou=true}})}
+ if(A_.col&&!coVoa()){S.mach.forEach(function(m){if(!m.up&&m.j&&!bgEh(m.j.out)&&t>=m.j.e&&invTot()<siloCap()){var q=m.j.q||1;add(m.j.out,q);coDireto(m,m.j.out,q);AUTOG[m.j.out]=(AUTOG[m.j.out]||0)+q;mprog('produzir');m.j=null;mudou=true}})}
  if(A_.com)S.animals.forEach(function(a){var D=ANIMALS[a.k];if(!a.r&&S.coins>=D.feed+50){S.coins-=D.feed;a.r=t+D.t*1000;mudou=true}});
  if(mudou){save();hud()}
  if(Object.keys(AUTOG).length&&t-AUTOT>45000){AUTOT=t;var tx=Object.keys(AUTOG).map(function(k){return AUTOG[k]+' '+(ITEMS[k]?ITEMS[k].n.toLowerCase():k)}).join(', ');AUTOG={};toast('O coletor guardou no Armazém: '+tx+'.',3500)}}
@@ -18792,5 +18792,85 @@ var MELB={hidrojat:['meljatai',1],hidromand:['melmandacaia',2],licorur:['meluruc
 var _avMel=availItems;availItems=function(){return _avMel.apply(this,arguments).filter(function(k){var m=MELB[k];if(!m)return true;return S.inv[k]>0||S.inv[m[0]]>0||apHives().some(function(p){return p.ab&&p.ab.e===m[1]})})};
 guiaMais({id:'melraro',cap:'faz',ic:'i_meldourado',n:'Mel de cada abelha',r:'Cinco abelhas, cinco méis',p:['Cada abelha faz o seu mel: <b>europeia</b>, <b>jataí</b>, <b>mandaçaia</b>, <b>uruçu</b> e <b>dourada</b>. Quanto mais rara, mais vale.','No <b>Barril de fermentação</b>, cada mel vira uma bebida própria, que vale mais do que o mel.'],lv:guCat('x_api'),ir:guDeco('_animal'),fez:function(){return guTem(/^x_api/)}});
 NOVS.unshift(['melabelhas','i_meldourado','Mel de cada abelha','A abelha dourada agora faz mel dourado. No Barril saem hidromel de mandaçaia e licor de mel dourado.','Colmeia e Barril de fermentação']);NOVV='2026-12-26mel';
+/* ================= BIGORNA DO FERREIRO =================
+   A bigorna forja o que o Gabriel vende: aspersor, lanterna, espada, enxada, regador e picareta. Custo: barras da Fornalha mais moedas, no total 25% abaixo do preço dele.
+   A peça em andamento fica em m.j={out:'bg_...'} como qualquer produção; ao recolher, bgEntrega() aplica a melhoria na hora (não vai para o Armazém).
+   Ferradura: 4 ferram o cavalo por 7 dias (S.mont.fe = até quando). Sino de ouro: até 3 por cercado (S.pens[k].si), cada um deixa a produção 5% mais rápida. */
+var BGFD=7*864e5,BGFQ=4,BGFV=1.2,BGSV=.05,BGSM=3,BGOB={},BGIT={
+ asp:function(){return{n:'Aspersor',c:DADOS.aspersor.c,lv:DADOS.aspersor.lv,ic:'aspIc',b:{barraferro:2,barracobre:1},t:1800,d:'Vai para a sua bolsa de ferramentas.'}},
+ lan:function(){return S.lanterna?null:{n:'Lanterna de minerador',c:600,lv:0,ic:'i_lanterna',b:{barraferro:1,barracobre:1},t:1800,d:'Enxerga mais longe na mina.'}},
+ enx:function(){return bgFerr('enxada','Enxada','t_hoe')},reg:function(){return bgFerr('regador','Regador','t_can')},
+ esp:function(){var l=espLv()+1;return l>4?null:{l:l,n:ESPN[l],c:l*400,lv:0,ic:'x_espic'+l,b:[0,{barracobre:2},{barraferro:3},{barraouro:3},{barraprata:5}][l],t:l*1800,d:'Golpes mais fortes na mina.'}},
+ pic:function(){var l=picLv()+1;return l>5?null:{l:l,n:PICN[l],c:PICC[l][0],lv:0,ic:'x_mn_pic'+l,b:[0,{barracobre:6},{barraferro:12},{barraouro:15},{barraprata:20},{barraouro:20}][l],m:PICC[l][1],t:[0,3600,7200,10800,14400,21600][l],d:'Quebra as pedras da mina com menos golpes.'}}};
+function bgFerr(k,n,ic){var l=tlv(k)+1,f=DADOS.ferr[l];return f?{l:l,n:n+' '+f.n.toLowerCase(),c:f.c,lv:f.lv,ic:ic,b:l>1?{barraouro:12}:{barracobre:8},t:l>1?10800:3600,d:'Acerta '+f.a+' de uma vez.'}:null}
+/* receita pronta: in = barras e minérios, m = moedas. As barras contam pelo preço de venda, e tudo junto dá 75% do preço do Gabriel */
+function bgRec(k){var q=BGIT[k]&&BGIT[k](),r,v=0,i;if(!q)return null;r={k:k,out:'bg_'+k+(q.l||''),n:q.n,ic:q.ic,lv:q.lv||0,t:q.t,d:q.d,c:q.c,in:{}};for(i in q.b){r.in[i]=q.b[i];v+=q.b[i]*ITEMS[i].p}for(i in q.m||{})r.in[i]=(r.in[i]||0)+q.m[i];r.m=Math.max(0,Math.round((q.c*.75-v)/10)*10);return r}
+/* nomes e ícones das peças. Ficam escondidos de quem percorre ITEMS (Armazém, pedidos, mercado) */
+function bgNome(o,n,ic){Object.defineProperty(ITEMS,o,{value:{n:n,p:0,ic:ic},enumerable:false,configurable:true})}
+bgNome('bg_asp','Aspersor','aspIc');bgNome('bg_lan','Lanterna de minerador','i_lanterna');
+[1,2].forEach(function(l){var n=' '+DADOS.ferr[l].n.toLowerCase();bgNome('bg_enx'+l,'Enxada'+n,'t_hoe');bgNome('bg_reg'+l,'Regador'+n,'t_can')});
+[1,2,3,4].forEach(function(l){bgNome('bg_esp'+l,ESPN[l],'x_espic'+l)});[1,2,3,4,5].forEach(function(l){bgNome('bg_pic'+l,PICN[l],'x_mn_pic'+l)});
+function bgEh(o){return/^bg_(asp|lan|enx|reg|esp|pic)\d?$/.test(o)}
+function bgFazendo(o){return(S.mach||[]).some(function(m){return m.j&&m.j.out===o})}
+function bgPode(r){return S.lv>=r.lv&&S.coins>=r.m&&Object.keys(r.in).every(function(i){return(S.inv[i]||0)>=r.in[i]})&&(r.k==='asp'||!bgFazendo(r.out))}
+function bgForja(k){var m=curMach,r=bgRec(k),i,t;if(VISIT||!r||!m||m.k!=='bigorna'||m.j||m.up||!bgPode(r))return;for(i in r.in)S.inv[i]-=r.in[i];S.coins-=r.m;t=machTime(m,{t:r.t,in:r.in,out:r.out});
+ m.j={out:r.out,e:now()+t*1000,t:t,q:1,pg:{i:r.in,m:r.m}};bgSom();toast('Forjando: '+r.n.toLowerCase()+'. Pronto em '+fmt(t).trim()+'.',3200);closePanel();save();hud()}
+function bgSom(){[0,190,380].forEach(function(d,i){somT(function(){beep(i===2?1320:990,.16,'triangle',.05);beep(2640,.05,'square',.012)},d)})}
+/* recolheu a peça: vale na hora. Se nesse meio tempo ela foi comprada na Ferraria, o material e as moedas voltam */
+function bgEntrega(o,j){var k=o.slice(3,6),l=+o.slice(6)||0,ja=false,t='',tk;
+ if(k==='asp'){S.asp=(S.asp||0)+1;t='Aspersor pronto! Escolha a ferramenta Aspersor e toque num canteiro vazio.'}
+ else if(k==='lan'){ja=!!S.lanterna;S.lanterna=1;t='Lanterna nova! Você enxerga mais longe na mina.'}
+ else if(k==='enx'||k==='reg'){tk=k==='enx'?'enxada':'regador';ja=tlv(tk)>=l;if(!ja){S.tl=S.tl||{};S.tl[tk]=l;t=ITEMS[o].n+'! Agora acerta '+DADOS.ferr[l].a+' de uma vez.'}}
+ else if(k==='esp'){ja=espLv()>=l;if(!ja){S.espada=l;t=ESPN[l]+'! Use na mina: toque num bicho para atacar.'}}
+ else if(k==='pic'){ja=picLv()>=l;if(!ja){S.pic=l;t=PICN[l]+'! As pedras da mina quebram com menos golpes.'}}
+ if(ja){var p=j&&j.pg||{},i;for(i in p.i||{})if(ITEMS[i])S.inv[i]=(S.inv[i]||0)+p.i[i];S.coins+=+p.m||0;toast('Você já tem '+ITEMS[o].n.toLowerCase()+'. O material e as moedas voltaram.',4200)}
+ else{SFX.up();bgSom();if(!FXCALMO){shake(.3);if(typeof confetti==='function')confetti()}toast(t,4200)}
+ adHud();save();hud()}
+var _addBg=add;add=function(k,q){if(bgEh(k)){var m=(S.mach||[]).filter(function(m){return m.j&&m.j.out===k&&now()>=m.j.e})[0];bgEntrega(k,m&&m.j);return}return _addBg.apply(this,arguments)};
+/* a ferramenta não ocupa o Armazém: sai da bigorna mesmo com o silo cheio */
+var _mtBg=machTap;machTap=function(m){if(m&&!VISIT&&!m.up&&m.j&&bgEh(m.j.out)&&now()>=m.j.e){var j=m.j,s=mqPos(m);m.j=null;if(s)gain(8,0,s[0]*TS+12,s[1]*TS,ITEMS[j.out].ic);mprog('produzir');bgEntrega(j.out,j);return}return _mtBg.apply(this,arguments)};
+/* o balão do coletor deixa a ferramenta na bigorna: quem forjou é que pega */
+var _coBg=coProntas;coProntas=function(){return _coBg.apply(this,arguments).filter(function(m){return!bgEh(m.j.out)})};
+var _rdBg=rcpDesc;rcpDesc=function(R){return R===MACH.bigorna.r?'Faz as ferramentas da Ferraria, ferradura e sino de ouro':_rdBg.apply(this,arguments)};
+
+/* ---------- ferradura: cavalo ferrado ---------- */
+function bgDono(){return VISIT?VISIT.own:S}
+function bgFe(){var s=bgDono(),e=s&&s.mont&&s.mont.cavalo&&+s.mont.fe||0;return Math.max(0,Math.min(2*BGFD,e-now()))}
+function bgDias(ms){var d=Math.floor(ms/864e5),h=Math.ceil(ms%864e5/36e5);return d?d+(d>1?' dias':' dia'):h+(h>1?' horas':' hora')}
+function bgFerra(){var M=S.mont;if(VISIT||!M||!M.cavalo||(S.inv.ferradura||0)<BGFQ||bgFe()>BGFD)return;S.inv.ferradura-=BGFQ;M.fe=now()+bgFe()+BGFD;bgSom();if(!FXCALMO&&typeof confetti==='function')confetti();toast('Cavalo ferrado! Ele corre 20% mais rápido por '+bgDias(bgFe())+'.',3800);save();hud();renderPanel()}
+var _mmBg=montMul;montMul=function(){var m=_mmBg.apply(this,arguments);return MONT==='cavalo'&&bgFe()>0?m*BGFV:m};
+function bgCavIc(){var i=xa('cav_e0');return i?i.toDataURL():ic(ITEMS.ferradura.ic)}
+function bgFeLinha(){var M=S.mont||{},n=S.inv.ferradura||0,f=bgFe();return line(ic(ITEMS.ferradura.ic),'Ferrar o cavalo',!M.cavalo?'Para quem tem cavalo. Compre o seu no Estábulo da vila.':(f?'Ferrado por mais '+bgDias(f)+'. ':'')+'Usa '+BGFQ+' ferraduras (tem '+n+'): corre 20% mais rápido por 7 dias.',M.cavalo?(f>BGFD?'<em>Em dia</em>':'<button class="fz-btn sm" data-bg="ferra" '+(n<BGFQ?'disabled':'')+'>Ferrar</button>'):'')}
+
+/* ---------- sino de ouro: pendurado na entrada do cercado ---------- */
+function bgSi(k){var p=(ptSt().pens||{})[k];return Math.max(0,Math.min(BGSM,Math.floor(p&&+p.si||0)))}
+function bgPendura(k){var p=S.pens&&S.pens[k];if(VISIT||!p||penState(k)!=='ok'||bgSi(k)>=BGSM||!(S.inv.sino>0))return;S.inv.sino--;p.si=bgSi(k)+1;BGOB[k]=performance.now();bgDim(k);toast('Sino na entrada: '+PENS[k].n.toLowerCase()+' produz '+p.si*5+'% mais rápido.',3600);save();hud();renderPanel()}
+function bgDim(k){for(var i=0;i<bgSi(k);i++)(function(i){somT(function(){beep([1318,1568,1976][i],.5,'sine',.035);beep([2637,3136,3951][i],.3,'sine',.01)},i*150)})(i)}
+function bgSiLinha(k){var s=bgSi(k),n=S.inv.sino||0;return line(ic(ITEMS.sino.ic),PENS[k].n,s+' de '+BGSM+' sinos. '+(s?'Produz '+s*5+'% mais rápido.'+(s<BGSM?' Com mais um, '+(s+1)*5+'%.':''):'Com um na entrada, produz 5% mais rápido.'),s>=BGSM?'<em>Completo</em>':'<button class="fz-btn sm" data-bg="sino" data-k="'+k+'" '+(n?'':'disabled')+'>Pendurar ('+n+')</button>')}
+/* vale uma vez por refeição, como o pasto. As marcas _rr (raro), _pr (pasto) e _sr (sino) andam juntas para nenhuma contar duas vezes */
+var _avBg=anVel;anVel=function(){var L=!VISIT&&S&&S.animals||[],V=L.filter(function(a){return a.r&&a._sr===a.r}),r=_avBg.apply(this,arguments);V.forEach(function(a){a._sr=a.r});
+ L.forEach(function(a){if(!a.r||a.bb||a._sr===a.r)return;var s=bgSi(a.k),D=ANIMALS[a.k],f=a.r-now();if(!s||!D)return;if(f>0&&f<=D.t*1000+5000){var x=a._rr===a.r,y=a._pr===a.r;a.r=Math.round(a.r-f*BGSV*s);if(x)a._rr=a.r;if(y)a._pr=a.r}a._sr=a.r});return r};
+/* travessa com os sinos na cerca, ao lado do portão, sem cobrir a placa nem o poste do berrante. Balançam quando alguém passa. Folha sinos.png: 9 quadros de 36x28 (1, 2 ou 3 sinos x balanço) */
+var BGSN=null,BGPE={};(function(){var im=new Image();im.onload=function(){BGSN=im};im.src=asrc('/assets/img/fz/ui/sinos.png?v=1')})();
+function bgLugar(k){var P=PENS[k],g=P.gate,c=(g[0]+1)*TS;return(P.x+P.w)*TS-c>=108?[c+72,(g[1]+1)*TS-28]:[c-62,(g[1]+1)*TS-14]}/* cercado estreito: fica encostada na cerca por dentro, abaixo da placa */
+var _voBg=vidaObjs;vidaObjs=function(objs){_voBg.apply(this,arguments);if(SCENE!=='fora'||!BGSN)return;Object.keys(PENS).forEach(function(k){var n=penState(k)==='ok'?bgSi(k):0;if(!n)return;var q=bgLugar(k),x=q[0],y=q[1];if(x>cam.x+VW/cam.z||x+36<cam.x||y>cam.y+VH/cam.z||y+28<cam.y)return;
+ objs.push({b:y+27,vida:function(){var t=performance.now(),e=t-(BGOB[k]||-9e3);if(ptPerto(k)>1){if(!BGPE[k]){BGPE[k]=1;if(e>1500){BGOB[k]=t;e=0;if(!VISIT)somPor('bichos',function(){bgDim(k)})()}}}else BGPE[k]=0;
+  var d=!FXCALMO&&e<1500?[2,1,0,1][Math.floor(e/120)%4]:1;X.drawImage(BGSN,((n-1)*3+d)*36,0,36,28,x,y,36,28)}})})};
+
+/* ---------- janelas ---------- */
+function bgIn(r){return Object.keys(r.in).map(function(i){var n=ITEMS[i].n.toLowerCase();if(r.in[i]>1)n=n.replace(/^(barra|minério) /,'$1s ');return r.in[i]+' '+n+' ('+ngFmt(S.inv[i]||0)+')'}).join(', ')}
+function bgLiga(B){B.querySelectorAll('[data-bg]').forEach(function(b){b.onclick=function(){var a=b.dataset.bg;if(a==='forja')bgForja(b.dataset.k);else if(a==='ferra')bgFerra();else if(a==='sino')bgPendura(b.dataset.k)}})}
+function bgPainel(B){var h='<h3 class="fz-h3">Ferramentas da Ferraria</h3><p class="fz-p small">Com as barras da Fornalha, sai mais barato que comprar no Gabriel. Quando ficar pronta, toque na bigorna.</p><ul class="fz-list">',f=0,C;
+ Object.keys(BGIT).forEach(function(k){var r=bgRec(k);if(!r)return;f++;var l=r.lv>S.lv,o=r.k!=='asp'&&bgFazendo(r.out);h+=line(ic(r.ic),r.n,l?'Libera no nível '+r.lv:r.d+'<br>Precisa: '+bgIn(r)+'<br>'+ngFmt(r.m)+' moedas · '+fmt(machTime(curMach,{t:r.t,in:r.in,out:r.out})).trim()+'<br>No Gabriel: '+ngFmt(r.c),l?'<em>Nível '+r.lv+'</em>':o?'<em>Forjando</em>':'<button class="fz-btn sm" data-bg="forja" data-k="'+k+'" '+(bgPode(r)?'':'disabled')+'>Forjar</button>')});
+ h+='</ul><h3 class="fz-h3">Usar a ferradura</h3><ul class="fz-list">'+bgFeLinha()+'</ul><h3 class="fz-h3">Usar o sino de ouro</h3>';C=Object.keys(PENS).filter(function(k){return ANIMALS[k]&&penState(k)==='ok'});
+ h+=C.length?'<ul class="fz-list">'+C.map(bgSiLinha).join('')+'</ul>':'<p class="fz-p small">Os sinos vão na entrada dos cercados. Construa o primeiro na Loja, em Animais.</p>';
+ var d=document.createElement('div');d.className='fz-bgp';d.innerHTML=h;B.appendChild(d)}
+var _rpBg=renderPanel;renderPanel=function(){var r=_rpBg.apply(this,arguments),B=$('fzBody'),u;if(!B||!S||VISIT||B.querySelector('.fz-bgp'))return r;
+ if(panel==='maquina'&&curMach&&curMach.k==='bigorna'&&!curMach.up){B.querySelectorAll('[data-a="make"]').forEach(function(b){var q=MACH.bigorna.r[+b.dataset.i],s=b.closest('li')&&b.closest('li').querySelector('small');if(q&&s)s.insertAdjacentHTML('beforeend',q.out==='ferradura'?'<br>4 ferram o seu cavalo':'<br>Deixa um cercado mais rápido')});bgPainel(B);bgLiga(B)}
+ else if(panel==='pen'&&ANIMALS[curPen]&&penState(curPen)==='ok'){u=document.createElement('ul');u.className='fz-list fz-bgp';u.innerHTML=bgSiLinha(curPen);var z=B.querySelector('.fz-pthc');if(z)z.after(u);else B.appendChild(u);bgLiga(B)}
+ else if(S.mont&&S.mont.cavalo&&(panel==='armazem'||panel==='cidloja'&&LOJA==='estabulo')){u=document.createElement('ul');u.className='fz-list fz-bgp';u.innerHTML=bgFeLinha();var y=B.querySelector('.fz-montl');if(y)y.after(u);else B.appendChild(u);bgLiga(B)}
+ return r};
+guiaMais({id:'bigorna',cap:'faz',ic:'mq_bigorna0',n:'Forjar na bigorna',r:'Ferramentas, ferradura e sino',p:['Na <b>Fornalha</b>, minério vira barra. Na <b>Bigorna</b>, barra vira ferramenta: aspersor, lanterna, espada, enxada, regador e picareta, mais barato que na Ferraria.','<b>Ferradura:</b> 4 ferram o seu cavalo, que corre 20% mais rápido por 7 dias.','<b>Sino de ouro:</b> pendure até 3 na entrada de cada cercado. Cada um deixa a produção 5% mais rápida.'],lv:MACH.bigorna.lv,fez:function(){return!!(S.mont&&S.mont.fe||Object.keys(S.pens||{}).some(function(k){return S.pens[k].si>0}))}});
+NOVS.unshift(['bigorna','mq_bigorna0','A bigorna virou ferraria','Forje aspersor, espada, enxada, regador, picareta e lanterna com as suas barras. A ferradura agora ferra o cavalo, e o sino de ouro acelera os cercados.','Toque na Bigorna da fazenda']);NOVV='2026-12-26bigorna';
 requestAnimationFrame(loop);
 })();
