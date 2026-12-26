@@ -2527,3 +2527,8 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 /* cruzar rainhas: a chance em cada par */
 #fzRoot .fz-axl{margin:8px 0 4px}#fzRoot .fz-axl .fz-axc{display:inline;color:#2f6b1c}
 #fzRoot .fz-cld .fz-clh{color:#2e6a2a;margin-top:4px}
+/* vara de pescar: carta da linha arrebentada, com o peixe em sombra */
+#fzRoot .fz-vrc .fz-pxi{filter:brightness(0) opacity(.72)}
+#fzRoot .fz-vrc .fz-vrp{display:flex;align-items:center;gap:10px;text-align:left}
+#fzRoot .fz-vrc .fz-vrp img{width:48px;height:48px;flex:none;image-rendering:pixelated}
+#fzRoot .fz-vrc .fz-pxt .fz-pxs{margin-bottom:10px}

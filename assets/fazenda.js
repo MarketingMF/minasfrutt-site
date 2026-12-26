@@ -2295,7 +2295,7 @@ function vAbrir(V){var k=V.k,role=VROLE[k],nm=VNPC[k][0],s=npcSt(k);diaReg('visi
  if(role==='astrologa'){var am=new Date(Date.now()+864e5),td2=am.getFullYear()+'-'+(am.getMonth()+1)+'-'+am.getDate(),P=DADOS.clima[season()]||[50,25,15,10],r=hshS('fz'+td2)%100,ac=0,cl='sol',KK=['sol','chuva','neblina','tempestade'];for(var i=0;i<4;i++){ac+=P[i];if(r<ac){cl=KK[i];break}}
   dlg(k,nm+' · Marketing e TI','Vim tirar umas fotos da sua fazenda pro Instagram das lojas! E olhei a previsão: amanhã '+(ceuAgora()&&ceuDia(1)?'em '+CEUC[cidMinha()].n+' vai ter '+ceuDia(1).n.toLowerCase()+', de '+ceuDia(1).mn+' a '+ceuDia(1).mx+' graus':'vai ter '+{sol:'sol forte',chuva:'chuva boa pra horta',neblina:'neblina pela manhã',tempestade:'tempestade, guarde os bichos'}[cl])+'.',[['Pode fotografar!',function(){S.coins+=30;gain(5,0);fim('A foto da sua fazenda bombou! +30 moedas.')}]]);return}
  if(role==='boticaria'){dlg(k,nm,'Faço tônicos de ervas que devolvem a energia. Troco 1 girassol por 1 tônico, ou vendo por 45 moedas.',[['Trocar 1 girassol',function(){if((S.inv.girassol||0)<1){toast('Você não tem girassol no Armazém.');return}S.inv.girassol--;add('tonico',1);fim('+1 tônico de energia!')}],['Comprar · 45',function(){if(S.coins<45){toast('Faltam moedas.');return}S.coins-=45;add('tonico',1);fim('+1 tônico de energia!')}],['Hoje não',function(){fim()}]]);return}
- if(role==='pescador'){var pe=Object.keys(S.inv).filter(function(i){return(i.indexOf('p_')===0||i.indexOf('m_')===0&&i.indexOf('m_o_')!==0)&&S.inv[i]>0});if(pe.length){var pk=pe[0],pv=ITEMS[pk].p*3;dlg(k,nm+' · comprador','Estou comprando peixe pras lojas. Me vende um '+ITEMS[pk].n.toLowerCase()+'? Pago o triplo: '+pv+' moedas.',[['Vender',function(){S.inv[pk]--;S.coins+=pv;fim(nm+' pagou '+pv+' moedas!')}],['Não',function(){fim()}]])}else dlg(k,nm+' · comprador','Tá sem peixe? Toma 3 iscas. A praia tá cheia de peixe, vai de trem!',[['Valeu!',function(){S.isca=(S.isca||0)+3;fim('+3 iscas!')}]]);return}
+ if(role==='pescador'){var pe=Object.keys(S.inv).filter(function(i){return(i.indexOf('p_')===0||i.indexOf('m_')===0&&i.indexOf('m_o_')!==0)&&!VRF[i]&&S.inv[i]>0});if(pe.length){var pk=pe[0],pv=ITEMS[pk].p*3;dlg(k,nm+' · comprador','Estou comprando peixe pras lojas. Me vende um '+ITEMS[pk].n.toLowerCase()+'? Pago o triplo: '+pv+' moedas.',[['Vender',function(){S.inv[pk]--;S.coins+=pv;fim(nm+' pagou '+pv+' moedas!')}],['Não',function(){fim()}]])}else dlg(k,nm+' · comprador','Tá sem peixe? Toma 3 iscas. A praia tá cheia de peixe, vai de trem!',[['Valeu!',function(){S.isca=(S.isca||0)+3;fim('+3 iscas!')}]]);return}
  if(role==='crianca'){dlg(k,nm,'Oiê! Meu pai é o Gustavo e minha mãe é a Ana! Trouxe uma florzinha pra sua fazenda!',[['Que fofa, obrigado!',function(){S.dinv=S.dinv||{};S.dinv.fl_p=(S.dinv.fl_p||0)+1;fim(nm+' te deu uma flor (Minhas decorações).',4)}]]);return}
  if(role==='prefeito'){var n=(S.place||[]).length;dlg(k,nm+' · presidente',n>=12?'Que capricho! Sua fazenda ganhou o prêmio de mais bonita da região este mês!':n>=5?'Está ficando bonita! Mais umas decorações e você concorre ao prêmio.':'Bom dia! Começamos numa fazenda também, em 1994. Que tal colocar umas flores e cercas?',[[n>=12?'Receber prêmio':'Obrigado, Herculano!',function(){var mes=today().slice(0,7);if(n>=12&&S.premioPref!==mes){S.premioPref=mes;S.coins+=150;fim('Prêmio da fazenda: +150 moedas!')}else if(n>=5){S.coins+=20;fim('+20 moedas de incentivo!')}else fim()}]]);return}
  if(role==='presidente'){dlg(k,nm+' · presidente','Crescer com trabalho honesto e dedicação: é isso que a gente acredita. Continue assim! Já leu os capítulos da nossa história no Museu?',[['Ver a história',function(){fim(null,3);historia()}],['Até mais, Luciano!',function(){S.coins+=40;fim('+40 moedas de incentivo do presidente!')}]]);return}
@@ -6308,7 +6308,7 @@ var _xoMar=xExtraObjs;xExtraObjs=function(objs,t,at){if(SCENE==='praia'&&XS&&!(t
  if(!XS.via){/* bichos em volta */
   var B=XS.barb,bx=x0+60+Math.cos(B.a)*118,by=yl+4+Math.sin(B.a)*58;if(S.lv>=9&&!(by<yl&&by>yl-60&&bx>x0-10&&bx<x0+130)){var fl=Math.sin(B.a)>0;marVulto(bx,by+4,15,fl,tp);var b1=Math.round(bx),b2=Math.round(by);[1,2,3,5,6,7].forEach(function(w,j){fxPx(j<2?'#6f7f96':'#4a586e',b1+(fl?-j+3:j-3-w+1),b2-6+j,w,1)});fxPx('#e4f6ff',b1-6,b2,4,1);fxPx('#e4f6ff',b1+4,b2,5,1)}
   if(XS.golf&&BAL.f<6){var g=XS.golf,gi=xa('golfinho'+Math.min(7,Math.floor(g.t/1.2*8)));if(gi)g._r=at(gi,g.x,g.y,false)}
-  if(G&&(G.st==='bite'||G.st==='reel')&&fxBoia){var p=fxBoia(G),i=0;FISH_OCE.forEach(function(f,n){if(f[0]===G.k)i=n});var s=G.st==='bite'?8:Math.round(7+i*1.1);marVulto(p[0]+Math.sin(tp/420)*7,p[1]+9+Math.cos(tp/330)*3,s,Math.cos(tp/420)<0,tp)}}
+  if(G&&(G.st==='bite'||G.st==='reel')&&fxBoia){var p=fxBoia(G),i=VRF[G.k]?VRF[G.k].f*3+1:0;FISH_OCE.forEach(function(f,n){if(f[0]===G.k)i=n});var s=G.st==='bite'?8:Math.round(7+i*1.1);marVulto(p[0]+Math.sin(tp/420)*7,p[1]+9+Math.cos(tp/330)*3,s,Math.cos(tp/420)<0,tp)}}
  marEsteira();barcoSombra(x0,yl);barcoPeca(XS.gs,0,x0,yl);
  if(XS.gs)objs.push({b:MAR.y+48,f:function(){XS.gusR=marGus(x0,yl,t,Math.round(XS.nx===undefined?15:XS.nx),XS.na)}});
  objs.push({b:G&&G.dir!=='n'?F.y-.5:F.y+.5,f:function(){barcoPeca(XS.gs,1,x0,yl);barcoEspuma(x0,yl,BAL.f>3);marAnda(t)}});
@@ -19709,5 +19709,90 @@ function pxlZoom(){if(RV||NAP||pinch||!cam.minZ)return;var n=performance.now(),z
  var c=cam.x+VW/z/2,d=cam.y+VH/z/2,k=FXCALMO?PXZ.a:z+(PXZ.a-z)*.3;if(Math.abs(k-PXZ.a)<.006){k=PXZ.a;PXZ.anda=false}cam.z=PXZ.z=k;PXZ.t=n;cam.x=c-VW/k/2;cam.y=d-VH/k/2;clampCam()}
 var _dsPxl=drawShk;drawShk=function(dt){try{pxlZoom()}catch(e){}return _dsPxl.apply(this,arguments)};
 NOVS.unshift(['coletorobras','x_co_ic','O balão busca em mais lugares','O coletor de balão agora também traz o que fica pronto no monjolo, no engenho, na casa de farinha, no varal e no ateliê.','Coletor de balão, na fazenda']);NOVV='2026-12-26coletorobras';
+/* ================= VARA DE PESCAR QUE MELHORA E PEIXES FORTES =================
+   S.vara 0 a 5 (sem o campo = 0). Compra na Ferraria ou forja na Bigorna. Cada nível: rede maior, peixe morde antes, o progresso cai menos e a linha segura peixe mais forte.
+   VRF: peixes fortes. f = vara que eles pedem. Ficam fora das listas FISH de propósito: não entram em pedidos nem na dificuldade dos antigos.
+   Com a vara certa entram no cardume; o primeiro que a vara ainda não segura aparece às vezes, arrebenta a linha e devolve a energia, a isca e o lance do barco. */
+var VRN=['Vara de bambu','Vara de madeira','Vara de ferro','Vara de ouro','Vara de titânio','Vara de diamante'],
+ VRC=[null,[1500,{madeira:30}],[5000,{ferro:15,p_tucunare:2}],[12000,{ouro:15,p_pintado:2}],[25000,{titanio:10,p_tambaqui:2}],[45000,{diamante:6,p_jau:2}]],
+ VRB=[0,{barracobre:3},{barraferro:6},{barraouro:8},{barraprata:12},{barraouro:15}],
+ VRF={},VRL={rio:[],mar:[],oce:[]},VRSEM=0,VRCOR=-1;
+/* lugar, chave, nome, preço, peso no cardume, nível do jogador, vara, nome científico, tamanho, fundo, característica */
+[['rio','p_tucunare','Tucunaré',160,10,3,1,'Cichla ocellaris','74 cm','lago','Tem um olho falso desenhado na cauda para confundir quem ataca.'],
+ ['rio','p_pintado','Pintado',280,7,4,2,'Pseudoplatystoma corruscans','1,6 m','lago','Bagre do São Francisco, cheio de pintas e com a cabeça achatada.'],
+ ['rio','p_tambaqui','Tambaqui',450,5,6,3,'Colossoma macropomum','1,1 m','lago','Os dentes parecem os nossos. Ele quebra coco e come frutas.'],
+ ['rio','p_jau','Jaú',750,3.5,8,4,'Zungaro jahu','1,4 m','lago','Bagre gigante dos poços fundos do rio. Puxa como um boi.'],
+ ['rio','p_pirarucu','Pirarucu',1500,2,10,5,'Arapaima gigas','4,5 m','lago','Gigante da Amazônia. Sobe para respirar fora da água.'],
+ ['mar','m_xareu','Xaréu',240,18,4,1,'Caranx hippos','1,2 m','mar','Nada em cardume e briga muito quando é fisgado.'],
+ ['mar','m_garoupa','Garoupa',400,13,5,2,'Epinephelus marginatus','1,5 m','recife','É o peixe da nota de cem reais. Mora em tocas de pedra.'],
+ ['mar','m_olhodeboi','Olho-de-boi',640,9,7,3,'Seriola dumerili','1,9 m','mar','Tem uma faixa escura que passa por cima do olho.'],
+ ['mar','m_moreia','Moreia-verde',1050,6,9,4,'Gymnothorax funebris','2,5 m','recife','A cor verde vem de um muco amarelo que cobre a pele escura.'],
+ ['mar','m_raia','Raia-prego',1900,3.5,11,5,'Hypanus americanus','2 m de largura','mar','Fica enterrada na areia, só com os olhos de fora.'],
+ ['oce','m_o_opah','Opah',950,7,9,3,'Lampris guttatus','2 m','oceano','Redondo e colorido. É um peixe de sangue quente.'],
+ ['oce','m_o_duende','Tubarão-duende',2000,4,11,4,'Mitsukurina owstoni','6 m','abismo','Lança a boca para a frente para pegar a comida no escuro.'],
+ ['oce','m_o_megaboca','Tubarão-boca-grande',3800,2.4,13,5,'Megachasma pelagios','7 m','oceano','Nada de boca aberta e filtra bichinhos minúsculos.']
+].forEach(function(a,i){var k=a[1];ITEMS[k]={n:a[2],p:a[3],ic:'x_vr_p'+i};PRCA[k]=60+a[6]*30;PXR[k]=[a[7],a[8],a[9],a[10]];VRF[k]={f:a[6],i:i};VRL[a[0]].push([k,a[4],a[5]+2])});
+function vrLv(){return Math.max(0,Math.min(5,Math.floor(S&&+S.vara||0)))}
+(function(){var im=new Image();im.onload=function(){function c(k,x,y){A['x_vr_'+k]=mk(16,16,function(g){g.drawImage(im,x*16,y*16,16,16,0,0,16,16)});delete ICON['x_vr_'+k]}
+ for(var i=0;i<8;i++)c('v'+i,i,0);for(i=0;i<13;i++)c('p'+i,i,1);VRHI='';if(S&&AUTH)try{vrHud();if(panel)renderPanel()}catch(e){}};im.src=asrc('/assets/img/fz/ui/vara.png?v=1')})();
+var VRHI='';function vrHud(){var b=document.querySelector('.fz-tool[data-t=vara]'),l=vrLv(),im=xa('vr_v'+l);if(!b||!im||VRHI===''+l)return;VRHI=''+l;var g=b.querySelector('img');if(g)g.src=im.toDataURL();b.title=VRN[l]}
+var _hdVr=hud;hud=function(){var r=_hdVr.apply(this,arguments);try{vrHud()}catch(e){}return r};
+/* a vara na mão muda de cor: a madeira do desenho é trocada nas quatro folhas da pesca. Nível 1 é o desenho como sempre foi */
+var VRFO=['fc','fwt','fk','fg'],VRT=[[176,138,76,216,184,120],null,[95,107,128,163,176,194],[201,138,26,243,207,74],[90,67,160,165,139,224],[47,152,168,142,230,224]],VRW={};
+function vrFolha(k,l){var im=AVIMG[k+'_w'],t=VRT[l];if(!im||!t)return null;if(VRW[k+l])return VRW[k+l];var c=mk(im.width,im.height,function(x){x.drawImage(im,0,0)}),x=c.getContext('2d'),q=x.getImageData(0,0,c.width,c.height),d=q.data;
+ for(var i=0;i<d.length;i+=4)if(d[i+3]){var o=d[i]===138&&d[i+1]===54&&d[i+2]===37?0:d[i]===174&&d[i+1]===73&&d[i+2]===36?3:-1;if(o>=0){d[i]=t[o];d[i+1]=t[o+1];d[i+2]=t[o+2]}}
+ x.putImageData(q,0,0);return VRW[k+l]=c}
+var _abVr=avBuild;avBuild=function(av,hat,pre,cb){if(pre!=='av_')return _abVr.apply(this,arguments);var a=this,l=vrLv();avLoad(function(){var o={};VRFO.forEach(function(k){var f=vrFolha(k,l);if(f){o[k]=AVIMG[k+'_w'];AVIMG[k+'_w']=f}});VRCOR=l;try{_abVr.call(a,av,hat,pre,cb)}finally{for(var k in o)AVIMG[k+'_w']=o[k]}})};
+/* ---------- comprar e forjar ---------- */
+function vrPode(n){return S.coins>=VRC[n][0]&&Object.keys(VRC[n][1]).every(function(k){return(S.inv[k]||0)>=VRC[n][1][k]})}
+function vrPede(n){return Object.keys(VRC[n][1]).map(function(k){var q=VRC[n][1][k],t=S.inv[k]||0;return'<span class="fz-picm'+(t>=q?' ok':'')+'"><img src="'+ic(ITEMS[k].ic)+'" alt="">'+ITEMS[k].n+' '+Math.min(t,q)+'/'+q+'</span>'}).join('')}
+function vrSegura(n){return Object.keys(VRF).filter(function(k){return VRF[k].f===n}).map(function(k){return ITEMS[k].n}).join(', ').replace(/, ([^,]*)$/,' e $1')}
+function vrLinha(loja){var l=vrLv(),n=l+1,mx=l>=5;return'<div class="fz-espl fz-picl"><img src="'+ic('x_vr_v'+l)+'" alt=""><span><b>'+VRN[l]+'</b><small>'+(mx?'A melhor vara: segura qualquer peixe.':loja?'A '+VRN[n].toLowerCase()+' segura '+vrSegura(n)+'. A rede cresce e o peixe morde antes.':(l?'Segura peixe forte até a força '+l+'.':'Os peixes fortes arrebentam a linha dela.')+' Melhore na Ferraria do Gabriel.')+'</small>'+(loja&&!mx?'<span class="fz-pics">'+vrPede(n)+'</span>':'')+'</span>'+(loja?(mx?'<em>Máximo</em>':'<button class="fz-btn sm" data-a="cvar" '+(vrPode(n)?'':'disabled')+'>'+mnFmt(VRC[n][0])+' moedas</button>'):'')+'</div>'}
+function vrGanha(n){S.vara=n;SFX.up();if(typeof confetti==='function'&&!FXCALMO)confetti();save();hud();if(S.av)skinApply();toast(VRN[n]+'! Agora dá para pescar '+vrSegura(n)+'.',4200)}
+var _daVr=doAction;doAction=function(d){if(d&&d.a==='cvar'){var n=vrLv()+1;if(VISIT||n>5||!vrPode(n))return;S.coins-=VRC[n][0];Object.keys(VRC[n][1]).forEach(function(k){S.inv[k]-=VRC[n][1][k]});vrGanha(n);renderPanel();return}return _daVr.apply(this,arguments)};
+var _elVr=espadaLinha;espadaLinha=function(){return _elVr.apply(this,arguments)+vrLinha(false)};
+var _rlVr=renderCidLoja;renderCidLoja=function(){var r=_rlVr.apply(this,arguments);if(LOJA==='ferraria'){var u=$('fzBody').querySelector('.fz-list');if(u){u.insertAdjacentHTML('beforebegin',vrLinha(true));var b=$('fzBody').querySelector('[data-a=cvar]');if(b)b.onclick=function(){doAction(b.dataset)}}}return r};
+BGIT['var']=function(){var l=vrLv()+1;return l>5?null:{l:l,n:VRN[l],c:VRC[l][0],lv:0,ic:'x_vr_v'+l,b:VRB[l],m:VRC[l][1],t:[0,1800,3600,7200,10800,14400][l],d:'Segura '+vrSegura(l)+'.'}};
+[1,2,3,4,5].forEach(function(l){bgNome('bg_var'+l,VRN[l],'x_vr_v'+l)});
+var _beVr=bgEh;bgEh=function(o){return/^bg_var\d$/.test(o)||_beVr.apply(this,arguments)};
+var _enVr=bgEntrega;bgEntrega=function(o,j){if(!/^bg_var/.test(o))return _enVr.apply(this,arguments);var n=+o.slice(6),p=j&&j.pg||{},i;if(vrLv()<n){bgSom();vrGanha(n);return}
+ for(i in p.i||{})if(ITEMS[i])S.inv[i]=(S.inv[i]||0)+p.i[i];S.coins+=+p.m||0;toast('Você já tem '+VRN[n].toLowerCase()+'. O material e as moedas voltaram.',4200);save();hud()};
+/* ---------- quem está na água ---------- */
+function vrAgua(){return FISH===FISH_RIO?VRL.rio:FISH===FISH_MAR?VRL.mar:FISH===FISH_OCE||FISH===FISH_DIA?VRL.oce:[]}
+/* o próximo que a vara ainda não segura: 1 em cada 12 lances, e no máximo 14 lances sem ele aparecer */
+function vrProvoca(){var l=vrLv(),q=vrAgua().filter(function(f){return VRF[f[0]].f>l&&f[2]<=S.lv+2})[0];if(!q)return null;VRSEM++;if(VRSEM<14&&Math.random()>=1/12)return null;VRSEM=0;return q[0]}
+function vrCom(fn,a,b){var v=FISH,l=vrLv(),X=vrAgua().filter(function(f){return VRF[f[0]].f<=l});FISH=v.concat(X);try{return fn.apply(a,b)}finally{FISH=v}}
+var _ftVr=fishTap;fishTap=function(){var G=FISHING;if(!G||G.st!=='bite')return _ftVr.apply(this,arguments);if(!G.mk)G.mk=vrProvoca()||0;return vrCom(_ftVr,this,arguments)};
+var _meVr=mxEscolhe;mxEscolhe=function(){return vrProvoca()||vrCom(_meVr,this,arguments)};
+var _sfVr=startFish;startFish=function(){if(S.av&&VRCOR>=0&&VRCOR!==vrLv())skinApply();var e=enNow(),r=_sfVr.apply(this,arguments);if(FISHING&&!FISHING._gelo)FISHING.vre=Math.max(0,e-enNow());return r};
+var _fsVr=fishStep;fishStep=function(){var a=FISHING&&FISHING.st,r=_fsVr.apply(this,arguments),G=FISHING;if(G&&a==='cast'&&G.st==='wait'&&G.d)G.d*=1-.08*vrLv();return r};
+/* ---------- a luta ---------- r: rede com a vara certa; g: quanto do progresso conta; a: tempo entre arrancadas; x: quanto a mais cai */
+var VRP={r:.38,g:.95,a:1.6,x:.55};
+var _rsVr=reelStart;reelStart=function(k){var r=_rsVr.apply(this,arguments),R=REEL,q=VRF[k],l=vrLv(),o=$('fzReel');if(!R)return r;R.nh=Math.min(.6,R.nh+.02*l);R.vl=l;
+ if(q){var s=l-q.f;R.vf=1;R.dif=Math.max(.6,.8+q.f*.03-Math.max(0,s)*.08);R.nh=Math.min(.46,VRP.r-q.f*.012+(FISHING&&FISHING.isca?.05:0)+Math.max(0,s)*.03);R.va=1.3;R.vg=Math.min(1,VRP.g+Math.max(0,s)*.1);if(s<0){R.vr=0;R.vq=q.f}}
+ if(o){o.querySelector('b').textContent=q?(l<q.f?'Que força! A linha vai arrebentar!':'Peixe forte!'):'Puxe o peixe!';var p=o.querySelector('p');if(!p._t)p._t=p.textContent;p.textContent=q?(l<q.f?'Este peixe é forte demais para a '+VRN[l].toLowerCase()+'.':'Segure para subir a rede e solte para descer. Quando piscar o aviso, ele vai disparar para o outro lado.'):p._t}
+ reelDraw(false);return r};
+var _rtVr=reelStep;reelStep=function(dt){var R=REEL;if(!R)return;var d=Math.min(dt,.05),p=R.prog;
+ if(R.vf){R.va-=d;if(R.va<=0&&!R.vm){R.vm=1;R.vt=.5;beep(1200,.05,'square',.03)}
+  if(R.vm){R.vt-=d;if(R.vm===1&&R.vt<=0){R.vm=2;R.vt=.55;R.ft=R.fy>.5?.08+Math.random()*.2:.72+Math.random()*.2;R.tt=.9;if(!FXCALMO)shake(.12)}else if(R.vm===2){R.fy+=(R.ft-R.fy)*Math.min(1,d*4.5);if(R.vt<=0){R.vm=0;R.va=VRP.a+Math.random()*1.4}}}}
+ if(R.vr!=null){R.vr+=d/2.6;R.prog=Math.max(.12,Math.min(.7,R.prog));if(R.vr>=1){vrArrebenta();return}}
+ var r=_rtVr.apply(this,arguments);if(REEL===R){if(R.vg&&R.prog>p)R.prog=p+(R.prog-p)*R.vg;if(R.vg&&R.prog<p)R.prog-=(p-R.prog)*VRP.x;if(R.vl&&R.prog<p)R.prog=Math.min(p,R.prog+(p-R.prog)*.08*R.vl)}return r};
+/* linha do alto até a boca do peixe: branca, amarela, vermelha. O aviso da arrancada pisca em cima dele */
+var _rwVr=reelDraw;reelDraw=function(){var r=_rwVr.apply(this,arguments),x=REELC,R=REEL;if(!x||!R||!R.vf)return r;var y=Math.round(196-R.fy*192),v=R.vr==null?(R.vm===2?.5:0):R.vr,t=performance.now(),a=v>.35&&!FXCALMO?Math.round(Math.sin(t/28)*(v>.7?2:1)):0,n=y-9;
+ x.fillStyle=v>.7?'#e04a2a':v>.35?'#f9c719':'#ffffff';for(var j=4;j<n;j++)x.fillRect(22+(j%6<3?a:-a),j,v>.7?2:1,1);
+ if(R.vm===1&&(FXCALMO||Math.floor(t/90)%2)){var q=Math.max(6,y-26);x.fillStyle='#2a1712';x.fillRect(17,q,9,15);x.fillStyle='#f9c719';x.fillRect(18,q+1,7,13);x.fillStyle='#c0261c';x.fillRect(20,q+3,3,6);x.fillRect(20,q+10,3,2)}return r};
+/* ---------- a linha arrebentou ---------- */
+function vrArrebenta(){var R=REEL,G=FISHING,k=R.k,n=VRF[k].f,o=$('fzReel');REEL=null;FISHING=null;if(o)o.classList.remove('on');SFX.bad();beep(180,.18,'sawtooth',.05);if(!FXCALMO)shake(.3);
+ if(G){if(G.vre>0)S.en.v=Math.min(Math.max(enNow(),enMax()),enNow()+G.vre);if(G.isca)S.isca=(S.isca||0)+1;if(SCENE==='mar'&&S.mar&&S.mar.n!=null&&!barcoTem())S.mar.n++}
+ S.tips=S.tips||{};var ja=S.tips['vr_'+k];S.tips['vr_'+k]=1;save();hud();if(ja)toast(ITEMS[k].n+' arrebentou a linha! Ele pede a '+VRN[n].toLowerCase()+'. Energia e isca voltaram.',4200);else setTimeout(function(){vrCarta(k)},500)}
+function vrCarta(k){if(VIAG||REEL||root.querySelector('.fz-ov.on')){setTimeout(function(){vrCarta(k)},400);return}var o=$('fzVrc'),n=VRF[k].f,d=PXR[k];if(!o){o=document.createElement('div');o.id='fzVrc';o.className='fz-ov fz-pxr fz-vrc';root.appendChild(o);o.addEventListener('click',function(){if(Date.now()-o._t>500)o.classList.remove('on')});
+  addEventListener('keydown',function(e){if(o.classList.contains('on')&&!e.repeat&&(e.key==='Enter'||e.key==='Escape'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();if(Date.now()-o._t>500)o.classList.remove('on')}},true)}
+ o.innerHTML='<div class="fz-card center"><h2>A linha arrebentou!</h2><div class="fz-pxf" style="background-image:url('+pxrUrl('fundo_'+d[2])+')"><img class="fz-pxi" alt="" src="'+pxrUrl(k)+'"><i></i><i></i><i></i></div><div class="fz-pxt"><p>'+ITEMS[k].n+', '+mnFmt(ITEMS[k].p)+' moedas</p><p class="fz-vrp"><img alt="" src="'+ic('x_vr_v'+n)+'"><span>Pede a '+VRN[n].toLowerCase()+': Ferraria do Gabriel, na vila, ou Bigorna.</span></p><p class="fz-pxs">A energia e a isca voltaram.</p><button class="btn lar" type="button">Entendi</button></div></div>';
+ o._t=Date.now();o.classList.add('on')}
+var _fcVr=fishCatch;fishCatch=function(k){var r=_fcVr.apply(this,arguments);if(k==='m_o_duende'||k==='m_o_megaboca')setTimeout(function(){diaReg('tubarao')},2600);return r};
+/* ---------- guia e novidade ---------- */
+guiaMais({id:'vara',cap:'passeio',ic:'x_vr_v3',n:'Melhorar a vara',r:'Cinco varas e treze peixes fortes',p:['Peixe forte <b>arrebenta a linha</b> da vara fraca. Quando isso acontece, a energia e a isca voltam.','A <b>Ferraria do Gabriel</b>, na vila, melhora a vara. Da vara de ferro em diante ela pede também 2 peixes fortes do lago. Na <b>Bigorna</b> sai mais barato.','Cada vara melhor tem rede maior, faz o peixe morder antes e segura peixes mais fortes, no lago, na praia, na ilha e em alto-mar.','Na luta com um peixe forte, olhe o aviso amarelo: ele vai <b>disparar para o outro lado</b>.'],lv:3,fez:function(){return vrLv()>0}});
+(function(){var g=typeof guDe==='function'&&guDe('bigorna');if(g&&g.p&&g.p[0])g.p[0]=g.p[0].replace('regador e picareta','regador, picareta e vara de pescar')})();
+NOVS.unshift(['vara','x_vr_v3','Vara de pescar que melhora','São 5 varas novas e 13 peixes fortes, do tucunaré ao tubarão-boca-grande. Eles valem muito e arrebentam a linha da vara fraca.','Ferraria do Gabriel, na vila, ou Bigorna']);NOVV='2026-12-26vara';
 requestAnimationFrame(loop);
 })();
