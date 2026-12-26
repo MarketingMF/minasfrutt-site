@@ -17799,5 +17799,20 @@ var _voTlh=vidaObjs;vidaObjs=function(objs){var r=_voTlh.apply(this,arguments);i
 var _pcTlh=ptCocho;ptCocho=function(k){if(tlhTem()&&ptBichos(k).length&&!ptBichos(k).some(function(a){return!a.bb&&!a.r})){var n=anCocho(k);toast('O comedouro automático cuida deste cercado. '+(n?'No cocho: '+n+(n>1?' porções.':' porção.'):'Na hora da fome, ele usa '+anNomes(k)+' da horta ou compra ração.'),3600);return}return _pcTlh.apply(this,arguments)};
 guiaMais({id:'comedouro',cap:'faz',ic:'x_cm_ic',n:'Comedouro automático',r:'Dá comida aos bichos sozinho',p:['Compre na <b>Ferraria do Gabriel</b>, na vila. Cada cercado ganha uma <b>tulha</b> atrás do cocho.','Quando um bicho fica com fome, ela toca o sininho e despeja a comida. Usa primeiro a comida da horta; se faltar, compra ração com suas moedas e guarda sempre 50.','A janelinha da tulha mostra se ainda tem comida da horta para aquele cercado.'],lv:DADOS.auto.com.lv,ir:['Onde comprar',function(){toast(tlhTem()?'Já está instalado: olhe a tulha atrás do cocho de cada cercado.':'O comedouro fica à venda na Ferraria do Gabriel, na vila.',3200)}],fez:function(){return tlhTem()}});
 NOVS.unshift(['comedouro','x_cm_ic','Comedouro automático à vista','Cada cercado ganhou uma tulha atrás do cocho: na hora da comida ela toca o sininho, despeja os grãos e os bichos vêm comer. Quem já comprou não paga nada.','Ferraria do Gabriel, na vila']);
+/* ================= CONVERSA COM QUEM VISITA: sentado, na rede ou no trator o toque não levava até a pessoa =================
+   Sentado, usoStep apaga a fila de passos 4 vezes por segundo: a ordem de ir até alguém sumia no caminho e a conversa não abria.
+   Agora qualquer ordem com destino levanta antes, e o toque em quem visita vale na hora. Cozinhar, viola, ritmos e Relaxar continuam segurando o personagem. */
+function lvPreso(){return!!USO&&(USO.k==='cozinha'||!!RV||!!RIT||!!RLX)}
+var _enLv=enqueue;enqueue=function(tx,ty,fn){if(fn&&USO&&!lvPreso())usoSai();return _enLv.apply(this,arguments)};
+/* quem foi tocado: 'et' é o morador da novidade, 'dia' é a visita da manhã (as mesmas áreas de vidaTap) */
+function lvQuem(w){if(SCENE!=='fora'||VISIT||MODE||VIAG||ETFT||panel||!S)return'';if(ETVI&&!ETVI.sai&&Math.abs(w.x-ETVI.x)<12&&w.y>ETVI.y-40&&w.y<ETVI.y+8)return'et';
+ var r=VISITA&&!VISITA.leave&&VISITA._r;return r&&w.x>=r.x-4&&w.x<r.x+r.w+4&&w.y>=r.y-14&&w.y<r.y+r.h+3?'dia':''}
+function lvVai(q){popClose();FOLLOW=true;if(q==='et'){etVai();return}var P=visitaPonto();enqueue(Math.floor((P.x-14)/TS),Math.floor(P.y/TS),visitaAbrir,8,10)}
+var _tpLv=tap;tap=function(cx,cy){var q=USO&&!lvPreso()&&lvQuem(toWorld(cx,cy));if(q){lvVai(q);return}return _tpLv.apply(this,arguments)};
+/* no trator o toque dirige (trVai) e não passa por tap: toque curto em quem visita desce e vai a pé */
+var LVT=null;cv.addEventListener('pointerdown',function(e){LVT=trOn()&&Object.keys(ptrs).length<2?{q:lvQuem(toWorld(e.clientX,e.clientY)),t:Date.now(),x:e.clientX,y:e.clientY}:null});
+cv.addEventListener('pointerup',function(e){var L=LVT;LVT=null;if(L&&L.q&&trOn()&&Date.now()-L.t<350&&Math.hypot(e.clientX-L.x,e.clientY-L.y)<12)lvVai(L.q)});
+cv.addEventListener('pointercancel',function(){LVT=null});
+
 requestAnimationFrame(loop);
 })();
