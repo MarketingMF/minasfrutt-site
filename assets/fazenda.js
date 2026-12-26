@@ -13335,7 +13335,7 @@ function cnS(){var s=S.cna;if(!s||typeof s!=='object')return null;s.n=Math.max(0
 function cnObj(){var L=S.place||[];for(var i=0;i<L.length;i++)if(L[i].k==='x_cna')return L[i];return null}
 function cnNv(){var p;if(VISIT){p=cnObj();return p&&p.ca?Math.max(0,Math.min(3,+p.ca.n||0)):0}var s=cnS();return s?s.n:0}
 /* cópia para a visita: só quando algo muda */
-function cnEsp(p){if(VISIT||!p)return;var s=cnS();if(!s)return;var c=s.casa,o={n:s.n,l:c.place.slice(0,150).map(function(q){var e=[q.k,q.x,q.y,q.fl?1:0,q.r||0];if(q.t)e.push(String(q.t).slice(0,24));if(q.ox||q.oy||q.d){if(!q.t)e.push(0);e.push(q.ox|0,q.oy|0,q.d|0)}return e}),fl:c.fl||0,wl:c.wl||0,g:s.g.l.map(function(q){return q[0]})};if(c.br)o.br=c.br;if(c.sal)o.sal=c.sal;var j=JSON.stringify(o);if(p._ca!==j||!p.ca){p.ca=JSON.parse(j);Object.defineProperty(p,'_ca',{value:j,enumerable:false,configurable:true,writable:true})}}
+function cnEsp(p){if(VISIT||!p)return;var s=cnS();if(!s)return;var c=s.casa,o={n:s.n,l:c.place.slice(0,150).map(function(q){var e=[q.k,q.x,q.y,q.fl?1:0,q.r||0];if(q.t)e.push(String(q.t).slice(0,24));if(q.ox||q.oy||q.d){if(!q.t)e.push(0);e.push(q.ox|0,q.oy|0,q.d|0)}if(q.qi){while(e.length<9)e.push(0);e.push([q.qi,q.qm|0,q.qg?1:0,q.qf||0,q.ql||0])}return e}),fl:c.fl||0,wl:c.wl||0,g:s.g.l.map(function(q){return q[0]})};if(c.br)o.br=c.br;if(c.sal)o.sal=c.sal;var j=JSON.stringify(o);if(p._ca!==j||!p.ca){p.ca=JSON.parse(j);Object.defineProperty(p,'_ca',{value:j,enumerable:false,configurable:true,writable:true})}}
 /* fecha a obra que terminou; a obra só anda com a casa colocada */
 function cnPasso(){if(VISIT||!S)return;var s=cnS(),p=cnObj();if(!s)return;if(p&&s.o&&!s.t){s.t=now()+CNN[s.o].h*36e5;save()}
  if(s.o&&s.t&&now()>=s.t&&p){s.n=s.o;s.o=0;s.t=0;cnEsp(p);save();var L=CNN[s.n];toast('Casa na árvore: '+L.n.toLowerCase()+' pronta!'+(NAR?' Ande e veja como ficou.':' Toque nela para subir.'),4500);if(SCENE==='fora'){var x=(p.x+CNFW/2)*TS,y=(p.y+1)*TS;particles(x,y-190,'#f9c719',18);fxBrilho(x,y-190)}SFX.up();gain(20*s.n,0);if(NAR)naRefaz();if(panel==='cna')renderPanel();if(s.n===1)tutEspera('cna',900)}
@@ -13441,7 +13441,7 @@ function naVista(){var foto=naFoto(),no=isNight(),ch=CKE.chuva>.15,h=gHr(),tar=!
 /* ---------- por dentro ---------- */
 var NAVX=80,NALD=240,NAF0=13*TS;/* a cena mostra o meio da vista; o piso da varanda começa na linha 13 */
 function naLay(n){var L={W:20,H:n>2?34:26,door:[5,14],rooms:[],cor:[]};if(n>1){L.rooms.push([5,16,10,8,14,2]);L.cor.push([9,16,2,3])}if(n>2){L.rooms.push([1,25,8,8],[11,25,8,8]);L.cor.push([6,24,2,4],[12,24,2,4])}L.rooms.push([4,10,12,6]);return L}
-function naCasa(){if(!VISIT){var s=cnS();return s.casa}if(NAR&&NAR.casa)return NAR.casa;var p=cnObj(),c=p&&p.ca||{};return{place:(Array.isArray(c.l)?c.l:[]).slice(0,150).filter(function(q){return Array.isArray(q)&&CATK[q[0]]&&isFinite(q[1])&&isFinite(q[2])}).map(function(q){var o={k:q[0],x:q[1]|0,y:q[2]|0,fl:q[3]?1:0};if(q[4])o.r=1;if(q[5])o.t=String(q[5]).slice(0,24);if(q[6])o.ox=vvNum(q[6],-64,64)|0;if(q[7])o.oy=vvNum(q[7],-64,64)|0;if(q[8])o.d=vvNum(q[8],0,3)|0;return o}),fl:+c.fl||0,wl:+c.wl||0,br:+c.br||0,sal:c.sal&&typeof c.sal==='object'?c.sal:{}}}
+function naCasa(){if(!VISIT){var s=cnS();return s.casa}if(NAR&&NAR.casa)return NAR.casa;var p=cnObj(),c=p&&p.ca||{};return{place:(Array.isArray(c.l)?c.l:[]).slice(0,150).filter(function(q){return Array.isArray(q)&&CATK[q[0]]&&isFinite(q[1])&&isFinite(q[2])}).map(function(q){var o={k:q[0],x:q[1]|0,y:q[2]|0,fl:q[3]?1:0};if(q[4])o.r=1;if(q[5])o.t=String(q[5]).slice(0,24);if(q[6])o.ox=vvNum(q[6],-64,64)|0;if(q[7])o.oy=vvNum(q[7],-64,64)|0;if(q[8])o.d=vvNum(q[8],0,3)|0;if(q[9])fqLe(o,q[9]);return o}),fl:+c.fl||0,wl:+c.wl||0,br:+c.br||0,sal:c.sal&&typeof c.sal==='object'?c.sal:{}}}
 function naTroca(fn){var c=S.casa=S.casa||{place:[]},i=naCasa();if(i===c)return fn();c.own=c.own||{};i.own=c.own;S.casa=i;try{return fn()}finally{S.casa=c;delete i.own}}
 function naToca(){if(cnNv()<1)openPanel('cna');else naSobe()}
 function naSobe(v){if(NAR||SCENE!=='fora'||cnNv()<1||!CNVI.naturalWidth||!CNVD.naturalWidth)return;closePanel();popClose();if(F.swim)return;MODE=null;GHOST=null;var V=v||naVista();NAR={casa:null,v:V,n:cnNv()};NAR.casa=naCasa();beep(520,.06,'triangle',.04);setTimeout(function(){beep(700,.07,'triangle',.04)},90);
@@ -15415,6 +15415,172 @@ function ldSono(pp,P,t){var im=decoSprite(pp,t,true),q=ldPos(pp),d=ldD(pp),n=Mat
  return z}
 var _paLd=petAlvoDe;petAlvoDe=function(a){var r=_paLd.apply(this,arguments),p=r&&PL()[a.i];if(p&&(p.ox||p.oy)){var x=p.ox|0,y=p.oy|0;a.tx+=x;a.ty+=y;a.wx+=x;a.wy+=y}return r};
 NOVS.unshift(['decorar','dc195','Casa do seu jeito','Os móveis encostam nas paredes e nas quinas e viram para todos os lados. Arraste com o dedo e use as setas para ajustar de pouquinho.','Dentro de casa, em Decorar']);NOVV='2026-12-26decorar';
+
+/* ================= QUADROS COM AS FOTOS DO JOGADOR =================
+   Foto do jogo (câmera e álbum) vai junto no save, em qf, e a visita vê. Foto da galeria do celular NUNCA sai do aparelho:
+   fica só no localStorage (fz-fq-<usuário>), o save leva apenas a marca qg, e visita, câmera do jogo e outro aparelho veem uma pintura no lugar.
+   Peça na parede: {k:'x_fq_<formato>', qi: código, qm: moldura, qf: foto em pedaços de 80 letras (o sanSave corta texto maior) ou qg:1, ql: legenda}. Guardadas: S.fqg. */
+var FQM=[['Madeira',900],['Madeira e ouro',1500],['Branca de sítio',1200],['Bambu',1500],['Azulejo',2200],['Chita',2400],['Corda',1800],['Renda',2600],['Girassol',3000],['Frutas',3200],['Prata',4500],['Dourada',7500],['Bandeirinhas',2800],['Noite estrelada',3600]];
+/* formato: [nome, foto na parede l x a, foto de perto l x a, vezes o preço] */
+var FQF={rp:['Em pé',12,16,90,126,1],rg:['Em pé',16,22,90,126,1.5],dp:['Deitada',16,12,126,90,1],dg:['Deitada',22,16,126,90,1.5],qp:['Quadrada',12,12,102,102,1],qg:['Quadrada',18,18,102,102,1.5]};
+var FQMAXJ=12,FQMAXG=24,FQLIM=160000,FQI={},FQS={},FQOC=false,FQV={},FQE=null,FQSH=new Image();
+FQSH.onload=function(){FQS={};delete ICON.x_fq_ic;A.x_fq_ic=mk(16,16,function(x){x.drawImage(fqVazio(),0,0,90,126,3,3,10,10);fqMold(x,8,16,16,false)});if(panel==='fotoq')renderPanel()};
+Object.keys(FQF).forEach(function(f){CATK['x_fq_'+f]={k:'x_fq_'+f,n:'Quadro com foto',g:'casa',c:0,c0:0,lv:1,nv:1,fw:2,fh:1,_px:1};LDPAR['x_fq_'+f]=1});
+A.x_fq_ic=mk(16,16,function(x){x.fillStyle='#c07c3c';x.fillRect(0,0,16,16);x.fillStyle='#bfe6ff';x.fillRect(3,3,10,10)});
+function fqE(k){return typeof k==='string'&&k.slice(0,5)==='x_fq_'&&!!FQF[k.slice(5)]}
+function fqDono(){return!VISIT&&!(typeof JTC!=='undefined'&&JTC)}
+/* ---------- fotos da galeria: só neste aparelho ---------- */
+function fqCh(){return'fz-fq-'+((AUTH&&AUTH.u)||'eu')}
+function fqLoc(){try{var o=JSON.parse(localStorage.getItem(fqCh())||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}}
+function fqLocPoe(o){try{localStorage.setItem(fqCh(),JSON.stringify(o));return true}catch(e){return false}}
+function fqLocTira(i){var o=fqLoc();if(o[i]){delete o[i];fqLocPoe(o)}}
+/* endereço da imagem, conferido: nada que venha de fora entra sem ser JPEG em base64 */
+function fqSrc(p){if(p.qg){if(!fqDono())return'';var l=fqLoc()[p.qi];return l&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(l.s)?l.s:''}
+ if(!Array.isArray(p.qf))return'';var s=p.qf.join('');return s.length<9000&&/^\/9j\/[A-Za-z0-9+\/=]+$/.test(s)?'data:image/jpeg;base64,'+s:''}
+function fqId(p){return String(p.qi||'')+(p.qg?(fqDono()?'g':'v'):'j'+(Array.isArray(p.qf)?p.qf.length:0))}
+/* imagem pronta, ou null enquanto abre ou quando a foto não está aqui */
+function fqImg(p){if(!p||!p.qi||p.qg&&FQOC)return null;var i=fqId(p),o=FQI[i];if(!o){o=FQI[i]={ok:0};var s=fqSrc(p);if(!s)o.falta=1;else{var m=new Image();m.onload=function(){o.ok=1;o.m=m;FQS={}};m.onerror=function(){o.falta=1};m.src=s}}return o.ok?o.m:null}
+function fqLeg(p){if(!p.qg)return typeof p.ql==='string'?p.ql.slice(0,40):'';if(!fqDono())return'';var l=fqLoc()[p.qi];return l&&l.l?String(l.l).slice(0,40):''}
+/* pintura que aparece quando não há foto para mostrar */
+var FQVZ=null;function fqVazio(){if(FQVZ)return FQVZ;return FQVZ=mk(90,126,function(x){[['#58a8f0',0,26],['#8fc8f4',26,22],['#bfe6ff',48,20],['#fff2a0',68,8]].forEach(function(q){x.fillStyle=q[0];x.fillRect(0,q[1],90,q[2])});function disco(cx,cy,r,c){x.fillStyle=c;for(var j=-r;j<=r;j++){var w=Math.round(Math.sqrt(r*r-j*j));x.fillRect(cx-w,cy+j,w*2+1,1)}}
+ disco(66,24,9,'#fff2a0');disco(66,24,7,'#f5cf3a');x.fillStyle='#ffffff';[[10,18,22],[14,14,12],[38,38,18],[42,35,9]].forEach(function(q){x.fillRect(q[0],q[1],q[2],4)});
+ for(var i=0;i<90;i++){var a=Math.round(66-9*Math.sin((i+10)/26)),b=Math.round(80-6*Math.sin((i+50)/19)),c=Math.round(98+4*Math.sin(i/17));x.fillStyle='#3f8a35';x.fillRect(i,a,1,126-a);x.fillStyle='#6cc04a';x.fillRect(i,b,1,126-b);x.fillStyle=i%6<2?'#96693a':'#bb8448';x.fillRect(i,c,1,126-c)}
+ x.fillStyle='#2e1a10';x.fillRect(24,64,26,20);x.fillStyle='#fff3d6';x.fillRect(25,70,24,13);x.fillStyle='#2e1a10';x.fillRect(22,62,30,9);x.fillStyle='#b8442c';x.fillRect(23,63,28,7);x.fillStyle='#e06a44';x.fillRect(23,63,28,2);x.fillStyle='#8a4f24';x.fillRect(34,74,6,9);x.fillStyle='#58a8f0';x.fillRect(27,74,5,4);x.fillRect(42,74,5,4);
+ x.fillStyle='#8a4f24';x.fillRect(70,68,3,14);disco(71,62,8,'#22482a');disco(71,61,7,'#3f8a35');disco(69,59,4,'#6cc04a');for(i=0;i<9;i++){x.fillStyle='#22482a';x.fillRect(5+i*10,108,3,6);x.fillStyle=i%2?'#de5c01':'#c8323c';x.fillRect(4+i*10,106,5,4)}})}
+/* moldura de 9 partes da folha molduras_foto.png: grande 32 com 7 de borda, pequena 12 com 3 */
+function fqMold(x,m,W,H,gr){var s=gr?32:12,c=gr?10:4,b=gr?7:3,X0=m*s,Y0=gr?0:33,t=s-2*c,i;if(!FQSH.naturalWidth){x.fillStyle='#8a4f24';x.fillRect(0,0,W,b);x.fillRect(0,H-b,W,b);x.fillRect(0,0,b,H);x.fillRect(W-b,0,b,H);return}
+ function d(a,e,w,h,u,v){if(w>0&&h>0)x.drawImage(FQSH,X0+a,Y0+e,w,h,u,v,w,h)}
+ for(i=c;i<W-c;i+=t){var w=Math.min(t,W-c-i);d(c,0,w,b,i,0);d(c,s-b,w,b,i,H-b)}for(i=c;i<H-c;i+=t){var h=Math.min(t,H-c-i);d(0,c,b,h,0,i);d(s-b,c,b,h,W-b,i)}
+ [[0,0],[1,0],[0,1],[1,1]].forEach(function(q){var ax=q[0]?s-c:0,ay=q[1]?s-c:0,u=q[0]?W-c:0,v=q[1]?H-c:0;d(ax,q[1]?s-b:0,c,b,u,q[1]?H-b:0);d(q[0]?s-b:0,ay,b,c,q[0]?W-b:0,v)})}
+/* recorta im no formato w x h, encolhendo pela metade de cada vez para não serrilhar */
+function fqCorta(im,sx,sy,sw,sh,w,h){var c=im,a=sx,b=sy,l=sw,g=sh;while(l>w*2&&g>h*2){var n=document.createElement('canvas');n.width=Math.max(w,Math.round(l/2));n.height=Math.max(h,Math.round(g/2));var y=n.getContext('2d');y.imageSmoothingEnabled=true;y.drawImage(c,a,b,l,g,0,0,n.width,n.height);c=n;a=b=0;l=n.width;g=n.height}
+ var o=document.createElement('canvas');o.width=w;o.height=h;var z=o.getContext('2d');z.imageSmoothingEnabled=l>w;z.drawImage(c,a,b,l,g,0,0,w,h);return o}
+function fqCheia(im,w,h){var W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,l=Math.min(W,H*w/h),g=l*h/w;return fqCorta(im,(W-l)/2,(H-g)/2,l,g,w,h)}
+/* poucas cores, como o resto da arte: corte pela mediana */
+function fqPixel(c,n,viva){var x=c.getContext('2d'),I=x.getImageData(0,0,c.width,c.height),D=I.data,P=[],i,j;for(i=0;i<D.length;i+=4){var r=D[i],g=D[i+1],b=D[i+2],y=r*.3+g*.59+b*.11;P.push([0,0,0,i]);[r,g,b].forEach(function(v,k){P[P.length-1][k]=Math.max(0,Math.min(255,(y+(v-y)*viva-128)*1.06+130))})}
+ var B=[P];while(B.length<n){var bi=-1,bk=0,bd=6;for(i=0;i<B.length;i++){if(B[i].length<2)continue;for(var k=0;k<3;k++){var a=255,z=0;for(j=0;j<B[i].length;j++){var q=B[i][j][k];if(q<a)a=q;if(q>z)z=q}var d=(z-a)*Math.pow(B[i].length,.25);if(z-a>6&&d>bd){bd=d;bi=i;bk=k}}}if(bi<0)break;var L=B[bi];L.sort(function(a,b){return a[bk]-b[bk]});var m=L.length>>1;B.splice(bi,1,L.slice(0,m),L.slice(m))}
+ B.forEach(function(L){var s=[0,0,0];L.forEach(function(p){s[0]+=p[0];s[1]+=p[1];s[2]+=p[2]});L.forEach(function(p){for(var k=0;k<3;k++)D[p[3]+k]=Math.round(s[k]/L.length)})});x.putImageData(I,0,0);return c}
+/* quadro como aparece na parede */
+function fqSpr(p){var k=p.k.slice(5),f=FQF[k],m=Math.max(0,Math.min(FQM.length-1,p.qm|0)),im=fqImg(p),q=k+m+'.'+(im?fqId(p):'-');if(FQS[q])return FQS[q];
+ return FQS[q]=mk(f[1]+6,f[2]+7,function(x,w,h){x.fillStyle='rgba(30,16,8,.32)';x.fillRect(1,h-1,w-1,1);x.drawImage(fqPixel(fqCheia(im||fqVazio(),f[1],f[2]),24,1.2),3,3);fqMold(x,m,w,h-1,false)})}
+/* a peça que está na mão usa os dados do quadro que ela representa */
+function fqDe(p){if(p.qi)return p;if(p===GHOST&&p.fq)return Object.assign({k:p.k},p.fq);var o=p===GHOST&&p.mv&&PL()[p.mv.i];return o&&o.k===p.k?o:p}
+var _dsFq=decoSprite;decoSprite=function(p){return p&&fqE(p.k)?fqSpr(fqDe(p)):_dsFq.apply(this,arguments)};
+/* foto tirada pela câmera do jogo pode ir para o mural: os quadros da galeria saem dela como pintura */
+var _cgFq=camGera;camGera=function(){if(SCENE!=='casa')return _cgFq.apply(this,arguments);FQOC=true;try{drawInside(0);return _cgFq.apply(this,arguments)}finally{FQOC=false}};
+/* ---------- ao vivo: a foto só viaja uma vez, depois vai só o código ---------- */
+var _vdFq=vvDif;vvDif=function(t,E){var pri=!VIVO.sig,n=E.length;if(pri)FQV={};var r=_vdFq.apply(this,arguments);if(pri){fqRefs('casa',S.casa).concat(fqRefs('place',S.place)).forEach(function(p){FQV[p.i]=1});return r}
+ for(var i=n;i<E.length;i++)if(E[i][1]==='k')fqRefs(E[i][2],E[i][3]).forEach(function(p){if(FQV[p.i])p.o[p.c]=1;else FQV[p.i]=1});return r};
+/* casa da ilha: vai inteira a cada mudança. No máximo 4 fotos novas por envio, para caber; as outras seguem nos próximos */
+var FQVI={},FQPI=0,_jgFq=jtGrava;jtGrava=function(t,E){if(VIVO.ji==null){FQVI={};FQPI=0}var n=E.length,r=_jgFq.apply(this,arguments),q=0;E.forEach(function(e,i){if(i<n&&e[1]==='i')q+=e[3]|0});
+ if(!(ILC&&!JTC&&S.ilha&&S.ilha.casa))return r;if(FQPI&&E.length===n&&!q)E.push([t,'i',JSON.parse(vvJ(Object.assign({},S.ilha.casa,{own:undefined})))]);
+ for(var i=n;i<E.length;i++)if(E[i][1]==='i'){FQPI=0;fqRefs('casa',E[i][2]).forEach(function(p){if(FQVI[p.i])p.o[p.c]=1;else if(q<4){q++;FQVI[p.i]=1}else{p.o[p.c]=1;FQPI=1}});E[i][3]=q}return r};
+var _jeFq=jtEvento;jtEvento=function(V,e){if(e[1]==='i'&&V){var T={};fqRefs('casa',V.casa).forEach(function(p){if(Array.isArray(p.o[p.c]))T[p.i]=p.o[p.c]});fqRefs('casa',e[2]).forEach(function(p){if(p.o[p.c]===1&&T[p.i])p.o[p.c]=T[p.i]})}return _jeFq.apply(this,arguments)};
+/* onde estão as fotos num campo do save: na casa, em qf; na casa da árvore, na lista resumida que vai para as visitas */
+function fqRefs(k,v){var L=[];if(k==='casa')fqPecas(v).forEach(function(p){if(p.qf)L.push({i:p.qi,o:p,c:'qf'})});else if(k==='place'&&Array.isArray(v))v.forEach(function(p){if(p&&p.ca&&Array.isArray(p.ca.l))p.ca.l.forEach(function(q){var e=Array.isArray(q)&&q[9];if(Array.isArray(e)&&e[3])L.push({i:e[0],o:e,c:3})})});return L}
+function fqLe(o,e){if(!Array.isArray(e)||!fqE(o.k))return;o.qi=String(e[0]).slice(0,20);o.qm=e[1]|0;if(e[2])o.qg=1;else if(Array.isArray(e[3]))o.qf=e[3];if(e[4])o.ql=String(e[4]).slice(0,40)}
+var _vcFq=vvChave;vvChave=function(k,v){if((k==='casa'||k==='place')&&v&&S){var T={};fqRefs('casa',S.casa).concat(fqRefs('place',S.place)).forEach(function(p){if(Array.isArray(p.o[p.c]))T[p.i]=p.o[p.c]});fqRefs(k,v).forEach(function(p){if(p.o[p.c]===1&&T[p.i])p.o[p.c]=T[p.i]})}return _vcFq.apply(this,arguments)};
+function fqPecas(c){return((c&&c.place)||[]).filter(function(p){return p&&fqE(p.k)})}
+function fqTodos(){var L=fqPecas(S.casa).concat(fqPecas(S.ilha&&S.ilha.casa),fqPecas(S.cna&&S.cna.casa),S.fqg||[]);return L}
+/* ---------- colocar, guardar e trocar ---------- */
+/* na casa da árvore a varanda (linha 10) é aberta: ali não há parede, e o que se pendurava ficava solto no ar */
+var _lfFq=ldFaces;ldFaces=function(){var L=_lfFq.apply(this,arguments);return NAR?L.filter(function(f){return f.y0!==10*TS+4}):L};
+/* primeiro lugar sugerido: parede livre mais perto do meio da tela, sem tapar janela nem encostar em outro quadro */
+function fqVaga(p){var z=ldRet({k:p.k,qi:p.fq&&p.fq.qi,x:0,y:0}),w=z.x1-z.x0,h=z.y1-z.top,L=ldOutros(-1,true),cx=cam.x+VW/cam.z/2,cy=cam.y+VH/cam.z/2,b=null,bd=1e9;
+ ldFaces().forEach(function(f){var alto=f.y1-f.y0;[Math.round(f.y0+(alto+h)/2)-5,f.y0+h+1,f.y1-1].forEach(function(y,n){if(y-h<f.y0||y>f.y1)return;for(var x=f.x0+2;x+w<=f.x1-2;x+=2){var r={x0:x,x1:x+w,y0:y-h,y1:y,top:y-h},d=Math.abs(x+w/2-cx)+Math.abs(y-cy)+n*30;if(d>=bd)continue;
+  if(JAN.L.some(function(j){return x<j[0]+38&&x+w>j[0]-2&&y-h<j[1]+30&&y>j[1]-2})||L.some(function(o){return x<o.x1+2&&x+w>o.x0-2&&y-h<o.y1+2&&y>o.top-2})||ldPorque(p.k,r,L))continue;bd=d;b=[x,y]}})});return b}
+function fqPendura(i){var q=(S.fqg||[])[i];if(!q||!fqDono())return;if(SCENE!=='casa'){if(SCENE!=='fora'){toast('Entre na sua casa para pendurar o quadro.');return}doAction({a:'enter'});if(SCENE!=='casa')return}if(!ldFaces().length){toast('A varanda não tem parede. O quadro ficou guardado.',3200);return}startPlace(q.k);if(!GHOST)return;GHOST.fq=q;var v=fqVaga(GHOST);if(v)ldPoe(GHOST,ldCampos(GHOST,v[0],v[1]));var z=ldRet(GHOST),py=(z.top-cam.y)*cam.z;if(py<60||py>VH*.42||z.x0<cam.x||z.x1>cam.x+VW/cam.z){FOLLOW=false;centerOn(z.cx,z.y1+VH/cam.z*.16)}decoBar();toast('Arraste o quadro pela parede e toque em Colocar.',3200)}
+var _daFq=decoAct;decoAct=function(d){var g=GHOST,p=MODE==='edit'&&typeof SEL==='number'?PL()[SEL]:null;
+ if(d==='ok'&&MODE==='place'&&g&&g.fq&&fqE(g.k)){if(ldMotivo()){toast(LDPQ[ldMotivo()]);return}var i=(S.fqg||[]).indexOf(g.fq);if(i<0)return;var n=ldPoe(Object.assign({k:g.k,x:g.x,y:g.y,fl:0},g.fq),g);delete n.fq;PL().push(n);S.fqg.splice(i,1);MODE=null;GHOST=null;ldPronto();SFX.plant();decoBar();hud();fqBrilha(n);toast('Ficou lindo! Toque no quadro para ver de perto.',3000);return}
+ if((d==='flip'||d==='rot')&&(p&&fqE(p.k)||g&&fqE(g.k)))return;
+ if(d==='store'&&p&&fqE(p.k)){fqTiraDaParede(SEL);SEL=null;decoBar();toast('Guardado em Quadros com foto.');return}
+ return _daFq.apply(this,arguments)};
+function fqTiraDaParede(i){var p=PL().splice(i,1)[0],q={k:p.k,qi:p.qi,qm:p.qm|0};if(p.qg)q.qg=1;else q.qf=p.qf;if(p.ql)q.ql=p.ql;S.fqg=S.fqg||[];S.fqg.push(q);rebuildOcc();save()}
+function fqBrilha(p){if(FXCALMO)return;var r=ldRet(p);[[r.x0,r.top],[r.x1,r.top],[r.x0,r.y1],[r.x1,r.y1]].forEach(function(q){particles(q[0],q[1],'#ffd23a',4)})}
+var _dbFq=decoBar;decoBar=function(){_dbFq.apply(this,arguments);var p=GHOST||(MODE==='edit'&&typeof SEL==='number'&&PL()[SEL]),b=$('fzDeco');if(!b||!p||!fqE(p.k))return;b.querySelectorAll('[data-d=flip],[data-d=rot]').forEach(function(e){e.remove()})};
+/* toque no quadro: chega perto e vê a foto grande */
+var _tpFq=tap;tap=function(cx,cy){if(SCENE==='casa'&&!MODE&&!VIAG&&!DORME&&!FISHING){var i=placedHit(toWorld(cx,cy)),p=i>=0&&PL()[i];if(p&&fqE(p.k)){popClose();if(!fqDono()||USO){fqVer(p);return}var s=ldSt(p);enqueue(s[0],s[1],function(){ldOlha(p);if(PL().indexOf(p)>=0)fqVer(p)},8,8);return}}return _tpFq.apply(this,arguments)};
+/* desenha o quadro grande, 1 pixel da moldura = 2 da tela */
+function fqGrande(cv_,k,m,des){var f=FQF[k],W=f[3]+14,H=f[4]+14,x;if(cv_.width!==W*2)cv_.width=W*2;if(cv_.height!==H*2)cv_.height=H*2;x=cv_.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,W*2,H*2);des(x,14,14,f[3]*2,f[4]*2);x.drawImage(mk(W,H,function(y){fqMold(y,m,W,H,true)}),0,0,W*2,H*2)}
+function fqPinta(im){return function(x,a,b,w,h){var c=im.naturalWidth?fqCheia(im,Math.min(im.naturalWidth,w),Math.round(Math.min(im.naturalWidth,w)*h/w)):fqCheia(im,w/2,h/2);x.drawImage(c,a,b,w,h)}}
+function fqFecha(){var o=$('fzFqV');if(o)o.classList.remove('on')}
+function fqVer(p){var o=$('fzFqV');if(!o){o=document.createElement('div');o.id='fzFqV';o.className='fz-vcarr';root.appendChild(o)}var dono=fqDono(),k=p.k.slice(5),l=fqLeg(p),n=0;
+ o.innerHTML='<div class="fz-vcarrc fz-fqv" role="dialog" aria-label="Quadro com foto"><canvas></canvas><div class="fz-fqt"><b class="l"></b><small></small><div class="fz-nuvb">'+(dono?'<button class="fz-btn ghost" data-q="troca">Trocar foto</button><button class="fz-btn ghost" data-q="move">Mudar de lugar</button>':'')+'<button class="fz-btn" data-q="x">Fechar</button></div></div></div>';
+ o.querySelector('.l').textContent=l;o.querySelector('.l').style.display=l?'':'none';
+ function des(){if(!o.classList.contains('on'))return;var im=fqImg(p),e=FQI[fqId(p)],s=o.querySelector('small');if(!s)return;fqGrande(o.querySelector('canvas'),k,p.qm|0,fqPinta(im||fqVazio()));s.textContent=im?(p.qg?'Foto da sua galeria. Só você vê, neste aparelho.':''):p.qg?(dono?'Esta foto está guardada em outro aparelho.':'Foto particular: só o dono da casa vê.'):e&&!e.falta?'Abrindo a foto...':'Não deu para abrir esta foto.';s.style.display=s.textContent?'':'none';if(!im&&e&&!e.falta&&n++<40)setTimeout(des,120)}
+ o.classList.add('on');des();beep(880,.04,'triangle',.03);
+ o.onclick=function(e){var b=e.target.closest&&e.target.closest('[data-q]');if(!b){if(e.target===o)fqFecha();return}fqFecha();if(b.dataset.q==='x'||!dono)return;var i=PL().indexOf(p);if(i<0)return;
+  if(b.dataset.q==='troca')fqAbre({troca:p});else{MODE='edit';SEL=i;decoAct('move')}}}
+document.addEventListener('keydown',function(e){var o=$('fzFqV');if(e.key==='Escape'&&o&&o.classList.contains('on')){fqFecha();e.stopPropagation()}},true);
+/* ---------- janela de emoldurar ---------- */
+function fqNovo(){return{ab:'novo',im:null,gal:false,z:1,cx:.5,cy:.5,f:'rg',m:0,l:'',troca:null}}
+function fqAbre(o){o=o||{};if(!fqDono())return;var e=FQE=fqNovo();if(o.troca){e.troca=o.troca;e.f=o.troca.k.slice(5);e.m=o.troca.qm|0;e.l=fqLeg(o.troca);if(o.troca.qg)e.lg=e.l}if(o.ab)e.ab=o.ab;if(o.l)e.l=String(o.l).slice(0,40);openPanel('fotoq');$('fzBody').scrollTop=0;if(o.src)fqCarrega(o.src,false)}
+function fqCarrega(src,gal,fim){var E=FQE,m=new Image();m.onload=function(){fim&&fim();if(FQE!==E)return;var W=m.naturalWidth,H=m.naturalHeight,k=Math.min(1,900/Math.max(W,H)),c;if(!W||!H){toast('Não consegui abrir essa foto.');return}
+  /* a foto da galeria é redesenhada: fica menor e perde os dados escondidos, como o lugar onde foi tirada */
+  c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));c.getContext('2d').drawImage(m,0,0,c.width,c.height);E.im=c;E.gal=!!gal;if(!gal&&E.lg&&E.l===E.lg)E.l=E.lg='';E.z=1;E.cx=E.cy=.5;if(panel==='fotoq'){E.ab='novo';renderPanel();$('fzBody').scrollTop=0}};
+ m.onerror=function(){fim&&fim();toast('Não consegui abrir essa foto. Tente outra.')};m.src=src}
+function fqArquivo(){var i=$('fzFqA');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.id='fzFqA';i.hidden=true;i.setAttribute('aria-label','Escolher foto da galeria');root.appendChild(i);i.addEventListener('change',function(){var a=i.files&&i.files[0];i.value='';if(!a)return;if(a.type&&a.type.indexOf('image/')!==0){toast('Escolha uma foto.');return}var u=URL.createObjectURL(a);fqCarrega(u,true,function(){URL.revokeObjectURL(u)})})}i.click()}
+/* pedaço da foto que está dentro da moldura: [x, y, largura, altura] */
+function fqArea(E){var f=FQF[E.f],W=E.im.width,H=E.im.height,w=Math.min(W,H*f[3]/f[4])/E.z,h=w*f[4]/f[3];E.cx=clamp(E.cx,w/2/W,1-w/2/W);E.cy=clamp(E.cy,h/2/H,1-h/2/H);return[E.cx*W-w/2,E.cy*H-h/2,w,h]}
+function fqFinal(E){var f=FQF[E.f],a=fqArea(E);return E.gal?fqPixel(fqCorta(E.im,a[0],a[1],a[2],a[3],f[3],f[4]),40,1.12):fqCorta(E.im,a[0],a[1],a[2],a[3],f[3]*2,f[4]*2)}
+function fqPrevia(){var E=FQE,c=$('fzFqC');if(!E||!c)return;fqGrande(c,E.f,E.m,E.im?function(x,a,b,w,h){x.drawImage(fqFinal(E),a,b,w,h)}:fqPinta(fqVazio()));c.style.width=c.width+'px'}
+function fqArr(v){return v<1000?Math.round(v/10)*10:Math.round(v/50)*50}
+var FQRF=0;function fqLogo(){if(!FQRF)FQRF=requestAnimationFrame(function(){FQRF=0;fqPrevia()})}
+function fqPreco(E){return E.troca?0:fqArr(FQM[E.m][1]*FQF[E.f][5])}
+function fqMini(k,m){return mk(FQF[k][1]+6,FQF[k][2]+6,function(x,w,h){x.drawImage(fqCheia(fqVazio(),FQF[k][1],FQF[k][2]),3,3);fqMold(x,m,w,h,false)}).toDataURL()}
+function fqAmostra(m){return mk(48,48,function(x){x.drawImage(fqCheia(fqVazio(),34,34),7,7);fqMold(x,m,48,48,true)}).toDataURL()}
+function renderFotoq(){var E=FQE||(FQE=fqNovo()),B=$('fzBody'),y=B.scrollTop,G=S.fqg||[],h='',t=E.f.charAt(0),g=E.f.charAt(1),pr=fqPreco(E),dei=innerHeight<=480;$('fzPTitle').textContent=E.troca?'Trocar a foto':'Quadros com foto';
+ if(!E.troca)h+='<div class="fz-tabs"><button data-fq="ab" data-i="novo" class="'+(E.ab==='novo'?'on':'')+'">Emoldurar</button><button data-fq="ab" data-i="meus" class="'+(E.ab==='meus'?'on':'')+'">Guardados'+(G.length?' ('+G.length+')':'')+'</button></div>';
+ if(E.ab==='meus'){h+=G.length?'<ul class="fz-list">'+G.map(function(q,i){return'<li class="fz-fql"><canvas data-fqm="'+i+'"></canvas><span><b></b><small>'+FQM[q.qm|0][0]+' · '+FQF[q.k.slice(5)][0].toLowerCase()+(q.qg?' · da galeria':'')+'</small></span><span class="fz-bb"><button class="fz-btn sm" data-fq="pend" data-i="'+i+'">Pendurar</button><button class="fz-btn sm ghost" data-fq="desf" data-i="'+i+'">Desfazer</button></span></li>'}).join('')+'</ul>':'<p class="fz-empty">Nenhum quadro guardado. Os que estão na parede aparecem dentro de casa.</p>'}
+ else{var A_=camAlbum();
+  h+='<div class="fz-fq'+(dei?' dei':'')+'"><div class="fz-fqp"><canvas id="fzFqC" class="'+(E.im?'pega':'')+'" role="img" aria-label="Prévia do quadro"></canvas>'+(E.im?'<div class="fz-fqz"><button class="fz-btn sm ghost" data-fq="z" data-i="-1" aria-label="Afastar"'+(E.z<=1?' disabled':'')+'>-</button><span>Arraste para ajustar</span><button class="fz-btn sm ghost" data-fq="z" data-i="1" aria-label="Aproximar"'+(E.z>=4?' disabled':'')+'>+</button></div>':'<p class="fz-p small">Escolha uma foto para começar.</p>')+'</div><div class="fz-fqo">';
+  h+='<h4>Foto</h4><div class="fz-fqb"><button class="fz-btn sm" data-fq="gal">Da galeria do celular</button><button class="fz-btn sm ghost" data-fq="cam">Tirar foto no jogo</button></div>';
+  h+=A_.length?'<div class="fz-fqa" role="group" aria-label="Meu álbum">'+A_.map(function(a,i){return'<button data-fq="alb" data-i="'+i+'" aria-label="Foto '+(i+1)+' do álbum"><img alt="" src="'+esc(a.mini)+'"></button>'}).join('')+'</div>':'<p class="fz-p small">Seu álbum do jogo está vazio.</p>';
+  h+='<p class="fz-p small">Foto do jogo: as visitas veem. Foto da galeria: fica só neste aparelho, e as visitas veem uma pintura.</p>';
+  if(!E.troca){h+='<h4>Formato</h4><div class="fz-fqb">'+['r','d','q'].map(function(q){return'<button class="fz-fqk'+(q===t?' on':'')+'" aria-pressed="'+(q===t)+'" data-fq="for" data-i="'+q+'">'+FQF[q+'p'][0]+'</button>'}).join('')+'</div><div class="fz-fqb">'+[['p','Pequeno'],['g','Grande']].map(function(q){return'<button class="fz-fqk'+(q[0]===g?' on':'')+'" aria-pressed="'+(q[0]===g)+'" data-fq="tam" data-i="'+q[0]+'"><img alt="" src="'+fqMini(t+q[0],E.m)+'">'+q[1]+'</button>'}).join('')+'</div>';
+   h+='<h4>Moldura</h4><div class="fz-fqg">'+FQM.map(function(m,i){return'<button class="'+(i===E.m?'on':'')+'" aria-pressed="'+(i===E.m)+'" data-fq="mol" data-i="'+i+'"><img alt="" src="'+fqAmostra(i)+'"><b>'+m[0]+'</b><small>'+moeH(fqArr(m[1]*FQF[E.f][5]))+'</small></button>'}).join('')+'</div>'}
+  h+='<h4>Legenda</h4><input id="fzFqL" maxlength="40" placeholder="Opcional" aria-label="Legenda do quadro"></div></div>';
+  h+='<div class="fz-fqf"><span>'+(E.troca?'Trocar a foto é de graça.':moeH(pr)+(S.coins<pr?'<small>Faltam '+ngFmt(pr-S.coins)+' moedas</small>':''))+'</span><button class="fz-btn" data-fq="ok"'+(!E.im||S.coins<pr?' disabled':'')+'>'+(E.troca?'Trocar':'Emoldurar')+'</button></div>'}
+ B.innerHTML=h;$('fzPCoins').textContent=fmtMoeda(S.coins);B.scrollTop=y;
+ B.querySelectorAll('.fz-fql').forEach(function(li,i){var q=G[i],n=0,c=li.querySelector('canvas');li.querySelector('b').textContent=fqLeg(q)||'Sem legenda';(function des(){if(!c.isConnected)return;var s=fqSpr(q),e=FQI[fqId(q)];c.width=s.width;c.height=s.height;c.style.width=s.width*2+'px';c.getContext('2d').drawImage(s,0,0);if(e&&!e.ok&&!e.falta&&n++<40)setTimeout(des,120)})()});
+ var L=$('fzFqL');if(L){L.value=E.l;L.oninput=function(){E.l=L.value.slice(0,40)}}fqPrevia();fqDedo($('fzFqC'));B.querySelectorAll('[data-fq]').forEach(function(b){b.onclick=function(){fqFaz(b.dataset.fq,b.dataset.i)}})}
+/* arrastar a foto dentro da moldura */
+function fqDedo(c){var E=FQE,a=null;if(!c||!E||!E.im)return;c.onpointerdown=function(e){a={x:e.clientX,y:e.clientY,cx:E.cx,cy:E.cy,id:e.pointerId};try{c.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()};
+ c.onpointermove=function(e){if(!a||e.pointerId!==a.id)return;var q=fqArea(E),k=q[2]/(FQF[E.f][3]*2*c.clientWidth/c.width);E.cx=a.cx-(e.clientX-a.x)*k/E.im.width;E.cy=a.cy-(e.clientY-a.y)*k/E.im.height;fqLogo()};c.onpointerup=c.onpointercancel=function(){a=null}}
+function fqFaz(a,i){var E=FQE,G=S.fqg||[];if(!E)return;
+ if(a==='gal'){fqArquivo();return}if(a==='cam'){closePanel();setTimeout(camTirar,350);return}
+ if(a==='alb'){var f=camAlbum()[+i];if(f){if(E.lg&&E.l===E.lg)E.l=E.lg='';if(!E.l&&f.leg)E.l=String(f.leg).slice(0,40);fqCarrega(f.img,false)}return}
+ if(a==='pend'){fqPendura(+i);return}
+ if(a==='desf'){var q=G[+i];if(!q)return;ajPop('Desfazer este quadro? A moldura e a foto dele vão embora.',[{t:'Sim, desfazer',ok:1},{t:'Cancelar'}],function(it){if(!it.ok)return;var n=S.fqg.indexOf(q);if(n<0)return;S.fqg.splice(n,1);if(q.qg)fqLocTira(q.qi);save();renderPanel()});return}
+ if(a==='ok'){fqEmoldura();return}
+ if(a==='z')E.z=clamp(E.z*(+i>0?1.25:.8),1,4);else if(a==='for')E.f=i+E.f.charAt(1);else if(a==='tam')E.f=E.f.charAt(0)+i;else if(a==='mol')E.m=+i;else if(a==='ab')E.ab=i;if(E.z<1.02)E.z=1;beep(620,.04,'sine',.025);renderPanel()}
+/* a foto pronta: { qf } para foto do jogo, { s } para foto da galeria */
+function fqGrava(E){var c=fqFinal(E),u,q;if(E.gal)return{s:c.toDataURL('image/png')};q=.62;do{u=c.toDataURL('image/jpeg',q);q-=.07}while(u.length>7600&&q>.2);u=u.split(',')[1]||'';if(u.length>8900)return null;return{qf:u.match(/.{1,80}/g)}}
+function fqEmoldura(){var E=FQE,p=E&&E.troca,pr=E?fqPreco(E):0;if(!E||!E.im||!fqDono())return;if(S.coins<pr){toast('Faltam '+ngFmt(pr-S.coins)+' moedas.');return}
+ var T=fqTodos().filter(function(q){return q!==p}),ng=T.filter(function(q){return q.qg}).length,nj=T.length-ng;
+ if(E.gal&&ng>=FQMAXG||!E.gal&&nj>=FQMAXJ){toast('Você já tem '+(E.gal?FQMAXG+' quadros com fotos da galeria':FQMAXJ+' quadros com fotos do jogo')+', o máximo. Desfaça um para fazer outro.',4200);return}
+ var g;try{g=fqGrava(E)}catch(e){g=null}if(!g){toast('Não consegui preparar essa foto. Tente outra.');return}
+ if(g.qf&&sj().length+g.qf.join('').length*1.05>FQLIM){toast('Sua fazenda já guarda muita coisa e não cabe mais foto. Desfaça um quadro antigo.',4200);return}
+ var id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),l=E.l.trim().slice(0,40),q=p||{k:'x_fq_'+E.f,qm:E.m};
+ /* a foto da galeria tem que estar guardada antes de cobrar */
+ if(g.s){var o=fqLoc();if(p&&p.qg)delete o[p.qi];o[id]={s:g.s,l:l};if(!fqLocPoe(o)){toast('Sem espaço no aparelho para guardar a foto.');return}}else if(p&&p.qg)fqLocTira(p.qi);
+ delete q.qf;delete q.qg;delete q.ql;q.qi=id;if(g.s)q.qg=1;else{q.qf=g.qf;if(l)q.ql=l}
+ if(p){save();closePanel();SFX.up();toast('Foto trocada!',2400);if(SCENE==='casa'&&PL().indexOf(p)>=0)fqBrilha(p);return}
+ S.coins-=pr;SFX.coin();gain(Math.max(1,Math.round(pr/480)),0);S.fqg=S.fqg||[];S.fqg.push(q);save();hud();
+ if(SCENE==='casa'||SCENE==='fora')fqPendura(S.fqg.length-1);else{FQE=fqNovo();FQE.ab='meus';renderPanel();toast('Quadro pronto! Pendure quando estiver em casa.',3200)}}
+/* ---------- por onde se chega ---------- */
+var _rpFq=renderPanel;renderPanel=function(){if(panel==='fotoq'){var cc=$('fzClChip');if(cc)cc.style.display='none';renderFotoq();return}var r=_rpFq.apply(this,arguments),B=$('fzBody'),b,e;if(VISIT||!B)return r;
+ if(panel==='casa'&&!B.querySelector('.fz-fqbt')){e=B.querySelector('.fz-atbt')||B.querySelector('.fz-househ+.fz-btn');if(e){b=document.createElement('button');b.className='fz-btn wide fz-fqbt';b.textContent='Quadros com suas fotos';b.onclick=function(){fqAbre()};e.insertAdjacentElement('afterend',b)}}
+ if(panel==='decos'&&!B.querySelector('.fz-fqbt')){b=document.createElement('button');b.className='fz-btn wide fz-fqbt';b.textContent='Quadros com foto'+((S.fqg||[]).length?' ('+S.fqg.length+')':'');b.onclick=function(){fqAbre({ab:(S.fqg||[]).length?'meus':'novo'})};B.insertBefore(b,B.firstChild)}
+ if(panel==='loja'&&sub==='deco'&&CATF==='casa'&&!B.querySelector('.fz-fqlj')&&(e=B.querySelector('.fz-grid'))){e.insertAdjacentHTML('afterbegin',card(ic('x_fq_ic'),'Quadro com a sua foto','Emoldure uma foto do jogo ou da sua galeria','<button class="fz-btn sm fz-fqlj">Escolher</button>'));e.querySelector('.fz-fqlj').onclick=function(){fqAbre()}}
+ return r};
+/* foto recém-tirada e foto do álbum ganham o botão Emoldurar */
+var _cpFq=camPrevia;camPrevia=function(img,mini){var r=_cpFq.apply(this,arguments),o=$('fzCamP'),b=o&&o.querySelector('.fz-nuvb');if(b&&fqDono()){$('fzCamX').insertAdjacentHTML('beforebegin','<button class="fz-btn" id="fzCamFq">Emoldurar</button>');$('fzCamFq').onclick=function(){var l=$('fzCamLeg').value;camGuarda(img,mini,l);o.classList.remove('on');fqAbre({src:img,l:l})}}return r};
+var _maFq=murAcao;murAcao=function(d){var r=_maFq.apply(this,arguments);if(d.mu==='alb'&&fqDono()){var f=camAlbum()[+d.i],o=$('fzMurV'),b=f&&o&&o.querySelector('.fz-nuvb');if(b){b.insertAdjacentHTML('afterbegin','<button class="fz-btn" id="fzMurFq">Emoldurar</button>');$('fzMurFq').onclick=function(){o.classList.remove('on');fqAbre({src:f.img,l:f.leg})}}}return r};
+FQSH.src=asrc('/assets/img/fz/ui/molduras_foto.png?v=1');
+setTimeout(function(){if(typeof DGT!=='undefined'&&!DGT.fotoq)DGT.fotoq={t:'museu',c:'perfil'}});
+guiaMais({id:'fotoquadro',cap:'jeito',ic:'x_fq_ic',n:'Emoldurar suas fotos',r:'Quadros com as suas fotos na parede',p:['Abra <b>Casa</b> e toque em <b>Quadros com suas fotos</b>. Escolha uma foto do álbum do jogo ou da galeria do celular, ajuste e escolha a moldura.','Foto do jogo aparece para as visitas. Foto da galeria fica só no seu aparelho: as visitas veem uma pintura no lugar.','Toque no quadro na parede para ver de perto, trocar a foto ou mudar de lugar.'],ir:['Emoldurar',function(){fqAbre()}],fez:function(){return fqTodos().length>0}});
+NOVS.unshift(['fotoquadro','x_fq_ic','Suas fotos na parede','Emoldure fotos do jogo ou da galeria do celular e pendure na parede da casa. São 14 molduras e 6 tamanhos.','Menu → Casa → Quadros com suas fotos']);NOVV='2026-12-26quadros';
 
 /* caixote não vai para outras cenas */
 var _xePt=xEnter;xEnter=function(k){if(k==='cidade')rmTodos();return _xePt.apply(this,arguments)};
