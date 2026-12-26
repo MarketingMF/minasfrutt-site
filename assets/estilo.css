@@ -2345,3 +2345,12 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-fesc em{flex:none;font:16px FzPixel,monospace;font-style:normal;color:var(--ui-tx);white-space:nowrap}
 /* coletor de balão */
 .fz-mji.fz-co-im img{width:96px;height:144px}
+
+/* decorar a casa: setas e aviso na barra */
+.fz-ldq{font-size:16px;line-height:1.1;flex:1 1 100%;text-align:center}.fz-lds{display:inline-flex;gap:4px}
+#fzRoot .fz-lds .fz-btn{width:42px;height:40px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#fzRoot .fz-lds img{width:14px;height:14px;image-rendering:pixelated;pointer-events:none}
+.fz-decobar.fz-ld{gap:4px;padding:6px 8px;width:max-content;max-width:min(356px,calc(100% - 16px))}.fz-decobar.fz-ld b,.fz-decobar.fz-ld .fz-small{flex:1 1 100%;text-align:center;line-height:1.1}
+@media(min-width:700px){.fz-decobar.fz-ld{bottom:14px;max-width:470px}}
+/* celular deitado: a barra fica do lado, sem cobrir o cômodo */
+@media(max-height:500px) and (min-width:560px){.fz-decobar.fz-ld{left:max(8px,env(safe-area-inset-left));transform:none;bottom:8px;width:200px;max-width:200px}}
