@@ -4739,12 +4739,32 @@ function placaFaz(){var t=TITR[ngTit()][0],c=document.createElement('canvas');c.
  x.font='8px FzPixel,monospace';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(t,20,9);SP.lux_placa=c;delete ICON.lux_placa}
 function ngRiq(){if(!S||VISIT)return;S.riq=S.riq||{max:0,t:0};var p=ngPat();if(p>S.riq.max)S.riq.max=p;var i=ngTit();if(i>S.riq.t){S.riq.t=i;placaFaz();if(i>=1){S.dinv=S.dinv||{};if(!S.riq.placa){S.riq.placa=1;S.dinv.lux_placa=(S.dinv.lux_placa||0)+1}}SFX.up();toast('Novo título: '+TITR[i][0]+'! Sua placa na fazenda foi atualizada. Veja em Negócios.',5000);save()}}
 
-/* ---------- banco Minas Frutt: rende 1,5% ao dia; antes de 3 dias só devolve o que foi aplicado ---------- */
-var BCO={tx:.015,prazo:3,max:30};
-function bcoDias(){return S.bco&&S.bco.v>0?Math.floor((now()-S.bco.t)/864e5):0}
-function bcoValor(){if(!S||!S.bco||!(S.bco.v>0))return{v:0,j:0,ok:false};var d=Math.min(BCO.max,bcoDias()),ok=d>=BCO.prazo,v=ok?Math.floor(S.bco.v*Math.pow(1+BCO.tx,d)):S.bco.v;return{v:v,j:v-S.bco.v,ok:ok,d:d}}
-function bcoAplica(q){q=Math.floor(q);if(!(q>0)||S.coins<q)return;var b=bcoValor();S.coins-=q;S.bco={v:(b.ok?b.v:(S.bco&&S.bco.v)||0)+q,t:now()};NGLC=S.coins;SFX.coin();toast('Aplicado no Banco Minas Frutt. Rende 1,5% ao dia a partir do 3º dia.',3800);save();hud();renderPanel()}
-function bcoSaca(){var b=bcoValor();if(!b.v)return;S.coins+=b.v;NGIGN+=b.v-b.j;S.bco=null;SFX.coin();toast(b.ok?'Você sacou '+ngFmt(b.v)+' moedas, com '+ngFmt(b.j)+' de rendimento!':'Saque antes do prazo: voltaram só as '+ngFmt(b.v)+' moedas aplicadas.',4200);save();hud();renderPanel()}
+/* ---------- banco Minas Frutt ----------
+ S.bco={v:valor na última conta, t:hora da última conta, p:quanto a pessoa pôs, n:2}. Rende por hora, sem prazo.
+ Até o limite (10 mil por nível) rende BCO.tx ao dia; o que passa do limite rende BCO.tx0, a taxa antiga. Para de render depois de 30 dias sem mexer. */
+var BCO={tx:.05,tx0:.015,porNv:10000,max:30};
+function bcoLim(){return BCO.porNv*Math.max(1,S.lv||1)}
+function bcoDia(v){var l=bcoLim();return Math.min(v,l)*BCO.tx+Math.max(0,v-l)*BCO.tx0}
+function bcoRende(v,d){for(d=Math.max(0,Math.min(BCO.max,d));d>=1;d--)v+=bcoDia(v);return v+bcoDia(v)*d}
+function bcoTempo(){return S.bco&&S.bco.v>0?Math.max(0,(now()-S.bco.t)/864e5):0}
+function bcoDias(){return Math.floor(bcoTempo())}
+/* aplicação antiga: recebe o que já rendeu pela regra dela (sem o prazo de 3 dias) e passa para a regra nova a partir de agora */
+function bcoMigra(){var b=S&&S.bco;if(!b||b.n===2||!(b.v>0))return;var d=Math.min(30,bcoTempo());S.bco={v:b.v*Math.pow(1.015,d),t:now(),p:b.v,n:2}}
+function bcoValor(){if(!S||!S.bco||!(S.bco.v>0))return{v:0,j:0,d:0};bcoMigra();var v=bcoRende(S.bco.v,bcoTempo());return{v:Math.floor(v+1e-6),j:Math.max(0,Math.floor(v-S.bco.p+1e-6)),d:Math.min(BCO.max,bcoDias()),x:v}}
+/* pôr e tirar dinheiro do banco não conta como ganho da semana no ranking */
+function bcoAplica(q){q=Math.floor(q);if(!(q>0)||S.coins<q)return;var b=bcoValor(),p=b.v?S.bco.p:0;S.coins-=q;NGIGN-=q;S.bco={v:(b.x||0)+q,t:now(),p:p+q,n:2};SFX.coin();toast('Guardado no Banco Minas Frutt. Já começou a render: '+ngFmt(bcoDia(S.bco.v))+' moedas por dia.',3800);save();hud();renderPanel()}
+function bcoJuros(){var b=bcoValor();if(!(b.j>0))return;S.coins+=b.j;NGIGN+=b.j;S.bco={v:b.x-b.j,t:now(),p:S.bco.p,n:2};SFX.coin();toast('Você pegou '+ngFmt(b.j)+' moedas de rendimento. O resto continua rendendo.',3800);save();hud();renderPanel()}
+function bcoSaca(){var b=bcoValor();if(!b.v)return;S.coins+=b.v;NGIGN+=b.v;S.bco=null;SFX.coin();toast('Você sacou '+ngFmt(b.v)+' moedas'+(b.j?', com '+ngFmt(b.j)+' de rendimento!':'.'),4200);save();hud();renderPanel()}
+function bcoPc(x){return String(Math.round(x*1000)/10).replace('.',',')+'%'}
+function bcoHTML(st){var b=bcoValor(),l=bcoLim(),h='<p class="fz-p">Guarde moedas no <b>Banco Minas Frutt</b>: rendem <b>'+bcoPc(BCO.tx)+' ao dia</b>, contando cada hora. Tire quando quiser, sem perder nada.</p><ul class="fz-list">';
+ if(b.v){var para=bcoTempo()>=BCO.max;
+  h+=line(ngIc(88),'No banco: <span id="fzBcoV">'+ngFmt(b.v)+'</span>',para?'Parou de render depois de 30 dias. Pegue o rendimento para recomeçar.':'Rende '+moeH(ngFmt(bcoDia(b.x)))+' por dia. Daqui a 7 dias: '+moeH(ngFmt(bcoRende(b.x,Math.min(7,BCO.max-bcoTempo())))),'<button class="fz-btn sm ghost" data-a="bcosaca">Sacar tudo</button>')
+   +line(ngIc(32),'Rendeu: <span id="fzBcoJ">'+ngFmt(b.j)+'</span>','Pegue só o que rendeu e deixe o resto guardado','<button class="fz-btn sm" id="fzBcoB" data-a="bcojuros" '+(b.j?'':'disabled')+'>Pegar</button>')}
+ else h+=line(ngIc(88),'Nada guardado','Escolha abaixo quanto guardar','');
+ h+='</ul><p class="fz-p small">Limite do nível '+S.lv+': '+moeH(ngFmt(Math.min(b.v,l)))+' de '+moeH(ngFmt(l))+'<span class="fz-mbar"><i style="width:'+Math.min(100,Math.round(b.v/l*100))+'%"></i></span></p><p class="fz-p small">Cada nível aumenta o limite em '+ngFmt(BCO.porNv)+'. O que passar dele rende '+bcoPc(BCO.tx0)+' ao dia.</p>';
+ h+='<div class="fz-bb fz-ngbt">'+[[.25,'25%'],[.5,'metade'],[1,'tudo']].map(function(o){var q=Math.floor(st*o[0]);return'<button class="fz-btn sm" data-a="bcoapl" data-q="'+q+'" '+(q<100?'disabled':'')+'>Guardar '+o[1]+'<small> '+moeH(ngFmt(q))+'</small></button>'}).join('')+'</div>';return h}
+/* o rendimento sobe na tela enquanto a pessoa olha */
+setInterval(function(){var e=$('fzBcoJ');if(!e||!S||VISIT||panel!=='negocios')return;var b=bcoValor();txw(e,ngFmt(b.j));txw($('fzBcoV'),ngFmt(b.v));if(b.j>0)$('fzBcoB').disabled=false},1000);
 
 /* ---------- mercado da semana: um produto em alta (paga o dobro) e um em baixa ---------- */
 var MKT={w:''};
@@ -4800,16 +4820,13 @@ try{mktCalc()}catch(e){}
 /* ---------- botão Negócios no menu ---------- */
 (function(){var mn=document.querySelector('.fz-menu');if(!mn||$('fzNeg'))return;var b=document.createElement('button');b.className='fz-mb';b.id='fzNeg';b.title='Negócios';b.innerHTML='<img alt="" id="fzNegIc"><span>Negócios</span><em id="fzNegN" style="display:none"></em>';var ref=$('fzInv');if(ref&&ref.nextSibling)mn.insertBefore(b,ref.nextSibling);else mn.appendChild(b);
  b.onclick=function(){openPanel('negocios')};function ic_(){var s=ngIc(32);if(s)$('fzNegIc').src=s;else setTimeout(ic_,500)}ic_()})();
-setInterval(function(){var e=$('fzNegN');if(!e||!S)return;var n=(S.bar&&S.bar.cx>0?1:0)+(S.enc&&(S.inv[S.enc.k]||0)>=S.enc.n?1:0)+(bcoValor().ok&&bcoDias()>=BCO.max?1:0);txw(e,String(n));e.style.display=n?'':'none'},2000);
+setInterval(function(){var e=$('fzNegN');if(!e||!S)return;var n=(S.bar&&S.bar.cx>0?1:0)+(S.enc&&(S.inv[S.enc.k]||0)>=S.enc.n?1:0)+(bcoValor().v&&bcoDias()>=BCO.max?1:0);txw(e,String(n));e.style.display=n?'':'none'},2000);
 
 /* ---------- painel Negócios ---------- */
 function ngTabs(){return[['banco','Banco',ngIc(88)],['barraca','Barraca',ngIc(89)],['mercado','Mercado',ngIc(91)],['encomendas','Encomendas',ngIc(15)],['bens','Bens',ngIc(90)],['riqueza','Riqueza',ngIc(43)]]}
 function renderNeg(){var T=$('fzPTitle'),h='',st=S.coins;T.textContent='Negócios';h=tiraIcones(ngTabs(),NGSUB,'ngtab','t','fz-lt');
  var ti=ngTit();h+='<p class="fz-p small fz-ngtop">Título: <b>'+TITR[ti][0]+'</b> · patrimônio '+ngFmt(ngPat())+' moedas</p>';
- if(NGSUB==='banco'){var b=bcoValor();h+='<p class="fz-p">Guarde moedas no <b>Banco Minas Frutt</b>: rendem <b>1,5% ao dia</b> (até 30 dias). Sacando antes de <b>3 dias</b>, você recebe só o que aplicou.</p><ul class="fz-list">';
-  if(b.v){h+=line(ngIc(88),'Aplicado: '+ngFmt(S.bco.v)+' moedas',b.ok?'Rendeu '+moeH(ngFmt(b.j))+' em '+b.d+' dia'+(b.d>1?'s':'')+' · vale '+moeH(ngFmt(b.v))+(b.d>=BCO.max?' · chegou no máximo de 30 dias':''):'Faltam '+fmt((BCO.prazo*864e5-(now()-S.bco.t))/1000)+' para começar a render','<button class="fz-btn sm'+(b.ok?'':' ghost')+'" data-a="bcosaca">Sacar '+moeH(ngFmt(b.v))+'</button>')}
-  else h+=line(ngIc(88),'Nada aplicado','Aplique e deixe render','');
-  h+='</ul><p class="fz-p small">Aplicar mais junta tudo numa aplicação nova (o prazo de 3 dias recomeça).</p><div class="fz-bb fz-ngbt">'+[[.25,'25%'],[.5,'Metade'],[1,'Tudo']].map(function(o){var q=Math.floor(st*o[0]);return'<button class="fz-btn sm" data-a="bcoapl" data-q="'+q+'" '+(q<100?'disabled':'')+'>Aplicar '+o[1]+'<small> '+moeH(ngFmt(q))+'</small></button>'}).join('')+'</div>'}
+ if(NGSUB==='banco')h+=bcoHTML(st);
  else if(NGSUB==='barraca'){var B=S.bar,nx=BARL[B?B.lv+1:1];
   if(!B)h+='<p class="fz-p">Compre um ponto na vila e tenha a sua <b>barraca</b>. Você abastece com a colheita e ela <b>vende sozinha</b>, mesmo com o jogo fechado, pagando mais que o Armazém.</p>';
   else{var L=BARL[B.lv];h+='<p class="fz-p"><b>'+L.n+'</b> · vende 1 item a cada '+L.iv+'s pagando <b>'+Math.round((L.m-1)*100)+'% a mais</b>. Já vendeu '+(B.vd||0)+' itens.</p><ul class="fz-list">'+line(ngIc(32),'Caixa: '+ngFmt(B.cx||0)+' moedas','Estoque: '+barEst()+' de '+L.cap+' itens','<button class="fz-btn sm" data-a="barrec" '+(B.cx?'':'disabled')+'>Recolher</button>')+'</ul>';
@@ -4836,7 +4853,7 @@ var _rpNeg=renderPanel;renderPanel=function(){if(panel==='negocios'){renderNeg()
  if(panel==='maquina'&&curMach&&MACH[curMach.k]){var m=curMach,vz=mtVence(m),bd2=$('fzBody'),pr=mtPreco(m);if(bd2){bd2.insertAdjacentHTML('afterbegin','<div class="fz-mup"><span>'+(vz?'Precisa de manutenção: está 50% mais lenta.':'Manutenção em dia por mais '+fmt(Math.max(0,7*864e5-(now()-m.mt))/1000)+'.')+'</span>'+(vz?'<button class="fz-btn sm" data-a="mant" '+(S.coins<pr?'disabled':'')+'>Manutenção · '+ngFmt(pr)+' moedas</button>':'')+'</div>');var mb=bd2.querySelector('[data-a="mant"]');if(mb)mb.onclick=function(){doAction(mb.dataset)}}}}catch(e){}};
 var _daNeg=doAction;doAction=function(d){var a=d.a;
  if(a==='ngtab'){NGSUB=d.t;renderPanel();return}
- if(a==='bcoapl'){bcoAplica(+d.q);return}if(a==='bcosaca'){bcoSaca();return}
+ if(a==='bcoapl'){bcoAplica(+d.q);return}if(a==='bcosaca'){bcoSaca();return}if(a==='bcojuros'){bcoJuros();return}
  if(a==='barbuy'){barCompra();return}if(a==='barrec'){barRecolhe();return}if(a==='barpoe'){barPoe(d.k,+d.q);return}
  if(a==='encent'){encEntrega();return}if(a==='bembuy'){bemCompra(d.k);return}
  if(a==='ngdeco'){sub='deco';CATF='luxo';openPanel('loja','deco');return}
@@ -8763,7 +8780,7 @@ F('moeda','atacado',88,'Vender na vila','Minas Frutt e Cozinha ABC',['A <b>Minas
 F('moeda','encomendas',50,'Aceitar encomendas','Um pedido grande de cada vez',['Um cliente pede uma quantidade grande de um só produto e paga bem. Entregou, depois aparece outro.'],{lv:3,ir:guNeg('encomendas'),fez:function(){return!!(S.guv&&S.guv._enc)}});
 F('moeda','banca',89,'Montar uma banca','Fregueses compram da sua horta',['Coloque a <b>Banca de hortifruti</b> na fazenda e abasteça. Os fregueses chegam, escolhem e pagam.'],{lv:guCat('x_banca'),tut:'banca',ir:guDeco('oprod'),fez:function(){return guCq('banca')||guTem(/^x_banca/)}});
 F('moeda','barraca',76,'Ter a sua barraca','Vende sozinha, mesmo com você fora',['Coloque produtos na barraca e volte depois para recolher as moedas. Melhorando, ela vende mais rápido e cabe mais coisa.'],{lv:function(){return BARL[1].lv},ir:guNeg('barraca'),fez:function(){return!!S.bar},ag:function(){return S.bar&&S.bar.cx?'A barraca tem moedas para recolher':''}});
-F('moeda','banco',85,'Guardar no banco','O dinheiro rende parado',['Aplique moedas e deixe guardado: depois de alguns dias elas começam a render um pouco por dia.'],{ir:guNeg('banco'),fez:function(){return!!S.bco||!!(S.guv&&S.guv._bco)}});
+F('moeda','banco',85,'Guardar no banco','O dinheiro rende parado',['Guarde moedas e elas rendem <b>5% ao dia</b>, contando cada hora. Tire quando quiser.','A taxa cheia vale até 10 mil moedas por nível seu. O que passar rende 1,5% ao dia.','Pegue só o rendimento e deixe o resto guardado. Volte pelo menos uma vez por mês: depois de 30 dias ele para de render.'],{ir:guNeg('banco'),fez:function(){return!!S.bco||!!(S.guv&&S.guv._bco)}});
 F('moeda','mercado',91,'Olhar os preços','O que está em alta na semana',['Toda segunda-feira o mercado muda: alguns produtos sobem e outros caem. Vale guardar para vender na alta.'],{ir:guNeg('mercado')});
 F('moeda','bens',90,'Comprar bens de luxo','Caminhão, puro-sangue e troféus',['Para quem já juntou bastante. São compras grandes que aparecem na fazenda e contam para a sua riqueza.'],{lv:7,ir:guNeg('bens'),fez:function(){return!!(S.lux&&Object.keys(S.lux).length)}});
 F('moeda','premio',9,'Pegar o prêmio do dia','Entre todo dia e ganhe mais',['Cada dia que você entra soma 1, até <b>30</b>. Faltar não zera a conta, e prêmio não pego fica esperando.','Os dias <b>7, 14, 21 e 28</b> valem cupom das lojas. No dia <b>30</b> vem um enfeite de ouro, e começa outra volta.'],{ir:['Ver o prêmio',guP('diario')],fez:function(){return!!(S.login&&S.login.day&&S.login.claimed)},ag:function(){return S.login&&!S.login.claimed?'O prêmio de hoje espera por você':''}});
@@ -20449,5 +20466,6 @@ function grdCopia(t){try{lsSet('fz-antes-conserto-'+((AUTH&&AUTH.u)||'eu'),t)}ca
 var _btGrd=boot;boot=function(st){var a='';if(st)try{a=JSON.stringify(st);var c=grdConserta(JSON.parse(a),0);if(JSON.stringify(c)!==a){grdAviso('progresso consertado','');grdCopia(a);st=c}}catch(e){grdAviso('conserto',e)}
  try{return _btGrd.call(this,st)}catch(e){if(!st)throw e;grdAviso('abrir',e);grdCopia(a);return _btGrd.call(this,grdConserta(JSON.parse(a),1))}};
 /* fim da guarda */
+NOVS.unshift(['bancorende','i_coin','O banco rende mais','As moedas guardadas agora rendem 5% ao dia, desde a primeira hora, e você tira quando quiser. Dá para pegar só o rendimento e deixar o resto.','Menu → Negócios → Banco']);NOVV='2026-12-27banco';GUNOV.bancorende='banco';
 requestAnimationFrame(loop);
 })();
