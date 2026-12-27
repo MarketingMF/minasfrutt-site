@@ -1,3 +1,7 @@
+/* modo escuro forçado: o navegador da Samsung ignora o "only light", clareia a letra e deixa o papel (que é imagem) claro. A folha extra troca o papel por cor de fundo igual, que escurece junto. */
+(function(){try{var u=navigator.userAgent;if(!/SamsungBrowser/i.test(u)&&!(/Android/i.test(u)&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))return;
+var p=document.querySelector('link[href*="fz-estilo.css"]'),l=document.createElement('link');l.rel='stylesheet';l.href='/assets/fz-escuro.css'+(p&&p.href.indexOf('?')>0?p.href.slice(p.href.indexOf('?')):'');document.head.appendChild(l)}catch(e){}})();
+/* fim do modo escuro */
 (function(){var cv=document.getElementById('fzSpCv');if(!cv)return;var x=cv.getContext('2d'),bg=new Image(),ch=new Image(),t0=0;bg.src='/assets/img/fz-icone3-bg.png';ch.src='/assets/img/fz/galinha.png';
 var ST=[[9,8,2],[52,6,1],[44,15,2],[6,22,1],[58,24,1],[20,4,1],[33,9,1]];
 function fr(t){var sp=document.getElementById('fzSplash');if(sp&&sp.classList.contains('off'))return;if(!t0)t0=t;var e=t-t0;
