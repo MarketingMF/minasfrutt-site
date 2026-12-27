@@ -20179,5 +20179,23 @@ var _voObp=vidaObjs;vidaObjs=function(objs){var r=_voObp.apply(this,arguments);i
  OBPAR.forEach(function(o){var q=o.pode()&&o.p();if(q&&azVe(q[0],q[1],30))objs.push({b:q[2],vida:function(){bubble(q[0],q[1]+Math.round(FXCALMO?0:Math.sin(t/250)),'idle')}})});return r};
 NOVS.unshift(['obrasaviso','x_mj_canjica','Exclamação nas construções','O monjolo, o engenho, a casa de farinha, o varal e o ateliê agora mostram a exclamação quando estão parados e você já tem o que pôr neles.','Na fazenda, em cima de cada construção']);NOVV='2026-12-27obrasaviso';
 NOVS.unshift(['registro','x_registro',"Caixa d'água e aspersores com registro","Feche a caixa para juntar a chuva sem gastar: os aspersores usam o tanque deles. Abra quando a horta precisar. Cada aspersor também abre e fecha, e dá para fechar todos de uma vez.","Toque na caixa d'água ou num aspersor"]);NOVV='2026-12-27reg';GUNOV.registro='agc1';
+/* ================= PESCA SÓ NA BEIRA DA ÁGUA =================
+   A pescaria vale só no lugar em que começou, com água de verdade na frente. Antes o boneco podia ser levado para outro ponto (passeio com amigo, viagem, janela)
+   e continuava de vara na mão no meio da areia, em cima das poças da chuva. Nomes com psb. */
+/* água na frente dos pés; no alto-mar o barco cuida disso */
+function psbBeira(x,y,d,flip){if(SCENE==='mar')return true;var a=Math.floor(x/TS),b=Math.floor((y-4)/TS);return d==='n'?isWater(a,b-1):d==='s'?isWater(a,b+1):isWater(a+(flip?-1:1),b)}
+var _sfPsb=startFish;startFish=function(d){if(FISHING||VIAG)return;if(!psbBeira(F.x,F.y,d==='w'?'e':d,d==='w')){toast('Chegue mais perto da água para pescar.');return}
+ var r=_sfPsb.apply(this,arguments);if(FISHING)FISHING.psb=[SCENE,F.x,F.y];return r};
+/* recolhe a vara; a energia e a isca do lance voltam se o peixe ainda não veio */
+function psbRecolhe(){var G=FISHING,o=$('fzReel');REEL=null;FISHING=null;if(o)o.classList.remove('on');if(!G||G.st==='got'||VISIT||!S.en)return;if(G.vre>0)S.en.v=Math.min(Math.max(enNow(),enMax()),enNow()+G.vre);if(G.isca)S.isca=(S.isca||0)+1;save();hud()}
+var _spPsb=stepFarmer;stepFarmer=function(){var G=FISHING;if(G&&G.psb){if(VIAG||SCENE!==G.psb[0]||Math.abs(F.x-G.psb[1])+Math.abs(F.y-G.psb[2])>3)psbRecolhe();else if(F.t||F.q.length){/* pescando ninguém sai andando */F.q=[];F.t=null;QEND=null;F.moving=false}}return _spPsb.apply(this,arguments)};
+/* quem acompanha um amigo e já está pescando fica onde está */
+var _jpPsb=jtPerto;jtPerto=function(){if(FISHING)return;return _jpPsb.apply(this,arguments)};
+/* o outro jogador só aparece pescando parado na beira; com o passo atrasado, aparece andando */
+var _vpPsb=vvPinta;vvPinta=function(V){var h=V.fi;if(!h||psbBeira(V.F.x,V.F.y,h.dir,h.flip))return _vpPsb.apply(this,arguments);V.fi=null;try{return _vpPsb.apply(this,arguments)}finally{V.fi=h}};
+/* tocar numa poça com a vara: explica onde tem peixe */
+function psbPoca(w){return ckNivel()>0&&CKM.poca&&CKM.poca.some(function(p){var F_=p[5];if(!F_)return false;var i=Math.round(w.x-p[0]+CKPW/2),j=Math.round(w.y-p[1]+CKPH/2);return i>=0&&j>=0&&i<CKPW&&j<CKPH&&F_[j*CKPW+i]>[.62,.46,.32,.19,.08,0][ckNivel()]})}
+var _xtPsb=xTap;xTap=function(w){var r=_xtPsb.apply(this,arguments);if(tool==='vara'&&(SCENE==='praia'||SCENE==='ilha')&&!FISHING&&F.q.length&&F.q.every(function(q){return!q.fn})&&psbPoca(w))toast('Poça de chuva não tem peixe. Toque no mar para pescar.');return r};
+/* ================= fim: PESCA SÓ NA BEIRA DA ÁGUA ================= */
 requestAnimationFrame(loop);
 })();
