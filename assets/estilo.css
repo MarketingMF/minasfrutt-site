@@ -2627,3 +2627,19 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-mrgn{top:0;right:0;bottom:0;left:0}
 }
 /* FIM DE TODOS OS APARELHOS */
+/* abertura do jogo */
+#fzRoot .fz-abt{position:absolute;inset:0;z-index:99;display:none;background:#121a36;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#fzRoot .fz-abt.on{display:block}
+.fz-abt canvas{position:absolute;left:0;top:0;image-rendering:pixelated;display:block}
+#fzRoot .fz-abt .fz-abts{position:absolute;right:max(8px,var(--sar,0px));top:calc(8px + var(--sat,0px));margin:0;min-height:40px}
+#fzRoot .fz-abt.fim .fz-abts{display:none}
+#fzRoot .fz-abt .fz-card.fz-abtc{position:absolute;left:50%;bottom:calc(8px + var(--sab,0px));transform:translateX(-50%);width:min(440px,calc(100% - 16px));max-width:none;height:112px;max-height:none;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden;animation:none;cursor:default}
+#fzRoot .fz-abt.fim .fz-card.fz-abtc{height:226px;justify-content:space-between}
+.fz-abtp{margin:auto 0;font:16px/1.35 FzPixel,monospace;color:var(--ui-tx);overflow-wrap:anywhere;text-wrap:balance}.fz-abtp i{visibility:hidden;font-style:normal}
+.fz-abtb{display:flex;gap:8px;justify-content:center;flex:none}.fz-abtb:empty{display:none}#fzRoot .fz-abtb .fz-btn{margin:0;min-height:40px;white-space:nowrap}
+.fz-abte{display:flex;justify-content:space-between;align-items:center;margin:10px 6px 4px;height:16px;background:repeating-linear-gradient(90deg,var(--ui-tx) 0 4px,transparent 4px 8px) 0 7px/100% 2px no-repeat}
+.fz-abte u{width:12px;height:12px;box-sizing:border-box;border:2px solid #542a12;background:#e8d3a4;flex:none}.fz-abte u.ja{background:#6cc04a}.fz-abte u.aq{width:16px;height:16px;background:#f5cf3a}
+.fz-abtl{display:flex;justify-content:space-between;font:16px/1.1 FzPixel,monospace;color:var(--ui-tx);margin:0}
+#fzRoot .fz-abt.lado .fz-card.fz-abtc{width:min(640px,calc(100% - 16px));height:86px}
+#fzRoot .fz-abt.lado.fim .fz-card.fz-abtc{height:180px}
+@media(min-width:900px) and (min-height:640px){#fzRoot .fz-abt .fz-card.fz-abtc,#fzRoot .fz-abt.lado .fz-card.fz-abtc{width:760px;height:112px;bottom:20px}#fzRoot .fz-abt.fim .fz-card.fz-abtc,#fzRoot .fz-abt.lado.fim .fz-card.fz-abtc{height:236px}.fz-abt .fz-abtp{font-size:24px}}
