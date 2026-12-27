@@ -206,5 +206,8 @@
 #fzRoot .fz-mrgfx{border-image:url(/assets/img/fz/esc/lt_agua.png?v=1) 5 8 fill/10px 16px round;--mio:#2f8c9c border-box;background:var(--mio)!important;--mir:7px;border-radius:var(--mir)!important}
 #fzRoot .fz-mrgn .cx{border-image:url(/assets/img/fz/dg/capa_agua.png?v=1) 24/48px/4px round;background:#155068 padding-box!important}
 #fzRoot .fz-grd{border-image:var(--ui-fr) 8 fill/16px round;--mio:var(--ui-fr-c);background:var(--mio)!important;--mir:var(--ui-fr-r,0);border-radius:var(--mir)!important}
+#fzRoot .fz-romg>div{border-image:url(/assets/img/fz/esc/fr_bar.png?v=1) 4 fill/8px round;--mio:#fffaf0 border-box;background:var(--mio)!important;--mir:0px;border-radius:var(--mir)!important}
+#fzRoot .fz-hisb{border-image:url(/assets/img/fz/esc/fr_menu.png?v=1) 8 fill/16px round;--mio:#fbf3dc border-box;background:var(--mio)!important;--mir:0px;border-radius:var(--mir)!important}
+#fzRoot .fz-hisb.carta{border-image:none;background:#fff3d6!important}
 #fzPanel[data-dg=mural]{--dg-p:#f0dcb4}
 #fzRoot .fz-hud .fz-panel .fz-l1{background:#f6e8c4!important}
