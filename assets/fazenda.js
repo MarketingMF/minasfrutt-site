@@ -12182,22 +12182,24 @@ if(typeof guiaMais==='function')guiaMais({id:'micos',cap:'faz',ic:'x_mico',n:'Ve
    A sala de cura fica dentro da máquina Queijaria. Uma peça = 4 queijos (minas ou cabra). O tempo conta com o jogo fechado, nada estraga.
    Save: S.cura = {n: prateleiras abertas (1 a 4), q: [16 lugares: null ou {k:'m'|'c', t: quando entrou, v: dias em que foi virada, a: maior fase já avisada}], vd: último dia em que virou}.
    Fases, preços e custos ficam só aqui. Peça curada é item comum do Armazém (ITEMS cura_m1..4 e cura_c1..4), fora dos pedidos das lojas. */
-var QJF=[['Fresco',0],['Meia cura',3],['Curado',7],['Extra curado',15],['Reserva',30]],QJT={m:{i:'queijo',n:'Queijo minas',p:[840,1350,2450,4800],l:0},c:{i:'queijocabra',n:'Queijo de cabra',p:[1400,2250,4150,8000],l:1}},
+var QJF=[['Fresco',0],['Meia cura',1],['Curado',2],['Extra curado',4],['Reserva',7]],QJT={m:{i:'queijo',n:'Queijo minas',p:[840,1350,2450,4800],l:0},c:{i:'queijocabra',n:'Queijo de cabra',p:[1400,2250,4150,8000],l:1}},
  QJP=[4500,10000,20000,40000],QJLV=[8,10,14,18],QJQ=4,QJCAP=.15,QJXP=[0,10,25,60,130],QJD=864e5,QJS={sel:-1,an:null,v0:0,g:null,to:0},QJIM={},QJPOS=[52,73,94,115];
 ['m','c'].forEach(function(k){for(var i=1;i<5;i++)ITEMS['cura_'+k+i]={n:QJT[k].n+' '+QJF[i][0].toLowerCase(),p:QJT[k].p[i-1],ic:'x_cura_'+k+i}});
 ['sala','pecas'].forEach(function(n){var im=new Image();im.onload=function(){QJIM[n]=im;if(n==='pecas')['m','c'].forEach(function(k,l){for(var i=1;i<5;i++)(function(i){A['x_cura_'+k+i]=mk(16,16,function(x){x.drawImage(im,(l*4+i-1)*16,36,16,16,0,0,16,16)});delete ICON['cura_'+k+i];delete ICON['x_cura_'+k+i]})(i)});if(S&&(panel==='cura'||panel==='armazem'))renderPanel()};im.src=asrc('/assets/img/fz/ui/queijaria_'+n+'.png?v=1')});
 function qjMaq(){return(S.mach||[]).filter(function(m){return m.k==='queijaria'})[0]}
 function qjSt(){var C=S.cura;if(!C)return null;if(!C.q)C.q=[];while(C.q.length<16)C.q.push(null);return C}
 function qjDias(p){return Math.max(0,Math.floor((now()-p.t)/QJD))}
-function qjFase(p){var d=qjDias(p),f=0;for(var i=1;i<5;i++)if(d>=QJF[i][1])f=i;return f}
+/* prazo por extenso: 12 horas, 1 dia, 4 dias */
+function qjPz(d){return d<1?Math.round(d*24)+' horas':d+(d>1?' dias':' dia')}
+function qjFase(p){var d=(now()-p.t)/QJD,f=0;for(var i=1;i<5;i++)if(d>=QJF[i][1])f=i;return f}
 /* passo da cor na folha: as fases ficam em 0, 2, 4, 6 e 8; no meio do caminho a casca já mudou um pouco */
 function qjCor(p){var f=qjFase(p);if(f>3)return 8;var a=QJF[f][1],b=QJF[f+1][1];return f*2+((now()-p.t)/QJD>=(a+b)/2?1:0)}
 function qjCheia(){var C=qjSt();return C?C.q.filter(Boolean).length:0}
 /* capricho: virada em pelo menos metade dos dias */
-function qjCap(p){return p.v>0&&p.v>=Math.ceil(qjDias(p)/2)}
+function qjCap(p){return p.v>0&&p.v>=Math.ceil(Math.min(QJF[4][1],qjDias(p))/2)}
 function qjVirar(){var C=qjSt();return!!C&&C.vd!==today()&&qjCheia()>0}
 function qjLivre(){var C=qjSt();if(!C)return-1;for(var i=0;i<C.n*4;i++)if(!C.q[i])return i;return-1}
-function qjData(t){var d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)}
+function qjData(t){var d=new Date(t),h=new Date(now()),n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(h.getFullYear(),h.getMonth(),h.getDate()))/QJD);return(n<1?'hoje':n<2?'amanhã':'em '+d.getDate()+'/'+(d.getMonth()+1))+', às '+d.getHours()+'h'+('0'+d.getMinutes()).slice(-2)}
 function qjAbre(){QJS.sel=-1;QJS.an=null;openPanel('cura')}
 /* ---------- ações ---------- */
 function qjCompra(){var C=qjSt(),n=C?C.n:0;if(VISIT||n>3||!qjMaq()||S.lv<QJLV[n]||S.coins<QJP[n])return;S.coins-=QJP[n];if(C)C.n++;else{S.cura={n:1,q:[],vd:''};qjSt()}SFX.up();toast(n?'Mais uma prateleira: agora cabem '+(n+1)*4+' peças.':'Sala de cura aberta! Cabem 4 peças.',3200);save();hud();renderPanel()}
@@ -12237,7 +12239,7 @@ function qjRender(){var B=$('fzBody'),C=qjSt(),M=qjMaq(),h='',i,k;if(!M){closePa
  var n=C?C.n:0,p=C&&QJS.sel>=0?C.q[QJS.sel]:null,faz=M.j&&!M.up?'<p class="fz-p small">A máquina está fazendo '+ITEMS[M.j.out].n.toLowerCase()+(now()<M.j.e?': falta '+fmt((M.j.e-now())/1000)+'.':': já está pronto.')+'</p>':'';
  if(!C)h+='<div class="fz-hc ok"><b>Deixe o queijo curar</b><p>Quanto mais dias na prateleira, mais escura a casca e maior o preço. Conta em dias de verdade, até com o jogo fechado, e nada estraga.</p><button class="fz-btn wide" data-qj="abre" style="margin-top:8px" '+(S.lv<QJLV[0]||S.coins<QJP[0]?'disabled':'')+'>'+(S.lv<QJLV[0]?'Libera no nível '+QJLV[0]:'Abrir a sala · '+fmtMoeda(QJP[0])+' moedas')+'</button></div>';
  else{
-  if(p){var f=qjFase(p),T=QJT[p.k],d=qjDias(p),v=f?QJT[p.k].p[f-1]:ITEMS[T.i].p*QJQ,b=f&&qjCap(p)?Math.round(v*QJCAP):0;h+='<div class="fz-hc ok"><b>'+T.n+' '+QJF[f][0].toLowerCase()+'</b><p>'+(d?d+(d>1?' dias':' dia')+' na prateleira':'Entrou hoje')+'. Vale <span class="fz-qjv">'+fmtMoeda(v)+' moedas</span>'+(b?' + '+fmtMoeda(b)+' pelo capricho':'')+'.</p>'+qjBarra(p)+'<p>'+(f<4?QJF[f+1][0]+' em '+qjData(p.t+QJF[f+1][1]*QJD)+', valendo '+fmtMoeda(T.p[f])+'.':'Chegou ao ponto máximo.')+' Virada '+(p.v===1?'1 vez':(p.v||0)+' vezes')+'.</p><button class="fz-btn '+(f?'':'ghost ')+'wide" data-qj="tira" style="margin-top:8px">'+(f?'Tirar e guardar no Armazém':'Desistir e pegar os 4 queijos')+'</button></div>'}
+  if(p){var f=qjFase(p),T=QJT[p.k],d=qjDias(p),v=f?QJT[p.k].p[f-1]:ITEMS[T.i].p*QJQ,b=f&&qjCap(p)?Math.round(v*QJCAP):0;h+='<div class="fz-hc ok"><b>'+T.n+' '+QJF[f][0].toLowerCase()+'</b><p>'+(d?qjPz(d)+' na prateleira':'Entrou há menos de 1 dia')+'. Vale <span class="fz-qjv">'+fmtMoeda(v)+' moedas</span>'+(b?' + '+fmtMoeda(b)+' pelo capricho':'')+'.</p>'+qjBarra(p)+'<p>'+(f<4?QJF[f+1][0]+' '+qjData(p.t+QJF[f+1][1]*QJD)+', valendo '+fmtMoeda(T.p[f])+'.':'Chegou ao ponto máximo.')+' Virada '+(p.v===1?'1 vez':(p.v||0)+' vezes')+'.</p><button class="fz-btn '+(f?'':'ghost ')+'wide" data-qj="tira" style="margin-top:8px">'+(f?'Tirar e guardar no Armazém':'Desistir e pegar os 4 queijos')+'</button></div>'}
   else h+='<p class="fz-p">'+(qjCheia()?'Toque em uma peça para ver como ela está.':'A prateleira está vazia. Ponha a primeira peça.')+' <b>'+qjCheia()+' de '+n*4+' lugares</b> em uso.</p>';
   if(qjCheia())h+='<button class="fz-btn wide" data-qj="vira" '+(qjVirar()?'':'disabled')+'>'+(qjVirar()?'Virar os queijos de hoje':'Queijos virados. Volte amanhã')+'</button>'}
  h+=faz+'</div></div>';
@@ -12245,7 +12247,7 @@ function qjRender(){var B=$('fzBody'),C=qjSt(),M=qjMaq(),h='',i,k;if(!M){closePa
   for(k in QJT){var Q=QJT[k],te=S.inv[Q.i]||0,li=qjLivre()>=0;h+=line(ic(ITEMS[Q.i].ic),Q.n,'1 peça = '+QJQ+' queijos (tem '+te+')','<button class="fz-btn sm" data-qj="poe" data-k="'+k+'" '+(te<QJQ||!li?'disabled':'')+'>'+(li?'Pôr':'Sem lugar')+'</button>')}
   h+='</ul>';if(n<4)h+='<ul class="fz-list">'+line(ic('cura_m3'),(n+1)+'ª prateleira','Mais 4 lugares',S.lv<QJLV[n]?'<em>Nível '+QJLV[n]+'</em>':'<button class="fz-btn sm" data-qj="abre" '+(S.coins<QJP[n]?'disabled':'')+'>'+fmtMoeda(QJP[n])+' moedas</button>')+'</ul>'}
  h+='<p class="fz-p" style="margin-top:12px"><b>Quanto vale cada cura</b></p><div class="fz-qjg"><i></i><b>Minas</b><b>Cabra</b><span>Fresco<small>'+QJQ+' queijos</small></span><em>'+fmtMoeda(ITEMS.queijo.p*QJQ)+'</em><em>'+fmtMoeda(ITEMS.queijocabra.p*QJQ)+'</em>';
- for(i=1;i<5;i++)h+='<span>'+QJF[i][0]+'<small>'+QJF[i][1]+' dias</small></span><em><img src="'+ic('cura_m'+i)+'" alt="">'+fmtMoeda(QJT.m.p[i-1])+'</em><em><img src="'+ic('cura_c'+i)+'" alt="">'+fmtMoeda(QJT.c.p[i-1])+'</em>';
+ for(i=1;i<5;i++)h+='<span>'+QJF[i][0]+'<small>'+qjPz(QJF[i][1])+'</small></span><em><img src="'+ic('cura_m'+i)+'" alt="">'+fmtMoeda(QJT.m.p[i-1])+'</em><em><img src="'+ic('cura_c'+i)+'" alt="">'+fmtMoeda(QJT.c.p[i-1])+'</em>';
  h+='</div><p class="fz-p small">Vire os queijos uma vez por dia. A peça virada em pelo menos metade dos dias paga '+Math.round(QJCAP*100)+'% a mais na hora de tirar.</p><button class="fz-btn ghost wide" data-qj="maq">Voltar para a máquina</button>';
  var y=B.scrollTop;B.innerHTML=h;$('fzPCoins').textContent=fmtMoeda(S.coins);
  var cs=getComputedStyle(B),W=B.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-32,dp=window.devicePixelRatio||1,z=Math.max(dp,Math.floor(Math.min(W/160,Math.max(150,innerHeight*.5)/136)*dp))/dp,cv_=$('fzQjC');cv_.style.width=160*z+'px';cv_.style.height=136*z+'px';B.scrollTop=y;
@@ -12263,13 +12265,13 @@ setInterval(function(){if(!S||!AUTH||VISIT||!S.cura||panel||SCENE!=='fora'||docu
 /* ---------- tutorial, guia e novidade ---------- */
 tutMais('cura',{t:'Sala de cura',q:'rita',n:'Dona Lourdes',p:[
  [function(){return ic('cura_m1')},'Queijo que descansa','Junte 4 queijos iguais e ponha a peça na prateleira. Ela cura por dias de verdade, até com o jogo fechado.'],
- [function(){return ic('cura_m3')},'A casca vai mudando','Com 3, 7, 15 e 30 dias, o queijo muda de cor e sobe de preço. Você tira quando quiser, e nada estraga.'],
+ [function(){return ic('cura_m3')},'A casca vai mudando','Com '+(QJF[1][1]<1?qjPz(QJF[1][1]):QJF[1][1])+', '+QJF[2][1]+', '+QJF[3][1]+' e '+QJF[4][1]+' dias, o queijo muda de cor e sobe de preço. Você tira quando quiser, e nada estraga.'],
  [function(){return ic('cura_c4')},'Vire todo dia','Um toque por dia vira todas as peças. Queijo bem cuidado paga 15% a mais.']],
  cx:function(){return panel==='cura'},onde:'Na sala de cura, dentro da Queijaria, eu mostro.',
  faz:function(){if(S.cura)return null;return{t:S.coins<QJP[0]?'Abrir a sala custa '+fmtMoeda(QJP[0])+' moedas. Quando tiver, toque aqui.':'Toque aqui para abrir a sala de cura.',el:'[data-qj=abre]',ok:function(){return!!S.cura}}},
  pr:['4 queijos para a sua primeira peça',function(){add('queijo',4);if(panel==='cura')renderPanel()}]});
 var _opQj=openPanel;openPanel=function(p){if(p==='cura'&&(!S||!qjMaq())){toast('Primeiro compre a Queijaria na Loja, em Máquinas.');return}var r=_opQj.apply(this,arguments);if(p==='cura'&&panel==='cura')setTimeout(function(){if(panel==='cura')tutChama('cura')},400);return r};
-guiaMais({cap:'faz',id:'cura',ic:'cura_m3',n:'Curar queijo',r:'Quanto mais dias, mais vale',p:['Dentro da <b>Queijaria</b> fica a sala de cura. Cada peça usa 4 queijos iguais, de vaca ou de cabra.','Ela passa por meia cura (3 dias), curado (7), extra curado (15) e reserva (30). São dias de verdade, e nada estraga.','<b>Vire os queijos</b> uma vez por dia: a peça bem cuidada paga 15% a mais.'],lv:QJLV[0],tut:'cura',ir:['Abrir',function(){openPanel('cura')}],fez:function(){return!!S.cura},ag:function(){return qjVirar()?'Falta virar os queijos hoje':''}});
+guiaMais({cap:'faz',id:'cura',ic:'cura_m3',n:'Curar queijo',r:'Quanto mais dias, mais vale',p:['Dentro da <b>Queijaria</b> fica a sala de cura. Cada peça usa 4 queijos iguais, de vaca ou de cabra.','Ela passa por meia cura ('+qjPz(QJF[1][1])+'), curado ('+qjPz(QJF[2][1])+'), extra curado ('+qjPz(QJF[3][1])+') e reserva ('+qjPz(QJF[4][1])+'). O tempo conta até com o jogo fechado, e nada estraga.','<b>Vire os queijos</b> uma vez por dia: a peça bem cuidada paga 15% a mais.'],lv:QJLV[0],tut:'cura',ir:['Abrir',function(){openPanel('cura')}],fez:function(){return!!S.cura},ag:function(){return qjVirar()?'Falta virar os queijos hoje':''}});
 NOVS.unshift(['cura','cura_m3','Queijo curado','A Queijaria ganhou uma sala de cura. O queijo descansa por dias de verdade, muda de cor e vale até 8 vezes mais.','Toque na Queijaria e entre na sala de cura']);NOVV='2026-12-23cura';
 /* ================= PASSARINHOS LIVRES: 16 aves brasileiras que voam, pousam, comem, cantam e moram nas casinhas =================
    Nada de gaiola nem criação: elas vêm sozinhas. Comida no comedouro traz mais aves; sem comida vêm menos, e nada se perde.
@@ -21085,5 +21087,6 @@ NOVS.unshift(['romance','x_i_coracao','Namore e case com um morador','Conquiste 
 
 /* na vila, quem tem história para contar aparece com o coração em cima da cabeça */
 var _cdHis=cidDraw;cidDraw=function(objs,t,at){var r=_cdHis.apply(this,arguments);if(!VISIT&&XS&&XS.npc)XS.npc.forEach(function(n){if(!HIS[n.k]||n.dentro&&!MOR||!hisPend(n.k))return;objs.push({b:n.y+.3,f:function(){if(n._r)emoteDraw('coracao',n.x,n.y-22,1)}})});return r};
+NOVS.unshift(['curarapida','cura_m4','O queijo cura mais rápido','Agora a meia cura fica pronta em '+qjPz(QJF[1][1])+' e o queijo reserva em '+qjPz(QJF[4][1])+', pelos mesmos preços. As peças que já estavam na prateleira também ganham.','Toque na Queijaria e entre na sala de cura']);NOVV='2026-12-27cura';GUNOV.curarapida='cura';
 requestAnimationFrame(loop);
 })();
