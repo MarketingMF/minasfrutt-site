@@ -2664,3 +2664,14 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 /* janela que rola: os botões do fim ficam sempre à vista */
 #fzRoot .fz-ov .fz-card>.fz-bb:last-child{position:sticky;bottom:-4px;z-index:2;background:#fbf3dc;padding:6px 0 4px}
 /* fim da guarda */
+/* nível: botão sempre à vista */
+#fzRoot #fzLevel .fz-card{display:flex;flex-direction:column;align-items:center;overflow:hidden}
+#fzRoot #fzLevel .fz-card>*{flex:none}
+#fzRoot #fzLevel .fz-card>p{flex:0 1 auto;align-self:stretch;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;background:linear-gradient(var(--pg),var(--pg)) bottom/100% 4px no-repeat local,linear-gradient(#8a5a2b,#8a5a2b) bottom/100% 4px no-repeat scroll}
+#fzRoot #fzLevel #fzLevelOk{margin:6px 0 8px}
+@media (max-height:500px) and (min-width:560px){
+#fzRoot #fzLevel .fz-card{max-width:640px}
+#fzRoot #fzLevel .fz-card>p{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 12px;padding:0 0 6px}
+#fzRoot #fzLevel .fz-rws{align-content:flex-start;align-items:flex-start}
+}
+/* fim do nível */
