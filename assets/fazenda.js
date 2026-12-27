@@ -992,7 +992,7 @@ var OVQ=false,OVQT=0;function fpsAlvo(){if(FISHING||$('fzMini').classList.contai
 ['pointerdown','touchstart','keydown','wheel'].forEach(function(ev){addEventListener(ev,function(){IDLE_T=0;FTGT=60},{capture:true,passive:true})});
 var OTSP=$('fzSplash');function otAbre(){if(!OTSP)return false;if(OTSP.classList.contains('off')||!OTSP.parentNode){OTSP=null;return false}return true}
 var FTGT=60;function loop(t){requestAnimationFrame(loop);if(t-last<(FTGT<60?1000/FTGT-4:10))return;try{var dt=Math.min(.1,(t-last)/1000);last=t;IDLE_T+=dt;var p0_=performance.now();
- if(!document.hidden){tickWorld(dt);stepFarmer(dt);camFollow(dt);wander(dt);petStep(dt,now());pestStep(dt);npcStep(dt);ambStep(dt,now());vidaStep(dt,now());mataStep(dt);nadoStep(dt);dormeStep(dt);if(FISHING)fishStep(dt);ponteCheck();if(!otAbre())drawShk(dt);viagemDraw(dt);if(S.coach!==99)coachUI();tipUI();hudT+=dt;if(hudT>2){hudT=0;obrasTick();hud();montBtn();semBUpd()}if($('fzMini').classList.contains('on'))miniStep(dt);saveT+=dt;if(saveT>8){saveT=0;save()}}
+ if(!document.hidden){grdP('mundo',tickWorld,dt);grdP('boneco',stepFarmer,dt);grdP('camera',camFollow,dt);grdP('animais',wander,dt);grdP('pets',petStep,dt,now());grdP('pragas',pestStep,dt);grdP('moradores',npcStep,dt);grdP('ambiente',ambStep,dt,now());grdP('vida',vidaStep,dt,now());grdP('mata',mataStep,dt);grdP('nado',nadoStep,dt);grdP('sono',dormeStep,dt);if(FISHING)grdP('pesca',fishStep,dt);grdP('ponte',ponteCheck);if(!otAbre())grdP('desenho',drawShk,dt);grdP('viagem',viagemDraw,dt);if(S.coach!==99)grdP('aulas',coachUI);grdP('dicas',tipUI);hudT+=dt;if(hudT>2){hudT=0;grdP('obras',obrasTick);hud();grdP('botoes',montBtn);grdP('sementes',semBUpd)}if($('fzMini').classList.contains('on'))grdP('mini',miniStep,dt);saveT+=dt;if(saveT>8){saveT=0;save()}}
  FTGT=fpsAlvo();qualidade(performance.now()-p0_,dt);
 }catch(err){var nw=Date.now();if(nw-LERR>3000){LERR=nw;console.warn('Fazendinha: erro recuperado',err&&err.stack||err)}}}
 
@@ -20376,5 +20376,78 @@ if(FLO){(function(){function abre(x0,x1,y0,y1){for(var y=y0;y<=y1;y++)FLM.agua[y
  FLM.copas=FLM.copas.filter(function(c){return!(c[0]===119&&(c[1]===373||c[1]===400))})})();}
 NOVS.unshift(['voltacurta','x_mg_r_bussola','Caminho mais curto','Tocar em mato, árvore ou água não manda mais o personagem dar a volta no mapa. Na vila dá para entrar nas casas pelos fundos, e a floresta ganhou três pontes no rio.','Na floresta e em todos os lugares']);NOVV='2026-12-27voltacurta';
 /* fim da volta curta */
+/* ================= GUARDA: defeito que escapar não prende o jogador =================
+   1. O laço do jogo roda em partes (grdP): uma parte com erro não para as outras nem o salvamento.
+   2. Parte que falha sem parar: o jogo limpa o que está aberto, volta para a fazenda e, em último caso, salva e abre de novo (no máximo uma vez a cada 10 minutos).
+   3. Janela que abre sozinha várias vezes seguidas fica fechada por um minuto.
+   4. Vários toques sem nenhuma resposta: aparece "Algo travou?" com um botão que salva e abre o jogo de novo. O mesmo botão mora em Menu, Ajustes.
+   5. Número estragado nunca é salvo por cima do progresso, e progresso com um pedaço estragado abre sem ele.
+   Prefixo grd. Nada novo no save. Conferência: /mnt/project-files/blindagem/ */
+var GRD={f:{},ab:{},ca:{},bom:null,tq:0,tt:0,on:0,er:0};
+function grdAviso(k,e){var n=Date.now();if(n-GRD.er>3000){GRD.er=n;console.warn('Fazendinha: erro recuperado',k,e&&e.stack||e)}}
+function grdTela(){var c=cv.getContext('2d');X=c;for(var i=0;i<24;i++)c.restore();delete c.drawImage;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;if('filter' in c&&c.filter!=='none')c.filter='none'}
+/* uma parte do quadro. Falha isolada: segue. Falhando sem parar por 2, 4 e 8 segundos: limpa, volta para a fazenda, abre de novo */
+function grdP(k,f,a,b){try{f(a,b);if(GRD.f[k])delete GRD.f[k]}catch(e){grdAviso(k,e);if(k==='desenho')try{grdTela()}catch(_){}
+ var n=performance.now(),q=GRD.f[k]||(GRD.f[k]={t:n,p:0}),d=n-q.t;
+ if(q.p<1&&d>2000){q.p=1;grdLimpa(0)}else if(q.p<2&&d>4000){q.p=2;grdLimpa(1)}else if(q.p<3&&d>8000){q.p=3;if(!grdAbre(1))grdMostra()}}}
+/* fecha tudo o que pode estar no caminho; casa=1 também volta para a fazenda */
+function grdLimpa(casa){[function(){closePanel()},function(){popClose()},function(){closeDlg()},function(){menuAbre(false)},function(){MODE=null;GHOST=null;SEL=null;decoBar()},function(){REEL=null;FISHING=null},function(){if(TIPC)tipEnd()},function(){TUTF=null;TUTQ='';tutfUI()},function(){F.q=[];F.t=null;QEND=null},
+ function(){root.querySelectorAll('.fz-ov.on').forEach(function(o){if(o.id!=='fzAuth')o.classList.remove('on')})}].concat(casa?[function(){VIAG=null;root.classList.remove('fz-viag')},function(){if(VISIT)endVisit()},function(){if(SCENE==='casa')exitHouse()},function(){if(XSC[SCENE])xExit(true)},function(){FOLLOW=true;centerOn(F.x,F.y)}]:[]).forEach(function(f){try{f()}catch(e){}})}
+/* salva e abre de novo. sozinho=1: só uma vez a cada 10 minutos, para nunca ficar reabrindo */
+function grdAbre(sozinho){try{if(sozinho){var u=+(sessionStorage.getItem('fz-grd')||0);if(Date.now()-u<6e5)return false;sessionStorage.setItem('fz-grd',Date.now())}}catch(e){if(sozinho)return false}
+ try{if(AUTH&&!VISIT){saveNow();sync(true,true)}}catch(e){}setTimeout(function(){location.reload()},sozinho?300:120);return true}
+
+/* ---------- janela que pisca ---------- */
+/* aberta = tem "on" ou aparece pelo estilo. Só conta quando abre sem toque da pessoa logo antes */
+function grdEst(e){return(e.style.display==='none'?0:1)+(e.classList.contains('on')?2:0)}
+function grdJan(e){return e.nodeType===1&&(/^(fzPanel|fzTip|fzTutF|fzCoach|fzDlg|fzMn)$/.test(e.id)||e.classList.contains('fz-ov'))}
+function grdFecha(e){if(e.id==='fzTip'){if(TIPC)tipEnd();e.style.display='none'}else if(e.id==='fzPanel')closePanel();else if(e.id==='fzTutF'){TUTF=null;tutfUI()}else if(e.id==='fzCoach')e.style.display='none';else e.classList.remove('on')}
+var GRDO=window.MutationObserver?new MutationObserver(function(L){L.forEach(function(m){if(m.type==='childList'){[].forEach.call(m.addedNodes,grdOlha);return}var e=m.target,v=grdEst(e),a=e._grd;if(v===a)return;e._grd=v;if(!(v>a))return;
+ var n=performance.now(),k=e.id||e.className;if(n-GRD.tt<700)return;if(e.id==='fzTip'&&TIPC)k+=TIPC.id;if(GRD.ca[k]>n){grdFecha(e);e._grd=grdEst(e);return}
+ var q=GRD.ab[k]=(GRD.ab[k]||[]).filter(function(t){return n-t<6000});q.push(n);if(q.length>=4){GRD.ab[k]=[];GRD.ca[k]=n+6e4;grdAviso('janela abrindo sozinha: '+k,'');grdFecha(e);e._grd=grdEst(e)}})}):null;
+function grdOlha(e){if(!GRDO||!grdJan(e)||e._grd!==undefined)return;e._grd=grdEst(e);GRDO.observe(e,{attributes:true,attributeFilter:['class','style']})}
+if(GRDO){[].forEach.call(root.children,grdOlha);GRDO.observe(root,{childList:true})}
+['pointerdown','keydown'].forEach(function(t){addEventListener(t,function(){GRD.tt=performance.now()},true)});
+
+/* ---------- toque sem resposta ---------- */
+/* tudo o que pode mudar quando a pessoa toca no mapa ou numa janela */
+function grdSinal(){var s=[SCENE,panel,MODE,Math.round(F.x),Math.round(F.y),F.dir,F.q.length,tool,S.coins,S.xp,S.carry,!!FISHING,!!REEL,!!VIAG,!!DORME,!!USO,!!MONT,TCUR&&TCUR.t,Math.round(cam.x),Math.round(cam.y),cam.z];root.querySelectorAll('.on').forEach(function(e){s.push(e.id||e.className)});var t=$('fzTip');s.push(TIPC&&TIPC.id,t&&t.style.display,$('fzPop')&&$('fzPop').style.display);return s.join()}
+function grdNoJogo(){return!!AUTH&&!!S&&!$('fzSplash')&&!$('fzAuth').classList.contains('on')&&!document.hidden}
+addEventListener('pointerdown',function(e){var a=e.target;if(!grdNoJogo()||!root.contains(a)||a.closest('#fzGrd'))return;
+ /* conta o toque no mapa e o toque num fundo que não tem para onde ir; botão, campo e minijogo cuidam de si */
+ var mapa=a===cv,o=!mapa&&a.closest('.fz-ov.on');if(!mapa&&!(o&&!a.closest('button,input,textarea,select,canvas,[data-c],[data-a],[data-k]')&&!grdSaida(o)))return;
+ var s0;try{s0=grdSinal()}catch(x){s0=0}setTimeout(function(){var s1;try{s1=grdSinal()}catch(x){s1=0}var n=Date.now();if(s0!==s1||mapa&&(TCUR||CENA||RV||RLX||BVS)){GRD.tq=0;return}if(!GRD.tq)GRD.t0=n;if(++GRD.tq>=6&&n-GRD.t0>2500){GRD.tq=0;grdMostra()}},650)},true);
+/* a janela tem algum botão visível e ao alcance do dedo? */
+function grdSaida(o){return[].some.call(o.querySelectorAll('button,[role=button],[data-c],a[href]'),function(b){if(b.disabled||!b.getClientRects().length)return false;var r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,k=document.elementFromPoint(x,y);return!!k&&(b.contains(k)||k.contains(b))})}
+function grdMostra(){var c=$('fzGrd');if(!c){c=document.createElement('div');c.id='fzGrd';c.className='fz-grd';c.setAttribute('role','alertdialog');c.setAttribute('aria-label','Algo travou?');c.innerHTML='<b>Algo travou?</b><p>Seu progresso está salvo. Toque em Destravar para abrir o jogo de novo.</p><div><button type="button" class="fz-btn sm" data-g="1">Destravar</button><button type="button" class="fz-btn sm ghost" data-g="0">Está tudo bem</button></div>';root.appendChild(c);
+  c.addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b)return;if(b.dataset.g==='1'){b.disabled=true;txw(b,'Abrindo...');grdAbre(0)}else{c.classList.remove('on');GRD.on=Date.now()+18e4}})}
+ if(Date.now()<GRD.on)return;c.classList.add('on')}
+/* Menu, Ajustes: Destravar o jogo */
+(function(){var P=$('fzMn');if(!P)return;function poe(){var a=P.querySelector('.fz-mnsec.aj .fz-chvs');if(a&&!a.querySelector('[data-grd]')){var b=document.createElement('button');b.type='button';b.className='fz-chvb';b.dataset.grd='1';b.innerHTML='<i>'+pxiHTML(87)+'</i><span>Destravar o jogo</span><span class="st">Abrir</span>';a.appendChild(b)}}
+ if(window.MutationObserver)new MutationObserver(poe).observe(P,{childList:true});P.addEventListener('click',function(e){if(e.target.closest('[data-grd]')){e.stopPropagation();menuAbre(false);GRD.on=0;grdMostra()}},true)})();
+
+/* ---------- lista de sementes aberta ---------- */
+/* escolher outra ferramenta ou tocar no mapa fecha a lista; a dica espera, porque a lista cobria o "Entendi" */
+function grdSem(){var b=$('fzSeedBar');return b&&b.classList.contains('aberto')?b:null}
+var _stGrd=setTool;setTool=function(t){var r=_stGrd.apply(this,arguments),b=t!=='semente'&&grdSem();if(b)b.classList.remove('aberto');return r};
+cv.addEventListener('pointerdown',function(){var b=grdSem();if(b)b.classList.remove('aberto')});
+var _tuGrd=tipUI;tipUI=function(){if(grdSem()){var c=$('fzTip');if(c&&c.style.display!=='none')c.style.display='none';return}var r=_tuGrd.apply(this,arguments);
+ /* com um caixote na mão, os botões Armazém e Feira ficavam em cima do "Entendi": a dica sobe */
+ var t=$('fzTip'),q=$('fzCarB');if(t&&q&&t.style.display==='block'&&q.getClientRects().length){var b=t.querySelector('.fz-cb').getBoundingClientRect(),a=q.getBoundingClientRect(),y=rootR().top;if(b.bottom>a.top-6&&b.top<a.bottom&&b.right>a.left&&b.left<a.right)stw(t.querySelector('.fz-cb'),'top',Math.round(Math.max(8,a.top-b.height-8-y))+'px')}return r};
+
+/* ---------- progresso protegido ---------- */
+var _svGrd=saveNow;saveNow=function(){if(AUTH&&!VISIT&&S)try{grdNumeros(S)}catch(e){grdAviso('salvar',e)}return _svGrd.apply(this,arguments)};
+function grdNumeros(s){var b=GRD.bom&&GRD.bom.u===AUTH.u?GRD.bom:{coins:0,xp:0,lv:1};['coins','xp','lv'].forEach(function(k){if(!(s[k]>=0)||!isFinite(s[k])){grdAviso('número estragado: '+k,s[k]);s[k]=b[k]}});for(var k in s.inv)if(!(s.inv[k]>=0)||!isFinite(s.inv[k]))delete s.inv[k];GRD.bom={u:AUTH.u,coins:s.coins,xp:s.xp,lv:s.lv}}
+/* um pedaço que não dá para guardar não impede o resto: ele fica como estava no último salvamento */
+var _sjGrd=sj;sj=function(){try{return _sjGrd()}catch(e){grdAviso('guardar',e);var S0=S,o={},v={};try{v=JSON.parse(lsGet(cacheKey())||'{}')||{}}catch(_){}try{for(var k in S0){S={};S[k]=S0[k];try{var p=JSON.parse(_sjGrd());if(k in p)o[k]=p[k]}catch(_){if(k in v)o[k]=v[k]}}}finally{S=S0}return JSON.stringify(o)}};
+/* progresso com um pedaço estragado (tudo=1 tira também o que o jogo não conhece): a cópia inteira fica guardada ao lado */
+function grdConserta(st,tudo){var f=fresh(),b=null;['coins','xp','lv'].forEach(function(k){if(st[k]!==undefined&&!(st[k]>=0&&isFinite(st[k]))||st[k]===null){b=b||bakLer()||f;st[k]=b[k]>=0?b[k]:f[k]}});
+ ['place','dinv','pets','house','pens','cut','casa','crops','animals','trees','mach','inv','seeds','orders'].forEach(function(k){var v=st[k];if(v!==undefined&&(v===null||typeof v!=='object'||Array.isArray(v)!==Array.isArray(f[k])))st[k]=f[k]});
+ var G={animals:ANIMALS,trees:TREES,mach:MACH};['place','animals','trees','mach','pets','orders'].forEach(function(k){if(Array.isArray(st[k])&&st[k].some(function(o){return!o||tudo&&G[k]&&!G[k][o.k]}))st[k]=st[k].filter(function(o){return!!o&&!(tudo&&G[k]&&!G[k][o.k])})});
+ for(var c in st.crops)if(!st.crops[c]||!CROPS[st.crops[c].c])delete st.crops[c];return st}
+function grdCopia(t){try{lsSet('fz-antes-conserto-'+((AUTH&&AUTH.u)||'eu'),t)}catch(_){}}
+var _btGrd=boot;boot=function(st){var a='';if(st)try{a=JSON.stringify(st);var c=grdConserta(JSON.parse(a),0);if(JSON.stringify(c)!==a){grdAviso('progresso consertado','');grdCopia(a);st=c}}catch(e){grdAviso('conserto',e)}
+ try{return _btGrd.call(this,st)}catch(e){if(!st)throw e;grdAviso('abrir',e);grdCopia(a);return _btGrd.call(this,grdConserta(JSON.parse(a),1))}};
+/* fim da guarda */
 requestAnimationFrame(loop);
 })();
