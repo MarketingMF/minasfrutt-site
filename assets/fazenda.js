@@ -1934,14 +1934,14 @@ function boot(st){var had=!!st;if(VISIT)endVisit();if(SCENE==='casa')exitHouse()
  if(had&&S.login&&!S.login.claimed)setTimeout(function(){openPanel('diario')},900);
  if(!had){avEditor(true)}else musStart()}
 $('fzGoField').onclick=function(){var z=fieldSize();centerOn((FIELD.x+z[0]/2)*TS,(FIELD.y+z[1]/2)*TS)};$('fzMis').onclick=function(){msCheck();openPanel('missoes')};
-(function(){var I=$('fzIntro'),B=$('fzStart'),lb=B.textContent,shown=false,t0=0;setInterval(function(){var vis=I.classList.contains('on')&&!$('fzAuth').classList.contains('on')&&!$('fzSplash');if(!vis){shown=false;return}if(!shown){shown=true;t0=Date.now()}var n=3-Math.floor((Date.now()-t0)/1000);B.disabled=n>0;B.classList.toggle('wait',n>0);B.textContent=n>0?lb+' ('+n+')':lb},200)})();
+(function(){var I=$('fzIntro'),B=$('fzStart'),lb=B.textContent,shown=false,t0=0;setInterval(function(){var vis=I.classList.contains('on')&&!$('fzAuth').classList.contains('on')&&!$('fzSplash');if(!vis){shown=false;return}if(!shown){shown=true;t0=Date.now()}var n=3-Math.floor((Date.now()-t0)/1000);B.disabled=n>0;B.classList.toggle('wait',n>0);txw(B,n>0?lb+' ('+n+')':lb)},200)})();
 $('fzStart').onclick=function(){if(this.disabled)return;$('fzIntro').classList.remove('on');beep(660,.05);musStart();S.coach=S.coach||0;coachPan=-1};
 $('fzAcct').onclick=function(){openPanel('conta')};$('fzEn').onclick=function(){enInfo()};var FSE=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;var IMM=false,FSTRY=false,COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function fsOn(){var d=fsDoc();return!!(d.fullscreenElement||d.webkitFullscreenElement)}
 /* ================= INSTALAR (tela cheia de verdade, sem barras do navegador) ================= */
 var BIP=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();BIP=e;instUI()});
 function isStandalone(){return!!(FZSH&&FZSH.sa||navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches))}
-function instUI(){if(isStandalone())return;var sp=$('fzSplash'),go=$('fzSpGo');if(!sp||!go||$('fzInst'))return;if(!(IOS||BIP))return;var b=document.createElement('button');b.id='fzInst';b.type='button';b.className='fz-inst';b.textContent=IOS?'Jogar em tela cheia no iPhone':'Instalar o jogo (tela cheia)';go.parentNode.insertBefore(b,go.nextSibling);
+function instUI(){if(isStandalone())return;var sp=$('fzSplash'),go=$('fzSpGo');if(!sp||!go||$('fzInst'))return;if(!(IOS||BIP))return;var b=document.createElement('button');b.id='fzInst';b.type='button';b.className='fz-inst';b.textContent=IOS?'Jogar em tela cheia no iPhone':'Instalar o jogo (tela cheia)';var y0_=go.hidden?null:go.getBoundingClientRect().top;go.parentNode.insertBefore(b,go.nextSibling);if(y0_!==null){var ca_=go.parentNode,d_=Math.round((y0_-go.getBoundingClientRect().top)*2);if(d_>0&&ca_.offsetHeight+d_<sp.clientHeight)ca_.style.marginTop=d_+'px'}
  b.onclick=function(e){e.stopPropagation();if(BIP){BIP.prompt();BIP.userChoice&&BIP.userChoice.then(function(){BIP=null;b.remove()});return}instHelp()}}
 function instHelp(){var o=$('fzInstH');if(!o){o=document.createElement('div');o.id='fzInstH';o.className='fz-insth';o.innerHTML='<div class="fz-card center"><h2>Tela cheia no iPhone</h2><ol><li>No Safari, toque em <b>Compartilhar</b> <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" fill="none" stroke="#2a6fdb" stroke-width="2"/></svg> (na barra de baixo).</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Abra a <b>Fazendinha</b> pelo ícone novo: o jogo ocupa a tela toda, sem as barras do navegador.</li></ol><button class="btn lar" type="button">Entendi</button></div>';(document.querySelector('.fz-root')||document.body).appendChild(o);o.querySelector('button').onclick=function(){o.classList.remove('on')}}o.classList.add('on')}
 function fsReq(){if(!FSE||fsOn())return;FSTRY=true;try{var de=fsDoc().documentElement,p=(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}catch(e){}}
@@ -4318,7 +4318,7 @@ setTimeout(function(){try{clChip()}catch(e){}},1500);
  mn.addEventListener('click',function(e){var t=e.target.closest('.fz-mb');if(t&&t!==b)setTimeout(function(){menuAbre(false)},60)});
  cv.addEventListener('pointerdown',function(){if(mn.classList.contains('ab')&&!MENUAUTO)menuAbre(false)})})();
 var MENUAUTO=false;function menuAbre(on){var mn=document.querySelector('.fz-menu');if(!mn)return;mn.classList.toggle('ab',!!on);if(!on)MENUAUTO=false;try{beep(on?660:520,.03,'triangle',.03)}catch(e){}}
-setInterval(function(){var n=0;['fzOrdN','fzMisN','fzPfN','fzCqN'].forEach(function(id){var e=$(id);if(e&&e.style.display!=='none'&&!e.parentNode.dataset.fora){var v=parseInt(e.textContent,10);if(v>0)n+=v}});var m=$('fzMenuN');if(m){m.textContent=n;m.style.display=n?'':'none'}
+setInterval(function(){var n=0;['fzOrdN','fzMisN','fzPfN','fzCqN'].forEach(function(id){var e=$(id);if(e&&e.style.display!=='none'&&!e.parentNode.dataset.fora){var v=parseInt(e.textContent,10);if(v>0)n+=v}});var m=$('fzMenuN');if(m){txw(m,String(n));m.style.display=n?'':'none'}
  /* dica apontando para um botão do menu: abre o menu sozinho enquanto ela está na tela */
  var mn=document.querySelector('.fz-menu');if(!mn)return;var alvo=null;try{if(TIPC&&TIPC.tg&&TIPC.tg.el)alvo=document.querySelector(TIPC.tg.el)}catch(e){}
  if(alvo&&alvo.closest('.fz-menu')&&alvo.id!=='fzMenuMain'){if(!mn.classList.contains('ab')){mn.classList.add('ab');MENUAUTO=true}}else if(MENUAUTO){mn.classList.remove('ab');MENUAUTO=false}},600);
@@ -4417,7 +4417,7 @@ function patoNaAgua(a){var P=PENS.pato,W=P&&P.water;if(!W)return false;var tx=a.
 var _aiPato=animIm;animIm=function(a,fr,mv){if(a&&a.k==='pato'&&!a.bb){var v=a.v||0,agua=patoNaAgua(a),im=A['an_pato'+v+(agua?'i':'w')+(agua?fr:(mv?fr:0))];if(im)return im}return _aiPato.apply(this,arguments)};
 /* computador: ao começar a jogar, rola a página para o jogo ficar inteiro na tela */
 function fzEnquadra(){try{if(window.innerWidth<=700||document.documentElement.classList.contains('fz-imm'))return;var r=root.getBoundingClientRect();if(r.top<70||r.bottom>window.innerHeight+2)root.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}}
-(function(){var go=$('fzSpGo');if(go)go.addEventListener('click',function(){setTimeout(fzEnquadra,400)});var feito=false;root.addEventListener('pointerdown',function(){if(feito)return;feito=true;setTimeout(fzEnquadra,50)},true)})();
+(function(){var go=$('fzSpGo');if(go)go.addEventListener('click',function(){setTimeout(fzEnquadra,400)});var feito=false;root.addEventListener('pointerup',function(){if(feito)return;feito=true;setTimeout(fzEnquadra,50)},true)})();
 /* vagas acumulam: ao ampliar a horta, os espaços antigos de aspersor e espantalho continuam e os novos são somados */
 vagas=function(){var sig='acc'+S.size;if(VAGQ&&VAGQ.sig===sig)return VAGQ.L;var L=[],M={},cur=fieldSize();
  function livre(x,y){return!M[x+','+y]&&x>=FIELD.x&&y>=FIELD.y&&x<FIELD.x+cur[0]&&y<FIELD.y+cur[1]}
@@ -4798,7 +4798,7 @@ try{mktCalc()}catch(e){}
 /* ---------- botão Negócios no menu ---------- */
 (function(){var mn=document.querySelector('.fz-menu');if(!mn||$('fzNeg'))return;var b=document.createElement('button');b.className='fz-mb';b.id='fzNeg';b.title='Negócios';b.innerHTML='<img alt="" id="fzNegIc"><span>Negócios</span><em id="fzNegN" style="display:none"></em>';var ref=$('fzInv');if(ref&&ref.nextSibling)mn.insertBefore(b,ref.nextSibling);else mn.appendChild(b);
  b.onclick=function(){openPanel('negocios')};function ic_(){var s=ngIc(32);if(s)$('fzNegIc').src=s;else setTimeout(ic_,500)}ic_()})();
-setInterval(function(){var e=$('fzNegN');if(!e||!S)return;var n=(S.bar&&S.bar.cx>0?1:0)+(S.enc&&(S.inv[S.enc.k]||0)>=S.enc.n?1:0)+(bcoValor().ok&&bcoDias()>=BCO.max?1:0);e.textContent=n;e.style.display=n?'':'none'},2000);
+setInterval(function(){var e=$('fzNegN');if(!e||!S)return;var n=(S.bar&&S.bar.cx>0?1:0)+(S.enc&&(S.inv[S.enc.k]||0)>=S.enc.n?1:0)+(bcoValor().ok&&bcoDias()>=BCO.max?1:0);txw(e,String(n));e.style.display=n?'':'none'},2000);
 
 /* ---------- painel Negócios ---------- */
 function ngTabs(){return[['banco','Banco',ngIc(88)],['barraca','Barraca',ngIc(89)],['mercado','Mercado',ngIc(91)],['encomendas','Encomendas',ngIc(15)],['bens','Bens',ngIc(90)],['riqueza','Riqueza',ngIc(43)]]}
@@ -6567,9 +6567,13 @@ function vvApi(o,cb){o.usuario=AUTH.u;o.token=AUTH.tok;var fim=0,F_=function(j){
  api(o).then(F_).catch(function(){F_({ok:false})})}
 
 /* ---------- dono: avisar que está online ---------- */
+/* de quanto em quanto tempo este aparelho avisa que está online. Rápido com alguém junto ou para quem tem amigos, para a visita ao vivo começar logo; 20 s para quem ainda não tem ninguém (o servidor considera online por 75 s).
+   Se o servidor não responde, espera cada vez mais, até 60 s, para não piorar a fila; quando a internet volta, tenta na hora */
+window.addEventListener('online',function(){VIVO.erp=0;VIVO.pt=0});
+function vvRitmo(){if(VIVO.erp)return Math.min(6e4,1e4*Math.pow(2,VIVO.erp));var p=IDLE_T>120;return VIVO.env||VIVO.ve.length||VV||VP.length||JT||VISIT||casaDono()||AMI&&AMI.amigos&&AMI.amigos.length?(p?18000:6500):p?30000:20000}
 function vvPing(sai){if(!vvPode()||CASA_RO)return;
  if(sai){try{fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'vivo_ping',usuario:AUTH.u,token:AUTH.tok,sai:1}),keepalive:true}).catch(function(){})}catch(e){}VIVO.pt=0;return}
- VIVO.pt=Date.now();vvApi({act:'vivo_ping',nivel:vvMeuS().lv||1,cena:vvCena(),oculto:vvOculto()?1:0},function(j){if(j.ok)vvPlateia(j.ve,j.cheio)})}
+ VIVO.pt=Date.now();vvApi({act:'vivo_ping',nivel:vvMeuS().lv||1,cena:vvCena(),oculto:vvOculto()?1:0},function(j){VIVO.erp=j.ok?0:(VIVO.erp||0)+1;if(j.ok)vvPlateia(j.ve,j.cheio)})}
 function vvPlateia(L,cheio){L=(Array.isArray(L)?L:[]).filter(function(u){return/^[a-z0-9._]{3,20}$/.test(u)});var n=Date.now();/* quem está ligado direto também está comigo, mesmo sem o servidor dizer */drAb().forEach(function(D){if(L.indexOf(D.u)<0)L.push(D.u)});
  /* em visita, quem me acompanha está na mesma fazenda que eu, e não na minha */
  L.forEach(function(u){if(VISIT){if(VV&&VV.u===u&&VV.v===AUTH.u)delete VIVO.nao[u];else VIVO.nao[u]=n+22e3}if(VIVO.nao[u]>n)return;if(VIVO.ve.indexOf(u)<0&&!(n-VIVO.av[u]<6e5)&&!JT)toast(u+(jtEmCasa()?' chegou na sua fazenda.':' está com você.'),3500);VIVO.av[u]=n});VIVO.ve=L;
@@ -6731,7 +6735,7 @@ var VVPOS=null,_svVp=startVisit;startVisit=function(){if(!VISIT)VVPOS=SCENE==='f
 var _evVp=endVisit;endVisit=function(){var era=VISIT,r=_evVp.apply(this,arguments);if(era&&!VISIT&&VVPOS&&S===VVPOS[2]&&SCENE==='fora'){F.x=VVPOS[0];F.y=VVPOS[1]}VVPOS=null;return r};
 /* ---------- relógio ---------- */
 setInterval(function(){try{if(VISIT&&!VCARR&&(!VV||VV.u!==VISIT.u)){vvPara();vvComeca(VISIT.u);vvTexto()}else if(!VISIT&&VV)vvPara();vpSinc();vvGrava()}catch(e){}},200);
-setInterval(function(){try{if(!vvPode()||document.hidden)return;var n=Date.now();vvManda();if(n-VIVO.pt>(IDLE_T>120?18000:6500))vvPing();
+setInterval(function(){try{if(!vvPode()||document.hidden)return;var n=Date.now();vvManda();if(n-VIVO.pt>vvRitmo())vvPing();
  if(VV){/* 10 minutos sem tocar na tela: para de gastar bateria e internet */if(!VV.pausa&&IDLE_T>600){VV.pausa=1;VV.st='busca';VV.q=[]}vvBusca();vvTexto()}VP.forEach(vpBusca);
  vvSelo();if(panel==='visitar'&&$('fzPanel').classList.contains('on')&&$('fzVOn')&&n-VVL.t>15000)vvLista(vvListaHtml)}catch(e){}},500);
 document.addEventListener('visibilitychange',function(){if(document.hidden){VIVO.env=0;VIVO.ve=[];if(VV){vvCai(VV,'busca');VV.prox=0}}else VIVO.pt=0});addEventListener('pagehide',function(){vvPing(true)});
@@ -16096,7 +16100,7 @@ function moreInit(){var ctl=root.querySelector('.fz-mini-ctl');if(!ctl||$('fzMor
  P.addEventListener('click',function(e){var x=e.target.closest('[data-p]');P.classList.remove('on');if(x&&x.dataset.p==='__shk'){S.noShake=!S.noShake;save();toast(S.noShake?'Tremor da tela desligado.':'Tremor da tela ligado.');return}if(x){var o=$(x.dataset.p);if(o)o.click()}});
  root.classList.add('fz-simple')}
 function moreTarget(e){return e&&e.hasAttribute&&e.hasAttribute('data-more')&&$('fzMore')?$('fzMore'):e}
-moreInit();setTimeout(instUI,1500);
+moreInit();setTimeout(instUI,0);
 authInit();
 /* ================= RECEITAS QUE DAVAM PREJUÍZO: o produto passa a valer 20% mais que os ingredientes ================= */
 var RECSUB={};(function(){function pr(k){var it=ITEMS[k];return it?(it.p0!=null?it.p0:it.p):0}

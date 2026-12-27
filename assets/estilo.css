@@ -2554,3 +2554,76 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-toast.sorte.on:not(.calmo)::before{animation:fzTrevo .8s steps(1,end) 4}
 @keyframes fzTrevo{0%,100%{transform:none}20%{transform:translateY(-2px)}40%{transform:translateY(-4px)}60%{transform:translateY(-2px)}80%{transform:none}}
 @media(prefers-reduced-motion:reduce){#fzRoot .fz-toast.sorte::before{animation:none!important}}
+/* TODOS OS APARELHOS (dezembro de 2026) */
+/* tela de abertura com o celular deitado: figura de um lado e botões do outro, para o "Jogar" nunca sair da tela */
+#fzRoot .fz-splash{overflow:auto}
+@media (orientation:landscape) and (max-height:480px){
+#fzRoot .fz-spc{display:grid;grid-template-columns:auto minmax(0,auto);column-gap:20px;row-gap:4px;align-items:center;justify-items:center;width:auto;max-width:94%;padding:8px 14px}
+#fzRoot .fz-spc .fz-spcv{grid-column:1;grid-row:1/span 5;width:160px;height:160px;margin:6px}
+#fzRoot .fz-spc>:not(.fz-spcv){grid-column:2}
+#fzRoot .fz-sps{margin-bottom:4px}
+}
+@media (orientation:landscape) and (max-height:250px){#fzRoot .fz-spc .fz-spcv{width:128px;height:128px}#fzRoot .fz-spc{padding:2px 8px}}
+/* celular muito estreito (iPhone SE antigo 320, dobrável fechado 280): nada cortado na Loja e nos cercados */
+@media (max-width:340px){
+#fzRoot .fz-pc{max-width:60%}
+#fzRoot #fzPanel .fz-ljt{grid-template-columns:repeat(3,minmax(0,1fr))}
+#fzRoot #fzPanel .fz-list>li{flex-wrap:wrap}
+#fzRoot #fzPanel .fz-list>li>span{flex:1 1 110px;min-width:0}
+#fzRoot #fzPanel :is(.fz-seg,.fz-tabs,.fz-rpt){flex-wrap:wrap}
+#fzRoot .fz-rpt button{letter-spacing:-1px!important}
+#fzRoot .fz-rpv .fz-ptz{flex-wrap:wrap}
+}
+@media (max-width:300px){
+#fzRoot #fzPanel .fz-ljt .fz-lt,#fzRoot #fzPanel .fz-ljt .fz-lt *{letter-spacing:-1px!important}
+#fzRoot .fz-rpt{grid-template-columns:repeat(4,minmax(0,1fr))}
+#fzRoot .fz-rpl{flex-direction:column}
+#fzRoot .fz-rpl div{flex:none;align-items:center;text-align:center}
+#fzRoot .pdo-it small{letter-spacing:-1px;overflow-wrap:anywhere}
+}
+/* navegador antigo sem :has(): a bússola some do mesmo jeito quando uma janela abre */
+#fzRoot.fz-ovon #fzGoB{visibility:hidden}
+/* navegador antigo sem "inset" (Safari antes do 14.1, Chrome antes do 87) */
+@supports not (inset:0){
+#fz{top:0;right:0;bottom:0;left:0}
+.fz-ov{top:0;right:0;bottom:0;left:0}
+.fz-splash{top:0;right:0;bottom:0;left:0}
+.fz-coach{top:0;right:0;bottom:0;left:0}
+.fz-more{top:0;right:0;bottom:0;left:0}
+.fz-insth{top:0;right:0;bottom:0;left:0}
+.fz-dlg{top:0;right:0;bottom:0;left:0}
+.fz-ceu{top:0;right:0;bottom:0;left:0}
+.fz-ceu canvas{top:0;right:0;bottom:0;left:0}
+.fz-zoomv{top:0;right:0;bottom:0;left:0}
+.fz-ajpop{top:0;right:0;bottom:0;left:0}
+.fz-clfx{top:0;right:0;bottom:0;left:0}
+.fz-tut{top:0;right:0;bottom:0;left:0}
+.fz-cena{top:0;right:0;bottom:0;left:0}
+.fz-cena canvas{top:0;right:0;bottom:0;left:0}
+.fz-cenan{top:0;right:0;bottom:0;left:0}
+.fz-vcarr{top:0;right:0;bottom:0;left:0}
+.fz-camflash{top:0;right:0;bottom:0;left:0}
+.fz-dentro{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-choca{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-nv{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-nv canvas{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-nvr{top:0;right:0;bottom:0;left:0}
+.fz-elev{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-mn{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-mrg{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-mrgf{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-mrgp{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-rlxc{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-rlxc>i{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-bv{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-rt .fz-pxf:after{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-esp{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-rv{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-rvk{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-ntm{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-jc{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-ch{top:0;right:0;bottom:0;left:0}
+#fzRoot .pdd-chu{top:0;right:0;bottom:0;left:0}
+#fzRoot .fz-mrgn{top:0;right:0;bottom:0;left:0}
+}
+/* FIM DE TODOS OS APARELHOS */
