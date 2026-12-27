@@ -20148,5 +20148,18 @@ function abtPasso(P,dt,n){P.now=n;P.dt=dt;try{abtTam(P);var x=$('fzAbt').firstCh
   var q=.32,k=P.t<q?16-Math.round(P.t/q*16):!P.fim&&P.t>C.d-q?Math.round((P.t-(C.d-q))/q*16):0;if(k>0){x.fillStyle=vcTrama(Math.min(16,k),'#121a36');x.fillRect(0,0,W,H)}
   if(!P.fim&&P.t>=C.d)abtVai(P.i+1)}catch(e){P.er=(P.er||0)+1;if(P.er===1)console.warn('Fazendinha: erro recuperado',e&&e.stack||e);if(P.er>20){P.er=0;if(P.fim)abtFecha();else abtVai(P.i+1)}}}
 NOVS.unshift(['abertura','x_et_abertura','Animação de abertura','O jogo ganhou uma abertura que mostra o caminho de Rocinha até Fazenda famosa, com o seu personagem na história. Veja quando quiser.','Em Menu, Abertura']);NOVV='2026-12-26ab';
+/* ================= EXCLAMAÇÃO NAS CONSTRUÇÕES PARADAS =================
+   A máquina parada com ingrediente no Armazém mostra a exclamação ('idle'). Monjolo, engenho, casa de farinha, varal e ateliê não ficam em S.mach e só mostravam o que estava pronto.
+   OBPAR: cada uma diz pode() = está parada (ou com lugar livre) e há com que começar; p() = [x, y do balão, camada], no mesmo lugar do balão de "pronto". Construção nova com produção entra aqui e em COF. */
+function obpTem(k,n){return(S.inv[k]||0)>=n}
+function obpMj(k){return{ob:k,pode:function(){return mjTem(k)&&!mjJ(k)&&Object.keys(MJR[k]).some(function(r){return obpTem(MJR[k][r].i,MJR[k][r].q)})},
+ p:function(){var c=mjCentro(k),y=mjD(k)[1]*TS;return k==='m'?[c[0],250+y,300.5+y]:[c[0]+14,290+y,345.5+y]}}}
+var OBPAR=[obpMj('m'),obpMj('e'),
+ {ob:'frn',pode:function(){var s=fnS();return!!s&&!s.e&&obpTem('mandiocabrava',2)},p:function(){var p=esObj('frn');return p&&!fnAtras(p)&&[p.x*TS+64,(p.y+1)*TS-98,(p.y+1)*TS+.3]}},
+ {ob:'vrl',pode:function(){var s=vrS(),C;if(!s||s.c.indexOf(0)<0||!Object.keys(VRK).some(function(k){return obpTem(k,VRQ)}))return false;C=vrVe(esObj('vrl'));return!C.pr&&!C.al&&!C.es},p:function(){var p=esObj('vrl');return p&&[p.x*TS+40,(p.y+1)*TS-31,(p.y+1)*TS-3.9]}},
+ {ob:'atl',pode:function(){var s=atlS();return!!s&&s.t.indexOf(0)>=0&&!s.t.some(function(o){return o&&atlF(o)>=1})&&!(s.tr&&now()-s.tr.t>=ATLW)&&obpTem('la',2)&&ATLK.some(function(c){return c!=='a'&&obpTem(ATLC[c][1],3)})},p:function(){var p=esObj('atl');return p&&[p.x*TS+45,(p.y+1)*TS-92,(p.y+1)*TS+.3]}}];
+var _voObp=vidaObjs;vidaObjs=function(objs){var r=_voObp.apply(this,arguments);if(SCENE!=='fora'||!S||VISIT||MODE)return r;var t=performance.now();
+ OBPAR.forEach(function(o){var q=o.pode()&&o.p();if(q&&azVe(q[0],q[1],30))objs.push({b:q[2],vida:function(){bubble(q[0],q[1]+Math.round(FXCALMO?0:Math.sin(t/250)),'idle')}})});return r};
+NOVS.unshift(['obrasaviso','x_mj_canjica','Exclamação nas construções','O monjolo, o engenho, a casa de farinha, o varal e o ateliê agora mostram a exclamação quando estão parados e você já tem o que pôr neles.','Na fazenda, em cima de cada construção']);NOVV='2026-12-27obrasaviso';
 requestAnimationFrame(loop);
 })();
