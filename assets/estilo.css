@@ -2643,3 +2643,5 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-abt.lado .fz-card.fz-abtc{width:min(640px,calc(100% - 16px));height:86px}
 #fzRoot .fz-abt.lado.fim .fz-card.fz-abtc{height:180px}
 @media(min-width:900px) and (min-height:640px){#fzRoot .fz-abt .fz-card.fz-abtc,#fzRoot .fz-abt.lado .fz-card.fz-abtc{width:760px;height:112px;bottom:20px}#fzRoot .fz-abt.fim .fz-card.fz-abtc,#fzRoot .fz-abt.lado.fim .fz-card.fz-abtc{height:236px}.fz-abt .fz-abtp{font-size:24px}}
+/* registro da caixa d'água e dos aspersores */
+#fzRoot .fz-rgs{display:grid;gap:6px;margin-top:10px}#fzRoot .fz-rgs .fz-chvb{width:100%}#fzRoot .fz-rgs .fz-small{margin:2px 4px 0;line-height:1.4}
