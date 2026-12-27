@@ -760,7 +760,7 @@ function pestStep(dt){if(VISIT||SCENE!=='fora'||!AUTH)return;var t=now();
  PEST=PEST.filter(function(p){
   if(p.st==='run'){p.tx=p.k==='rat'?p.x+(p.x<p.hx?-200:200):FIELD.x*TS-120;p.ty=p.y}
   var guard=pmFome()?null:p.k==='rat'?hasPet('cat'):hasPet('dog');
-  if(guard&&p.st!=='run'){var dg=Math.hypot(guard.x-p.x,guard.y-p.y);guard.tx=p.x;guard.ty=p.y;guard.w=0;guard._hunt=t+600;if(dg<14){p.st='run';beep(p.k==='rat'?1300:300,.06,'square',.05);toast(guard.n+(p.k==='rat'?' espantou um rato do Armazém!':' espantou um ladrão da horta!'),2600);guard.heart=t+1500}}
+  if(guard&&p.st!=='run'){var dg=Math.hypot(guard.x-p.x,guard.y-p.y);guard.tx=p.x;guard.ty=p.y;guard.w=0;guard._hunt=t+600;if(dg<14||pfhLate(guard,p)){p.st='run';beep(p.k==='rat'?1300:300,.06,'square',.05);toast(guard.n+(p.k==='rat'?' espantou um rato do Armazém!':' espantou um ladrão da horta!'),2600);guard.heart=t+1500}}
   if(p.k==='rat'&&p.st!=='run'){if(Math.hypot(p.tx-p.x,p.ty-p.y)<2){p.tx=p.hx+rnd(-22,22);p.ty=p.hy+rnd(-4,10)}if(t-p.t0>40000){var ks=Object.keys(S.inv).filter(function(k){return S.inv[k]>0});if(ks.length){var kk=ks[rnd(0,ks.length-1)],q=Math.min(S.inv[kk],rnd(1,3));S.inv[kk]-=q;evLog('rato');toast('Um rato roubou '+q+' '+ITEMS[kk].n.toLowerCase()+' do Armazém! Um gato acaba com isso.',4000);SFX.bad();save();hud()}p.st='run'}}
   if(p.k==='thief'&&p.st==='go'&&Math.hypot(p.tx-p.x,p.ty-p.y)<2){p.st='steal';p.ts=t}
   if(p.k==='thief'&&p.st==='steal'&&t-p.ts>10000){var c=S.crops[p.ck];if(c){var nm=CROPS[c.c].n;delete S.crops[p.ck];S.till[p.ck]=1;evLog('ladrao');toast('O ladrão levou sua '+nm.toLowerCase()+'! Um cachorro vigia a horta.',4000);SFX.bad();save()}p.st='run';p.bag=1}
@@ -1111,7 +1111,7 @@ function petStep(dt,t){if(SCENE==='casa'){ipetStep(dt);return}if(SCENE!=='fora')
   if(p.w>0){p.w-=dt}var tx,ty;
   if(p._hunt&&now()<p._hunt){tx=p.tx;ty=p.ty}else if(night){tx=hm[0]*TS+46+(i%4)*25;ty=(hm[1]+1)*TS+8+Math.floor(i/4)*15}
   else{var df=Math.hypot(F.x-p.x,F.y-p.y);if(df>70&&!VISIT){p.tx=F.x+[-20,20,-34,34][i%4];p.ty=F.y+8;p.w=0}else if(p.w<=0&&(p.tx===undefined||Math.hypot(p.tx-p.x,p.ty-p.y)<3)){var cx=VISIT?hm[0]*TS:F.x,cy=VISIT?hm[1]*TS+30:F.y;var nx=cx+(Math.random()-.5)*90,ny=cy+(Math.random()-.5)*60;if(!blocked(Math.floor(nx/TS),Math.floor(ny/TS))){p.tx=nx;p.ty=ny}p.w=1+Math.random()*3}tx=p.tx;ty=p.ty}
-  if(tx!==undefined&&!VISIT&&inFieldAll(Math.floor(tx/TS),Math.floor(ty/TS))){var fe=FIELD.x*TS-12,fd=(FIELD.x+FIELD.w)*TS+12;tx=Math.abs(tx-fe)<Math.abs(tx-fd)?fe:fd;p.tx=tx}
+  var fo_=tx!==undefined&&pfhFora(tx,ty);if(fo_){tx=p.tx=fo_[0];ty=p.ty=fo_[1]}
   if(tx===undefined){p.mv=false;return}var dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);p.mv=d>2&&p.w<=0||(d>40);if(p.mv){var sp=(d>60?80:34)*dt;p.x+=dx/d*Math.min(sp,d);p.y+=dy/d*Math.min(sp,d);p.fl=dx<0}})}
 function petDraw(p,t,at){var A_=petActDraw(p,t);if(A_==='oculto')return{x:p.x-6,y:p.y-8,w:12,h:12};var kk=PETX.chave(p)||PETV[p.t][p.v]||PETV[p.t][0],night=(isNight()||A_==='dorme')&&!p.mv,im=A[kk+pmQuadro(p,t,A_,night,kk)];if(!im)return null;if(p._lx!==undefined){if(p.x>p._lx+.02)p._fr=true;else if(p.x<p._lx-.02)p._fr=false}else p._fr=!p.fl;p._lx=p.x;var r=at(im,p.x,p.y+6,!!p._fr),ty_=r.y+(r.t=pmTopo(im));if(p.heart&&t<p.heart){X.fillStyle='#e8343a';var hy=ty_-2-((t%600)/60);X.fillRect(p.x-2,hy,2,2);X.fillRect(p.x+1,hy,2,2);X.fillRect(p.x-1,hy+1,3,2)}
  if(p.n){X.font='bold 5px Montserrat,sans-serif';X.textAlign='center';X.fillStyle='rgba(59,36,18,.7)';var w=mtw(p.n)+4;X.fillRect(p.x-w/2,ty_-8,w,7);X.fillStyle='#fff';X.fillText(p.n,p.x,ty_-3)}return r}
@@ -18684,7 +18684,7 @@ function cgLivre(o){return o.x!==undefined&&!o._poc&&!PCP.some(function(q){retur
 /* quem vai: o mais perto daquele tipo; escolhido, segue até o fim */
 function cgGuarda(p){var t=p.k==='rat'?'cat':'dog',L=(S.pets||[]).filter(function(o){return o.t===t&&cgLivre(o)});if(L.indexOf(p._g)<0)p._g=L.sort(function(a,b){return Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)})[0]||null;return p._g}
 var _psCg=pestStep;pestStep=function(){if(VISIT||SCENE!=='fora'||!AUTH)return _psCg.apply(this,arguments);var fome=pmFome();CGG={};
- PEST.forEach(function(p){var g=fome||p.st==='run'?null:cgGuarda(p);if(g){CGG[g.t]=g;CGO.set(g,{p:p,r:(CGO.get(g)||{}).r})}});
+ PEST.forEach(function(p){var g=fome||p.st==='run'?null:cgGuarda(p);if(g){CGG[g.t]=g;var cv=CGO.get(g)||{};CGO.set(g,cv.p===p?cv:{p:p,r:cv.r})}});
  try{return _psCg.apply(this,arguments)}finally{CGG={}}};
 /* o que cada pet está fazendo fica fora do objeto dele, para não entrar no save */
 var CGO=new Map(),CGR=new Map();
@@ -18694,6 +18694,7 @@ function cgRota(o,x,y){var a=cgTile(o),b=petLivre(Math.floor(x/TS),Math.floor(y/
 function cgPasso(o,x,y,v){var dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy),s=Math.min(d,v);if(d>.01){o.x+=dx/d*s;o.y+=dy/d*s;if(Math.abs(dx)>.5)o.fl=dx<0}o.mv=true;return d-s}
 function cgAnda(o,R,v){while(R.length&&Math.hypot(R[0][0]-o.x,R[0][1]-o.y)<1.5)R.shift();if(!R.length)return false;cgPasso(o,R[0][0],R[0][1],v);return true}
 function cgCaca(o,dt){var c=CGO.get(o),p=c&&c.p;if(!p)return false;if(p.st==='run'||PEST.indexOf(p)<0||pmFome()||!cgLivre(o)){var n;if(cgLivre(o)&&petRuim(o.x,o.y)&&(n=petLivre.apply(null,cgTile(o)))){o._act=null;cgPasso(o,n[0]*TS+8,n[1]*TS+8,60*dt);c.x=o.x;c.y=o.y;return true}CGO.delete(o);o.tx=undefined;o.w=.3;o._hunt=0;return false}
+ if(pfhCaca(o,c,p,dt))return true;
  var t=now(),k=cgTile(p).join();o._act=null;CGR.delete(o);if(o._fa){o._fa.t=0;o._fa.i=t}
  if(!c.r||c.r.k!==k&&t-c.r.t>600||c.r.t>t)c.r={k:k,t:t,P:cgRota(o,p.x,p.y)||[]};
  if(Math.hypot(p.x-o.x,p.y-o.y)<20||!cgAnda(o,c.r.P,CGV*dt))cgPasso(o,p.x,p.y,CGV*dt);
@@ -20467,5 +20468,54 @@ var _btGrd=boot;boot=function(st){var a='';if(st)try{a=JSON.stringify(st);var c=
  try{return _btGrd.call(this,st)}catch(e){if(!st)throw e;grdAviso('abrir',e);grdCopia(a);return _btGrd.call(this,grdConserta(JSON.parse(a),1))}};
 /* fim da guarda */
 NOVS.unshift(['bancorende','i_coin','O banco rende mais','As moedas guardadas agora rendem 5% ao dia, desde a primeira hora, e você tira quando quiser. Dá para pegar só o rendimento e deixar o resto.','Menu → Negócios → Banco']);NOVV='2026-12-27banco';GUNOV.bancorende='banco';
+/* ================= PETS FORA DA HORTA =================
+   Cachorro e gato não pisam na plantação: esperam na beira, por onde o jogador entrou, e dão a volta para chegar do outro lado.
+   O cachorro espanta o ladrão latindo da beira, sem entrar. Nada muda no save. */
+var PFH=false,PFHR=new Map(),PFHS=null,PFHV=new WeakSet();
+function pfhTile(tx,ty){return!VISIT&&SCENE==='fora'&&!!S&&inField(tx,ty)}
+function pfhEm(x,y){return pfhTile(Math.floor(x/TS),Math.floor(y/TS))}
+/* a horta conta como obstáculo só enquanto o caminho de um pet está sendo calculado */
+var _blPfh=blocked;blocked=function(x,y){return PFH&&pfhTile(x,y)||_blPfh(x,y)};
+var _prPfh=petRuim;petRuim=function(x,y){return pfhEm(x,y)||!pfhCama(x,y)&&_prPfh.apply(this,arguments)};
+/* a almofada contava como parede: o pet empurrava, nunca deitava e acabava pulando para perto do jogador */
+function pfhCama(x,y){if(SCENE!=='fora'||VISIT)return false;var o=OCC[Math.floor(x/TS)+','+Math.floor(y/TS)],p=o&&S.place[o.i],c=p&&CATK[p.k];return!!c&&c.g==='pets'&&/Almofada/.test(c.n)}
+var _crPfh=cgRota;cgRota=function(){var a=PFH;PFH=true;try{return _crPfh.apply(this,arguments)}finally{PFH=a}};
+/* lugares livres do lado de fora, um por lado da horta, do mais perto ao mais longe */
+function pfhLados(x,y){var z=fieldSize(),x0=FIELD.x,y0=FIELD.y,x1=x0+z[0],y1=y0+z[1],tx=Math.max(x0,Math.min(x1-1,Math.floor(x/TS))),ty=Math.max(y0,Math.min(y1-1,Math.floor(y/TS))),R=[];
+ [[-1,0,x0,ty],[1,0,x1-1,ty],[0,-1,tx,y0],[0,1,tx,y1-1]].forEach(function(l){for(var s=0;s<8;s++)for(var m=s?-1:1;m<2;m+=2)for(var f=1;f<5;f++){var a=l[2]+l[0]*f+(l[0]?0:s*m),b=l[3]+l[1]*f+(l[1]?0:s*m),px=a*TS+8,py=b*TS+8;if(!petRuim(px,py)){R.push([px,py,Math.hypot(px-x,py-y)]);return}}});
+ return R.sort(function(a,b){return a[2]-b[2]})}
+/* empurra um ponto para fora da horta, com folga para o corpo não cobrir a planta */
+function pfhFora(x,y){if(VISIT||SCENE!=='fora')return null;var z=fieldSize(),x0=FIELD.x*TS-7,y0=FIELD.y*TS-7,x1=(FIELD.x+z[0])*TS+7,y1=(FIELD.y+z[1])*TS+7;if(x<=x0||x>=x1||y<=y0||y>=y1)return null;
+ var d=[x-x0,x1-x,y-y0,y1-y],i=d.indexOf(Math.min.apply(null,d));return[i===0?x0:i===1?x1:x,i===2?y0:i===3?y1:y]}
+function pfhCruza(ax,ay,bx,by){var d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/8);for(var i=1;i<=n;i++)if(pfhEm(ax+(bx-ax)*i/n,ay+(by-ay)*i/n))return true;return false}
+/* há alguma coisa no meio do caminho reto? (a chegada não conta: a cama e o pote são objetos) */
+function pfhBate(ax,ay,bx,by){var d=Math.hypot(bx-ax,by-ay)-18,n=Math.ceil(d/8),k;for(var i=1;i<=n;i++){k=i*8/(d+18);if(petRuim(ax+(bx-ax)*k,ay+(by-ay)*k))return true}return false}
+/* onde o cachorro para e late: na beira, perto da planta que o ladrão quer */
+function pfhPosto(o,p){var q=p.k==='thief'?[p.tx,p.ty]:[p.x,p.y];if(!pfhEm(q[0],q[1]))return null;var L=pfhLados(q[0],q[1]);
+ for(var i=0;i<L.length;i++){var P=cgRota(o,L[i][0],L[i][1]);if(P)return{x:L[i][0],y:L[i][1],d:L[i][2],P:P}}return L[0]?{x:L[0][0],y:L[0][1],d:L[0][2],P:[],s:1}:null}
+function pfhLate(o,p){var c=CGO.get(o),q=c&&c.p===p&&c.ph;if(!q||!pfhEm(p.x,p.y))return false;var perto=Math.hypot(o.x-q.x,o.y-q.y)<4||q.s&&(c.pr||0)>1.2;if(!perto||Math.hypot(p.x-o.x,p.y-o.y)>Math.max(q.d+28,60))return false;
+ o.fl=p.x<o.x;o._fr=!o.fl;float(o.x,o.y-24,null,o.t==='cat'?'Fssst!':'Au, au!');if(o.t!=='cat'){beep(210,.07,'square',.06);setTimeout(function(){beep(180,.09,'square',.06)},130)}return true}
+/* a caçada quando o alvo está na horta */
+function pfhCaca(o,c,p,dt){if(p.k==='thief'?!pfhEm(p.tx,p.ty):!pfhEm(p.x,p.y)){c.ph=null;return false}var k=p.k==='thief'?Math.floor(p.tx/TS)+','+Math.floor(p.ty/TS):cgTile(p).join();if(!c.ph||c.ph.k!==k){c.ph=pfhPosto(o,p);if(!c.ph)return false;c.ph.k=k;c.pr=0}var q=c.ph;
+ o._act=null;CGR.delete(o);PFHR.delete(o);if(o._fa){o._fa.t=0;o._fa.i=now()}
+ if(!cgAnda(o,q.P,CGV*dt)){if(Math.hypot(q.x-o.x,q.y-o.y)>1.5){var ax=o.x,ay=o.y;cgPasso(o,q.x,q.y,CGV*dt);if(pfhEm(o.x,o.y)){o.x=ax;o.y=ay;o.mv=false;c.pr=(c.pr||0)+dt}}else{o.mv=false;o.fl=p.x<o.x;o._fr=!o.fl;o._lx=o.x}}
+ o._st=0;c.x=o.x;c.y=o.y;return true}
+/* para onde o pet quer ir agora, em linha reta */
+function pfhMeta(o,noite){var a=o._fa;if(a)return a.t?null:[a.x,a.y,a,'i'];a=o._act;if(a)return a.t0||a.tx===undefined||a.wp&&a.wp.length?null:[a.tx,a.ty,a,'ini'];if(CGR.has(o))return null;if(noite)return cgCama(o);return!F.swim&&Math.hypot(F.x-o.x,F.y-o.y)>70?[F.x,F.y+8]:null}
+var _paPfh=petActStep;petActStep=function(o,dt,noite){if(SCENE!=='fora'||VISIT||!cgLivre(o)||CGO.get(o))return _paPfh.apply(this,arguments);
+ var R=PFHR.get(o),m=pfhMeta(o,noite),t=now();if(!m){PFHR.delete(o);return _paPfh.apply(this,arguments)}
+ if(m[2]&&m[3]==='ini'&&pfhEm(m[0],m[1])){o._act=null;o._nx=t+8000;PFHR.delete(o);return _paPfh.apply(this,arguments)}
+ if(R&&(Math.hypot(R.x-m[0],R.y-m[1])>64||R.t>t)){PFHR.delete(o);R=null}
+ if(!R&&(pfhCruza(o.x,o.y,m[0],m[1])||m[2]&&pfhBate(o.x,o.y,m[0],m[1]))){R={x:m[0],y:m[1],t:t,P:cgRota(o,m[0],m[1])||[]};PFHR.set(o,R)}
+ if(R){if(R.P.length&&cgAnda(o,R.P,(noite?60:84)*dt)){if(m[2])m[2][m[3]]=t;o._st=0;return true}if(R.P.length||t-R.t>3000)PFHR.delete(o)}
+ return _paPfh.apply(this,arguments)};
+/* com o jogador dentro da horta, o ponto que os pets seguem é por onde ele entrou */
+function pfhEspera(){if(!pfhEm(F.x,F.y-4)){PFHS=[F.x,F.y,F.x,F.y];return null}var g=PFHS;if(!g||Math.hypot(g[2]-F.x,g[3]-F.y)>40){var L=pfhLados(F.x,F.y)[0];if(!L)return null;g=PFHS=[L[0],L[1]]}g[2]=F.x;g[3]=F.y;return g}
+var _psPfh=petStep;petStep=function(dt){if(SCENE!=='fora'||VISIT||!S)return _psPfh.apply(this,arguments);
+ var L=S.pets||[],sai=[],fx=F.x,fy=F.y,g=pfhEspera(),r;L.forEach(function(o){if(o.x===undefined||!cgLivre(o))return;var novo=!PFHV.has(o);PFHV.add(o);if(!pfhEm(o.x,o.y))return;var l=pfhLados(o.x,o.y)[0];if(!l)return;
+  if(novo){o.x=l[0];o.y=l[1];o.tx=undefined;return}o._act=null;sai.push([o,l,o.x,o.y])});
+ var ant=L.map(function(o){return[o.x,o.y]});if(g){F.x=g[0];F.y=g[1]}var mx=F.x,my=F.y;PFH=true;try{r=_psPfh.apply(this,arguments)}finally{PFH=false;if(g&&F.x===mx&&F.y===my){F.x=fx;F.y=fy}}
+ sai.forEach(function(q){var o=q[0];o.x=q[2];o.y=q[3];o.tx=undefined;o._st=0;PFHR.delete(o);CGR.delete(o);cgPasso(o,q[1][0],q[1][1],84*dt)});
+ L.forEach(function(o,i){if(o.x===undefined||!cgLivre(o)||!pfhEm(o.x,o.y)||sai.some(function(q){return q[0]===o}))return;var a=ant[i];if(a[0]!==undefined&&!pfhEm(a[0],a[1])){o.x=a[0];o.y=a[1]}else{var l=pfhLados(o.x,o.y)[0];if(l){o.x=l[0];o.y=l[1]}}o.tx=undefined});return r};
 requestAnimationFrame(loop);
 })();
