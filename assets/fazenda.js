@@ -5515,7 +5515,7 @@ var FLM={"agua":["mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmwwwmmmmmmmmmmm","mmm
 if(FLO){FLO.agua=FLM.agua;FLO.arv=FLM.arv}
 var FLIM={},FLR={},FLF=[],FLFT=0,FLT=0,FLLEN=0,FLSEG=[],FLP=[['.11.','1122','.22.'],['.1.','112','122','.2.'],['11..','1122','..22'],['..1','112','122','2..']];
 /* as imagens entram depois que o jogo abriu, ou na hora da viagem */
-function flmCarrega(){if(FLIM.chao||!FLO)return;['chao','borda','copas','sombra'].forEach(function(k){var i=new Image();i.src=asrc('/assets/img/fz/cena/mata_'+k+'.png?v='+(k==='chao'?2:1));FLIM[k]=i});XBG.floresta=FLIM.chao}
+function flmCarrega(){if(FLIM.chao||!FLO)return;['chao','borda','copas','sombra'].forEach(function(k){var i=new Image();i.src=asrc('/assets/img/fz/cena/mata_'+k+'.png?v='+(k==='chao'?3:k==='sombra'?2:1));FLIM[k]=i});XBG.floresta=FLIM.chao}
 function flmPronta(k){var i=FLIM[k];return i&&i.complete&&i.naturalWidth?i:null}
 setTimeout(flmCarrega,6000);
 var _xeFlm=xEnter;xEnter=function(k){if(k==='floresta'){flmCarrega();FLF=[]}return _xeFlm.apply(this,arguments)};
@@ -20339,5 +20339,39 @@ function ctgPlaca(){var c=CTG,f=CTGFM,t=performance.now(),on=c?CMB.n>=3:!!f&&t-f
 (function(){var e=guiaMais.L.filter(function(q){return q.id==='capricho'})[0];if(e)e.p[3]='Plantas seguidas tocam uma <b>cantiga</b>: a cada tanto entra um instrumento, até a roda completa com 20 plantas, e a cada 5 ela paga moedas. A barrinha mostra o tempo até a próxima planta. Ela espera quando você colhe uma dourada, arranca uma gigante ou guarda um caixote.'})();
 NOVS.unshift(['cantiga','x_rv_c','Cantiga da colheita com banda','Colha plantas seguidas: a viola puxa a música e entram violão, pandeiro, sanfona e zabumba. A sequência agora espera a dourada e a gigante.','Na horta, arraste o dedo pela fileira']);NOVV='2026-12-27cantiga';
 /* fim da cantiga viva */
+/* ================= VOLTA CURTA: o toque nunca manda o boneco dar a volta no mapa =================
+   Tocar em mato, árvore, telhado ou água escolhia o chão livre "de baixo", mesmo do outro lado do rio, e o boneco ia até a ponte e voltava.
+   Agora, quando esse chão fica muito longe andando, vale o chão perto do toque que está do lado do boneco.
+   CCT liga a escolha dentro de um toque do jogador (nearFree também serve a bichos e moradores). Prefixo cct. Nada no save. */
+var CCT=0,CCTF=8;
+function cctIni(fn){var so=(!F.t||F.t.w)&&F.q.every(function(q){return q.w});return fn&&!so&&QEND&&(F.q.length||F.t)?QEND:[Math.floor(F.x/TS),Math.floor((F.y-4)/TS)]}
+/* passos andando a partir de (sx, sy), até o limite; 5 = reto, 7 = na diagonal */
+function cctCampo(sx,sy,lim){var W_=MW,N=W_*MH,D=new Int32Array(N).fill(1e9),bl=new Uint8Array(N),B=[[sy*W_+sx]],L=Math.min(lim*5,N*7),V=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];D[sy*W_+sx]=0;
+ function b(x,y){var i=y*W_+x;return(bl[i]||(bl[i]=blocked(x,y)?2:1))===2}
+ for(var c=0;c<B.length&&c<=L;c++){var q=B[c];if(!q)continue;for(var n=0;n<q.length;n++){var i=q[n];if(D[i]!==c)continue;var x=i%W_,y=(i/W_)|0;for(var d=0;d<8;d++){var dx=V[d][0],dy=V[d][1],nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W_||ny>=MH)continue;var k=ny*W_+nx,e=c+(d>3?7:5);if(D[k]<=e||b(nx,ny)||d>3&&(b(nx,y)||b(x,ny)))continue;D[k]=e;(B[e]||(B[e]=[])).push(k)}}B[c]=null}
+ return D}
+function cctCusto(s,p){if(!p)return 1e9;var c=0,a=s;p.forEach(function(q){c+=q[0]!==a[0]&&q[1]!==a[1]?1.4:1;a=q});return c}
+/* t = quadro tocado (fechado), d = chão que o jogo escolheria. solto = só andar; senão é uma ação, que continua encostada na coisa */
+function cctAlvo(tx,ty,d,st,solto){if(F.swim||blocked(d[0],d[1])||blocked(st[0],st[1]))return d;
+ var p=findPath(st[0],st[1],d[0],d[1]),c=cctCusto(st,p),ax=Math.abs(tx-st[0]),ay=Math.abs(ty-st[1]);if(c<=Math.max(ax,ay)+.4*Math.min(ax,ay)+CCTF)return d;
+ var D=cctCampo(st[0],st[1],Math.min(c,200)),r=Math.max(Math.abs(d[0]-tx),Math.abs(d[1]-ty)),dd=Math.hypot(d[0]-tx,d[1]-ty),R=solto?Math.ceil(p?dd+3.5:Math.max(MW,MH)):r,cur=SCENE==='fora'?!!inPen(d[0],d[1]):false,m=null,mv=1e9;
+ for(var y=Math.max(0,ty-R);y<=Math.min(MH-1,ty+R);y++)for(var x=Math.max(0,tx-R);x<=Math.min(MW-1,tx+R);x++){var g=D[y*MW+x];if(g>=1e9)continue;var h=Math.hypot(x-tx,y-ty);if(solto?p&&h>dd+3.5:Math.max(Math.abs(x-tx),Math.abs(y-ty))!==r)continue;if(SCENE==='fora'&&!!inPen(x,y)!==cur)continue;var v=g/5+h*3;if(v<mv){mv=v;m=[x,y,g/5]}}
+ return m&&m[2]+CCTF<=c?m.slice(0,2):d}
+var _nfCt=nearFree;nearFree=function(tx,ty){var d=_nfCt.apply(this,arguments);if(!CCT||!S||!blocked(tx,ty))return d;return cctAlvo(tx,ty,d,cctIni(1),0)};
+/* vila: a porta fica do outro lado da fileira de casas? A pessoa entra pelos fundos, sem contornar o quarteirão. A saída continua pela porta da frente */
+function cctFundo(tx,ty){var b=CID.bld.filter(function(q){return q.porta&&q.r&&q.porta[0]===tx&&q.porta[1]===ty})[0];if(!b)return null;var st=cctIni(1),p=findPath(st[0],st[1],tx,ty),c=cctCusto(st,p),r=b.r,m=null,mv=c-10;
+ if(c<16||blocked(st[0],st[1]))return null;var D=cctCampo(st[0],st[1],Math.min(c,200));
+ for(var y=Math.max(0,r[1]-2);y<=r[1]+r[3];y++)for(var x=Math.max(0,r[0]-1);x<=Math.min(MW-1,r[0]+r[2]);x++){var g=D[y*MW+x];if(g>=1e9)continue;var v=g/5+(x<r[0]||x>=r[0]+r[2]?1:0);if(v<mv){mv=v;m=[x,y,y<r[1]?'down':'side',x>=r[0]+r[2]]}}
+ return m}
+var _enCt=enqueue;enqueue=function(tx,ty,fn,ox,oy){if(fn&&SCENE==='cidade'&&!MOR&&!blocked(tx,ty)&&F.q.length<=200){var u=cctFundo(tx,ty);if(u)return _enCt.call(this,u[0],u[1],function(){F.dir=u[2];F.flip=u[3];return fn.apply(this,arguments)},8,10)}if(!F.swim&&F.q.length<=200&&blocked(tx,ty)){var t=cctAlvo(tx,ty,_nfCt(tx,ty),cctIni(fn),!fn);if(!blocked(t[0],t[1]))return _enCt.call(this,t[0],t[1],fn)}return _enCt.apply(this,arguments)};
+var _tpCt=tap;tap=function(){CCT=MODE?0:1;try{return _tpCt.apply(this,arguments)}finally{CCT=0}};
+/* ---------- floresta: três pontes novas (oeste, nordeste e leste). As imagens saem de volta-curta/fontes/pontes.py ---------- */
+if(FLO){(function(){function abre(x0,x1,y0,y1){for(var y=y0;y<=y1;y++)FLM.agua[y]=FLM.agua[y].slice(0,x0)+'.'.repeat(x1-x0+1)+FLM.agua[y].slice(x1+1)}
+ abre(8,14,24,25);abre(36,46,6,7);abre(48,49,30,36);FLO.agua=FLM.agua;
+ FLM.pontes.push([148,380,72,40],[604,92,124,40],[768,496,32,64]);
+ /* duas copas que ficavam por cima da trilha nova */
+ FLM.copas=FLM.copas.filter(function(c){return!(c[0]===119&&(c[1]===373||c[1]===400))})})();}
+NOVS.unshift(['voltacurta','x_mg_r_bussola','Caminho mais curto','Tocar em mato, árvore ou água não manda mais o personagem dar a volta no mapa. Na vila dá para entrar nas casas pelos fundos, e a floresta ganhou três pontes no rio.','Na floresta e em todos os lugares']);NOVV='2026-12-27voltacurta';
+/* fim da volta curta */
 requestAnimationFrame(loop);
 })();
