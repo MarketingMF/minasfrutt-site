@@ -1992,7 +1992,7 @@ var VFALA={cafe:'Bom dia, vizinho! Passei pra tomar um cafezinho com você.',tro
 function visitaPonto(){var hp=housePos();return{x:hp[0]*TS+8+14,y:(hp[1]+1)*TS+12}}
 function visitaElegivel(){var hz=0;for(var k in DADOS.npc)hz+=npcHearts(k);return hz>=1||(S.place||[]).length>=5||S.lv>=3}
 function visitaStep(dt,t){if(VISIT||SCENE!=='fora'||!AOK||!AUTH)return;S.vis=S.vis||{};var h=gHr(),td=today();
- if(!VISITA){if(S.vis.d!==td&&h>=6&&h<11.5&&visitaElegivel()){var hh=hshS(td+(AUTH.u||''));S.vis={d:td};if(hh%100<80){var ks=Object.keys(DADOS.npc),k=(hh>>5)%5<4?vEscolhe(hh):ks[hh%ks.length],R=['cafe','troca'];if(Object.keys(S.crops).length>=3)R.push('regar');S.vis.k=k;S.vis.req=VNPC[k]?(VROLE[k]==='fazendeira'?'troca':'vila'):R[(hh>>3)%R.length];visitaNasce(false);toast(vNome(k)+' está batendo na sua porta!',3500);SFX.plant()}save()}
+ if(!VISITA){if(S.vis.d!==td&&h>=6&&h<11.5&&visitaElegivel()){var hh=hshS(td+(AUTH.u||''));S.vis={d:td};if(hh%100<80){var ks=Object.keys(DADOS.npc),k=(hh>>>5)%5<4?vEscolhe(hh):ks[hh%ks.length],R=['cafe','troca'];if(Object.keys(S.crops).length>=3)R.push('regar');S.vis.k=k;S.vis.req=VNPC[k]?(VROLE[k]==='fazendeira'?'troca':'vila'):R[(hh>>>3)%R.length];visitaNasce(false);toast(vNome(k)+' está batendo na sua porta!',3500);SFX.plant()}save()}
   else if(S.vis.d===td&&S.vis.k&&!S.vis.done&&h<12)visitaNasce(true);return}
  var V=VISITA,P=visitaPonto();if(!V.leave&&(h>=12||S.vis.done)){V.leave=true;V.tx=P.x+90}
  var tx=V.leave?V.tx:P.x,ty=P.y,dx=tx-V.x,dy=ty-V.y,dd=Math.hypot(dx,dy);V.mv=dd>1;if(V.mv){var st=Math.min(dd,32*dt);V.x+=dx/dd*st;V.y+=dy/dd*st;V.fl=dx<0}else if(!V.leave)V.fl=F.x<V.x;
@@ -10250,7 +10250,9 @@ function psCheio(im,x,y){var m=PSM.get(im);if(m===undefined){m=null;try{var w=im
 /* pontos do corpo (o boneco tem 20 px do pé ao chapéu) */
 var PSP=[];[-18,-14,-10,-6,-2].forEach(function(y){[-3,0,3].forEach(function(x){PSP.push([x,y])})});
 /* desenha a lista na ordem do pé; se a pessoa do jogador ficar atrás de casa, árvore ou enfeite alto, ela aparece de leve através dele */
-function psDesenha(objs,um){var i,o,eu=null,vis=0,tem=Object.prototype.hasOwnProperty.call(X,'drawImage'),ant=X.drawImage,ctx=X,liga=false,feito=false,T0=null;
+/* um desenho com erro não pode apagar os outros: pula só ele, volta o pincel ao normal e segue a lista */
+var PSE=0;function psErro(e,ctx,T){X=ctx;ctx.setTransform(T);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';var n=Date.now();if(n-PSE>3000){PSE=n;console.warn('Fazendinha: um desenho falhou e foi pulado',e&&e.stack||e)}}
+function psDesenha(objs,um){var TB=X.getTransform(),i,o,eu=null,vis=0,tem=Object.prototype.hasOwnProperty.call(X,'drawImage'),ant=X.drawImage,ctx=X,liga=false,feito=false,T0=null;
  for(i=0;i<objs.length;i++)if(!(objs[i].b===+objs[i].b))objs[i].b=-1e6;/* sem pé conhecido fica no chão, e não estraga a ordem dos outros */
  objs.sort(byB);
  function para(){if(!liga)return;liga=false;if(tem)ctx.drawImage=ant;else delete ctx.drawImage}
@@ -10259,7 +10261,7 @@ function psDesenha(objs,um){var i,o,eu=null,vis=0,tem=Object.prototype.hasOwnPro
   var x=Math.round(F.x)-60,y=Math.round(F.y)-84,X0=X;PSX.setTransform(1,0,0,1,0,0);PSX.globalAlpha=1;PSX.imageSmoothingEnabled=false;PSX.clearRect(0,0,120,120);PSX.setTransform(1,0,0,1,-x,-y);X=PSX;try{um(eu)}finally{X=X0}
   X.globalAlpha=.5;X.drawImage(PSB,x,y);X.globalAlpha=1}
  try{for(i=0;i<objs.length;i++){o=objs[i];if(eu&&!feito&&o.b>=1e5)sombra();
-   um(o);
+   try{um(o)}catch(e){psErro(e,ctx,TB)}
    if(o.farmer&&!eu){eu=o;if(!DORME&&!USO&&!F.swim&&!FISHING){liga=true;T0=ctx.getTransform();ctx.drawImage=function(im,a,b,c,d,e,f,g,h){var n=arguments.length;
      if(X===ctx&&X.globalAlpha>.9){var dx=n>5?e:a,dy=n>5?f:b,dw=n>5?g:n>3?c:im.width,dh=n>5?h:n>3?d:im.height;if(dh>=12&&dw>=8&&dw<400){var T=ctx.getTransform(),px=F.x,py=F.y,fx=1,fy=1;
       if(T.a!==T0.a||T.d!==T0.d||T.e!==T0.e||T.f!==T0.f){/* objeto espelhado ou inclinado: leva o corpo para o desenho dele */if(!T.a||!T.d)return ant.apply(ctx,arguments);fx=T0.a/T.a;fy=T0.d/T.d;px=(T0.a*F.x+T0.e-T.e)/T.a;py=(T0.d*F.y+T0.f-T.f)/T.d}
@@ -14234,7 +14236,7 @@ function pqPode(k){return typeof k==='string'&&!!EPOCA[k]&&!!ITEMS[k]}
 function pqInt(n,m){n=Math.floor(+n);return n>0?Math.min(n,m):0}
 function paS(){var s=S&&S.pai;if(!esMapa(s))return null;if(!Array.isArray(s.t))s.t=[];for(var i=0;i<4;i++){var c=s.t[i];if(!esMapa(c)||!ITEMS[c.k]||!pqInt(c.n,1e9)){s.t[i]=0;continue}c.n=pqInt(c.n,1e9)}if(s.t.length>4)s.t.length=4;return s}
 function pqQuem(){return vRoster().concat(Object.keys(DADOS.npc))}
-function cmQuer(d){var L=Object.keys(CROPS).filter(function(k){return ITEMS[k]&&CROPS[k].lv<=S.lv}),T=L.filter(function(k){return(S.inv[k]||0)>=2}),h=hshS(d+'come');if(T.length&&h%3)L=T;return L[(h>>4)%L.length]}
+function cmQuer(d){var L=Object.keys(CROPS).filter(function(k){return ITEMS[k]&&CROPS[k].lv<=S.lv}),T=L.filter(function(k){return(S.inv[k]||0)>=2}),h=hshS(d+'come');if(T.length&&h%3)L=T;return L[(h>>>4)%L.length]}
 function cmS(){var s=S&&S.crm;if(!esMapa(s))return null;if(!esMapa(s.r))s.r={};s.v=pqInt(s.v,1e9);var d=today();if(!VISIT&&(s.d!==d||pqQuem().indexOf(s.k)<0||!CROPS[s.w])){var L=pqQuem(),u=s.k,h=hshS(d+(AUTH&&AUTH.u||'')+'mesa'),i=h%L.length;for(var n=0;n<L.length&&(L[i]===u||S.vis&&S.vis.d===d&&S.vis.k===L[i]);n++)i=(i+1)%L.length;s.d=d;s.k=L[i];s.w=cmQuer(d);s.s=0}return s}
 function tqS(){var s=S&&S.tnq,t=now();if(!esMapa(s))return null;if(!Array.isArray(s.p))s.p=[];if(!(s.c>=0))s.c=0;if(!(s.r>=0))s.r=0;s.r=Math.min(s.r,PQRM);if(!(s.u>0)||s.u>t)s.u=t;if(!(s.a>=0)||s.a>t)s.a=0;var g=Math.min(t-s.u,s.r);s.c+=g;s.r-=g;s.u=t;
  for(var i=0;i<8;i++){var p=s.p[i];if(!esMapa(p)||!PQP[p.k]){s.p[i]=0;continue}if(!(p.g>=0)||p.g>s.c)p.g=s.c}if(s.p.length>8)s.p.length=8;return s}
