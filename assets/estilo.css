@@ -998,6 +998,7 @@ body:has(.fz-root) .nav{-webkit-backdrop-filter:none;backdrop-filter:none;backgr
 #fzRoot .fz-avisos>*{position:static!important;transform:none!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;pointer-events:auto;margin:0}
 #fzRoot .fz-avisos .fz-cxchip{border:2px solid #6b4220;background:#fff3c4;border-radius:999px;padding:2px 9px 2px 4px;font:12px FzPixel,monospace;box-shadow:0 2px 0 rgba(0,0,0,.25);gap:4px}
 #fzRoot .fz-avisos .fz-cxchip img{width:16px;height:16px}
+#fzRoot .fz-avisos.dica>:not(.alvo){visibility:hidden}
 /* botões de levar o caixote */
 #fzRoot .fz-carb{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(0px + 96px);z-index:24;display:flex;gap:6px}
 #fzRoot .fz-carb button{display:flex;align-items:center;gap:5px;padding:2px 8px;border-style:solid;border-width:8px;border-image:url(/assets/img/fz/ui/fr_menu.png?v=2) 8 fill/8px round;image-rendering:pixelated;background:none;color:#3d1a05;font-family:FzPixel,monospace;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 3px 0 rgba(61,26,5,.35)}
