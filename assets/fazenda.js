@@ -20198,6 +20198,8 @@ var GEP=[['p_truta',78,.5],['glacial',10,.9],['luva',12,0]];
 function geloPeixe(){var r=Math.random()*100;for(var i=0;i<GEP.length;i++){r-=GEP[i][1];if(r<0)return GEP[i][0]}return'p_truta'}
 function geloNoFuro(){return !!(FISHING&&FISHING.furo!=null&&SCENE==='serra')}
 function geloPesca(i){var f=SER.furos[i],dx=f[0]*TS+8-F.x,dy=f[1]*TS+8-F.y,d=Math.abs(dx)>Math.abs(dy)?(dx<0?'w':'e'):(dy<0?'n':'s');if(FISHING||REEL)return;startFish(d);if(FISHING){FISHING.furo=i;tip('pescagelo','Espere o "!" e toque na tela. Depois segure o dedo para subir a rede e solte para descer.')}}
+/* na serra não há água solta: a beira é o furo do gelo */
+if(typeof psbBeira==='function'){var _pbGelo=psbBeira;psbBeira=function(x,y){if(SCENE==='serra')return SER.furos.some(function(f){return Math.abs(f[0]*TS+8-x)<26&&Math.abs(f[1]*TS+8-y)<34});return _pbGelo.apply(this,arguments)}}
 var _ftGelo=fishTap;fishTap=function(){if(geloNoFuro()&&FISHING.st==='bite'&&!FISHING.mk)FISHING.mk=geloPeixe();return _ftGelo.apply(this,arguments)};
 var _meGelo=mxEscolhe;mxEscolhe=function(){return geloNoFuro()?geloPeixe():_meGelo.apply(this,arguments)};
 var _fsGelo=fishStep;fishStep=function(){var a=FISHING&&FISHING.st,r=_fsGelo.apply(this,arguments);if(geloNoFuro()&&FISHING.st==='bite'&&a!=='bite')FISHING.em0=performance.now();return r};
