@@ -2645,3 +2645,12 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 @media(min-width:900px) and (min-height:640px){#fzRoot .fz-abt .fz-card.fz-abtc,#fzRoot .fz-abt.lado .fz-card.fz-abtc{width:760px;height:112px;bottom:20px}#fzRoot .fz-abt.fim .fz-card.fz-abtc,#fzRoot .fz-abt.lado.fim .fz-card.fz-abtc{height:236px}.fz-abt .fz-abtp{font-size:24px}}
 /* registro da caixa d'água e dos aspersores */
 #fzRoot .fz-rgs{display:grid;gap:6px;margin-top:10px}#fzRoot .fz-rgs .fz-chvb{width:100%}#fzRoot .fz-rgs .fz-small{margin:2px 4px 0;line-height:1.4}
+/* cantiga viva */
+#fzRoot .fz-ctg{position:absolute;left:50%;bottom:100px;width:256px;z-index:4;pointer-events:none;display:none;text-align:center;font-family:FzPixel,monospace}
+#fzRoot .fz-ctg.on{display:block}
+#fzRoot .fz-ctg b{display:block;font-weight:400;font-size:24px;line-height:28px;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #3b2412,2px 0 #3b2412,-2px 0 #3b2412,0 -2px #3b2412,0 4px 0 rgba(0,0,0,.3)}
+#fzRoot .fz-ctg canvas{display:block;width:256px;height:62px;image-rendering:pixelated}
+/* deitado: cabe ao lado das ferramentas, sem tapar a horta */
+#fzRoot .fz-ctg.deit{left:calc(8px + env(safe-area-inset-left,0px));width:180px;text-align:left}
+#fzRoot .fz-ctg.deit b{font-size:16px;line-height:20px}
+#fzRoot .fz-ctg.deit canvas{width:128px;height:31px}
