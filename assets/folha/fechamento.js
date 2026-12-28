@@ -154,6 +154,7 @@ function poeLanc(o) {
   return function (x) {
     var ls = x.lancs, j = o.loja || x.loja, l = ls.filter(function (y) { return y.loja === j && y.tipo === o.tipo && (o.id ? y.id === o.id : o.tipo === 'feriado' ? y.dados.data === o.dados.data : o.tipo === 'vale' && y.nome === o.nome); })[0];
     if (!l) { l = { id: id, loja: j, tipo: o.tipo, status: 'ok', original: null, motivo: '' }; ls.push(l); }
+    if (l.status === 'barrado') { l.status = 'ok'; l.original = null; }
     l.nome = o.nome || ''; l.dados = o.dados; l.pend = true;
     if (o.tipo === 'vale') x.vale.forEach(function (v) { if (v.nome === o.nome && (!v.loja || v.loja === j)) { v.recebe = o.dados.recebe; v.motivo = o.dados.motivo; v.id = l.id; } });
     if (!x.feitos || o.tipo === 'vale') return;
@@ -288,8 +289,8 @@ function resumo(l, d) {
 }
 function titulo(l, fer) { if (l.tipo === 'feriado') { var f = (fer || []).filter(function (x) { return x.data === l.dados.data; })[0]; return (f ? f.nome + ', ' : '') + br(l.dados.data); } return l.nome ? nm(l.nome) : 'Loja toda'; }
 function doRH(l) {
-  if (l.status === 'ok') return ''; if (l.status === 'aprovado') return '<span class="apr">' + ic('M5 12.5l4.5 4.5L19 7') + 'Aprovado pelo RH</span>';
-  return '<div class="rh"><b class="' + (l.status === 'barrado' ? 'ruim' : '') + '">' + (l.status === 'barrado' ? 'Barrado pelo RH' : 'Editado pelo RH') + '</b><br>' + esc(l.motivo) + (l.original ? '<br><span class="mute">Antes: ' + (l.original.nome !== l.nome ? esc(nm(l.original.nome)) + ', ' : '') + esc(resumo(l, l.original.dados)) + '</span>' : '') + '</div>';
+  if (l.status === 'ok') return l.motivo ? '<div class="rh"><b>' + (S.papel === 'rh' ? 'Corrigido pela loja' : 'Corrigido, esperando o RH') + '</b><br><span class="mute">Recusado antes: ' + esc(l.motivo) + '</span></div>' : ''; if (l.status === 'aprovado') return '<span class="apr">' + ic('M5 12.5l4.5 4.5L19 7') + 'Aprovado pelo RH</span>';
+  return '<div class="rh"><b class="' + (l.status === 'barrado' ? 'ruim' : '') + '">' + (l.status === 'barrado' ? 'Recusado pelo RH' : 'Editado pelo RH') + '</b><br>' + esc(l.motivo) + (l.original ? '<br><span class="mute">Antes: ' + (l.original.nome !== l.nome ? esc(nm(l.original.nome)) + ', ' : '') + esc(resumo(l, l.original.dados)) + '</span>' : '') + '</div>';
 }
 
 /* ---------- loja ---------- */
@@ -304,19 +305,36 @@ function pintaLoja() {
     X.aberto ? '<p>Tempo para responder</p><h1 id="resta" data-p="' + prazo + '"></h1><p>Responda até ' + hora(prazo) + '. Depois o período é bloqueado.</p>' : '<h1>Fechamento bloqueado</h1><p>O prazo terminou em ' + hora(prazo) + '. Se faltou algo, fale com o RH.</p>', 1) + '<main class="c loja"><div class="anda"><b>' + n + ' de ' + ORDEM.length + ' itens respondidos</b>' + trilha() + '</div>';
   if (P.aviso && !enviado && !rh) h += '<p class="nota">' + ic('M4 10v4h3l7 4V6l-7 4zM18 9.5a4 4 0 0 1 0 5') + '<span><b>Recado do RH</b>' + esc(P.aviso) + '</span></p>';
   function linhas(ts) { return '<ul class="passos">' + ts.map(function (t, i) {
-    var ls = X.lancs.filter(function (l) { return l.tipo === t; }), b = ls.filter(function (l) { return l.status === 'editado' || l.status === 'barrado'; }).length, s;
+    var ls = X.lancs.filter(function (l) { return l.tipo === t; }), b = ls.filter(function (l) { return l.status === 'editado'; }).length, rc = ls.filter(function (l) { return l.status === 'barrado'; }).length, s;
     if (t === 'feriado') s = !P.feriados.length ? 'Sem feriado neste período' : X.feitos[t] ? 'Respondido' : P.feriados.map(function (f) { return esc(f.nome) + ', ' + br(f.data); }).join('; ');
     else if (t === 'vale') { var q = X.vale.filter(function (v) { return !v.recebe; }).length; s = q ? pl(q, 'pessoa não recebe', 'pessoas não recebem') : 'Todos recebem'; }
     else s = ls.length ? pl(ls.length, 'lançamento', 'lançamentos') : X.feitos[t] ? 'Nada a informar' : { falta: 'Quem faltou no período', ferias: 'Quem vai sair de férias', rescisao: 'Quem saiu ou vai sair', atestado: 'O que não está no Sólides', valor: 'Quebra de caixa, convênio, ajuda de custo', outro: 'Qualquer outro assunto' }[t];
     if (t === 'valor' && X.folha) { var qf = X.folha.filter(function (x) { return Object.keys(x.dados).length; }).length + ls.length; s = qf ? pl(qf, 'pessoa com valor', 'pessoas com valor') : X.feitos[t] ? 'Nada a informar' : s; b += X.folha.filter(function (x) { return Object.keys(x.rh).some(function (k) { return x.rh[k] !== 1; }); }).length; }
-    var nov = X.feitos[t] && antes[t] === false; return '<li style="--i:' + i + '"><button data-a="passo" data-t="' + t + '" class="' + (X.feitos[t] ? 'f' : muda && t === falta[0] ? 'prox' : '') + (nov ? ' novo' : '') + '"><span class="q">' + (X.feitos[t] ? ic('M5 12.5l4.5 4.5L19 7') : IC[t]) + '</span><span><b>' + CURTO[t] + '</b><small>' + s + (b ? '<br><span class="ruim">O RH mexeu em ' + b + '</span>' : '') + '</small></span>' + SETA + '</button></li>';
+    var nov = X.feitos[t] && antes[t] === false; return '<li style="--i:' + i + '"><button data-a="passo" data-t="' + t + '" class="' + (X.feitos[t] ? 'f' : muda && t === falta[0] ? 'prox' : '') + (nov ? ' novo' : '') + '"><span class="q">' + (X.feitos[t] ? ic('M5 12.5l4.5 4.5L19 7') : IC[t]) + '</span><span><b>' + CURTO[t] + '</b><small>' + s + (rc ? '<br><span class="ruim">O RH recusou ' + rc + '</span>' : '') + (b ? '<br><span class="ruim">O RH mexeu em ' + b + '</span>' : '') + '</small></span>' + SETA + '</button></li>';
   }).join('') + '</ul>'; }
   var feitos = ORDEM.filter(function (t) { return X.feitos[t]; });
   if (falta.length) h += '<h2>' + (muda ? 'Falta responder' : 'Ficou sem resposta') + '</h2>' + linhas(falta);
   if (feitos.length) h += '<h2>' + (enviado ? rh ? 'O que foi informado' : 'O que você informou' : 'Respondido') + '</h2>' + linhas(feitos);
   h += '</main>';
   if (muda) h += '<div class="pe">' + (falta.length ? '<button class="b cheio" data-a="passo" data-t="' + falta[0] + '" id="segue">' + (n ? 'Continuar' : 'Começar') + '</button>' : '<button class="b cheio" data-a="enviar">' + (rh ? 'Concluir' : 'Enviar ao RH') + '</button>') + '</div>';
-  E.innerHTML = h; ORDEM.forEach(function (t) { antes[t] = !!X.feitos[t]; });
+  E.innerHTML = h; ORDEM.forEach(function (t) { antes[t] = !!X.feitos[t]; }); recusas();
+}
+/* ---------- aviso de recusa ----------
+   Abre no início da loja com o que o RH recusou e o motivo. Volta a cada entrada até a loja tocar em Entendi.
+   No aparelho fica só o código do lançamento, nunca nome ou motivo. */
+var mostrou = '';
+function vistas(v) { var m = []; try { m = JSON.parse(localStorage.getItem('mf-folha-r') || '[]'); if (v) { m = m.concat(v).slice(-300); localStorage.setItem('mf-folha-r', JSON.stringify(m)); } } catch (e) {} return m; }
+function chaveR(l) { return l.id + '|' + (l.mudadoEm || ''); }
+function recusas() {
+  if (!S || !X || S.papel === 'rh' || tela || D.open || fila.length) return;
+  var v = vistas(), L = X.lancs.filter(function (l) { return l.status === 'barrado' && v.indexOf(chaveR(l)) < 0; }), k = S.s + L.map(chaveR).join(); if (!L.length || mostrou === k) return;
+  /* espera a cortina do bom-dia abrir, para a animação ser vista */
+  if ($('.abre')) { clearTimeout(recusas.t); recusas.t = setTimeout(recusas, 120); return; }
+  mostrou = k; recusas.L = L.map(chaveR); salvar = null;
+  var pode = X.aberto, n = L.length;
+  D.innerHTML = '<div class="recusa"><div class="rtopo"><svg viewBox="0 0 60 60" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="30" cy="30" r="27"/><path pathLength="1" d="M20 20l20 20"/><path pathLength="1" d="M40 20L20 40"/></svg><h2 tabindex="-1" autofocus>O RH recusou ' + pl(n, 'lançamento', 'lançamentos') + '</h2></div><ul>' + L.map(function (l, i) {
+    return '<li style="--i:' + Math.min(i, 8) + '"><small>' + esc(CURTO[l.tipo]) + '</small><b>' + esc(titulo(l, X.periodo.feriados)) + '</b><span class="risca"><span>' + esc(resumo(l)) + '</span></span><p><b>Motivo</b>' + esc(l.motivo) + '</p><button class="link" data-a="verRecusa" data-t="' + l.tipo + '">Ver em ' + esc(CURTO[l.tipo]) + '</button></li>'; }).join('') + '</ul><p class="mute">' + (!pode ? 'O prazo já terminou. Se precisar corrigir, fale com o RH.' : !X.corrige ? 'Se precisar corrigir, fale com o RH.' : X.envio.status === 'enviado' ? 'Para corrigir, toque em Corrigir na tela inicial, acerte o lançamento e envie de novo.' : 'Para corrigir, abra o item e toque em Corrigir no lançamento.') + '</p><button class="b cheio" data-a="viRecusa">Entendi</button></div>';
+  D.showModal();
 }
 var CURTO = { falta: 'Faltas', ferias: 'Férias', rescisao: 'Rescisão', atestado: 'Atestados', feriado: 'Feriado', valor: 'Descontos e pagamentos', vale: 'Vale compras', outro: 'Outros' };
 var antes = {};
@@ -329,7 +347,7 @@ function pintaPasso(muda) {
   else if (t === 'feriado') {
     if (!P.feriados.length) h += '<div class="vazio"><b>Sem feriado neste período</b></div>';
     P.feriados.forEach(function (f) {
-      var l = ls.filter(function (x) { return x.dados.data === f.data; })[0], on = l ? l.dados.nomes : [], pode = muda && (!l || l.status === 'ok');
+      var l = ls.filter(function (x) { return x.dados.data === f.data; })[0], on = l ? l.dados.nomes : [], pode = muda && (!l || l.status === 'ok' || volta1(l));
       h += '<form data-f="feriado" data-d="' + f.data + '"><div class="cab"><div><h2>' + esc(f.nome) + '</h2><p class="mute">' + brA(f.data) + ', ' + semana(f.data) + (l ? '. <span class="ok">Salvo</span>' : '') + '</p></div>' + (pode ? '<button type="button" class="link" data-a="todos">Marcar todos</button>' : '') + '</div>' + (l ? doRH(l) : '') + '<div class="marca">' + X.pessoas.map(function (p) {
         return '<label><input type="checkbox" value="' + esc(p.nome) + '"' + (on.indexOf(p.nome) >= 0 ? ' checked' : '') + (pode ? '' : ' disabled') + '><span>' + esc(nm(p.nome)) + '</span></label>'; }).join('') + '</div>' + (pode ? '<div class="gruda"><button class="b cheio">Salvar <span class="quantos"></span></button></div>' : '') + '</form>';
     });
@@ -354,11 +372,13 @@ function porPessoa(ls, muda) {
   return ns.map(function (n) {
     var L = g[n].sort(function (a, b) { return a.dados.data < b.dados.data ? -1 : 1; }), q = L.reduce(function (s, l) { return l.status === 'barrado' ? s : s + l.dados.dias; }, 0);
     return '<div class="it fal"><b>' + esc(nm(n)) + '<span>' + pl(q, 'dia', 'dias') + '</span></b>' + L.map(function (l) {
-      return '<div class="fd s-' + l.status + '"' + lid(l) + '><div><span class="d">' + esc(resumo(l)) + '</span>' + (l.dados.obs ? '<span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + '</div>' + (l.pend ? '<span class="mute">Salvando…</span>' : muda && l.status === 'ok' ? '<div class="ac"><button class="link" data-a="edita" data-id="' + l.id + '">Editar</button><button class="link" data-a="tira" data-id="' + l.id + '">Remover</button></div>' : '') + '</div>'; }).join('') +
+      return '<div class="fd s-' + l.status + '"' + lid(l) + '><div><span class="d">' + esc(resumo(l)) + '</span>' + (l.dados.obs ? '<span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + '</div>' + (l.pend ? '<span class="mute">Salvando…</span>' : muda ? acoes(l) : '') + '</div>'; }).join('') +
       (muda ? '<button class="link" data-a="novo" data-n="' + esc(n) + '">Lançar mais dias</button>' : '') + '</div>';
   }).join('');
 }
-function cartao(l, muda) { return '<div class="it s-' + l.status + (l.pend ? ' pend' : '') + '"' + lid(l) + '><b>' + esc(titulo(l)) + '</b><span class="d">' + esc(resumo(l)) + '</span>' + (l.dados.obs ? '<span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + (l.pend ? '<span class="mute">Salvando…</span>' : muda && l.status === 'ok' ? '<div class="ac"><button class="link" data-a="edita" data-id="' + l.id + '">Editar</button><button class="link" data-a="tira" data-id="' + l.id + '">Remover</button></div>' : '') + '</div>'; }
+function volta1(l) { return l.status === 'barrado' && !!X.corrige; }
+function acoes(l) { return l.status === 'ok' ? '<div class="ac"><button class="link" data-a="edita" data-id="' + l.id + '">Editar</button><button class="link" data-a="tira" data-id="' + l.id + '">Remover</button></div>' : volta1(l) ? '<div class="ac"><button class="link" data-a="edita" data-id="' + l.id + '">Corrigir</button></div>' : ''; }
+function cartao(l, muda) { return '<div class="it s-' + l.status + (l.pend ? ' pend' : '') + '"' + lid(l) + '><b>' + esc(titulo(l)) + '</b><span class="d">' + esc(resumo(l)) + '</span>' + (l.dados.obs ? '<span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + (l.pend ? '<span class="mute">Salvando…</span>' : muda ? acoes(l) : '') + '</div>'; }
 function proximo() { var i = ORDEM.indexOf(tela), r = ORDEM.slice(i + 1).concat(ORDEM.slice(0, i)).filter(function (t) { return !X.feitos[t]; })[0]; tela = r || ''; pinta(); }
 
 /* ---------- descontos e pagamentos por pessoa ---------- */
@@ -517,7 +537,7 @@ function colhe(f, t, l) {
   var d = {}; if (t === 'feriado') return { nome: '', dados: { data: l.dados.data, nomes: $$('[name=nomes]:checked', f).map(function (x) { return x.value; }) } };
   $$('[name]', f).forEach(function (x) { if (x.name !== 'nome' && x.name !== 'rhMotivo') d[x.name] = x.type === 'checkbox' ? x.checked : x.value; });
   if (t === 'vale') { d.motivo = d.motivoVale; delete d.motivoVale; }
-  if (d.valor) d.valor = numero(d.valor);
+  if (d.valor) d.valor = numero(d.valor); if (Number(d.dias)) d.dias = Number(d.dias);
   return { nome: f.nome ? f.elements.nome.value : '', dados: d };
 }
 function janela(t, corpo, botao, fn, perigo) {
@@ -526,7 +546,7 @@ function janela(t, corpo, botao, fn, perigo) {
 }
 function formLoja(l, nome) {
   var t = l ? l.tipo : tela;
-  janela((l ? 'Editar ' : 'Lançar ') + UM[t], campos(t, l, X.pessoas, X.periodo), 'Salvar', function (f) { if (t === 'falta' && !l) return salvaFaltas(f, { acao: 'loja_salvar' }); var o = colhe(f, t, l); o.acao = 'loja_salvar'; o.tipo = t; if (l) o.id = l.id; salvaLanc(o, function () { avisa('Lançado'); }); });
+  janela((l ? volta1(l) ? 'Corrigir ' : 'Editar ' : 'Lançar ') + UM[t], campos(t, l, X.pessoas, X.periodo), 'Salvar', function (f) { if (t === 'falta' && !l) return salvaFaltas(f, { acao: 'loja_salvar' }); var o = colhe(f, t, l); o.acao = 'loja_salvar'; o.tipo = t; if (l) o.id = l.id; salvaLanc(o, function () { avisa(l && volta1(l) ? 'Corrigido. Voltou para o RH' : 'Lançado'); }); });
   if (nome) poeNome(nome); marcaDias();
 }
 /* ---------- RH ---------- */
@@ -734,7 +754,7 @@ function ajustes() {
 }
 function tratar(id) {
   var l = X.lancs.filter(function (x) { return x.id === id; })[0]; if (!l) return;
-  D.innerHTML = '<h2>' + esc(titulo(l, per().feriados)) + '</h2><p class="mute">' + esc(lj(l.loja)) + ', ' + TIPOS[l.tipo].toLowerCase() + '</p><p>' + esc(resumo(l)) + '</p>' + doRH(l) + '<div class="duo">' + (X.varios && l.status === 'ok' ? '<button class="b cheio" data-a="aprovar" data-id="' + id + '">Aprovar</button>' : '') + '<button class="b" data-a="tEditar" data-id="' + id + '">Editar</button>' + (l.status !== 'barrado' ? '<button class="b" data-a="tBarrar" data-id="' + id + '">Barrar</button>' : '') + (l.status !== 'ok' ? '<button class="b" data-a="tVoltar" data-id="' + id + '">Voltar ao que a loja informou</button>' : '') + '<button class="b" data-a="fecha">Fechar</button></div>';
+  D.innerHTML = '<h2>' + esc(titulo(l, per().feriados)) + '</h2><p class="mute">' + esc(lj(l.loja)) + ', ' + TIPOS[l.tipo].toLowerCase() + '</p><p>' + esc(resumo(l)) + '</p>' + doRH(l) + '<div class="duo">' + (X.varios && l.status === 'ok' ? '<button class="b cheio" data-a="aprovar" data-id="' + id + '">Aprovar</button>' : '') + '<button class="b" data-a="tEditar" data-id="' + id + '">Editar</button>' + (l.status !== 'barrado' ? '<button class="b" data-a="tBarrar" data-id="' + id + '">Recusar</button>' : '') + (l.status !== 'ok' ? '<button class="b" data-a="tVoltar" data-id="' + id + '">Voltar ao que a loja informou</button>' : '') + '<button class="b" data-a="fecha">Fechar</button></div>';
   if (!D.open) D.showModal();
 }
 var MOT = '<label>Motivo, a loja vai ver<textarea name="rhMotivo" rows="2" maxlength="300" required></textarea></label>';
@@ -879,7 +899,7 @@ function excel() {
     function folha(n, L, w) { var s = U.aoa_to_sheet(L); s['!cols'] = L[0].map(function (h, i) { return { wch: Math.min(50, Math.max.apply(null, L.map(function (r) { return String(r[i] == null ? '' : r[i]).length; })) + 2) }; }); U.book_append_sheet(wb, s, n); }
     folha('RESUMO', [['LOJA', 'SITUAÇÃO', 'ENVIADO EM', 'LANÇAMENTOS', 'NÃO RECEBEM VALE']].concat(X.envios.map(function (e) { return [lj(e.loja), e.status === 'enviado' ? 'Enviado' : doRHmesmo(e.loja) ? 'Não concluída' : 'Não enviou', e.enviadoEm ? hora(e.enviadoEm) : '', X.lancs.filter(function (l) { return l.loja === e.loja; }).length, X.vale.filter(function (v) { return v.loja === e.loja && !v.recebe; }).length]; })));
     if (X.folha && !X.lancs.some(function (l) { return l.tipo === 'valor'; })) delete C.valor; /* agora vêm na planilha de controle */
-    Object.keys(C).forEach(function (t) { var L = [['LOJA', 'COLABORADOR'].concat(H[t][0], ['OBSERVAÇÃO', 'SITUAÇÃO NO RH', 'MOTIVO DO RH'])]; X.lancs.forEach(function (l) { if (l.tipo !== t) return; (t === 'feriado' ? l.dados.nomes : [l.nome || 'Loja toda']).forEach(function (n) { L.push([lj(l.loja), n].concat(H[t][1](l.dados), [l.dados.obs || '', { ok: 'Sem mudança', editado: 'Editado', aprovado: 'Aprovado', barrado: 'BARRADO' }[l.status], l.motivo])); }); }); folha(C[t], L); });
+    Object.keys(C).forEach(function (t) { var L = [['LOJA', 'COLABORADOR'].concat(H[t][0], ['OBSERVAÇÃO', 'SITUAÇÃO NO RH', 'MOTIVO DO RH'])]; X.lancs.forEach(function (l) { if (l.tipo !== t) return; (t === 'feriado' ? l.dados.nomes : [l.nome || 'Loja toda']).forEach(function (n) { L.push([lj(l.loja), n].concat(H[t][1](l.dados), [l.dados.obs || '', { ok: l.motivo ? 'Corrigido pela loja' : 'Sem mudança', editado: 'Editado', aprovado: 'Aprovado', barrado: 'RECUSADO' }[l.status], l.motivo])); }); }); folha(C[t], L); });
     folha('VALE COMPRAS', [['LOJA', 'COLABORADOR', 'RECEBE', 'PELA REGRA', 'MUDANÇA DA LOJA']].concat(X.vale.map(function (v) { return [lj(v.loja), v.nome, v.recebe ? 'SIM' : 'NÃO', v.por, v.motivo]; })));
     folha('DIVERGÊNCIAS', [['LOJA', 'COLABORADOR', 'O QUE CONFERIR', 'CONFERIDO']].concat(X.divergencias.map(function (d) { return [lj(d.loja), d.nome, d.texto, d.resolvida ? 'SIM' : 'NÃO']; })));
     return baixa(wb, 'Fechamento_' + P.id + '.xlsx');
@@ -919,6 +939,8 @@ var AC = {
   responder: function (b) { antes = {}; manda({ acao: 'loja_dados', loja: b.dataset.l }); },
   painel: function () { manda({ acao: 'rh_dados' }, function () { tela = ''; }); },
   enviar: function () { if (peloRH()) return manda({ acao: 'loja_enviar' }, festeja); janela('Enviar ao RH?', '<p>Confira se está tudo certo. Dá para corrigir até o fim do prazo.</p>', 'Enviar', function () { manda({ acao: 'loja_enviar' }, festeja); }); },
+  viRecusa: function () { vistas(recusas.L); D.close(); },
+  verRecusa: function (b) { vistas(recusas.L); D.close(); tela = b.dataset.t; pinta(); },
   corrigir: function () { manda({ acao: 'loja_corrigir' }, peloRH() ? 'Mude o que precisar e conclua de novo' : 'Mude o que precisar e envie de novo'); },
   mapa: function (b) { F.loja = b.dataset.l; F.tipo = b.dataset.t === 'vale' ? '' : b.dataset.t; aba = b.dataset.t === 'vale' ? 'vale' : b.dataset.t === 'valor' && X.folha ? 'plan' : 'lancs'; F.plan = F.loja; pinta(); },
   aba: function (b) { aba = b.dataset.t; pinta(); }, verres: function () { F.res = !F.res; pinta(); }, excel: excel,
@@ -930,7 +952,7 @@ var AC = {
   },
   tratar: function (b) { tratar(b.dataset.id); },
   tVoltar: function (b) { trataLanc({ acao: 'rh_tratar', op: 'voltar', id: b.dataset.id }, 'Voltou ao que a loja informou'); },
-  tBarrar: function (b) { var id = b.dataset.id; janela('Barrar lançamento', MOT, 'Barrar', function (f) { trataLanc({ acao: 'rh_tratar', op: 'barrar', id: id, motivo: f.elements.rhMotivo.value }, 'Barrado'); }, 1); },
+  tBarrar: function (b) { var id = b.dataset.id; janela('Recusar lançamento', MOT, 'Recusar', function (f) { trataLanc({ acao: 'rh_tratar', op: 'barrar', id: id, motivo: f.elements.rhMotivo.value }, 'Recusado. A loja vai ver o motivo'); }, 1); },
   tEditar: function (b) { var l = X.lancs.filter(function (x) { return x.id === b.dataset.id; })[0]; janela('Editar ' + UM[l.tipo], campos(l.tipo, l, pessoas(l.loja), per()) + MOT, 'Salvar', function (f) { var o = colhe(f, l.tipo, l); o.acao = 'rh_tratar'; o.op = 'editar'; o.id = l.id; o.motivo = f.elements.rhMotivo.value; trataLanc(o, 'Editado'); }); },
   lancar: function () {
     if (F.tipo === 'valor' && X.folha) { F.plan = F.loja || F.plan; aba = 'plan'; return pinta(); }
