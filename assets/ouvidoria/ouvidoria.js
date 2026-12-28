@@ -21,7 +21,7 @@
         + '<section class="seguro"><div class="faixa"><h2>Desta porta para dentro, você está em segurança</h2><div class="promessas">'
         + '<div><h3>Seu nome só aparece se você quiser</h3><p>Não tem cadastro, login nem senha. Você escreve e pronto.</p></div>'
         + '<div><h3>Sua loja não recebe o relato</h3><p>Ele vai direto para a ouvidoria. Se for sobre quem cuida dela, outra pessoa lê.</p></div>'
-        + '<div><h3>Não guardamos seu celular nem o horário</h3><p>Quem lê vê o dia e o que você escreveu, nada além disso.</p></div>'
+        + '<div><h3>Não guardamos seu celular nem o horário</h3><p>Quem lê vê o dia, a loja e o que você escreveu, nada além disso.</p></div>'
         + '<div><h3>A conversa continua, sem revelar você</h3><p>Um código que só você tem mostra a resposta e deixa você escrever de novo.</p></div></div>'
         + '<details><summary>Como se proteger ainda mais</summary><ul><li>Escreva do seu celular, com a sua internet, e não do computador ou do Wi-Fi da loja.</li><li>Se quer ficar anônimo, evite detalhes que só você saberia.</li><li>O botão “Sair rápido”, no topo, troca esta tela pela página de ofertas.</li><li>Seu navegador guarda no histórico que você visitou esta página. Para não deixar rastro, abra em uma aba anônima ou apague depois.</li><li>Como em qualquer site, a mensagem passa pelos servidores do Google. A ouvidoria não recebe nenhum dado de conexão seu.</li></ul></details></div></section>'
         + '<section class="ajudas" id="ajudas"><div class="faixa"><h2>Para cada situação, um cuidado</h2><div class="grupos"><div><h3>Está acontecendo agora</h3>' + lista('agora') + '</div><div><h3>No trabalho</h3>' + lista('trabalho') + '</div><div><h3>Na vida</h3>' + lista('vida') + '</div></div></div></section>'
@@ -74,10 +74,10 @@
         + '<button class="b">Continuar</button>';
     },
     function () {
-      var l = { '': 'Prefiro não dizer a loja' }; LOJAS.forEach(function (x) { l[x] = x; });
-      return '<h1>Mais alguma coisa ajuda?</h1><p class="lide">Tudo aqui é opcional. Pode pular.</p>'
-        + '<fieldset class="lojas"><legend>Em qual loja</legend><p class="dica">Dizer a loja ajuda a cuidar do lugar certo. Se não quiser, deixe como está.</p>' + opcoes('loja', l, R.loja || '') + '</fieldset>'
-        + (R.tipo === 'bem' ? '' : '<fieldset><legend>O que você viveu ou viu</legend>' + opcoes('papel', { comigo: 'Aconteceu comigo', vi: 'Eu vi acontecer', contaram: 'Me contaram' }, R.papel) + '</fieldset><label for="rQ">Quando foi, ou desde quando acontece</label><input id="rQ" name="quando" maxlength="200" value="' + h(R.quando) + '"><label for="rP">Quem fez, e quem mais viu</label><input id="rP" name="pessoas" maxlength="500" value="' + h(R.pessoas) + '">')
+      var l = {}, bem = R.tipo === 'bem'; LOJAS.forEach(function (x) { l[x] = x; });
+      return '<h1 id="lj">' + (bem ? 'Em qual loja você trabalha?' : 'Em qual loja aconteceu?') + '</h1><p class="lide">A loja ajuda a ouvidoria a cuidar do lugar certo. Seu nome só aparece se você quiser.</p>'
+        + '<div class="lojas" role="group" aria-labelledby="lj">' + opcoes('loja', l, R.loja) + '</div>'
+        + (bem ? '' : '<h2 class="mais">Mais alguma coisa ajuda?</h2><p class="dica">Daqui para baixo é opcional. Pode pular.</p><fieldset><legend>O que você viveu ou viu</legend>' + opcoes('papel', { comigo: 'Aconteceu comigo', vi: 'Eu vi acontecer', contaram: 'Me contaram' }, R.papel) + '</fieldset><label for="rQ">Quando foi, ou desde quando acontece</label><input id="rQ" name="quando" maxlength="200" value="' + h(R.quando) + '"><label for="rP">Quem fez, e quem mais viu</label><input id="rP" name="pessoas" maxlength="500" value="' + h(R.pessoas) + '">')
         + '<button class="b">Continuar</button>';
     },
     function () {
@@ -133,6 +133,7 @@
       colhe();
       if (passo === 0 && !R.tipo) return falha(f, 'Escolha uma das opções. Se não souber qual, marque a última.');
       if (passo === 1 && R.texto.trim().length < 2) return falha(f, 'Escreva pelo menos uma frase para a gente entender.');
+      if (passo === 2 && !R.loja) return falha(f, 'Escolha a loja para continuar.');
       if (passo < 3) { passo++; return ir('relato'); }
       ocupa(f, true);
       return chama('enviar', R).then(function (r) { R = limpo(); passo = 0; mostra.cod = r.codigo; try { history.replaceState({ r: 'pronto' }, ''); } catch (x) {} mostra('pronto'); }).catch(function (x) { ocupa(f, false); falha(f, x.message); });

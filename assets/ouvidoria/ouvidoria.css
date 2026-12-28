@@ -106,8 +106,8 @@ dl{display:grid;gap:8px;margin:22px 0 0}dl div{display:grid;grid-template-column
 .falsa{min-height:100vh;padding:60px 20px;text-align:center}.falsa p{margin:14px auto 24px}
 @media(prefers-reduced-motion:reduce){.cena *{animation:none!important}.indo::after{animation-duration:3s}*{scroll-behavior:auto!important}}
 
-.lojas .ops{display:flex;flex-wrap:wrap}.lojas .op{min-height:48px;padding:8px 16px;gap:10px}.lojas .dica{margin:0 0 12px}.qual{display:block;margin:14px 0 4px;font-size:15.5px}
-.lojas+fieldset{margin-top:26px}.eq-porta form>svg{background:var(--pele);border-radius:24px;padding:8px 14px;box-sizing:content-box;margin-bottom:18px}
+.lojas .ops{display:flex;flex-wrap:wrap}.lojas .op{min-height:48px;padding:8px 16px;gap:10px}.qual{display:block;margin:14px 0 4px;font-size:15.5px}
+.mais{margin-top:40px;font-size:25px}.mais+.dica{margin:4px 0 18px}.eq-porta form>svg{background:var(--pele);border-radius:24px;padding:8px 14px;box-sizing:content-box;margin-bottom:18px}
 /* a porta da chegada: 4 s no total */
 .porta{position:fixed;inset:0;z-index:4;overflow:hidden;perspective:1500px;animation:vai .4s 3.6s both}.porta.ja{animation:none;opacity:0;transition:opacity .25s;pointer-events:none}@keyframes vai{to{opacity:0}}
 .claridade{position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,#fff6dc,#fde0a8 55%,var(--parede));animation:vai 1.4s 2.2s ease-in-out both}
