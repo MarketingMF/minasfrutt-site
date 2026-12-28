@@ -44,11 +44,12 @@ function semana(s) { return ['domingo', 'segunda', 'terça', 'quarta', 'quinta',
 /* o Google às vezes não responde: nenhum pedido espera para sempre. Entrar e consultar tentam de novo sozinhos;
    salvar não repete sozinho, porque pode ter sido salvo. */
 var SO_LE = { login: 1, loja_dados: 1, rh_dados: 1 };
+var TEMPOS = [];
 function pede(o, vez2) {
   var c = window.AbortController ? new AbortController() : null, le = SO_LE[o.acao], fora;
   var tempo = new Promise(function (ok, no) { fora = setTimeout(function () { no(1); if (c) c.abort(); }, le ? window.FOLHA_LIMITE || 20000 : 60000); });
   var ida = fetch(API, { method: 'POST', body: JSON.stringify(o), signal: c ? c.signal : undefined }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('O servidor não respondeu como esperado. Tente de novo; se continuar, avise o RH.'); } });
-  return Promise.race([ida, tempo]).then(function (j) { clearTimeout(fora); return j; }, function (e) {
+  var t0 = Date.now(); return Promise.race([ida, tempo]).then(function (j) { clearTimeout(fora); if (j.ms != null) { TEMPOS.push([Date.now() - t0, j.ms]); TEMPOS = TEMPOS.slice(-20); } return j; }, function (e) {
     clearTimeout(fora);
     if (e === 1 && le && !vez2) { var b = $('#fLogin .b'); if (b && b.disabled) b.textContent = 'Ainda entrando…'; return pede(o, 1); }
     if (e === 1) { e = new Error(le ? 'O servidor demorou demais para responder. Tente de novo.' : 'O servidor demorou demais. Confira se foi salvo antes de tentar de novo.'); e.rede = 1; throw e; }
@@ -73,7 +74,7 @@ setInterval(function () {
   if (q > PARADO) sai('Saímos por segurança, porque a tela ficou parada.'); else if (q > PARADO - 6e4 && PARADO > 6e4) avisa('A tela está parada e vai sair em instantes. Toque para continuar.', 6000);
 }, window.FOLHA_PARADO ? 300 : 5000);
 ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (n) { addEventListener(n, function () { usou = Date.now(); }, { passive: true, capture: true }); });
-addEventListener('blur', function () { cobre(1); }); addEventListener('focus', function () { cobre(0); });
+addEventListener('blur', function () { var a = document.activeElement; if (a && a.matches && a.matches('select,[type=date],[type=time],[type=month],[type=file]')) { setTimeout(function () { if (document.hidden) cobre(1); }, 400); return; } cobre(1); }); addEventListener('focus', function () { cobre(0); });
 document.addEventListener('visibilitychange', function () { cobre(document.hidden); });
 addEventListener('pointerdown', function () { cobre(0); }, true);
 function campo(e) { return e.target.closest && e.target.closest('input,textarea,.senha,.cod'); }
@@ -110,7 +111,7 @@ function naHora(o, aplica, depois, q) {
   var op = { o: o, aplica: aplica, volta: null, q: q };
   /* guarda a janela preenchida, para devolver se não salvar */
   if (D.open) { var caixa = document.createDocumentFragment(), fn = salvar; while (D.firstChild) caixa.appendChild(D.firstChild); D.close(); op.volta = function () { D.textContent = ''; D.appendChild(caixa); salvar = fn; D.showModal(); }; }
-  fila.push(op); aplica(X); marca(); if (q) celulas(); else pinta(); if (depois) depois(); roda(); return op;
+  fila.push(op); aplica(X); marca(); if (q) celulas(); else { ANIMA = 1; pinta(); carimba(o.op === 'barrar' ? 'nao' : o.acao === 'loja_excluir' ? 'sai' : 'ok'); } if (depois) depois(); roda(); return op;
 }
 function roda() {
   if (salvando || !fila.length) return; salvando = true;
@@ -121,12 +122,12 @@ function roda() {
     if (v !== vez) return; if (!S || !X) return esquece();
     /* sem resposta não dá para saber se salvou: pergunta ao servidor antes de tirar da tela */
     var foi = false;
-    return (e.rede ? api({ acao: S.papel === 'rh' && !peloRH() ? 'rh_dados' : 'loja_dados', periodo: op.o.periodo, loja: op.o.loja }).then(function (j) { if (v !== vez) return; var o = op.o, conta = function (x) { return x.lancs.filter(function (l) { return l.tipo === o.tipo && l.nome === o.nome; }).length; }; foi = !o.id && o.nome && o.dados && conta(j) > conta(base); base = j; base.t0 = Date.now(); }, function () {}) : Promise.resolve()).then(function () { if (v !== vez || !S || !X) return; if (foi) passou(op); else recusou(op, e); });
+    return (e.rede ? api({ acao: S.papel === 'rh' && !peloRH() ? 'rh_dados' : 'loja_dados', periodo: op.o.periodo, loja: op.o.loja }).then(function (j) { if (v !== vez) return; var o = op.o, conta = function (x) { return x.lancs.filter(function (l) { return l.tipo === o.tipo && l.nome === o.nome; }).length; }; foi = !o.id && o.nome && (o.dados || o.lista) && conta(j) > conta(base); base = j; base.t0 = Date.now(); }, function () {}) : Promise.resolve()).then(function () { if (v !== vez || !S || !X) return; if (foi) passou(op); else recusou(op, e); });
   }).then(function () { if (v !== vez || !fila.length && !esperas.length) return; roda(); if (!fila.length) { var es = esperas, f = falhou; esperas = []; falhou = false; es.forEach(function (p) { if (f) p.no(new Error()); else p.ok(); }); } });
 }
 function recusou(op, e) {
-    falhou = true; passou(op, 1);
-    if (op.volta && !D.open) { op.volta(); var x = $('.erro', D); if (x) { x.textContent = 'Não foi salvo. ' + e.message; x.scrollIntoView({ block: 'nearest' }); return; } }
+    falhou = true; ANIMA = 2; passou(op, 1); treme(A);
+    if (op.volta && !D.open) { op.volta(); treme(D); var x = $('.erro', D); if (x) { x.textContent = 'Não foi salvo. ' + e.message; x.scrollIntoView({ block: 'nearest' }); return; } }
     avisa('Não foi salvo. ' + e.message, 8000);
 }
 function passou(op, recusado) { salvando = false; fila.shift(); marca(); X = copiaX(base); fila.forEach(function (f) { f.aplica(X); }); if (op.q && !recusado) celulas(); else repinta(); }
@@ -134,13 +135,17 @@ function esquece() { var es = esperas; fila = []; salvando = false; falhou = fal
 function esvazia() { return fila.length ? new Promise(function (ok, no) { esperas.push({ ok: ok, no: no }); }) : Promise.resolve(); }
 /* redesenha sem atrapalhar quem está no meio de um toque ou de um formulário */
 function repinta() {
-  if (dedo) { setTimeout(repinta, 60); return; } if (!X) return;
+  /* com uma janela aberta, a tela de trás espera: redesenhar ali atrapalha quem está preenchendo */
+  if (D.open) { repinta.deve = true; return; } if (dedo) { setTimeout(repinta, 60); return; } if (!X) return;
+  /* a confirmação do servidor não corta a animação no meio */
+  if (!ANIMA && Date.now() - mostraMudanca.em < 750) { clearTimeout(repinta.t); repinta.t = setTimeout(repinta, 250); return; } repinta.deve = false;
   var foco = document.activeElement, ant = $$('form', E).map(function (f) { return $$('input', f).map(function (i) { return { v: i.value, c: i.checked, m: i.checked !== i.defaultChecked || i.value !== i.defaultValue, f: i === foco, s: i === foco && i.type === 'text' ? [i.selectionStart, i.selectionEnd] : null }; }); }), ab = $$('details', E).map(function (d) { return d.open; });
   pinta();
   $$('form', E).forEach(function (f, a) { $$('input', f).forEach(function (i, b) { var x = ant[a] && ant[a][b]; if (!x) return; if (x.m) { if (i.type === 'checkbox') i.checked = x.c; else i.value = x.v; } if (x.f) { i.focus({ preventScroll: true }); if (x.s) i.setSelectionRange(x.s[0], x.s[1]); } }); });
   $$('details', E).forEach(function (d, i) { if (ab[i]) d.open = true; }); quantos();
 }
-document.addEventListener('pointerdown', function () { dedo = true; }, true);
+document.addEventListener('pointerdown', function (e) { dedo = !(e.target.matches && e.target.matches('select,option,[type=date],[type=time],[type=month]')); }, true);
+D.addEventListener('close', function () { if (repinta.deve) setTimeout(repinta, 0); });
 ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { setTimeout(function () { dedo = false; }, 30); }, true); });
 addEventListener('beforeunload', function (e) { if (fila.length) { e.preventDefault(); e.returnValue = ''; } });
 /* o que cada toque muda na tela antes de o servidor confirmar */
@@ -157,6 +162,7 @@ function poeLanc(o) {
   };
 }
 function salvaLanc(o, depois) { return naHora(o, poeLanc(completa(o)), depois); }
+function aprova(ids) { var m = {}; ids.forEach(function (i) { m[i] = 1; }); naHora({ acao: 'rh_aprovar', ids: ids }, function (x) { x.lancs.forEach(function (l) { if (m[l.id] && l.status === 'ok') { l.status = 'aprovado'; l.pend = true; } }); }, function () { avisa(ids.length > 1 ? pl(ids.length, 'aprovado', 'aprovados') : 'Aprovado'); }); }
 function trataLanc(o, dito) {
   naHora(o, function (x) {
     var l = x.lancs.filter(function (y) { return y.id === o.id; })[0]; if (!l) return; l.pend = true;
@@ -170,8 +176,8 @@ function manda(o, ok) {
   if (preso) return; preso = true; document.body.classList.add('ocupado');
   var v = vez; /* se trocou de usuário no meio, a resposta antiga é ignorada */
   completa(o);
-  return esvazia().then(function () { return api(o); }).then(function (j) { if (v !== vez) return; X = j; D.close(); pinta(); if (typeof ok === 'function') ok(j); else if (ok) avisa(ok); })
-    .catch(function (e) { if (v !== vez || !e.message) return; var x = D.open && $('.erro', D); if (x) { x.textContent = e.message; x.scrollIntoView({ block: 'nearest' }); } else if ($('#lErro')) $('#lErro').textContent = e.message; else if (!X) falha(e.message); else avisa(e.message); })
+  return esvazia().then(function () { return api(o); }).then(function (j) { if (v !== vez) return; X = j; D.close(); pinta(); if (typeof ok === 'function') ok(j); else if (ok) { avisa(ok); carimba('ok'); } })
+    .catch(function (e) { if (v !== vez || !e.message) return; var x = D.open && $('.erro', D); if (x) { x.textContent = e.message; x.scrollIntoView({ block: 'nearest' }); treme(D); } else if ($('#lErro')) $('#lErro').textContent = e.message; else if (!X) falha(e.message); else avisa(e.message); })
     .then(function () { if (v === vez) livre(); });
 }
 /* o RH respondendo por uma loja que é dele (Matriz): a tela é a da loja, a entrada é a do RH */
@@ -194,8 +200,8 @@ function abertura(nome) {
     '<div class="meio">' + (nome ? '<p><span>' + (h < 5 || h > 17 ? 'Boa noite' : h < 12 ? 'Bom dia' : 'Boa tarde') + ',</span></p><strong><span>' + esc(nome) + '</span></strong>' : marcas() + '<strong><span>Fechamento</span></strong><strong><span>da folha</span></strong>') + '</div>';
   document.body.appendChild(d); document.body.classList.add('abrindo');
   function tira() { document.body.classList.remove('abrindo'); d.remove(); removeEventListener('keydown', abreJa); }
-  function abreJa() { if (saiu) return; saiu = true; d.classList.add('vai'); document.body.classList.remove('abrindo'); setTimeout(tira, 1150); }
-  function olha() { if (saiu || !d.isConnected) return; var t = Date.now() - ini; if (t > 8000 || t > (nome ? 1300 : 2500) && (!S || X || !preso)) abreJa(); else setTimeout(olha, 80); }
+  function abreJa() { if (saiu) return; saiu = true; d.classList.add('vai'); document.body.classList.remove('abrindo'); setTimeout(tira, 720); }
+  function olha() { if (saiu || !d.isConnected) return; var t = Date.now() - ini; if (t > 8000 || t > (nome ? 600 : 1600) && (!S || X || !preso)) abreJa(); else setTimeout(olha, 80); }
   function toca() { if (ini) return; ini = Date.now(); d.classList.add('toca'); olha(); }
   d.fim = function () { saiu = true; tira(); };
   d.addEventListener('click', abreJa); addEventListener('keydown', abreJa);
@@ -212,7 +218,29 @@ function login() {
 }
 /* as animações de entrada só tocam quando a tela muda; salvar algo na mesma tela não repete */
 var CALMO = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ---------- animações das ações ----------
+   Só mexem no que mudou e nunca seguram o toque: a tela já está pronta quando elas começam. */
+var ANIMA = 0;
+function chaveL(l) { var d = l.dados; return [l.loja || '', l.tipo, l.nome, d.data || d.inicio || d.item || d.texto || ''].join('|'); }
+function lid(l) { return ' data-lid="' + esc(chaveL(l)) + '" data-st="' + l.status + '"'; }
+function fotografa() { var m = {}; if (ANIMA && !CALMO) $$('[data-lid]', E).forEach(function (e) { m[e.dataset.lid] = { st: e.dataset.st, r: e.getBoundingClientRect(), h: e.tagName === 'TR' ? '<b>' + esc(e.cells[1].textContent) + '</b> ' + esc(e.cells[3].textContent) : e.innerHTML }; }); return m; }
+function mostraMudanca(m, tipo) {
+  var i = 0, vivos = {}; if (CALMO) return; mostraMudanca.em = Date.now();
+  $$('[data-lid]', E).forEach(function (e) { var k = e.dataset.lid, a = m[k], c; vivos[k] = 1; c = !a ? 'chegou' : a.st !== e.dataset.st ? 'v-' + e.dataset.st : ''; if (!c) return; e.style.setProperty('--d', Math.min(i++, 14) * 28 + 'ms'); e.classList.add(c); });
+  Object.keys(m).forEach(function (k) {
+    var a = m[k]; if (vivos[k] || a.r.bottom < 0 || a.r.top > innerHeight) return; var f = document.createElement('div'); f.className = 'fant' + (tipo === 2 ? ' mal' : ''); f.setAttribute('aria-hidden', 'true'); f.innerHTML = a.h;
+    f.style.cssText = 'left:' + a.r.left + 'px;top:' + a.r.top + 'px;width:' + a.r.width + 'px;height:' + a.r.height + 'px'; document.body.appendChild(f); setTimeout(function () { f.remove(); }, 480);
+  });
+}
+function carimba(t) {
+  if (CALMO) return; var v = $('.carimbo'); if (v) v.remove(); var c = document.createElement('div'); c.className = 'carimbo ' + t; c.setAttribute('aria-hidden', 'true');
+  c.innerHTML = '<svg viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="30" r="27"/><path pathLength="1" d="' + (t === 'ok' ? 'M18 31l8.5 8.5L43 22' : t === 'nao' ? 'M20 20l20 20M40 20L20 40' : 'M19 30h22') + '"/></svg>'; document.body.appendChild(c); setTimeout(function () { c.remove(); }, 900);
+}
+function treme(e) { if (CALMO || !e.animate) return; e.animate([0, -9, 8, -6, 4, 0].map(function (x) { return { translate: x + 'px 0' }; }), { duration: 340, easing: 'ease-out' }); }
 function pinta() {
+  var foto = fotografa(), an = ANIMA; ANIMA = 0; desenha(); if (an) mostraMudanca(foto, an);
+}
+function desenha() {
   var y = scrollY, k = (S ? S.papel : '') + (peloRH() ? X.loja : '') + tela + '/' + aba + (X ? '' : '?'), outra = pinta.k !== k;
   var i0 = ORDEM.indexOf(pinta.t || ''), i1 = ORDEM.indexOf(tela);
   E.className = !outra ? '' : i1 < i0 ? 'entra volta' : 'entra'; pinta.k = k; pinta.t = tela;
@@ -260,7 +288,7 @@ function resumo(l, d) {
 }
 function titulo(l, fer) { if (l.tipo === 'feriado') { var f = (fer || []).filter(function (x) { return x.data === l.dados.data; })[0]; return (f ? f.nome + ', ' : '') + br(l.dados.data); } return l.nome ? nm(l.nome) : 'Loja toda'; }
 function doRH(l) {
-  if (l.status === 'ok') return '';
+  if (l.status === 'ok') return ''; if (l.status === 'aprovado') return '<span class="apr">' + ic('M5 12.5l4.5 4.5L19 7') + 'Aprovado pelo RH</span>';
   return '<div class="rh"><b class="' + (l.status === 'barrado' ? 'ruim' : '') + '">' + (l.status === 'barrado' ? 'Barrado pelo RH' : 'Editado pelo RH') + '</b><br>' + esc(l.motivo) + (l.original ? '<br><span class="mute">Antes: ' + (l.original.nome !== l.nome ? esc(nm(l.original.nome)) + ', ' : '') + esc(resumo(l, l.original.dados)) + '</span>' : '') + '</div>';
 }
 
@@ -276,7 +304,7 @@ function pintaLoja() {
     X.aberto ? '<p>Tempo para responder</p><h1 id="resta" data-p="' + prazo + '"></h1><p>Responda até ' + hora(prazo) + '. Depois o período é bloqueado.</p>' : '<h1>Fechamento bloqueado</h1><p>O prazo terminou em ' + hora(prazo) + '. Se faltou algo, fale com o RH.</p>', 1) + '<main class="c loja"><div class="anda"><b>' + n + ' de ' + ORDEM.length + ' itens respondidos</b>' + trilha() + '</div>';
   if (P.aviso && !enviado && !rh) h += '<p class="nota">' + ic('M4 10v4h3l7 4V6l-7 4zM18 9.5a4 4 0 0 1 0 5') + '<span><b>Recado do RH</b>' + esc(P.aviso) + '</span></p>';
   function linhas(ts) { return '<ul class="passos">' + ts.map(function (t, i) {
-    var ls = X.lancs.filter(function (l) { return l.tipo === t; }), b = ls.filter(function (l) { return l.status !== 'ok'; }).length, s;
+    var ls = X.lancs.filter(function (l) { return l.tipo === t; }), b = ls.filter(function (l) { return l.status === 'editado' || l.status === 'barrado'; }).length, s;
     if (t === 'feriado') s = !P.feriados.length ? 'Sem feriado neste período' : X.feitos[t] ? 'Respondido' : P.feriados.map(function (f) { return esc(f.nome) + ', ' + br(f.data); }).join('; ');
     else if (t === 'vale') { var q = X.vale.filter(function (v) { return !v.recebe; }).length; s = q ? pl(q, 'pessoa não recebe', 'pessoas não recebem') : 'Todos recebem'; }
     else s = ls.length ? pl(ls.length, 'lançamento', 'lançamentos') : X.feitos[t] ? 'Nada a informar' : { falta: 'Quem faltou no período', ferias: 'Quem vai sair de férias', rescisao: 'Quem saiu ou vai sair', atestado: 'O que não está no Sólides', valor: 'Quebra de caixa, convênio, ajuda de custo', outro: 'Qualquer outro assunto' }[t];
@@ -310,7 +338,7 @@ function pintaPasso(muda) {
       var l = ls.filter(function (y) { return y.id === x.id; })[0];
       return '<div class="vl"><div><b>' + esc(nm(x.nome)) + '</b><small>' + [x.id ? (peloRH() ? 'Mudado pelo RH: ' : 'Mudado pela loja: ') + esc(x.motivo) : x.por ? esc(x.por.charAt(0).toUpperCase() + x.por.slice(1)) : '', x.afastado ? 'Está afastado no quadro, o RH confere' : ''].filter(Boolean).join('. ') + '</small></div>' + (l && l.pend ? '<small>Salvando…</small>' : muda && (!l || l.status === 'ok') ? '<button class="link" data-a="' + (x.id ? 'tira' : 'vale') + '" data-id="' + esc(x.id) + '" data-n="' + esc(x.nome) + '" data-r="' + (x.recebe ? '' : 1) + '">' + (x.id ? 'Desfazer' : 'Mudar') + '</button>' : '') + '</div>';
     }).join('') + '</div>'; };
-    h += grupo(false, 'Não recebem') + grupo(true, 'Recebem') + ls.filter(function (l) { return l.status !== 'ok'; }).map(function (l) { return '<div class="lista">' + cartao(l) + '</div>'; }).join('');
+    h += grupo(false, 'Não recebem') + grupo(true, 'Recebem') + ls.filter(function (l) { return l.status === 'editado' || l.status === 'barrado'; }).map(function (l) { return '<div class="lista">' + cartao(l) + '</div>'; }).join('');
     if (muda) h += '<div class="duo">' + (X.feitos.vale ? '<button class="b cheio" data-a="proximo">Próximo item</button>' : '<button class="b cheio" data-a="nada"' + (fila.length ? ' disabled>Atualizando a lista…' : '>Conferi a lista') + '</button>') + '</div>';
   } else {
     h += '<div class="lista">' + (t === 'falta' ? porPessoa(ls, muda) : ls.map(function (l) { return cartao(l, muda); }).join('')) + '</div>';
@@ -326,11 +354,11 @@ function porPessoa(ls, muda) {
   return ns.map(function (n) {
     var L = g[n].sort(function (a, b) { return a.dados.data < b.dados.data ? -1 : 1; }), q = L.reduce(function (s, l) { return l.status === 'barrado' ? s : s + l.dados.dias; }, 0);
     return '<div class="it fal"><b>' + esc(nm(n)) + '<span>' + pl(q, 'dia', 'dias') + '</span></b>' + L.map(function (l) {
-      return '<div class="fd s-' + l.status + '"><div><span class="d">' + esc(resumo(l)) + '</span>' + (l.dados.obs ? '<span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + '</div>' + (l.pend ? '<span class="mute">Salvando…</span>' : muda && l.status === 'ok' ? '<div class="ac"><button class="link" data-a="edita" data-id="' + l.id + '">Editar</button><button class="link" data-a="tira" data-id="' + l.id + '">Remover</button></div>' : '') + '</div>'; }).join('') +
+      return '<div class="fd s-' + l.status + '"' + lid(l) + '><div><span class="d">' + esc(resumo(l)) + '</span>' + (l.dados.obs ? '<span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + '</div>' + (l.pend ? '<span class="mute">Salvando…</span>' : muda && l.status === 'ok' ? '<div class="ac"><button class="link" data-a="edita" data-id="' + l.id + '">Editar</button><button class="link" data-a="tira" data-id="' + l.id + '">Remover</button></div>' : '') + '</div>'; }).join('') +
       (muda ? '<button class="link" data-a="novo" data-n="' + esc(n) + '">Lançar mais dias</button>' : '') + '</div>';
   }).join('');
 }
-function cartao(l, muda) { return '<div class="it s-' + l.status + (l.pend ? ' pend' : '') + '"><b>' + esc(titulo(l)) + '</b><span class="d">' + esc(resumo(l)) + '</span>' + (l.dados.obs ? '<span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + (l.pend ? '<span class="mute">Salvando…</span>' : muda && l.status === 'ok' ? '<div class="ac"><button class="link" data-a="edita" data-id="' + l.id + '">Editar</button><button class="link" data-a="tira" data-id="' + l.id + '">Remover</button></div>' : '') + '</div>'; }
+function cartao(l, muda) { return '<div class="it s-' + l.status + (l.pend ? ' pend' : '') + '"' + lid(l) + '><b>' + esc(titulo(l)) + '</b><span class="d">' + esc(resumo(l)) + '</span>' + (l.dados.obs ? '<span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + (l.pend ? '<span class="mute">Salvando…</span>' : muda && l.status === 'ok' ? '<div class="ac"><button class="link" data-a="edita" data-id="' + l.id + '">Editar</button><button class="link" data-a="tira" data-id="' + l.id + '">Remover</button></div>' : '') + '</div>'; }
 function proximo() { var i = ORDEM.indexOf(tela), r = ORDEM.slice(i + 1).concat(ORDEM.slice(0, i)).filter(function (t) { return !X.feitos[t]; })[0]; tela = r || ''; pinta(); }
 
 /* ---------- descontos e pagamentos por pessoa ---------- */
@@ -403,6 +431,7 @@ function celula(i) {
   try { v = le1(c, i); } catch (e) { i.classList.add('mal'); return avisa(c.nome + ': ' + e.message, 5000); }
   i.classList.remove('mal'); if (v === a) return desfaz();
   if (c.t === 's') i.defaultChecked = i.checked; else i.defaultValue = i.value;
+  if (!precisaMotivo(loja, x, c, v)) i.classList.remove('salvou'), void i.offsetWidth, i.classList.add('salvou');
   if (!precisaMotivo(loja, x, c, v)) return poeFolha(loja, nome, (function (d) { d[c.id] = v; return d; })({}), '', true);
   desfaz(); if (c.t !== 's') i.defaultValue = i.value;
   janela('Mudar o que a loja informou', '<p>' + esc(nm(nome)) + ', ' + esc(c.nome.toLowerCase()) + ': de <b>' + (c.t === 's' ? 'sim' : mostra(c, a)) + '</b> para <b>' + (v == null ? 'vazio' : mostra(c, v)) + '</b>.</p>' + MOT, 'Mudar', function (f) { var d = {}; d[c.id] = v; poeFolha(loja, nome, d, f.elements.rhMotivo.value, false); });
@@ -426,7 +455,7 @@ function campos(t, l, pessoas, per) {
   function escolha(k, r, op, v) { return '<label>' + r + '<select name="' + k + '" required><option value="">Escolha</option>' + op.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>'; }
   function obs(r) { return '<label>' + (r || 'Observação (se precisar)') + '<textarea name="obs" rows="2" maxlength="300">' + esc(d.obs) + '</textarea></label>'; }
   if (t === 'feriado') return '<div class="marca">' + pessoas.map(function (p) { return '<label><input type="checkbox" name="nomes" value="' + esc(p.nome) + '"' + (d.nomes && d.nomes.indexOf(p.nome) >= 0 ? ' checked' : '') + '>' + esc(nm(p.nome)) + '</label>'; }).join('') + '</div>';
-  o = '<label>Colaborador<select name="nome"' + (t === 'outro' ? '' : ' required') + '><option value="">' + (t === 'outro' ? 'Loja toda' : 'Escolha') + '</option>' + pessoas.map(function (p) { return '<option value="' + esc(p.nome) + '"' + (l && l.nome === p.nome ? ' selected' : '') + '>' + esc(nm(p.nome)) + '</option>'; }).join('') + '</select></label>';
+  o = quem(pessoas, l ? l.nome : '', t === 'outro');
   if (t === 'falta' && !l) return o + calendario(per) + '<label class="lin"><input type="checkbox" name="justificada">Tem justificativa</label>' + obs('Justificativa ou observação') + '<p class="mute">Vale para todos os dias marcados. Se só alguns têm justificativa, salve esses primeiro e depois os outros.</p>';
   if (t === 'falta') o += '<div class="g2">' + data('data', 'Dia da falta', d.data) + dias(d.dias || 1, 'Dias seguidos') + '</div><label class="lin"><input type="checkbox" name="justificada"' + (d.justificada ? ' checked' : '') + '>Tem justificativa</label>' + obs('Justificativa ou observação');
   if (t === 'ferias') o += '<div class="g2">' + data('inicio', 'Primeiro dia', d.inicio) + dias(d.dias || 30) + '</div>' + obs();
@@ -437,6 +466,19 @@ function campos(t, l, pessoas, per) {
   if (t === 'outro') o += '<label>O que o RH precisa saber<textarea name="texto" rows="4" maxlength="1000" required>' + esc(d.texto) + '</textarea></label>';
   return o;
 }
+/* escolha do colaborador: lista na própria página, com busca, em vez da lista do navegador */
+function quem(ps, v, livre) {
+  var aberta = !v && !livre;
+  return '<div class="campo quem"><span>Colaborador</span><input type="hidden" name="nome" value="' + esc(v) + '"' + (livre ? '' : ' data-obrig') + '><button type="button" class="esc" data-a="abreNomes" aria-expanded="' + aberta + '"><span>' + (v ? esc(nm(v)) : livre ? 'Loja toda' : 'Escolha o nome') + '</span>' + ic('M6 9l6 6 6-6') + '</button><div class="lno"' + (aberta ? '' : ' hidden') + '>' + (ps.length > 7 ? '<input type="search" class="bno" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome" autocomplete="off">' : '') + '<div class="ono">' + (livre ? '<button type="button" data-a="poeNome" data-n="">Loja toda</button>' : '') + ps.map(function (p) { return '<button type="button" data-a="poeNome" data-n="' + esc(p.nome) + '"' + (p.nome === v ? ' class="on"' : '') + '>' + esc(nm(p.nome)) + '</button>'; }).join('') + '</div>' + (ps.length ? '' : '<p class="mute">Ninguém na equipe desta loja ainda.</p>') + '</div></div>';
+}
+function abreNomes(v) { var q = $('.quem', D); if (!q) return; var l = $('.lno', q); l.hidden = v == null ? !l.hidden : !v; $('.esc', q).setAttribute('aria-expanded', String(!l.hidden)); }
+function poeNome(n) {
+  var q = $('.quem', D), b = $('.bno', q); if (!q) return; $('[name=nome]', q).value = n; $('.esc span', q).textContent = n ? nm(n) : 'Loja toda'; if (b) { b.value = ''; buscaNome(b); }
+  $$('.ono button', q).forEach(function (x) { x.className = x.dataset.n === n ? 'on' : ''; }); abreNomes(false); $('.erro', D).textContent = ''; marcaDias();
+}
+function buscaNome(b) { var t = sa(b.value).split(/\s+/); $$('.ono button', D).forEach(function (x) { var n = sa(x.dataset.n || 'loja toda'); x.hidden = !t.every(function (w) { return n.indexOf(w) >= 0; }); }); }
+document.addEventListener('input', function (e) { if (e.target.className === 'bno') buscaNome(e.target); });
+document.addEventListener('keydown', function (e) { if (e.target.className !== 'bno' || e.key !== 'Enter') return; e.preventDefault(); var x = $('.ono button:not([hidden])', D); if (x && e.target.value.trim()) { poeNome(x.dataset.n); $('.esc', D).focus(); } });
 /* faltas novas: todos os dias do período numa folhinha, para marcar quantos precisar */
 function calendario(per) {
   var h = '', v = (new Date(per.inicio + 'T12:00:00Z').getUTCDay() + 6) % 7, m = '';
@@ -456,6 +498,13 @@ function salvaFaltas(f, base) {
   var nome = f.elements.nome.value, ds = $$('[data-dia]:checked', f).map(function (i) { return i.dataset.dia; }), ju = f.elements.justificada.checked, obs = f.elements.obs.value.trim(), er = !ds.length ? 'Marque os dias em que a pessoa faltou.' : ju && !obs ? 'Escreva a justificativa.' : '';
   if (er) { $('.erro', f).textContent = er; return; }
   var gs = []; ds.forEach(function (d) { var g = gs[gs.length - 1]; if (g && mais(g.data, g.dias) === d) g.dias++; else gs.push({ data: d, dias: 1 }); });
+  if (X.varios) {
+    gs.forEach(function (g) { g.justificada = ju; g.obs = obs; });
+    var u = { tipo: 'falta', nome: nome, lista: gs }; Object.keys(base).forEach(function (k) { u[k] = base[k]; }); completa(u);
+    var ap = gs.map(function (g) { return poeLanc({ acao: u.acao, loja: u.loja, tipo: 'falta', nome: nome, dados: g }); });
+    var u1 = naHora(u, function (x) { ap.forEach(function (a) { a(x); }); }, function () { avisa(pl(ds.length, 'dia lançado', 'dias lançados') + ' para ' + nm(nome)); });
+    if (u1 && u1.volta) { var v0 = u1.volta; u1.volta = function () { v0(); marcaDias(); }; } return;
+  }
   var volta = null, texto = pl(ds.length, 'dia lançado', 'dias lançados') + ' para ' + nm(nome);
   gs.forEach(function (g, i) {
     var o = { tipo: 'falta', nome: nome, dados: { data: g.data, dias: g.dias, justificada: ju, obs: obs } }; Object.keys(base).forEach(function (k) { o[k] = base[k]; });
@@ -478,7 +527,7 @@ function janela(t, corpo, botao, fn, perigo) {
 function formLoja(l, nome) {
   var t = l ? l.tipo : tela;
   janela((l ? 'Editar ' : 'Lançar ') + UM[t], campos(t, l, X.pessoas, X.periodo), 'Salvar', function (f) { if (t === 'falta' && !l) return salvaFaltas(f, { acao: 'loja_salvar' }); var o = colhe(f, t, l); o.acao = 'loja_salvar'; o.tipo = t; if (l) o.id = l.id; salvaLanc(o, function () { avisa('Lançado'); }); });
-  if (nome) $('#fDlg').elements.nome.value = nome; marcaDias();
+  if (nome) poeNome(nome); marcaDias();
 }
 /* ---------- RH ---------- */
 function per() { return X.periodos.filter(function (p) { return p.id === X.periodo; })[0]; }
@@ -516,9 +565,9 @@ function sel(id) { return '<span class="selo">' + esc(lj(id)) + '</span>'; }
 function fontes() { var f = X.fontes; return f.atestados || f.bancoDe ? 'Último atestado importado: ' + (brA(f.atestadoAte) || 'nenhum') + '. Banco de horas de ' + (brA(f.bancoDe) || 'nenhuma data') + '.' : 'Os dados do Sólides ainda não foram importados, veja em Ajustes.'; }
 function filtros(tipo) { return '<div class="filtro"><select id="sLoja" aria-label="Loja"><option value="">Todas as lojas</option>' + X.lojas.map(function (l) { return '<option value="' + l.id + '"' + (F.loja === l.id ? ' selected' : '') + '>' + esc(l.nome) + '</option>'; }).join('') + '</select>' + (tipo ? '<select id="sTipo" aria-label="Tipo"><option value="">Todos os tipos</option>' + ORDEM.map(function (t) { return '<option value="' + t + '"' + (F.tipo === t ? ' selected' : '') + '>' + TIPOS[t] + '</option>'; }).join('') + '</select><button class="b" data-a="lancar">Lançar pela loja</button>' : '') + '</div>'; }
 function lancs() {
-  var ls = X.lancs.filter(function (l) { return (!F.loja || l.loja === F.loja) && (!F.tipo || l.tipo === F.tipo); }).sort(function (a, b) { return ORDEM.indexOf(a.tipo) - ORDEM.indexOf(b.tipo) || (a.nome < b.nome ? -1 : 1); });
-  return '<h1>' + pl(ls.length, 'lançamento', 'lançamentos') + '</h1>' + filtros(1) + (ls.length ? '<div class="cx"><table class="pilha"><thead><tr><th>Loja</th><th>Colaborador</th><th>Tipo</th><th>Informação</th><th></th></tr></thead><tbody>' + ls.map(function (l) {
-    return '<tr class="it2"><td>' + sel(l.loja) + '</td><td><b>' + esc(titulo(l, per().feriados)) + '</b></td><td class="mute">' + esc(l.tipo === 'valor' ? 'Valor' : TIPOS[l.tipo]) + '</td><td>' + (l.status === 'barrado' ? '<s>' + esc(resumo(l)) + '</s>' : esc(resumo(l))) + (l.dados.obs ? '<br><span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + '</td><td class="n">' + (l.pend ? '<small class="mute">Salvando…</small>' : '<button class="link" data-a="tratar" data-id="' + l.id + '">Tratar</button>') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="vazio"><b>Nada por aqui</b><p>Nenhum lançamento com esse filtro.</p></div>');
+  var ls = X.lancs.filter(function (l) { return (!F.loja || l.loja === F.loja) && (!F.tipo || l.tipo === F.tipo); }), esp = ls.filter(function (l) { return l.status === 'ok' && !l.pend; }).length; if (F.sit) ls = ls.filter(function (l) { return F.sit === 'ok' ? l.status === 'ok' : l.status !== 'ok'; }); ls.sort(function (a, b) { return ORDEM.indexOf(a.tipo) - ORDEM.indexOf(b.tipo) || (a.nome < b.nome ? -1 : 1); });
+  return '<h1>' + pl(ls.length, 'lançamento', 'lançamentos') + '</h1>' + filtros(1) + (X.varios ? '<div class="cab apv"><p>' + (esp ? '<b>' + pl(esp, 'lançamento espera', 'lançamentos esperam') + '</b> a sua aprovação' : X.lancs.length ? 'Nada esperando aprovação aqui' : '') + '</p><select id="sSit" aria-label="Situação">' + [['', 'Todas as situações'], ['ok', 'Esperando aprovação'], ['t', 'Já tratados']].map(function (o) { return '<option value="' + o[0] + '"' + ((F.sit || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' + (esp > 1 ? '<button class="b" data-a="aprovaTodos">Aprovar os ' + esp + '</button>' : '') + '</div>' : '') + (ls.length ? '<div class="cx"><table class="pilha"><thead><tr><th>Loja</th><th>Colaborador</th><th>Tipo</th><th>Informação</th><th></th></tr></thead><tbody>' + ls.map(function (l) {
+    return '<tr class="it2"' + lid(l) + '><td>' + sel(l.loja) + '</td><td><b>' + esc(titulo(l, per().feriados)) + '</b></td><td class="mute">' + esc(l.tipo === 'valor' ? 'Valor' : TIPOS[l.tipo]) + '</td><td>' + (l.status === 'barrado' ? '<s>' + esc(resumo(l)) + '</s>' : esc(resumo(l))) + (l.dados.obs ? '<br><span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + '</td><td class="n">' + (l.pend ? '<small class="mute">Salvando…</small>' : (X.varios && l.status === 'ok' ? '<button class="b apro" data-a="aprovar" data-id="' + l.id + '">Aprovar</button> ' : '') + '<button class="link" data-a="tratar" data-id="' + l.id + '">' + (X.varios ? 'Mudar' : 'Tratar') + '</button>') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="vazio"><b>Nada por aqui</b><p>Nenhum lançamento com esse filtro.</p></div>');
 }
 /* ---------- planilha do RH ---------- */
 function colunas(loja) { return X.campos.filter(function (c) { return c.id === 'salario' ? loja === 'socios' : loja !== 'socios' || c.g !== 'p' && c.id !== 'teixeira' && c.id !== 'dsr' && c.id !== 'quebra' && c.id !== 'vt'; }); }
@@ -577,6 +626,11 @@ function destino(itens, dito) {
     var c = x.conferir.filter(function (y) { return y.nome === i.nome && String(y.codigo) === i.codigo; })[0]; if (!c) return; c.destino = i.destino;
     if (i.destino && i.destino !== 'saiu' && !x.pessoas.some(function (p) { return p.loja === i.destino && p.nome === c.nome; })) x.pessoas.push({ loja: i.destino, nome: c.nome, cargo: c.cargo, situacao: 'ATIVO' });
   }); }, function () { avisa(dito); });
+}
+/* quanto cada pedido levou: o total e a parte do servidor */
+function tempos() {
+  if (!TEMPOS.length) return ''; function m(i) { var v = TEMPOS.map(function (t) { return t[i]; }).sort(function (a, b) { return a - b; }); return (v[Math.floor(v.length / 2)] / 1000).toFixed(1).replace('.', ',') + ' s'; }
+  return '<p class="mute lg">Tempo de resposta nos últimos ' + pl(TEMPOS.length, 'pedido', 'pedidos') + ': ' + m(0) + ' no total, ' + m(1) + ' no servidor.</p>';
 }
 /* ---------- gestão ---------- */
 function anos(d, n) { return (+d.slice(0, 4) + n) + (d.slice(5) === '02-29' ? '-02-28' : d.slice(4)); }
@@ -676,11 +730,11 @@ function ajustes() {
     '<div class="cx pad"><h2>Acessos do RH</h2>' + X.acessos.filter(function (a) { return a.papel === 'rh'; }).map(function (a) { return '<div class="vl"><div><b>' + esc(a.nome) + '</b><small>Usuário: ' + esc(a.usuario) + (a.codigo ? ', com código no celular' : '') + '</small></div><button class="link" data-a="senha" data-u="' + esc(a.usuario) + '">Trocar senha</button></div>'; }).join('') + '<div class="duo"><button class="b" data-a="novorh">Novo acesso do RH</button></div>' + (eu && eu.codigo != null ? '<h3 style="margin-top:20px">Código no celular</h3><p class="mute">' + (eu.codigo ? 'Ligado para ' + esc(eu.nome) + '. Além da senha, a entrada pede o código do aplicativo, uma vez a cada 12 horas em cada aparelho.' : 'Mesmo que alguém descubra a sua senha, não entra sem o código que aparece no seu celular.') + '</p><div class="duo"><button class="b' + (eu.codigo ? '' : ' cheio') + '" data-a="' + (eu.codigo ? 'tiraCodigo">Desligar' : 'ligaCodigo">Ligar para ' + esc(eu.nome)) + '</button></div>' : '') + '</div>' +
     '<div class="cx pad"><h2>Regras</h2><form data-f="regras"><p class="mute">Perde o vale compras quem tiver no período:</p><label>Faltas sem justificativa<input type="number" name="valeFaltas" min="1" value="' + R.valeFaltas + '"></label><label>Quantidade de atestados<input type="number" name="valeAtestados" min="1" value="' + R.valeAtestados + '"></label><label>Dias em um só atestado<input type="number" name="valeDias" min="1" value="' + R.valeDias + '"></label><label>Avisar quando o banco de horas for menor que (horas)<input type="number" name="bancoMin" max="0" value="' + R.bancoMin + '"></label>' + (R.quebraMin == null ? '' : '<label>Quebra de caixa da Arius: somar faltas a partir de (R$)<input type="number" name="quebraMin" min="0" max="100" step="0.01" value="' + R.quebraMin + '"></label>') + '<button class="b cheio">Salvar regras</button></form></div>' +
     (ac.length ? '<div class="cx pad"><h2>Quem entrou e baixou</h2><p class="mute">Se não reconhecer um acesso, troque a senha dele na hora.</p><ul>' + ac.slice(0, 12).map(function (x) { return '<li class="vl"><div>' + esc(x.acao === 'Entrou' ? x.quem + ' entrou' : x.acao === 'Baixou planilha' ? x.quem + ' baixou ' + x.detalhe : 'Entrada bloqueada, ' + x.detalhe) + '<small>' + hora(x.quando) + (x.acao === 'Entrou' && x.detalhe ? ', ' + esc(x.detalhe) : '') + '</small></div></li>'; }).join('') + '</ul></div>' : '') +
-    (hi.length ? '<div class="cx pad"><h2>Últimas mudanças</h2><ul>' + hi.slice(0, 8).map(function (x) { return '<li class="vl"><div>' + esc(x.acao) + '<small>' + hora(x.quando) + ', ' + esc(x.quem) + (x.detalhe ? '. ' + esc(x.detalhe.replace(/\b(\d{4})-(\d\d)-(\d\d)\b/g, '$3/$2/$1').replace(/\b(\d{4})-(\d\d)\b/g, '$2/$1')) : '') + '</small></div></li>'; }).join('') + '</ul></div>' : '') + '</div>';
+    (hi.length ? '<div class="cx pad"><h2>Últimas mudanças</h2><ul>' + hi.slice(0, 8).map(function (x) { return '<li class="vl"><div>' + esc(x.acao) + '<small>' + hora(x.quando) + ', ' + esc(x.quem) + (x.detalhe ? '. ' + esc(x.detalhe.replace(/\b(\d{4})-(\d\d)-(\d\d)\b/g, '$3/$2/$1').replace(/\b(\d{4})-(\d\d)\b/g, '$2/$1')) : '') + '</small></div></li>'; }).join('') + '</ul></div>' : '') + '</div>' + tempos();
 }
 function tratar(id) {
   var l = X.lancs.filter(function (x) { return x.id === id; })[0]; if (!l) return;
-  D.innerHTML = '<h2>' + esc(titulo(l, per().feriados)) + '</h2><p class="mute">' + esc(lj(l.loja)) + ', ' + TIPOS[l.tipo].toLowerCase() + '</p><p>' + esc(resumo(l)) + '</p>' + doRH(l) + '<div class="duo"><button class="b" data-a="tEditar" data-id="' + id + '">Editar</button>' + (l.status !== 'barrado' ? '<button class="b" data-a="tBarrar" data-id="' + id + '">Barrar</button>' : '') + (l.status !== 'ok' ? '<button class="b" data-a="tVoltar" data-id="' + id + '">Voltar ao que a loja informou</button>' : '') + '<button class="b" data-a="fecha">Fechar</button></div>';
+  D.innerHTML = '<h2>' + esc(titulo(l, per().feriados)) + '</h2><p class="mute">' + esc(lj(l.loja)) + ', ' + TIPOS[l.tipo].toLowerCase() + '</p><p>' + esc(resumo(l)) + '</p>' + doRH(l) + '<div class="duo">' + (X.varios && l.status === 'ok' ? '<button class="b cheio" data-a="aprovar" data-id="' + id + '">Aprovar</button>' : '') + '<button class="b" data-a="tEditar" data-id="' + id + '">Editar</button>' + (l.status !== 'barrado' ? '<button class="b" data-a="tBarrar" data-id="' + id + '">Barrar</button>' : '') + (l.status !== 'ok' ? '<button class="b" data-a="tVoltar" data-id="' + id + '">Voltar ao que a loja informou</button>' : '') + '<button class="b" data-a="fecha">Fechar</button></div>';
   if (!D.open) D.showModal();
 }
 var MOT = '<label>Motivo, a loja vai ver<textarea name="rhMotivo" rows="2" maxlength="300" required></textarea></label>';
@@ -825,7 +879,7 @@ function excel() {
     function folha(n, L, w) { var s = U.aoa_to_sheet(L); s['!cols'] = L[0].map(function (h, i) { return { wch: Math.min(50, Math.max.apply(null, L.map(function (r) { return String(r[i] == null ? '' : r[i]).length; })) + 2) }; }); U.book_append_sheet(wb, s, n); }
     folha('RESUMO', [['LOJA', 'SITUAÇÃO', 'ENVIADO EM', 'LANÇAMENTOS', 'NÃO RECEBEM VALE']].concat(X.envios.map(function (e) { return [lj(e.loja), e.status === 'enviado' ? 'Enviado' : doRHmesmo(e.loja) ? 'Não concluída' : 'Não enviou', e.enviadoEm ? hora(e.enviadoEm) : '', X.lancs.filter(function (l) { return l.loja === e.loja; }).length, X.vale.filter(function (v) { return v.loja === e.loja && !v.recebe; }).length]; })));
     if (X.folha && !X.lancs.some(function (l) { return l.tipo === 'valor'; })) delete C.valor; /* agora vêm na planilha de controle */
-    Object.keys(C).forEach(function (t) { var L = [['LOJA', 'COLABORADOR'].concat(H[t][0], ['OBSERVAÇÃO', 'SITUAÇÃO NO RH', 'MOTIVO DO RH'])]; X.lancs.forEach(function (l) { if (l.tipo !== t) return; (t === 'feriado' ? l.dados.nomes : [l.nome || 'Loja toda']).forEach(function (n) { L.push([lj(l.loja), n].concat(H[t][1](l.dados), [l.dados.obs || '', { ok: 'Sem mudança', editado: 'Editado', barrado: 'BARRADO' }[l.status], l.motivo])); }); }); folha(C[t], L); });
+    Object.keys(C).forEach(function (t) { var L = [['LOJA', 'COLABORADOR'].concat(H[t][0], ['OBSERVAÇÃO', 'SITUAÇÃO NO RH', 'MOTIVO DO RH'])]; X.lancs.forEach(function (l) { if (l.tipo !== t) return; (t === 'feriado' ? l.dados.nomes : [l.nome || 'Loja toda']).forEach(function (n) { L.push([lj(l.loja), n].concat(H[t][1](l.dados), [l.dados.obs || '', { ok: 'Sem mudança', editado: 'Editado', aprovado: 'Aprovado', barrado: 'BARRADO' }[l.status], l.motivo])); }); }); folha(C[t], L); });
     folha('VALE COMPRAS', [['LOJA', 'COLABORADOR', 'RECEBE', 'PELA REGRA', 'MUDANÇA DA LOJA']].concat(X.vale.map(function (v) { return [lj(v.loja), v.nome, v.recebe ? 'SIM' : 'NÃO', v.por, v.motivo]; })));
     folha('DIVERGÊNCIAS', [['LOJA', 'COLABORADOR', 'O QUE CONFERIR', 'CONFERIDO']].concat(X.divergencias.map(function (d) { return [lj(d.loja), d.nome, d.texto, d.resolvida ? 'SIM' : 'NÃO']; })));
     return baixa(wb, 'Fechamento_' + P.id + '.xlsx');
@@ -869,6 +923,11 @@ var AC = {
   mapa: function (b) { F.loja = b.dataset.l; F.tipo = b.dataset.t === 'vale' ? '' : b.dataset.t; aba = b.dataset.t === 'vale' ? 'vale' : b.dataset.t === 'valor' && X.folha ? 'plan' : 'lancs'; F.plan = F.loja; pinta(); },
   aba: function (b) { aba = b.dataset.t; pinta(); }, verres: function () { F.res = !F.res; pinta(); }, excel: excel,
   resolver: function (b) { var k = b.dataset.k, s = !!b.dataset.s; naHora({ acao: 'rh_resolver', chave: k, sim: s }, function (x) { x.divergencias.forEach(function (d) { if (d.chave === k) d.resolvida = s; }); }); },
+  aprovar: function (b) { aprova([b.dataset.id]); },
+  aprovaTodos: function () {
+    var ls = X.lancs.filter(function (l) { return (!F.loja || l.loja === F.loja) && (!F.tipo || l.tipo === F.tipo) && l.status === 'ok' && !l.pend; }); if (!ls.length) return;
+    janela('Aprovar ' + pl(ls.length, 'lançamento', 'lançamentos') + '?', '<p>' + (F.loja ? esc(lj(F.loja)) : 'Todas as lojas') + ', ' + (F.tipo ? TIPOS[F.tipo].toLowerCase() : 'todos os tipos') + '. A loja não consegue mais mudar o que for aprovado. Você pode voltar atrás em cada um.</p>', 'Aprovar', function () { aprova(ls.map(function (l) { return l.id; })); });
+  },
   tratar: function (b) { tratar(b.dataset.id); },
   tVoltar: function (b) { trataLanc({ acao: 'rh_tratar', op: 'voltar', id: b.dataset.id }, 'Voltou ao que a loja informou'); },
   tBarrar: function (b) { var id = b.dataset.id; janela('Barrar lançamento', MOT, 'Barrar', function (f) { trataLanc({ acao: 'rh_tratar', op: 'barrar', id: id, motivo: f.elements.rhMotivo.value }, 'Barrado'); }, 1); },
@@ -883,7 +942,7 @@ var AC = {
   periodo: function (b) { formPeriodo(b.dataset.id); }, maisfer: function () { $('#fers').insertAdjacentHTML('beforeend', linhaFer({ data: '', nome: '' })); }, menosfer: function (b) { b.parentNode.remove(); },
   importar: function () { $('#fArq').click(); },
   senha: function (b) { var l = b.dataset.l, u = b.dataset.u, novo = l && !X.acessos.some(function (a) { return a.usuario === l; }); if (novo) return manda({ acao: 'rh_senha', loja: l }, mostraSenha); janela('Trocar a senha?', '<p>A senha atual de ' + esc(l ? lj(l) : u) + ' para de funcionar na hora.</p>' + (l ? '' : SUA), 'Trocar', function (f) { manda({ acao: 'rh_senha', loja: l, confere: f.elements.sua && f.elements.sua.value.trim(), usuario: u, nome: u && (X.acessos.filter(function (a) { return a.usuario === u; })[0] || {}).nome }, function (j) { if (S) mostraSenha(j); }); }); },
-  copia: copia,
+  copia: copia, abreNomes: function () { abreNomes(); }, poeNome: function (b) { poeNome(b.dataset.n); $('.esc', D).focus({ preventScroll: true }); },
   ligaCodigo: function () { janela('Ligar o código no celular', '<p>Instale no celular um aplicativo autenticador, como o Google Authenticator ou o Microsoft Authenticator. Depois confirme sua senha.</p>' + SUA, 'Continuar', function (f) { manda({ acao: 'rh_codigo', op: 'criar', senha: f.elements.sua.value.trim() }, function (j) { mostraCodigo(j.segredo); delete j.segredo; }); }); },
   tiraCodigo: function () { janela('Desligar o código?', '<p>A entrada volta a pedir só a senha.</p>' + SUA, 'Desligar', function (f) { manda({ acao: 'rh_codigo', op: 'tirar', senha: f.elements.sua.value.trim() }, 'Código desligado'); }); },
   todas: function () {
@@ -893,13 +952,16 @@ var AC = {
   },
   novorh: function () { janela('Novo acesso do RH', '<label>Nome<input name="n" maxlength="60" required></label><label>Usuário para entrar<input name="u" maxlength="40" autocapitalize="none" required></label>' + SUA, 'Criar', function (f) { manda({ acao: 'rh_senha', confere: f.elements.sua.value.trim(), nome: f.elements.n.value, usuario: f.elements.u.value }, mostraSenha); }); }
 };
+/* acorda o servidor enquanto a pessoa digita a senha */
+function acorda() { if (!S && API && !window.FOLHA_TESTE) try { fetch(API, { method: 'POST', body: '{"acao":"oi"}' }).catch(function () {}); } catch (e) {} }
 /* andar pela tela não espera o servidor */
-var LIVRES = { volta: 1, passo: 1, proximo: 1, aba: 1, cols: 1, hist: 1, pau: 1, mapa: 1, verres: 1, todos: 1, copia: 1 };
+var LIVRES = { volta: 1, passo: 1, proximo: 1, aba: 1, abreNomes: 1, poeNome: 1, fecha: 1, novo: 1, edita: 1, cols: 1, hist: 1, pau: 1, mapa: 1, verres: 1, todos: 1, copia: 1 };
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && AC[b.dataset.a] && (!preso || LIVRES[b.dataset.a])) AC[b.dataset.a](b); });
 document.addEventListener('submit', function (e) {
   e.preventDefault(); var f = e.target;
-  if (f.id === 'fLogin') { if (preso) return; preso = true; $('#lErro').textContent = ''; $('.b', f).disabled = true; $('.b', f).textContent = 'Entrando…'; var u0 = sa($('#lU').value).toLowerCase().replace(/ +/g, '.'); api({ acao: 'login', usuario: u0, senha: $('#lS').value.trim(), codigo: $('#lN').value.trim(), passe: passes(u0), onde: onde() }).then(function (j) { preso = false; if (j.codigo) { $('#lC').hidden = false; $('#lN').required = true; $('#lN').focus(); $('.b', f).disabled = false; $('.b', f).textContent = 'Entrar'; return; } usou = Date.now(); if (j.passe) passes(u0, j.passe); poe({ s: j.s, papel: j.papel, nome: j.nome, u: u0 }); if (j.dados) X = j.dados; pinta(); abertura(j.nome); }, function (x) { preso = false; $('#lErro').textContent = x.message; $('.b', f).disabled = false; $('.b', f).textContent = 'Entrar'; }); }
-  else if (f.id === 'fDlg') { if (salvar) { $('.erro', f).textContent = ''; salvar(f); } else D.close(); }
+  if (f.id === 'fLogin') { if (preso) return; preso = true; $('#lErro').textContent = ''; $('.b', f).disabled = true; $('.b', f).textContent = 'Entrando…'; var u0 = sa($('#lU').value).toLowerCase().replace(/ +/g, '.'); api({ acao: 'login', usuario: u0, senha: $('#lS').value.trim(), codigo: $('#lN').value.trim(), passe: passes(u0), onde: onde() }).then(function (j) { preso = false; if (j.codigo) { $('#lC').hidden = false; $('#lN').required = true; $('#lN').focus(); $('.b', f).disabled = false; $('.b', f).textContent = 'Entrar'; return; } usou = Date.now(); if (j.passe) passes(u0, j.passe); poe({ s: j.s, papel: j.papel, nome: j.nome, u: u0 }); if (j.dados) X = j.dados; pinta(); abertura(j.nome); }, function (x) { preso = false; $('#lErro').textContent = x.message; treme($('.cartao')); $('.b', f).disabled = false; $('.b', f).textContent = 'Entrar'; }); }
+  else if (f.id === 'fDlg' && $('[data-obrig]', f) && !$('[data-obrig]', f).value) { $('.erro', f).textContent = 'Escolha o colaborador.'; abreNomes(true); treme(D); }
+  else if (f.id === 'fDlg') { if (salvar) { $('.erro', f).textContent = ''; salvar(f); if (D.open && $('.erro', f) && $('.erro', f).textContent) treme(D); } else D.close(); }
   else if (f.dataset.f === 'feriado') salvaLanc({ acao: 'loja_salvar', tipo: 'feriado', dados: { data: f.dataset.d, nomes: $$('input:checked', f).map(function (x) { return x.value; }) } }, function () { if (X.feitos.feriado) proximo(); avisa('Respondido'); });
   else if (f.dataset.f === 'regras') { var r = {}; $$('input', f).forEach(function (x) { r[x.name] = x.value; }); manda({ acao: 'rh_regras', regras: r }, 'Regras salvas'); }
 });
@@ -907,7 +969,7 @@ function quantos() { $$('form[data-f=feriado]').forEach(function (f) { var q = $
 document.addEventListener('change', function (e) {
   quantos(); marcaDias(); if ($('#fDlg .cal')) $('#fDlg .erro').textContent = '';
   var t = e.target; if (t.id === 'sPer') manda({ acao: 'rh_dados', periodo: t.value });
-  if (t.id === 'sLoja') { F.loja = t.value; pinta(); } if (t.id === 'sTipo') { F.tipo = t.value; pinta(); } if (t.id === 'sMet') { F.met = t.value; pinta(); }
+  if (t.id === 'sLoja') { F.loja = t.value; pinta(); } if (t.id === 'sSit') { F.sit = t.value; pinta(); } if (t.id === 'sTipo') { F.tipo = t.value; pinta(); } if (t.id === 'sMet') { F.met = t.value; pinta(); }
   if (t.id === 'sPlan') { F.plan = t.value; pinta(); } if (t.id === 'sRank') { F.rank = t.value; pinta(); } if (t.id === 'sCampo') { F.campo = t.value; pinta(); }
   if (t.dataset.c && t.closest('form[data-f=plan]')) celula(t);
   if (t.id === 'fArq' && t.files.length) { importar([].slice.call(t.files)); t.value = ''; }
@@ -917,6 +979,7 @@ document.addEventListener('keydown', function (e) {
   var i = e.target, d = e.key === 'Enter' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!d || !i.dataset || !i.dataset.c || i.type === 'month') return;
   e.preventDefault(); var v = $$('[data-c="' + i.dataset.c + '"]', i.form).filter(function (x) { return !x.disabled; }), p = v[v.indexOf(i) + d]; if (p) { p.focus(); if (p.select && p.type === 'text') p.select(); } else i.blur();
 });
+acorda();
 window.FOLHA = { abertura: abertura, entrar: function (s, nome) { vez++; livre(); esquece(); poe(s); X = null; tela = ''; aba = 'conferir'; if (D.open) D.close(); pinta(); if (nome) abertura(nome); }, ler: lerArquivo };
 pinta();
 try { if (!sessionStorage.getItem('mf-folha-ab')) { sessionStorage.setItem('mf-folha-ab', '1'); abertura(); } } catch (e) {}
