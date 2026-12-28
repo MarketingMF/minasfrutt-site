@@ -68,7 +68,7 @@ function selo() {
   var t = S ? (S.nome || (S.papel === 'rh' ? 'RH' : 'Loja')) + '  ' + new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', '') : ''; if (t === marcada) return; marcada = t;
   document.documentElement.style.setProperty('--selo', t ? 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="330" height="190"><text x="165" y="100" text-anchor="middle" transform="rotate(-24 165 95)" font-family="sans-serif" font-size="15" fill="#7d9486" fill-opacity=".2">' + esc(t) + '</text></svg>').replace(/'/g, '%27') + '")' : 'none');
 }
-function sai(t) { if (S) api({ acao: 'sair' }).catch(function () {}); vez++; livre(); esquece(); poe(null); X = null; tela = ''; aba = 'conferir'; novas = []; if (D.open) D.close(); D.textContent = ''; cobre(0); pinta(); if (t) avisa(t, 9000); }
+function sai(t) { if (S) api({ acao: 'sair' }).catch(function () {}); vez++; livre(); esquece(); poe(null); X = null; tela = ''; vendo = perdeu = false; aba = 'conferir'; novas = []; if (D.open) D.close(); D.textContent = ''; cobre(0); pinta(); if (t) avisa(t, 9000); }
 setInterval(function () {
   selo(); if (!S || fila.length) return; var q = Date.now() - usou;
   if (q > PARADO) sai('Saímos por segurança, porque a tela ficou parada.'); else if (q > PARADO - 6e4 && PARADO > 6e4) avisa('A tela está parada e vai sair em instantes. Toque para continuar.', 6000);
@@ -126,7 +126,9 @@ function roda() {
   }).then(function () { if (v !== vez || !fila.length && !esperas.length) return; roda(); if (!fila.length) { var es = esperas, f = falhou; esperas = []; falhou = false; es.forEach(function (p) { if (f) p.no(new Error()); else p.ok(); }); } });
 }
 function recusou(op, e) {
-    falhou = true; ANIMA = 2; passou(op, 1); treme(A);
+    falhou = true; ANIMA = 2;
+    if (/^O prazo terminou/.test(e.message) && daLoja()) { passou(op, 1); avisa('Não foi salvo. O prazo terminou.', 8000); perdeu = true; return vigia(1); }
+    passou(op, 1); treme(A);
     if (op.volta && !D.open) { op.volta(); treme(D); var x = $('.erro', D); if (x) { x.textContent = 'Não foi salvo. ' + e.message; x.scrollIntoView({ block: 'nearest' }); return; } }
     avisa('Não foi salvo. ' + e.message, 8000);
 }
@@ -242,23 +244,72 @@ function pinta() {
   var foto = fotografa(), an = ANIMA; ANIMA = 0; desenha(); if (an) mostraMudanca(foto, an);
 }
 function desenha() {
-  var y = scrollY, k = (S ? S.papel : '') + (peloRH() ? X.loja : '') + tela + '/' + aba + (X ? '' : '?'), outra = pinta.k !== k;
+  var y = scrollY, k = (S ? S.papel : '') + (peloRH() ? X.loja : '') + tela + '/' + aba + (X ? fechado() && !vendo ? 'F' : '' : '?'), outra = pinta.k !== k;
   var i0 = ORDEM.indexOf(pinta.t || ''), i1 = ORDEM.indexOf(tela);
   E.className = !outra ? '' : i1 < i0 ? 'entra volta' : 'entra'; pinta.k = k; pinta.t = tela;
-  selo(); if (!S) return login(); if (!X) return abre();
+  selo(); if (!S) return login(); if (!X) return abre(); if (X.t0 == null) X.t0 = Date.now();
   if (S.papel === 'rh' && !X.loja) pintaRH(); else pintaLoja();
   var on = $('.abas [aria-pressed=true]');
   if (on) { on.parentNode.scrollLeft = on.offsetLeft - (on.parentNode.clientWidth - on.offsetWidth) / 2; var x = on.offsetLeft, p = $('.pino', on), de = pinta.x; if (de != null && de !== x && !CALMO && p.animate) p.animate([{ transform: 'translateX(' + (de - x) + 'px)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1)' }); pinta.x = x; }
-  relogio(); scrollTo(0, outra ? 0 : y);
+  relogio(); faixa(); scrollTo(0, outra ? 0 : y);
 }
 /* quanto falta para o prazo, contado pelo relógio do servidor */
 function relogio() {
   var r = $('#resta'); if (!r || !X) return;
-  if (X.t0 == null) X.t0 = Date.now();
-  var m = Math.floor((Date.parse(r.dataset.p + ':00Z') - Date.parse(X.agora + ':00Z') - (Date.now() - X.t0)) / 6e4), h = Math.floor(m / 60);
+  var m = Math.floor(ateQuando(r.dataset.p) / 6e4), h = Math.floor(m / 60);
   r.innerHTML = m < 0 ? 'Encerrado' : h >= 72 ? Math.floor(h / 24) + '<small>dias</small>' : h ? h + '<small>h</small> ' + ('0' + m % 60).slice(-2) + '<small>min</small>' : m + '<small>min</small>';
+  r.className = m < 60 ? 'corre ja' : m < 1440 ? 'corre' : '';
 }
-setInterval(relogio, 15000);
+setInterval(function () { relogio(); faixa(); vigia(); }, 5000);
+/* ---------- prazo ----------
+   Perto do fim: aviso animado ao entrar e faixa dentro dos itens. No fim: a tela da loja vira o aviso de prazo encerrado, que fica até o RH reabrir.
+   Quem decide se encerrou é o servidor; a página só pergunta na hora certa. */
+var vendo = false, perguntou = 0, perdeu = false;
+function ateQuando(p) { return Date.parse(p + ':00Z') - Date.parse(X.agora + ':00Z') - (Date.now() - (X.t0 || Date.now())); }
+function daLoja() { return !!(S && X && S.papel !== 'rh' && X.periodo); }
+function prazoDela() { var a = X.envio.reabertoAte; return a && a > X.periodo.prazo ? a : X.periodo.prazo; }
+function fechado() { return daLoja() && !X.aberto; }
+function vigia(ja) {
+  if (!daLoja() || !X.aberto || fila.length || preso || !ja && (ateQuando(prazoDela()) > 0 || Date.now() - perguntou < 15000)) return;
+  var v = vez; perguntou = Date.now();
+  api({ acao: 'loja_dados', periodo: X.periodo.id }).then(function (j) { if (v !== vez || fila.length || preso || !X) return; j.t0 = Date.now(); if (j.aberto) { X = j; return; } encerra(j); },
+    function () { /* sem internet: um minuto depois do prazo trava assim mesmo */ if (v === vez && daLoja() && !fila.length && ateQuando(prazoDela()) < -6e4) { var j = copiaX(X); j.t0 = X.t0; j.aberto = false; encerra(j); } });
+}
+function encerra(j) { perdeu = perdeu || D.open && !!$('#fDlg', D); X = j; tela = ''; vendo = false; repinta.deve = false; if (D.open) D.close(); D.textContent = ''; pinta(); }
+function cadeado() { return '<svg class="cad" viewBox="0 0 100 116" fill="none" aria-hidden="true"><path class="arco" d="M27 78V34a23 23 0 0 1 46 0v44"/><rect x="12" y="52" width="76" height="58" rx="15"/><path class="furo" d="M50 75v13"/></svg>'; }
+function pintaFechado() {
+  var P = X.periodo, foi = X.envio.status === 'enviado', falta = ORDEM.filter(function (t) { return !X.feitos[t]; }), fim = P.status !== 'aberto'; pintaFechado.em = Date.now();
+  E.innerHTML = '<main class="fechou"><div class="grade2" aria-hidden="true">' + Array(17).join('x').split('').map(function (x, i) { return '<i style="--i:' + i + '"></i>'; }).join('') + '</div><div class="dentro">' + marcas() + cadeado() + '<h1 role="alert">' + (fim ? 'Período encerrado' : 'Prazo encerrado') + '</h1><p>' + (fim ? 'O RH encerrou a folha de ' + mes(P.id).toLowerCase() + '.' : 'O prazo para lançar terminou em ' + hora(prazoDela()) + '.') + ' Nada mais pode ser mudado.</p>' +
+    '<div class="sit' + (foi ? ' bom' : '') + '"><b>' + (foi ? 'O RH recebeu o fechamento' : 'O fechamento não foi enviado') + '</b><span>' + (foi ? 'Enviado em ' + hora(X.envio.enviadoEm) + '.' : falta.length ? 'Sem resposta: ' + falta.map(function (t) { return CURTO[t]; }).join(', ') + '.' : 'Tudo foi respondido, mas faltou enviar.') + '</span></div>' +
+    (perdeu ? '<p>O que você estava preenchendo não foi salvo.</p>' : '') + '<p class="mes2">' + esc(X.nome) + ', folha de ' + mes(P.id).toLowerCase() + '. Ponto de ' + br(P.inicio) + ' a ' + br(P.fim) + '.</p><p>Se precisar corrigir algo, fale com o RH.</p>' +
+    '<button class="b" data-a="espia">Ver o que foi informado</button><div class="ac"><button class="link" data-a="reviu">O RH reabriu? Atualizar</button><button class="link" data-a="sair">Sair</button></div></div></main>'; perdeu = false; avisos();
+}
+function tempo(ms) { var m = Math.max(0, Math.ceil(ms / 6e4)), h = Math.floor(m / 60); return h ? h + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min'; }
+/* faixa: dentro dos itens nas últimas 24 horas, e na consulta depois do prazo */
+function faixa() {
+  var f = $('.faixa', E), t = '', n = '';
+  if (fechado() && vendo) { n = 'fim'; t = 'Prazo encerrado. Aqui você só consulta.'; }
+  else if (daLoja() && X.aberto && tela && X.envio.status !== 'enviado') { var ms = ateQuando(prazoDela()); if (ms < 864e5) { n = ms < 9e5 ? 'n1' : ms < 36e5 ? 'n2' : 'n3'; t = ms <= 0 ? 'O prazo está terminando agora' : 'O prazo termina em ' + tempo(ms); } }
+  if (!t) { if (f) f.remove(); faixa.n = ''; return; }
+  if (!f) { E.insertAdjacentHTML('afterbegin', '<div class="faixa" role="status"><span></span>' + (n === 'fim' ? '<button class="link" data-a="lacre">Voltar ao aviso</button>' : '') + '</div>'); f = $('.faixa', E); }
+  var s = $('span', f); if (s.textContent !== t) s.textContent = t; f.classList.remove('n1', 'n2', 'n3', 'fim'); f.classList.add(n);
+  if (faixa.n !== n) { f.classList.remove('veio'); void f.offsetWidth; f.classList.add('veio'); faixa.n = n; }
+}
+/* um aviso por vez: primeiro o que o RH recusou, depois o prazo */
+function avisos() { if (!daLoja() || tela || D.open || fila.length) return; if (!recusas()) chegando(); }
+function chegando() {
+  if (!X.aberto || X.envio.status === 'enviado') return; var p = prazoDela(), ms = ateQuando(p), hoje = new Date(Date.parse(X.agora + ':00Z') + Date.now() - X.t0).toISOString().slice(0, 10);
+  var d = Math.round((Date.parse(p.slice(0, 10)) - Date.parse(hoje)) / 864e5); if (ms <= 0 || d > 3) return;
+  var k = 'p|' + X.loja + '|' + p + '|' + (ms < 36e5 ? 'h' : d); if (vistas().indexOf(k) >= 0) return;
+  if ($('.abre')) { clearTimeout(avisos.t); avisos.t = setTimeout(avisos, 120); return; }
+  vistas([k]); salvar = null; var P = X.periodo, falta = ORDEM.filter(function (t) { return !X.feitos[t]; }), h = p.slice(11), num = ms < 36e5 ? Math.ceil(ms / 6e4) : d > 0 ? d : Math.floor(ms / 36e5), un = ms < 36e5 ? 'min' : d > 0 ? d > 1 ? 'dias' : 'dia' : 'h';
+  D.innerHTML = '<div class="chega' + (d < 1 ? ' ja' : '') + '" style="--r:' + (ms < 36e5 ? num / 60 : d > 0 ? d / 4 : num / 24).toFixed(3) + '"><div class="rtopo"><div class="anel" aria-hidden="true"><svg viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="35"/><circle class="vai" cx="40" cy="40" r="35" pathLength="1" transform="rotate(-90 40 40)"/></svg><b>' + num + '<small>' + un + '</small></b></div><h2 tabindex="-1" autofocus>' +
+    (ms < 36e5 ? pl(num, 'minuto', 'minutos') + ' para o prazo terminar' : d < 1 ? 'O prazo termina hoje, às ' + h : d < 2 ? 'O prazo termina amanhã, às ' + h : 'Faltam ' + d + ' dias para o prazo') + '</h2></div>' +
+    '<div class="nota2"><b>Folha de ' + mes(P.id).toLowerCase() + '</b><span>Ponto de ' + brA(P.inicio) + ' a ' + brA(P.fim) + '</span><span>Responda até ' + semana(p.slice(0, 10)) + ', ' + hora(p) + '. Depois ninguém da loja consegue mexer.</span></div>' +
+    (falta.length ? '<div><b>' + (falta.length > 1 ? 'Faltam ' + falta.length + ' itens' : 'Falta 1 item') + '</b><ul class="chips">' + falta.map(function (t, i) { return '<li style="--i:' + i + '">' + CURTO[t] + '</li>'; }).join('') + '</ul></div>' : '<p><b>Tudo respondido.</b> Falta tocar em Enviar ao RH.</p>') + '<button class="b cheio" data-a="fecha">Entendi</button></div>';
+  D.showModal();
+}
+D.addEventListener('close', function () { setTimeout(avisos, 60); });
 /* a régua do período: um traço por dia, que cresce com as ausências daquele dia */
 function regua(P, conta) {
   var h = '', max = 3, tf = 0, ta = 0, d, n = 0, fe = {};
@@ -298,6 +349,7 @@ function pintaLoja() {
   var P = X.periodo;
   if (!P) { E.innerHTML = capa('', 0) + '<main class="c loja"><div class="vazio"><b>Nenhum fechamento aberto</b><p>Quando o RH abrir o período, ele aparece aqui.</p></div></main>'; return; }
   var n = ORDEM.filter(function (t) { return X.feitos[t]; }).length, enviado = X.envio.status === 'enviado', muda = X.aberto && !enviado, rh = peloRH();
+  if (fechado() && !vendo) return pintaFechado();
   if (tela) return pintaPasso(muda);
   var prazo = X.envio.reabertoAte && X.envio.reabertoAte > P.prazo ? X.envio.reabertoAte : P.prazo, falta = ORDEM.filter(function (t) { return !X.feitos[t]; });
   var h = capa(rh ? (enviado ? '<h1>' + esc(X.nome) + ' concluída</h1><p>Em ' + hora(X.envio.enviadoEm) + '.' + (X.aberto ? ' Dá para corrigir enquanto o período estiver aberto.' : '') + '</p>' + (X.aberto ? '<button class="b" data-a="corrigir">Corrigir</button>' : '') :
@@ -317,7 +369,7 @@ function pintaLoja() {
   if (feitos.length) h += '<h2>' + (enviado ? rh ? 'O que foi informado' : 'O que você informou' : 'Respondido') + '</h2>' + linhas(feitos);
   h += '</main>';
   if (muda) h += '<div class="pe">' + (falta.length ? '<button class="b cheio" data-a="passo" data-t="' + falta[0] + '" id="segue">' + (n ? 'Continuar' : 'Começar') + '</button>' : '<button class="b cheio" data-a="enviar">' + (rh ? 'Concluir' : 'Enviar ao RH') + '</button>') + '</div>';
-  E.innerHTML = h; ORDEM.forEach(function (t) { antes[t] = !!X.feitos[t]; }); recusas();
+  E.innerHTML = h; ORDEM.forEach(function (t) { antes[t] = !!X.feitos[t]; }); avisos();
 }
 /* ---------- aviso de recusa ----------
    Abre no início da loja com o que o RH recusou e o motivo. Volta a cada entrada até a loja tocar em Entendi.
@@ -326,15 +378,14 @@ var mostrou = '';
 function vistas(v) { var m = []; try { m = JSON.parse(localStorage.getItem('mf-folha-r') || '[]'); if (v) { m = m.concat(v).slice(-300); localStorage.setItem('mf-folha-r', JSON.stringify(m)); } } catch (e) {} return m; }
 function chaveR(l) { return l.id + '|' + (l.mudadoEm || ''); }
 function recusas() {
-  if (!S || !X || S.papel === 'rh' || tela || D.open || fila.length) return;
-  var v = vistas(), L = X.lancs.filter(function (l) { return l.status === 'barrado' && v.indexOf(chaveR(l)) < 0; }), k = S.s + L.map(chaveR).join(); if (!L.length || mostrou === k) return;
+  var v = vistas(), L = X.lancs.filter(function (l) { return l.status === 'barrado' && v.indexOf(chaveR(l)) < 0; }), k = S.s + L.map(chaveR).join(); if (!L.length || mostrou === k) return false;
   /* espera a cortina do bom-dia abrir, para a animação ser vista */
-  if ($('.abre')) { clearTimeout(recusas.t); recusas.t = setTimeout(recusas, 120); return; }
+  if ($('.abre') || fechado() && !CALMO && Date.now() - pintaFechado.em < 2600) { clearTimeout(avisos.t); avisos.t = setTimeout(avisos, 120); return true; }
   mostrou = k; recusas.L = L.map(chaveR); salvar = null;
   var pode = X.aberto, n = L.length;
   D.innerHTML = '<div class="recusa"><div class="rtopo"><svg viewBox="0 0 60 60" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="30" cy="30" r="27"/><path pathLength="1" d="M20 20l20 20"/><path pathLength="1" d="M40 20L20 40"/></svg><h2 tabindex="-1" autofocus>O RH recusou ' + pl(n, 'lançamento', 'lançamentos') + '</h2></div><ul>' + L.map(function (l, i) {
     return '<li style="--i:' + Math.min(i, 8) + '"><small>' + esc(CURTO[l.tipo]) + '</small><b>' + esc(titulo(l, X.periodo.feriados)) + '</b><span class="risca"><span>' + esc(resumo(l)) + '</span></span><p><b>Motivo</b>' + esc(l.motivo) + '</p><button class="link" data-a="verRecusa" data-t="' + l.tipo + '">Ver em ' + esc(CURTO[l.tipo]) + '</button></li>'; }).join('') + '</ul><p class="mute">' + (!pode ? 'O prazo já terminou. Se precisar corrigir, fale com o RH.' : !X.corrige ? 'Se precisar corrigir, fale com o RH.' : X.envio.status === 'enviado' ? 'Para corrigir, toque em Corrigir na tela inicial, acerte o lançamento e envie de novo.' : 'Para corrigir, abra o item e toque em Corrigir no lançamento.') + '</p><button class="b cheio" data-a="viRecusa">Entendi</button></div>';
-  D.showModal();
+  D.showModal(); return true;
 }
 var CURTO = { falta: 'Faltas', ferias: 'Férias', rescisao: 'Rescisão', atestado: 'Atestados', feriado: 'Feriado', valor: 'Descontos e pagamentos', vale: 'Vale compras', outro: 'Outros' };
 var antes = {};
@@ -360,7 +411,7 @@ function pintaPasso(muda) {
     if (muda) h += '<div class="duo">' + (X.feitos.vale ? '<button class="b cheio" data-a="proximo">Próximo item</button>' : '<button class="b cheio" data-a="nada"' + (fila.length ? ' disabled>Atualizando a lista…' : '>Conferi a lista') + '</button>') + '</div>';
   } else {
     h += '<div class="lista">' + (t === 'falta' ? porPessoa(ls, muda) : ls.map(function (l) { return cartao(l, muda); }).join('')) + '</div>';
-    if (!ls.length) h += X.feitos[t] ? '<div class="vazio"><b>Nada a informar</b><p>' + (peloRH() ? 'Se surgir algo, é só lançar.' : 'Foi o que você respondeu. Se lembrar de algo, é só lançar.') + '</p></div>' : muda ? '<div class="vazio"><b>' + { falta: 'Alguém faltou?', ferias: 'Alguém sai de férias?', rescisao: 'Alguém saiu ou vai sair?', atestado: 'Ficou algum atestado de fora?', valor: 'Algum valor a mais para pagar?', outro: 'Mais alguma coisa?' }[t] + '</b></div>' : '';
+    if (!ls.length) h += X.feitos[t] ? '<div class="vazio"><b>Nada a informar</b><p>' + (peloRH() ? 'Se surgir algo, é só lançar.' : 'Foi o que você respondeu. Se lembrar de algo, é só lançar.') + '</p></div>' : muda ? '<div class="vazio"><b>' + { falta: 'Alguém faltou?', ferias: 'Alguém sai de férias?', rescisao: 'Alguém saiu ou vai sair?', atestado: 'Ficou algum atestado de fora?', valor: 'Algum valor a mais para pagar?', outro: 'Mais alguma coisa?' }[t] + '</b></div>' : '<div class="vazio"><b>Sem resposta</b><p>Este item não foi respondido no prazo.</p></div>';
     if (t === 'falta' || t === 'atestado') { if (X.solides.length) h += '<details class="mute"><summary>Já estão no Sólides (' + X.solides.length + '), não precisa lançar</summary><ul>' + X.solides.map(function (a) { return '<li>' + esc(nm(a.nome)) + ', ' + br(a.inicio) + ', ' + (a.dias ? pl(a.dias, 'dia', 'dias') : esc(a.horas || 'algumas horas')) + '</li>'; }).join('') + '</ul></details>'; }
     if (muda) h += '<div class="duo"><button class="b' + (ls.length || X.feitos[t] ? '' : ' cheio') + '" data-a="novo">' + (ls.length ? 'Lançar mais' : 'Lançar ' + UM[t]) + '</button>' + (X.feitos[t] ? '<button class="b cheio" data-a="proximo">Próximo item</button>' : '<button class="b" data-a="nada">Nada a informar</button>') + '</div>';
   }
@@ -940,7 +991,10 @@ var AC = {
   painel: function () { manda({ acao: 'rh_dados' }, function () { tela = ''; }); },
   enviar: function () { if (peloRH()) return manda({ acao: 'loja_enviar' }, festeja); janela('Enviar ao RH?', '<p>Confira se está tudo certo. Dá para corrigir até o fim do prazo.</p>', 'Enviar', function () { manda({ acao: 'loja_enviar' }, festeja); }); },
   viRecusa: function () { vistas(recusas.L); D.close(); },
-  verRecusa: function (b) { vistas(recusas.L); D.close(); tela = b.dataset.t; pinta(); },
+  espia: function () { vendo = true; pinta(); },
+  lacre: function () { vendo = false; tela = ''; pinta(); },
+  reviu: function () { var v = vez; if (preso) return; manda({ acao: 'loja_dados', periodo: '' }, function () { if (v === vez) avisa(X.aberto ? 'O RH reabriu. Pode lançar' : 'Continua encerrado'); }); },
+  verRecusa: function (b) { vistas(recusas.L); D.close(); vendo = true; tela = b.dataset.t; pinta(); },
   corrigir: function () { manda({ acao: 'loja_corrigir' }, peloRH() ? 'Mude o que precisar e conclua de novo' : 'Mude o que precisar e envie de novo'); },
   mapa: function (b) { F.loja = b.dataset.l; F.tipo = b.dataset.t === 'vale' ? '' : b.dataset.t; aba = b.dataset.t === 'vale' ? 'vale' : b.dataset.t === 'valor' && X.folha ? 'plan' : 'lancs'; F.plan = F.loja; pinta(); },
   aba: function (b) { aba = b.dataset.t; pinta(); }, verres: function () { F.res = !F.res; pinta(); }, excel: excel,
@@ -1002,7 +1056,7 @@ document.addEventListener('keydown', function (e) {
   e.preventDefault(); var v = $$('[data-c="' + i.dataset.c + '"]', i.form).filter(function (x) { return !x.disabled; }), p = v[v.indexOf(i) + d]; if (p) { p.focus(); if (p.select && p.type === 'text') p.select(); } else i.blur();
 });
 acorda();
-window.FOLHA = { abertura: abertura, entrar: function (s, nome) { vez++; livre(); esquece(); poe(s); X = null; tela = ''; aba = 'conferir'; if (D.open) D.close(); pinta(); if (nome) abertura(nome); }, ler: lerArquivo };
+window.FOLHA = { abertura: abertura, entrar: function (s, nome) { vez++; livre(); esquece(); poe(s); X = null; tela = ''; vendo = perdeu = false; aba = 'conferir'; if (D.open) D.close(); pinta(); if (nome) abertura(nome); }, ler: lerArquivo };
 pinta();
 try { if (!sessionStorage.getItem('mf-folha-ab')) { sessionStorage.setItem('mf-folha-ab', '1'); abertura(); } } catch (e) {}
 })();
