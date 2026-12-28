@@ -116,8 +116,9 @@ dialog[open]{animation:surge .32s var(--mola)}dialog[open]::backdrop{animation:s
 @media(max-width:640px){.plan .fixa{width:140px;min-width:140px;max-width:140px;padding:6px 8px;font-size:13.5px}.cab .ac{width:100%;display:grid;gap:8px}}
 @media(max-width:980px){.abas{grid-auto-columns:minmax(68px,1fr);overflow-x:auto;scrollbar-width:none}}
 .plan thead tr+tr th{white-space:normal}.cab .ac,.pilha .ac{display:flex;gap:10px}.pilha .ac{gap:18px;justify-content:flex-end}.qual{display:block;margin:18px 0 8px}
-@media(min-width:981px){.abas button{flex:none;padding:6px 12px;gap:7px}.painel .l1 select{flex:none;width:auto}}@media(min-width:981px) and (max-width:1420px){.marcaf{display:none}.abas{margin-left:0}}
+@media(min-width:981px){.abas button{flex:none;padding:6px 12px;gap:7px}.painel .l1 select{flex:none;width:auto}}@media(min-width:981px){.marcaf{display:none}.abas{margin-left:0}}
 @media(max-width:980px){.abas{grid-auto-columns:minmax(74px,1fr)}}@media(max-width:640px){.cab .ac{grid-template-columns:1fr 1fr}.cab .ac .b{padding-inline:8px}.pilha .ac{justify-content:flex-start}}
 .conf{margin:20px 0;border:1px solid var(--ln);border-radius:18px;padding:4px 18px}.conf summary{min-height:52px;display:flex;align-items:center;cursor:pointer;font-size:18px}.conf summary::after,.gr summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.conf [open]>summary::after,.gr[open]>summary::after{transform:rotate(225deg)}
 .cf{display:grid;grid-template-columns:1fr 210px auto auto;gap:8px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--ln)}.cf small{display:block;color:var(--mute);line-height:1.4}@media(max-width:820px){.cf{grid-template-columns:1fr 1fr}.cf>div,.cf>select{grid-column:1/-1}}
 .conf{padding-bottom:14px}.conf [open]>summary+p{margin-bottom:12px}.conf details:not([open]){margin-bottom:-10px}
+@media(min-width:981px) and (max-width:1260px){.abas button{padding:6px 10px}.abas .ic{display:none}.painel .l1{gap:12px}}
