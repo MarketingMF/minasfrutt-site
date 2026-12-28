@@ -20,6 +20,7 @@ var CERTO = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke=
 
 function ic(d) { return '<svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
 var IC = {
+  gestao: ic('M4 19a8 8 0 1 1 16 0M12 19l4-6M4 19h2M18 19h2M12 11v1.5'),
   plan: ic('M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14'), equipe: ic('M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.4c2.1.7 3.5 2.6 3.5 5.6'),
   falta: ic('M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 13l4 4M14 13l-4 4'), ferias: ic('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5'),
   rescisao: ic('M14 4H5v16h9M10 12h11M17 8l4 4-4 4'), atestado: ic('M6 3h9l4 4v14H6zM12.5 10v6M9.5 13h6'), feriado: ic('M5 21V4M5 4h13l-3 4.5L18 13H5'),
@@ -54,6 +55,35 @@ function pede(o, vez2) {
     if (!e || !e.message || e instanceof TypeError) { e = new Error('Sem conexão agora. Tente de novo.'); e.rede = 1; } throw e;
   });
 }
+/* de onde a pessoa entrou, para o RH reconhecer um acesso estranho */
+function onde() { var u = navigator.userAgent; return (/Edg/.test(u) ? 'Edge' : /OPR/.test(u) ? 'Opera' : /Firefox/.test(u) ? 'Firefox' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : 'Navegador') + (/Android/.test(u) ? ' no Android' : /iPhone|iPad/.test(u) ? ' no iPhone' : /Windows/.test(u) ? ' no Windows' : /Mac/.test(u) ? ' no Mac' : ''); }
+function passes(u, v) { var m = {}; try { m = JSON.parse(localStorage.getItem('mf-folha-p') || '{}'); if (v) { m[u] = v; localStorage.setItem('mf-folha-p', JSON.stringify(m)); } } catch (e) {} return m[u] || ''; }
+/* ---------- sigilo ----------
+   Página nenhuma consegue proibir print ou foto. O que dá: cobrir os dados quando a janela perde o foco, não imprimir nem copiar,
+   sair sozinho e marcar a tela com o usuário e a hora, para saber de onde saiu. */
+var usou = Date.now(), PARADO = window.FOLHA_PARADO || 15 * 6e4, marcada = '';
+function cobre(v) { document.documentElement.classList.toggle('coberto', !!(v && S)); }
+function selo() {
+  var t = S ? (S.nome || (S.papel === 'rh' ? 'RH' : 'Loja')) + '  ' + new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', '') : ''; if (t === marcada) return; marcada = t;
+  document.documentElement.style.setProperty('--selo', t ? 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="330" height="190"><text x="165" y="100" text-anchor="middle" transform="rotate(-24 165 95)" font-family="sans-serif" font-size="15" fill="#7d9486" fill-opacity=".2">' + esc(t) + '</text></svg>').replace(/'/g, '%27') + '")' : 'none');
+}
+function sai(t) { if (S) api({ acao: 'sair' }).catch(function () {}); vez++; livre(); esquece(); poe(null); X = null; tela = ''; aba = 'conferir'; novas = []; if (D.open) D.close(); D.textContent = ''; cobre(0); pinta(); if (t) avisa(t, 9000); }
+setInterval(function () {
+  selo(); if (!S || fila.length) return; var q = Date.now() - usou;
+  if (q > PARADO) sai('Saímos por segurança, porque a tela ficou parada.'); else if (q > PARADO - 6e4 && PARADO > 6e4) avisa('A tela está parada e vai sair em instantes. Toque para continuar.', 6000);
+}, window.FOLHA_PARADO ? 300 : 5000);
+['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (n) { addEventListener(n, function () { usou = Date.now(); }, { passive: true, capture: true }); });
+addEventListener('blur', function () { cobre(1); }); addEventListener('focus', function () { cobre(0); });
+document.addEventListener('visibilitychange', function () { cobre(document.hidden); });
+addEventListener('pointerdown', function () { cobre(0); }, true);
+function campo(e) { return e.target.closest && e.target.closest('input,textarea,.senha,.cod'); }
+['copy', 'cut', 'contextmenu', 'dragstart'].forEach(function (n) { document.addEventListener(n, function (e) { if (S && !campo(e)) e.preventDefault(); }); });
+function print1(e) {
+  if (!S) return; var k = String(e.key).toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && (k === 'p' || k === 's')) { e.preventDefault(); avisa('Imprimir e salvar a página estão desligados. Use os botões de baixar.', 5000); }
+  if (k === 'printscreen' || e.metaKey && e.shiftKey) { cobre(1); if (k === 'printscreen' && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(' ').catch(function () {}); setTimeout(function () { if (document.hasFocus()) cobre(0); }, 2500); }
+}
+addEventListener('keydown', print1, true); addEventListener('keyup', print1, true);
 function api(o) {
   if (S) o.s = S.s;
   var p = window.FOLHA_TESTE ? window.FOLHA_TESTE(o) : !API ? Promise.reject(new Error('O endereço do servidor ainda não foi configurado.')) :
@@ -178,7 +208,7 @@ function marcas() {
 }
 function login() {
   E.innerHTML = '<main class="login"><div class="onda" aria-hidden="true">' + Array(31).join('x').split('').map(function (x, i) { return '<i style="--i:' + i + ';--h:' + Math.round(26 + 34 * Math.abs(Math.sin(i * .55)) + 30 * Math.abs(Math.sin(i * 1.7 + 1))) + '%"></i>'; }).join('') + '</div>' + marcas() + '<h1>Fechamento<br>da folha</h1>' +
-    '<div class="cartao"><form id="fLogin"><label>Usuário<input id="lU" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" required></label><label>Senha<input id="lS" type="password" autocomplete="current-password" maxlength="100" required></label><p class="erro" id="lErro" role="alert"></p><button class="b cheio">Entrar</button></form><p class="mute">Esqueceu a senha? Peça uma nova ao RH.</p></div></main>';
+    '<div class="cartao"><form id="fLogin"><label>Usuário<input id="lU" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" required></label><label>Senha<input id="lS" type="password" autocomplete="current-password" maxlength="100" required></label><label id="lC" hidden>Código do aplicativo no celular<input id="lN" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label><p class="erro" id="lErro" role="alert"></p><button class="b cheio">Entrar</button></form><p class="mute">Esqueceu a senha? Peça uma nova ao RH.</p></div></main>';
 }
 /* as animações de entrada só tocam quando a tela muda; salvar algo na mesma tela não repete */
 var CALMO = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -186,7 +216,7 @@ function pinta() {
   var y = scrollY, k = (S ? S.papel : '') + (peloRH() ? X.loja : '') + tela + '/' + aba + (X ? '' : '?'), outra = pinta.k !== k;
   var i0 = ORDEM.indexOf(pinta.t || ''), i1 = ORDEM.indexOf(tela);
   E.className = !outra ? '' : i1 < i0 ? 'entra volta' : 'entra'; pinta.k = k; pinta.t = tela;
-  if (!S) return login(); if (!X) return abre();
+  selo(); if (!S) return login(); if (!X) return abre();
   if (S.papel === 'rh' && !X.loja) pintaRH(); else pintaLoja();
   var on = $('.abas [aria-pressed=true]');
   if (on) { on.parentNode.scrollLeft = on.offsetLeft - (on.parentNode.clientWidth - on.offsetWidth) / 2; var x = on.offsetLeft, p = $('.pino', on), de = pinta.x; if (de != null && de !== x && !CALMO && p.animate) p.animate([{ transform: 'translateX(' + (de - x) + 'px)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1)' }); pinta.x = x; }
@@ -414,12 +444,13 @@ function formLoja(l) {
 /* ---------- RH ---------- */
 function per() { return X.periodos.filter(function (p) { return p.id === X.periodo; })[0]; }
 function pintaRH() {
-  var P = per(), AB = [['conferir', 'Conferir'], ['lancs', 'Lançamentos'], ['plan', 'Planilha'], ['vale', 'Vale'], ['equipe', 'Equipe'], ['comparar', 'Comparar'], ['ajustes', 'Ajustes']];
+  var P = per(), AB = [['conferir', 'Conferir'], ['lancs', 'Lançamentos'], ['plan', 'Planilha'], ['vale', 'Vale'], ['equipe', 'Equipe'], ['gestao', 'Gestão'], ['comparar', 'Comparar'], ['ajustes', 'Ajustes']];
   if (!X.folha) AB = AB.filter(function (a) { return a[0] !== 'plan' && a[0] !== 'equipe'; });
+  if (!X.gente) AB = AB.filter(function (a) { return a[0] !== 'gestao'; });
   if (!P) aba = 'ajustes';
   E.innerHTML = '<div class="painel"><header class="capa' + (aba === 'conferir' ? '' : ' curta') + '">' + marcas() + '<div class="l1"><b class="marcaf">Fechamento da folha</b>' +
     '<nav class="abas" aria-label="Telas do RH">' + AB.filter(function (a) { return P || a[0] === 'ajustes'; }).map(function (a) { return '<button data-a="aba" data-t="' + a[0] + '" aria-pressed="' + (aba === a[0]) + '">' + (aba === a[0] ? '<span class="pino"></span>' : '') + IC[a[0]] + '<span>' + a[1] + '</span></button>'; }).join('') + '</nav>' +
-    (P ? '<select id="sPer" aria-label="Período">' + X.periodos.map(function (p) { return '<option value="' + p.id + '"' + (p.id === X.periodo ? ' selected' : '') + '>' + mes(p.id) + '</option>'; }).join('') + '</select>' : '') + '<button data-a="sair">Sair</button></div>' + (aba === 'conferir' ? capaRH(P) : '') + '</header><main class="c">' + { conferir: conferir, lancs: lancs, plan: planRH, equipe: equipe, vale: valeRH, comparar: comparar, ajustes: ajustes }[aba]() + '</main></div>';
+    (P ? '<select id="sPer" aria-label="Período">' + X.periodos.map(function (p) { return '<option value="' + p.id + '"' + (p.id === X.periodo ? ' selected' : '') + '>' + mes(p.id) + '</option>'; }).join('') + '</select>' : '') + '<button data-a="sair">Sair</button></div>' + (aba === 'conferir' ? capaRH(P) : '') + '</header><main class="c">' + { conferir: conferir, lancs: lancs, plan: planRH, equipe: equipe, gestao: gestao, vale: valeRH, comparar: comparar, ajustes: ajustes }[aba]() + '</main></div>';
 }
 function capaRH(P) {
   var lojas = X.envios.filter(function (e) { return !doRHmesmo(e.loja); }), ok = lojas.filter(function (e) { return e.status === 'enviado'; }).length, meu = X.envios.filter(function (e) { return doRHmesmo(e.loja) && e.status !== 'enviado'; }).map(function (e) { return esc(lj(e.loja)); });
@@ -488,7 +519,7 @@ function equipe() {
   function saiu(p) { return X.lancs.filter(function (l) { return l.tipo === 'rescisao' && l.status !== 'barrado' && l.loja === p.loja && l.nome === p.nome; })[0]; }
   function tab(l) { return '<div class="cx"><table class="pilha"><thead><tr><th>Loja</th><th>Colaborador</th><th>Função</th><th>Situação</th><th></th></tr></thead><tbody>' + l.sort(ord).map(function (p) {
     var d = p.situacao === 'DESLIGADO', r = !d && saiu(p), k = ' data-l="' + p.loja + '" data-n="' + esc(p.nome) + '"';
-    return '<tr><td>' + sel(p.loja) + '</td><td><b>' + esc(nm(p.nome)) + '</b></td><td>' + esc(nm(p.cargo)) + '</td><td>' + (SIT[p.situacao] || 'Ativo') + (d ? ', último dia ' + brA(p.saida) : '') + (r ? '<br><span class="ruim">A loja informou rescisão em ' + br(r.dados.data) + '</span>' : '') + '</td><td class="n"><div class="ac">' + (d ? '<button class="link" data-a="reativar"' + k + '>Reativar</button>' : '<button class="link" data-a="pessoa"' + k + '>Editar</button><button class="link" data-a="desligar"' + k + (r ? ' data-d="' + r.dados.data + '"' : '') + '>Desligar</button>') + '</div></td></tr>'; }).join('') + '</tbody></table></div>'; }
+    return '<tr><td>' + sel(p.loja) + '</td><td>' + (X.gente ? '<button class="nome" data-a="hist"' + k + '>' + esc(nm(p.nome)) + '</button>' : '<b>' + esc(nm(p.nome)) + '</b>') + (p.admissao ? '<small class="mute" style="display:block">Desde ' + brA(p.admissao) + '</small>' : '') + '</td><td>' + esc(nm(p.cargo)) + '</td><td>' + (SIT[p.situacao] || 'Ativo') + (d ? ', último dia ' + brA(p.saida) : '') + (r ? '<br><span class="ruim">A loja informou rescisão em ' + br(r.dados.data) + '</span>' : '') + '</td><td class="n"><div class="ac">' + (d ? '<button class="link" data-a="reativar"' + k + '>Reativar</button>' : '<button class="link" data-a="pessoa"' + k + '>Editar</button><button class="link" data-a="desligar"' + k + (r ? ' data-d="' + r.dados.data + '"' : '') + '>Desligar</button>') + '</div></td></tr>'; }).join('') + '</tbody></table></div>'; }
   return '<div class="cab"><h1>' + pl(on.length, 'colaborador', 'colaboradores') + '</h1><button class="b cheio" data-a="pessoa">Incluir funcionário</button></div><p class="mute lg">Quem for desligado continua aparecendo para a loja até acabar o período em que saiu. A mudança vale só neste app, não altera a Arius nem o Sólides.</p>' + aConferir() + filtros() + (on.length ? tab(on) : '<div class="vazio"><b>Ninguém cadastrado</b><p>Inclua um a um ou importe o quadro em Ajustes.</p></div>') +
     (off.length ? '<details class="sep"><summary class="link">Ver desligados (' + off.length + ')</summary>' + tab(off) + '</details>' : '');
 }
@@ -508,10 +539,70 @@ function destino(itens, dito) {
     if (i.destino && i.destino !== 'saiu' && !x.pessoas.some(function (p) { return p.loja === i.destino && p.nome === c.nome; })) x.pessoas.push({ loja: i.destino, nome: c.nome, cargo: c.cargo, situacao: 'ATIVO' });
   }); }, function () { avisa(dito); });
 }
+/* ---------- gestão ---------- */
+function anos(d, n) { return (+d.slice(0, 4) + n) + (d.slice(5) === '02-29' ? '-02-28' : d.slice(4)); }
+function dias(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
+function vivo(p) { return p.situacao !== 'DESLIGADO'; }
+/* o segundo ano depois de cada período completo é o limite para tirar as férias dele; as últimas férias contam como as do período mais recente até ali */
+function limiteFerias(p, hoje) {
+  if (!p.admissao) return null; var g = X.gozo[p.loja + '|' + p.nome], u = [p.ferias || '', g && g <= mais(hoje, 60) ? g : ''].sort()[1], k = 0;
+  if (!u && hoje >= anos(p.admissao, 2)) return '';
+  while (u && anos(p.admissao, k + 1) <= u) k++;
+  return mais(anos(p.admissao, k + 2), -1);
+}
+function resolver() {
+  var hoje = X.agora.slice(0, 10), G = { exp: [], fer: [], sem: [], resc: [], emp: [] };
+  X.pessoas.filter(function (p) { return vivo(p) && (!F.loja || p.loja === F.loja); }).forEach(function (p) {
+    if (p.admissao) [45, 90].forEach(function (n) { var f = mais(p.admissao, n - 1), d = dias(hoje, f); if (d >= 0 && d <= 30) G.exp.push({ p: p, d: f, t: 'Completa ' + n + ' dias em ' + brA(f) + (d ? ', faltam ' + pl(d, 'dia', 'dias') : ', é hoje') }); });
+    var l = limiteFerias(p, hoje); if (l === '') G.sem.push({ p: p, d: p.admissao, t: 'Entrou em ' + brA(p.admissao) + ' e não há férias registradas' });
+    else if (l && dias(hoje, l) <= 90) G.fer.push({ p: p, d: l, t: l < hoje ? 'O limite passou em ' + brA(l) : 'Precisa terminar as férias até ' + brA(l) });
+    X.lancs.some(function (x) { if (x.tipo !== 'rescisao' || x.status === 'barrado' || x.loja !== p.loja || x.nome !== p.nome) return false; G.resc.push({ p: p, d: x.dados.data, r: x.dados.data, t: x.dados.motivo + ' em ' + brA(x.dados.data) + ', mas continua na equipe' }); return true; });
+    var e = linhaDe(X, p.loja, p.nome); if (e && e.dados.empAte === X.periodo) G.emp.push({ p: p, d: '', t: 'Última parcela, ' + brl(e.dados.emprestimo || 0) });
+  });
+  Object.keys(G).forEach(function (k) { G[k].sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.p.nome < b.p.nome ? -1 : 1; }); });
+  return G;
+}
+function gestao() {
+  var P = per(), G = resolver(), eq = X.pessoas.filter(vivo), semAd = eq.filter(function (p) { return !p.admissao && (!F.loja || p.loja === F.loja); }).length, hoje = X.agora.slice(0, 10), h = '<h1>Gestão</h1>' + filtros();
+  if (!X.pessoas.length) return '<h1>Gestão</h1><div class="vazio"><b>A equipe ainda não foi importada</b><p>Importe o quadro em Ajustes para ver experiência, férias e movimentação.</p></div>';
+  var NG = { resc: ['Rescisão informada', 'A loja informou a saída e a pessoa ainda está na equipe.'], exp: ['Fim da experiência', 'Contando 45 e 90 dias da admissão, nos próximos 30 dias.'], fer: ['Férias no limite', 'Estimado pela admissão e pelas últimas férias. Passar do limite obriga a pagar em dobro.'], emp: ['Empréstimo acabando', 'Última parcela neste fechamento.'], sem: ['Férias sem registro', 'Mais de dois anos de casa. Informe as últimas férias para o app calcular o limite.'] };
+  var ks = Object.keys(NG).filter(function (k) { return G[k].length; });
+  h += '<section><h2>Para resolver</h2>' + (ks.length ? '<div class="paus">' + ks.map(function (k) {
+    var l = G[k], m = F.pau === k ? l : l.slice(0, 5);
+    return '<div class="pau"><div class="tt"><b>' + NG[k][0] + '</b><span>' + l.length + '</span></div><p class="mute">' + NG[k][1] + '</p>' + m.map(function (i) { var a = ' data-l="' + i.p.loja + '" data-n="' + esc(i.p.nome) + '"'; return '<div class="vl"><div><button class="nome" data-a="hist"' + a + '>' + esc(nm(i.p.nome)) + '</button><small>' + esc(lj(i.p.loja)) + '. ' + esc(i.t) + '</small></div>' + (k === 'resc' ? '<button class="link" data-a="desligar" data-d="' + i.r + '"' + a + '>Desligar</button>' : k === 'sem' ? '<button class="link" data-a="pessoa"' + a + '>Informar</button>' : '') + '</div>'; }).join('') + (l.length > 5 ? '<button class="link" data-a="pau" data-k="' + k + '">' + (F.pau === k ? 'Mostrar menos' : 'Ver os ' + l.length) + '</button>' : '') + '</div>'; }).join('') + '</div>' : '<p class="mute">Nada pendente agora.</p>') + (semAd ? '<p class="mute lg">' + pl(semAd, 'pessoa está', 'pessoas estão') + ' sem data de admissão e não ' + (semAd === 1 ? 'entra' : 'entram') + ' nessas contas. Preencha em Equipe.</p>' : '') + '</section>';
+  /* quem se repete */
+  var O = { f: ['Faltas sem justificativa', function (v) { return pl(v, 'dia', 'dias'); }], a: ['Atestados', function (v) { return pl(v, 'atestado', 'atestados'); }], q: ['Quebra de caixa', brl] }, o = O[F.rank] ? F.rank : 'f', ids = X.meses.slice(0, 6).map(function (m) { return m.id; }).reverse(), R = [];
+  Object.keys(X.gente).forEach(function (k) { var i = k.indexOf('|'), l = k.slice(0, i), n = k.slice(i + 1), g = X.gente[k], t = 0, q = 0; if (F.loja && l !== F.loja || !eq.some(function (p) { return p.loja === l && p.nome === n; })) return; ids.forEach(function (m) { if (g[m] && g[m][o]) { t += g[m][o]; q++; } }); if (t) R.push({ l: l, n: n, t: t, q: q, g: g }); });
+  R.sort(function (a, b) { return b.t - a.t || b.q - a.q; }); var mx = 0; R.forEach(function (x) { ids.forEach(function (m) { mx = Math.max(mx, x.g[m] ? x.g[m][o] : 0); }); });
+  h += '<section><div class="cab"><h2>Quem mais aparece</h2><select id="sRank" aria-label="O que olhar">' + Object.keys(O).map(function (k) { return '<option value="' + k + '"' + (k === o ? ' selected' : '') + '>' + O[k][0] + '</option>'; }).join('') + '</select></div><p class="mute">Soma ' + (ids.length > 1 ? 'dos últimos ' + ids.length + ' fechamentos' : 'deste fechamento') + '. Toque no nome para ver o histórico.</p>' + (R.length ? '<div class="cx">' + R.slice(0, 10).map(function (x) { return '<div class="rk"><div><button class="nome" data-a="hist" data-l="' + x.l + '" data-n="' + esc(x.n) + '">' + esc(nm(x.n)) + '</button><small>' + esc(lj(x.l)) + '</small></div><div class="ms6" aria-hidden="true">' + ids.map(function (m) { var v = x.g[m] ? x.g[m][o] : 0; return '<i title="' + mes(m) + ': ' + O[o][1](Math.round(v * 100) / 100) + '"><b style="height:' + (v ? Math.max(12, v / mx * 100) : 0) + '%"></b><em>' + mes(m).slice(0, 3) + '</em></i>'; }).join('') + '</div><span class="n"><b>' + O[o][1](Math.round(x.t * 100) / 100) + '</b><small>' + (ids.length > 1 ? 'em ' + pl(x.q, 'mês', 'meses') : '') + '</small></span></div>'; }).join('') + '</div>' : '<div class="vazio"><b>Ninguém nesta lista</b></div>') + '</section>';
+  /* loja a loja */
+  function rede(f) { return X.lojas.filter(function (l) { return !F.loja || l.id === F.loja; }).map(f); }
+  var L = rede(function (l) {
+    var e = eq.filter(function (p) { return p.loja === l.id; }), en = e.filter(function (p) { return p.admissao >= P.inicio && p.admissao <= P.fim; }).length, sa1 = X.pessoas.filter(function (p) { return p.loja === l.id && !vivo(p) && p.saida >= P.inicio && p.saida <= P.fim; }).length, c = e.filter(function (p) { return p.admissao && p.admissao <= hoje; });
+    return { n: l.nome, t: e.length, af: e.filter(function (p) { return p.situacao === 'AFASTADO'; }).length, av: e.filter(function (p) { return p.situacao === 'AVISO'; }).length, en: en, sa: sa1, c: c.length, casa: c.reduce(function (s, p) { return s + dias(p.admissao, hoje) / 365.25; }, 0) };
+  });
+  function lin(x, b) { var r = x.t ? (x.en + x.sa) / 2 / x.t * 100 : 0; return '<tr><td><b>' + esc(x.n) + '</b></td>' + [x.t, x.af || '', x.av || '', x.en || '', x.sa || '', x.en + x.sa ? r.toFixed(1).replace('.', ',') + '%' : '', x.c ? (x.casa / x.c).toFixed(1).replace('.', ',') + ' anos' : ''].map(function (v) { return '<td class="n">' + (b ? '<b>' + v + '</b>' : v) + '</td>'; }).join('') + '</tr>'; }
+  function tot(l) { var t = { n: 'Rede' }; ['t', 'af', 'av', 'en', 'sa', 'c', 'casa'].forEach(function (k) { t[k] = l.reduce(function (s, x) { return s + x[k]; }, 0); }); return t; }
+  h += '<section><h2>Equipe por loja</h2><p class="mute">Entradas e saídas de ' + br(P.inicio) + ' a ' + br(P.fim) + '. Rotatividade é a média de entradas e saídas dividida pela equipe.</p><div class="cx rol"><table><thead><tr>' + ['Loja', 'Pessoas', 'Afastados', 'Em aviso', 'Entraram', 'Saíram', 'Rotatividade', 'Tempo de casa'].map(function (t, i) { return '<th' + (i ? ' class="n"' : '') + '>' + t + '</th>'; }).join('') + '</tr></thead><tbody>' + L.map(function (x) { return lin(x); }).join('') + (L.length > 1 ? lin(tot(L), 1) : '') + '</tbody></table></div></section>';
+  function so(j, ids) { return X.folha.reduce(function (s, x) { return x.loja === j ? ids.reduce(function (t, k) { return t + (Number(x.dados[k]) || 0); }, s) : s; }, 0); }
+  function hs(j) { var m = 0; X.folha.forEach(function (x) { if (x.loja === j && x.dados.extras) { var a = x.dados.extras.split(':'); m += +a[0] * 60 + +a[1]; } }); return m; }
+  var C = rede(function (l) { return [l.nome, so(l.id, ['quebra']), so(l.id, ['araujo']), so(l.id, ['saudeDep', 'odontoDep', 'copart']), so(l.id, ['emprestimo', 'unifor', 'alimentacao', 'aMaior', 'outros']), so(l.id, ['ajuda', 'gratificacao', 'bonificacao', 'reembolso']), hs(l.id)]; });
+  if (C.some(function (c) { return c.slice(1).some(Boolean); })) {
+    var tC = ['Rede']; C.forEach(function (c) { c.slice(1).forEach(function (v, i) { tC[i + 1] = (tC[i + 1] || 0) + v; }); });
+    h += '<section><h2>Valores deste fechamento</h2><p class="mute">Soma do que está na Planilha. Não inclui salário, imposto nem o desconto de vale transporte.</p><div class="cx rol"><table><thead><tr>' + ['Loja', 'Quebra de caixa', 'Convênio Araújo', 'Planos, dependentes', 'Outros descontos', 'Ajuda e bônus', 'Horas extras'].map(function (t, i) { return '<th' + (i ? ' class="n"' : '') + '>' + t + '</th>'; }).join('') + '</tr></thead><tbody>' + C.concat(C.length > 1 ? [tC] : []).map(function (c, z) { return '<tr><td><b>' + esc(c[0]) + '</b></td>' + c.slice(1).map(function (v, i) { v = !v ? '' : i === 5 ? Math.floor(v / 60) + ':' + ('0' + v % 60).slice(-2) : brl(v); return '<td class="n">' + (z === C.length ? '<b>' + v + '</b>' : v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></section>';
+  }
+  return h;
+}
+/* tudo o que o app sabe de uma pessoa */
+function hist(l, n) {
+  var p = X.pessoas.filter(function (x) { return x.loja === l && x.nome === n; })[0], g = X.gente[l + '|' + n] || {}, hoje = X.agora.slice(0, 10), lf = p && limiteFerias(p, hoje), ids = X.meses.slice(0, 6).map(function (m) { return m.id; }); if (!p) return;
+  var u = [p.ferias || '', X.gozo[l + '|' + n] || ''].sort()[1], T = [['Loja', lj(l)], ['Função', nm(p.cargo)], ['Situação', SIT[p.situacao] || 'Ativo'], ['Admissão', p.admissao ? brA(p.admissao) + ' (' + (dias(p.admissao, hoje) / 365.25).toFixed(1).replace('.', ',') + ' anos)' : 'Sem data'], ['Últimas férias', u ? brA(u) : 'Sem registro'], ['Limite das próximas', lf ? brA(lf) : '']];
+  janela(esc(nm(n)), '<dl class="fi">' + T.filter(function (t) { return t[1]; }).map(function (t) { return '<div><dt>' + t[0] + '</dt><dd>' + esc(t[1]) + '</dd></div>'; }).join('') + '</dl><table><thead><tr><th>Fechamento</th><th class="n">Faltas</th><th class="n">Atestados</th><th class="n">Quebra</th></tr></thead><tbody>' + ids.map(function (m) { var x = g[m] || {}; return '<tr><td>' + mes(m).slice(0, 3) + '/' + m.slice(2, 4) + '</td><td class="n">' + (x.f || '') + '</td><td class="n">' + (x.a ? x.a + ' (' + pl(x.d, 'dia', 'dias') + ')' : '') + '</td><td class="n">' + (x.q ? brl(x.q) : '') + '</td></tr>'; }).join('') + '</tbody></table>' + (vivo(p) ? '<button type="button" class="b" data-a="pessoa" data-l="' + l + '" data-n="' + esc(n) + '">Editar cadastro</button>' : ''), '', null);
+}
 function formPessoa(l, n) {
   var p = n ? X.pessoas.filter(function (x) { return x.loja === l && x.nome === n; })[0] : null, v = p || { nome: '', cargo: '', loja: F.loja, situacao: 'ATIVO' };
-  janela(p ? 'Editar funcionário' : 'Incluir funcionário', '<label>Nome completo<input name="n" maxlength="120" autocomplete="off" required value="' + esc(p ? nm(p.nome) : '') + '"></label><label>Loja<select name="l" required><option value="">Escolha</option>' + X.lojas.map(function (x) { return '<option value="' + x.id + '"' + (x.id === v.loja ? ' selected' : '') + '>' + esc(x.nome) + '</option>'; }).join('') + '</select></label><label>Função<input name="c" maxlength="60" autocomplete="off" value="' + esc(nm(v.cargo)) + '"></label><label>Situação<select name="s">' + ['ATIVO', 'AVISO', 'AFASTADO'].map(function (s) { return '<option value="' + s + '"' + (s === v.situacao ? ' selected' : '') + '>' + SIT[s] + '</option>'; }).join('') + '</select></label><label class="lin"><input type="checkbox" name="p"' + (v.semPonto ? ' checked' : '') + '>Não registra ponto</label>', p ? 'Salvar' : 'Incluir', function (f) {
-    var e = f.elements, o = { acao: 'rh_pessoa', op: p ? 'editar' : 'incluir', nome: e.n.value, cargo: e.c.value, situacao: e.s.value, semPonto: e.p.checked, loja: p ? p.loja : e.l.value };
+  janela(p ? 'Editar funcionário' : 'Incluir funcionário', '<label>Nome completo<input name="n" maxlength="120" autocomplete="off" required value="' + esc(p ? nm(p.nome) : '') + '"></label><label>Loja<select name="l" required><option value="">Escolha</option>' + X.lojas.map(function (x) { return '<option value="' + x.id + '"' + (x.id === v.loja ? ' selected' : '') + '>' + esc(x.nome) + '</option>'; }).join('') + '</select></label><label>Função<input name="c" maxlength="60" autocomplete="off" value="' + esc(nm(v.cargo)) + '"></label><div class="g2"><label>Admissão<input type="date" name="a" value="' + esc(v.admissao) + '"></label><label>Últimas férias, início<input type="date" name="f" value="' + esc(v.ferias) + '"></label></div><label>Situação<select name="s">' + ['ATIVO', 'AVISO', 'AFASTADO'].map(function (s) { return '<option value="' + s + '"' + (s === v.situacao ? ' selected' : '') + '>' + SIT[s] + '</option>'; }).join('') + '</select></label><label class="lin"><input type="checkbox" name="p"' + (v.semPonto ? ' checked' : '') + '>Não registra ponto</label>', p ? 'Salvar' : 'Incluir', function (f) {
+    var e = f.elements, o = { acao: 'rh_pessoa', op: p ? 'editar' : 'incluir', nome: e.n.value, cargo: e.c.value, situacao: e.s.value, semPonto: e.p.checked, admissao: e.a.value, ferias: e.f.value, loja: p ? p.loja : e.l.value };
     if (p) { o.quem = p.nome; o.novaLoja = e.l.value; } manda(o, p ? 'Salvo' : 'Incluído');
   });
 }
@@ -539,13 +630,14 @@ function comparar() {
     '<section><h2>Mês a mês</h2>' + (ms.length < 2 ? '<p class="mute">A comparação aparece a partir do segundo fechamento.</p>' : '<div class="cx rol"><table><thead><tr><th>Loja</th>' + ms.map(function (m) { return '<th class="n">' + mes(m.id).slice(0, 3) + '/' + m.id.slice(2, 4) + '</th>'; }).join('') + '</tr></thead><tbody>' + X.lojas.map(function (j) { return '<tr><td><b>' + esc(j.nome) + '</b></td>' + ms.map(function (m) { var v = M[1](m.lojas.filter(function (x) { return x.loja === j.id; })[0]); return '<td class="n">' + (v == null ? '' : f(v)) + '</td>'; }).join('') + '</tr>'; }).join('') + '<tr><td><b>Rede</b></td>' + ms.map(function (m) { var s = null; m.lojas.forEach(function (x) { var v = M[1](x); if (v != null) s = (s || 0) + v; }); return '<td class="n"><b>' + (s == null ? '' : f(s)) + '</b></td>'; }).join('') + '</tr></tbody></table></div>') + '</section>';
 }
 function ajustes() {
-  var P = per(), f = X.fontes, R = X.regras, us = {}; X.acessos.forEach(function (a) { us[a.usuario] = a; });
+  var P = per(), f = X.fontes, R = X.regras, us = {}; X.acessos.forEach(function (a) { us[a.usuario] = a; }); var eu = S.u && us[S.u], hi = (X.historico || []).filter(function (x) { return !/^(Entrou|Baixou planilha|Entrada bloqueada)$/.test(x.acao); }), ac = (X.historico || []).filter(function (x) { return hi.indexOf(x) < 0; });
   return '<h1>Ajustes</h1><div class="grade"><div class="cx pad"><h2>Período</h2>' + (P ? '<p>' + mes(P.id) + ', ponto de ' + brA(P.inicio) + ' a ' + brA(P.fim) + '. Prazo ' + hora(P.prazo) + '. ' + (P.feriados && P.feriados.length ? 'Feriados: ' + P.feriados.map(function (x) { return esc(x.nome) + ' (' + br(x.data) + ')'; }).join(', ') + '.' : 'Sem feriado.') + '</p>' : '<p>Nenhum período aberto ainda.</p>') + '<div class="duo"><button class="b cheio" data-a="periodo">Abrir novo período</button>' + (P ? '<button class="b" data-a="periodo" data-id="' + P.id + '">Mudar este</button><button class="b" data-a="encerrar">' + (P.status === 'aberto' ? 'Encerrar este' : 'Reabrir este') + '</button>' : '') + '</div></div>' +
     '<div class="cx pad"><h2>Dados do Sólides e do quadro</h2><p>No Controle de Pessoal, use os três botões de baixar (planilha, atestados e banco de horas) e escolha os arquivos aqui. O app reconhece cada um.</p><p class="mute" style="margin-top:8px">' + (f.pessoas ? pl(f.pessoas, 'colaborador', 'colaboradores') + ' no quadro. ' : 'O quadro ainda não foi importado. ') + fontes() + '</p><div class="duo"><button class="b cheio" data-a="importar">Escolher arquivos</button><input type="file" id="fArq" accept=".xlsx" multiple hidden></div></div>' +
     '<div class="cx pad"><h2>Acesso das lojas</h2><p class="mute">Cada loja entra com o seu usuário e a sua senha e só vê os próprios dados.</p>' + X.lojas.filter(function (l) { return !l.rh; }).map(function (l) { return '<div class="vl"><div><b>' + esc(l.nome) + '</b><small>' + (us[l.id] ? 'Usuário: ' + l.id : 'Ainda sem senha') + '</small></div><button class="link" data-a="senha" data-l="' + l.id + '">' + (us[l.id] ? 'Trocar senha' : 'Criar senha') + '</button></div>'; }).join('') + X.lojas.filter(function (l) { return l.rh; }).map(function (l) { return '<p class="mute" style="margin-top:12px">' + esc(l.nome) + ' não tem senha: quem responde é o RH, em Conferir.</p>'; }).join('') + '<div class="duo"><button class="b cheio" data-a="todas">' + (X.lojas.some(function (l) { return !l.rh && !us[l.id]; }) ? 'Criar o acesso das lojas que faltam' : 'Trocar a senha de todas') + '</button></div></div>' +
-    '<div class="cx pad"><h2>Acessos do RH</h2>' + X.acessos.filter(function (a) { return a.papel === 'rh'; }).map(function (a) { return '<div class="vl"><div><b>' + esc(a.nome) + '</b><small>Usuário: ' + esc(a.usuario) + '</small></div><button class="link" data-a="senha" data-u="' + esc(a.usuario) + '">Trocar senha</button></div>'; }).join('') + '<div class="duo"><button class="b" data-a="novorh">Novo acesso do RH</button></div></div>' +
-    '<div class="cx pad"><h2>Regras</h2><form data-f="regras"><p class="mute">Perde o vale compras quem tiver no período:</p><label>Faltas sem justificativa<input type="number" name="valeFaltas" min="1" value="' + R.valeFaltas + '"></label><label>Quantidade de atestados<input type="number" name="valeAtestados" min="1" value="' + R.valeAtestados + '"></label><label>Dias em um só atestado<input type="number" name="valeDias" min="1" value="' + R.valeDias + '"></label><label>Avisar quando o banco de horas for menor que (horas)<input type="number" name="bancoMin" max="0" value="' + R.bancoMin + '"></label><button class="b cheio">Salvar regras</button></form></div>' +
-    (X.historico && X.historico.length ? '<div class="cx pad"><h2>Últimas mudanças</h2><ul>' + X.historico.slice(0, 8).map(function (x) { return '<li class="vl"><div>' + esc(x.acao) + '<small>' + hora(x.quando) + ', ' + esc(x.quem) + (x.detalhe ? '. ' + esc(x.detalhe.replace(/\b(\d{4})-(\d\d)-(\d\d)\b/g, '$3/$2/$1').replace(/\b(\d{4})-(\d\d)\b/g, '$2/$1')) : '') + '</small></div></li>'; }).join('') + '</ul></div>' : '') + '</div>';
+    '<div class="cx pad"><h2>Acessos do RH</h2>' + X.acessos.filter(function (a) { return a.papel === 'rh'; }).map(function (a) { return '<div class="vl"><div><b>' + esc(a.nome) + '</b><small>Usuário: ' + esc(a.usuario) + (a.codigo ? ', com código no celular' : '') + '</small></div><button class="link" data-a="senha" data-u="' + esc(a.usuario) + '">Trocar senha</button></div>'; }).join('') + '<div class="duo"><button class="b" data-a="novorh">Novo acesso do RH</button></div>' + (eu && eu.codigo != null ? '<h3 style="margin-top:20px">Código no celular</h3><p class="mute">' + (eu.codigo ? 'Ligado para ' + esc(eu.nome) + '. Além da senha, a entrada pede o código do aplicativo, uma vez a cada 12 horas em cada aparelho.' : 'Mesmo que alguém descubra a sua senha, não entra sem o código que aparece no seu celular.') + '</p><div class="duo"><button class="b' + (eu.codigo ? '' : ' cheio') + '" data-a="' + (eu.codigo ? 'tiraCodigo">Desligar' : 'ligaCodigo">Ligar para ' + esc(eu.nome)) + '</button></div>' : '') + '</div>' +
+    '<div class="cx pad"><h2>Regras</h2><form data-f="regras"><p class="mute">Perde o vale compras quem tiver no período:</p><label>Faltas sem justificativa<input type="number" name="valeFaltas" min="1" value="' + R.valeFaltas + '"></label><label>Quantidade de atestados<input type="number" name="valeAtestados" min="1" value="' + R.valeAtestados + '"></label><label>Dias em um só atestado<input type="number" name="valeDias" min="1" value="' + R.valeDias + '"></label><label>Avisar quando o banco de horas for menor que (horas)<input type="number" name="bancoMin" max="0" value="' + R.bancoMin + '"></label>' + (R.quebraMin == null ? '' : '<label>Quebra de caixa da Arius: somar faltas a partir de (R$)<input type="number" name="quebraMin" min="0" max="100" step="0.01" value="' + R.quebraMin + '"></label>') + '<button class="b cheio">Salvar regras</button></form></div>' +
+    (ac.length ? '<div class="cx pad"><h2>Quem entrou e baixou</h2><p class="mute">Se não reconhecer um acesso, troque a senha dele na hora.</p><ul>' + ac.slice(0, 12).map(function (x) { return '<li class="vl"><div>' + esc(x.acao === 'Entrou' ? x.quem + ' entrou' : x.acao === 'Baixou planilha' ? x.quem + ' baixou ' + x.detalhe : 'Entrada bloqueada, ' + x.detalhe) + '<small>' + hora(x.quando) + (x.acao === 'Entrou' && x.detalhe ? ', ' + esc(x.detalhe) : '') + '</small></div></li>'; }).join('') + '</ul></div>' : '') +
+    (hi.length ? '<div class="cx pad"><h2>Últimas mudanças</h2><ul>' + hi.slice(0, 8).map(function (x) { return '<li class="vl"><div>' + esc(x.acao) + '<small>' + hora(x.quando) + ', ' + esc(x.quem) + (x.detalhe ? '. ' + esc(x.detalhe.replace(/\b(\d{4})-(\d\d)-(\d\d)\b/g, '$3/$2/$1').replace(/\b(\d{4})-(\d\d)\b/g, '$2/$1')) : '') + '</small></div></li>'; }).join('') + '</ul></div>' : '') + '</div>';
 }
 function tratar(id) {
   var l = X.lancs.filter(function (x) { return x.id === id; })[0]; if (!l) return;
@@ -570,6 +662,13 @@ function nacionais(a, b) {
 /* a senha só existe em texto nesta hora: o servidor guarda apenas o resumo dela */
 var novas = [];
 function recado(c) { return 'Fechamento da folha, ' + (c.nome || c.usuario) + '\n' + (window.FOLHA_TESTE ? 'Endereço: (o link do site entra aqui)' : 'Endereço: ' + location.origin + location.pathname) + '\nUsuário: ' + c.usuario + '\nSenha: ' + c.senha + '\nNão repasse esta senha para outras pessoas.'; }
+var SUA = '<label>Sua senha<input type="password" name="sua" autocomplete="current-password" maxlength="100" required></label>';
+function mostraCodigo(seg) {
+  carrega('qr', 'qrcode').then(function () {
+    var q = window.qrcode(0, 'M'); q.addData('otpauth://totp/Fechamento%20da%20folha:' + encodeURIComponent(S.u) + '?secret=' + seg + '&issuer=Fechamento%20da%20folha'); q.make();
+    janela('Leia com o aplicativo', '<p>No aplicativo, toque em adicionar e aponte a câmera para este quadro.</p><div class="qr">' + q.createSvgTag({ cellSize: 5, margin: 10, scalable: true }) + '</div><p class="mute">Sem câmera, digite esta chave: <b class="cod">' + seg.replace(/(.{4})/g, '$1 ').trim() + '</b></p><label>Código de seis números que apareceu<input name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>', 'Ligar', function (f) { manda({ acao: 'rh_codigo', op: 'confirmar', codigo: f.elements.c.value }, 'Código ligado. A próxima entrada já vai pedir.'); });
+  }).catch(function () { avisa('Não consegui montar o código. Tente de novo.'); });
+}
 function linhaSenha(c, i) { return '<div class="vl ace"><div><b>' + esc(c.nome || c.usuario) + '</b><small>Usuário <b>' + esc(c.usuario) + '</b></small><small>Senha <b class="cod">' + esc(c.senha) + '</b></small></div><button type="button" class="b" data-a="copia" data-i="' + i + '">Copiar</button></div>'; }
 function mostraSenha(j) { var c = j.senha; c.nome = lj(c.usuario); novas = [c]; janela('Senha criada', '<p>Usuário <b>' + esc(c.usuario) + '</b></p><p class="senha">' + esc(c.senha) + '</p><p>Copie agora e mande para quem vai usar. Ela não aparece de novo; se perder, crie outra.</p><button type="button" class="b cheio" data-a="copia" data-i="0">Copiar mensagem com o acesso</button>', '', null); }
 function criaTodas(lojas) {
@@ -590,7 +689,8 @@ function copia(b) {
 }
 
 /* ---------- planilhas ---------- */
-function xlsx() { return window.XLSX ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = E.dataset.xlsx; s.onload = ok; s.onerror = function () { no(new Error('Não consegui carregar o leitor de planilhas.')); }; document.head.appendChild(s); }); }
+function carrega(q, g) { return window[g] ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = E.dataset[q]; s.onload = ok; s.onerror = function () { no(new Error('Não consegui carregar o leitor de planilhas.')); }; document.head.appendChild(s); }); }
+function xlsx() { return carrega('xlsx', 'XLSX'); }
 function dataBR(s) { var m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(s || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
 function sa(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim(); }
 function tabela(ws, chave) {
@@ -605,10 +705,11 @@ function lerArquivo(nome, buf) {
     var c = N.SALDOS.A1 && String(N.SALDOS.A1.v), d = dataBR((/\d{2}\/\d{2}\/\d{4}/.exec(c) || [])[0]); if (!d) throw new Error(nome + ': não achei a data da leitura.');
     return { tipo: 'banco', data: d, linhas: tabela(N.SALDOS, 'COLABORADOR').filter(function (r) { return r.COLABORADOR; }).map(function (r) { return { nome: r.COLABORADOR, loja: r.LOJA, saldo: Number(r['SALDO (MIN)'].replace(/,/g, '')) || 0 }; }) };
   }
+  if (N.QUEBRA) return { tipo: 'quebra', linhas: tabela(N.QUEBRA, 'COLABORADOR').filter(function (r) { return r.DATA; }).map(function (r) { return { loja: r.LOJA, nome: r.COLABORADOR || '', data: dataBR(r.DATA), valor: Number(String(r.DIFERENCA).replace(/,/g, '')) || 0 }; }) };
   if (N.ATESTADOS) return { tipo: 'atestados', linhas: tabela(N.ATESTADOS, 'COLABORADOR').filter(function (r) { return r.COLABORADOR; }).map(function (r) { return { nome: r.COLABORADOR, loja: r.LOJA, inicio: dataBR(r.INICIO), dias: Number(r.DIAS) || 0, horas: Number(r.DIAS) ? '' : 'algumas horas', tipo: r.TIPO }; }) };
   var CF = []; if (N['A CONFERIR']) CF = tabela(N['A CONFERIR'], 'NOME').filter(function (r) { return r.NOME; }).map(function (r) { return { codigo: r['CODIGO ARIUS'], nome: r.NOME, cargo: r.CARGO, loja: r.LOJA, cadastro: r['CADASTRO NA ARIUS'], motivo: r.MOTIVO }; });
   var P = [], S = { ATIVO: 'ATIVO', 'EM AVISO': 'AVISO', AFASTADO: 'AFASTADO' };
-  wb.SheetNames.forEach(function (n) { if (/^(RESUMO|HISTORICO|A CONFERIR)$/.test(sa(n))) return; tabela(wb.Sheets[n], 'COLABORADOR ATUAL').forEach(function (r) { var s = S[sa(r.STATUS)]; if (r['COLABORADOR ATUAL'] && sa(r.STATUS) === 'ABANDONO') CF.push({ codigo: r['CODIGO ARIUS'], nome: r['COLABORADOR ATUAL'], cargo: r.CARGO, loja: n.replace(/^LOJA \d+ - /i, ''), cadastro: r['ADMISSAO'], motivo: 'Está como abandono no quadro' }); if (r['COLABORADOR ATUAL'] && s) P.push({ loja: n, nome: r['COLABORADOR ATUAL'], cargo: r.CARGO, semPonto: /NAO REGISTRA/.test(sa(r.HORARIO)), situacao: s }); }); });
+  wb.SheetNames.forEach(function (n) { if (/^(RESUMO|HISTORICO|A CONFERIR)$/.test(sa(n))) return; tabela(wb.Sheets[n], 'COLABORADOR ATUAL').forEach(function (r) { var s = S[sa(r.STATUS)]; if (r['COLABORADOR ATUAL'] && sa(r.STATUS) === 'ABANDONO') CF.push({ codigo: r['CODIGO ARIUS'], nome: r['COLABORADOR ATUAL'], cargo: r.CARGO, loja: n.replace(/^LOJA \d+ - /i, ''), cadastro: r['ADMISSAO'], motivo: 'Está como abandono no quadro' }); if (r['COLABORADOR ATUAL'] && s) P.push({ loja: n, nome: r['COLABORADOR ATUAL'], cargo: r.CARGO, semPonto: /NAO REGISTRA/.test(sa(r.HORARIO)), situacao: s, admissao: dataBR(r['DATA ADMISSAO'] || r.ADMISSAO) }); }); });
   if (P.length) return { tipo: 'quadro', linhas: P, conferir: CF };
   P = lerControle(wb); if (P.length) return { tipo: 'folha', linhas: P };
   throw new Error(nome + ': não reconheci este arquivo. Use os que o Controle de Pessoal baixa.');
@@ -647,9 +748,9 @@ function importar(fs) {
   if (fila.length) return avisa('Espere terminar de salvar e tente de novo.');
   avisa('Lendo os arquivos…');
   xlsx().then(function () { return Promise.all(fs.map(function (f) { return f.arrayBuffer().then(function (b) { return lerArquivo(f.name, b); }); })); }).then(function (as) {
-    as.forEach(function (a) { if (a.conferir && a.conferir.length) as.push({ tipo: 'conferir', linhas: a.conferir }); }); var O = ['quadro', 'conferir', 'atestados', 'banco', 'folha'], semN = [], pist = 0, msg = []; as.sort(function (a, b) { return O.indexOf(a.tipo) - O.indexOf(b.tipo); });
-    var p = Promise.resolve(), fora = {}; as.forEach(function (a) { p = p.then(function () { return api({ acao: 'rh_importar', tipo: a.tipo, data: a.data, linhas: a.linhas, periodo: X.periodo }); }).then(function (j) { X = j; msg.push(j.importou.linhas + ' linhas de ' + { quadro: 'quadro', atestados: 'atestados', banco: 'banco de horas', folha: 'planilha de controle', conferir: 'nomes a conferir' }[a.tipo] + (j.importou.criou ? ' (' + pl(j.importou.criou, 'pessoa nova', 'pessoas novas') + ' na equipe)' : '')); semN = semN.concat(j.importou.semNome || []); pist += j.importou.aConferir || 0; j.importou.semLoja.forEach(function (s) { fora[s] = 1; }); }); });
-    return p.then(function () { pinta(); A.hidden = true; var s = Object.keys(fora); janela('Importado', '<p>' + msg.join(', ') + '.</p>' + (s.length ? '<p class="nota">Ficaram de fora linhas sem loja reconhecida: ' + esc(s.join(', ')) + '. Vincule a loja no Controle de Pessoal e baixe de novo.</p>' : '') + (as.some(function (a) { return a.tipo === 'conferir'; }) ? '<p>Escolha o destino dos nomes a conferir em Equipe. As lojas não veem essa lista.</p>' : '') + (pist ? '<p class="nota">' + pl(pist, 'nome da planilha está', 'nomes da planilha estão') + ' na lista a conferir. Coloque na loja em Equipe e importe a planilha de novo.</p>' : '') + (semN.length ? '<p class="nota">Não achei na equipe: ' + esc(semN.join('; ')) + '. Inclua ou corrija o nome em Equipe e importe de novo.</p>' : '') + (as.some(function (a) { return a.tipo === 'folha'; }) ? '<p>Faltas e feriados da planilha não entram, porque vêm do que cada loja responde.</p>' : ''), '', null); });
+    as.forEach(function (a) { if (a.conferir && a.conferir.length) as.push({ tipo: 'conferir', linhas: a.conferir }); }); var O = ['quadro', 'conferir', 'atestados', 'banco', 'folha', 'quebra'], difs = [], semOp = 0, semN = [], pist = 0, msg = []; as.sort(function (a, b) { return O.indexOf(a.tipo) - O.indexOf(b.tipo); });
+    var p = Promise.resolve(), fora = {}; as.forEach(function (a) { p = p.then(function () { return api({ acao: 'rh_importar', tipo: a.tipo, data: a.data, linhas: a.linhas, periodo: X.periodo }); }).then(function (j) { X = j; msg.push(j.importou.linhas + (a.tipo === 'quebra' ? ' pessoas com ' : ' linhas de ') + { quebra: 'quebra de caixa preenchida', quadro: 'quadro', atestados: 'atestados', banco: 'banco de horas', folha: 'planilha de controle', conferir: 'nomes a conferir' }[a.tipo] + (j.importou.criou ? ' (' + pl(j.importou.criou, 'pessoa nova', 'pessoas novas') + ' na equipe)' : '')); semN = semN.concat(j.importou.semNome || []); pist += j.importou.aConferir || 0; difs = difs.concat(j.importou.dif || []); semOp += j.importou.semOperador || 0; j.importou.semLoja.forEach(function (s) { fora[s] = 1; }); }); });
+    return p.then(function () { pinta(); A.hidden = true; var s = Object.keys(fora); janela('Importado', '<p>' + msg.join(', ') + '.</p>' + (s.length ? '<p class="nota">Ficaram de fora linhas sem loja reconhecida: ' + esc(s.join(', ')) + '. Vincule a loja no Controle de Pessoal e baixe de novo.</p>' : '') + (as.some(function (a) { return a.tipo === 'conferir'; }) ? '<p>Escolha o destino dos nomes a conferir em Equipe. As lojas não veem essa lista.</p>' : '') + (pist ? '<p class="nota">' + pl(pist, 'nome dos arquivos está', 'nomes dos arquivos estão') + ' na lista a conferir. Coloque na loja em Equipe e importe os arquivos de novo.</p>' : '') + (difs.length ? '<p class="nota"><b>Quebra de caixa diferente da Arius.</b> Ficou o valor que já estava na Planilha:</p>' + difs.map(function (d) { return '<div class="vl"><div><b>' + esc(nm(d.nome)) + '</b><small>' + esc(lj(d.loja)) + '. Planilha ' + brl(d.tem) + ', Arius ' + brl(d.arius) + '</small></div></div>'; }).join('') : '') + (semOp ? '<p class="nota">' + pl(semOp, 'falta de caixa está', 'faltas de caixa estão') + ' sem o nome do operador na Arius e não ' + (semOp === 1 ? 'entrou' : 'entraram') + '.</p>' : '') + (semN.length ? '<p class="nota">Não achei na equipe: ' + esc(semN.join('; ')) + '. Inclua ou corrija o nome em Equipe e importe de novo.</p>' : '') + (as.some(function (a) { return a.tipo === 'folha'; }) ? '<p>Faltas e feriados da planilha não entram, porque vêm do que cada loja responde.</p>' : ''), '', null); });
   }).catch(function (e) { pinta(); avisa(e.message || 'Não consegui ler o arquivo.'); });
 }
 /* no formato da planilha de controle: uma aba por loja, com informativas, descontos e proventos */
@@ -693,6 +794,7 @@ function excel() {
 }
 function baixa(wb, nome) {
   var b = new Blob([window.XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  if (X.gente && X.regras.quebraMin != null) api({ acao: 'rh_baixou', nome: nome }).catch(function () {});
   if (window.FOLHA_BAIXA) return window.FOLHA_BAIXA(nome, b);
   var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 9000);
 }
@@ -701,7 +803,8 @@ function baixa(wb, nome) {
 var AC = {
   todos: function (b) { var c = $$('input', b.closest('form')), t = c.some(function (x) { return !x.checked; }); c.forEach(function (x) { x.checked = t; }); b.textContent = t ? 'Desmarcar todos' : 'Marcar todos'; quantos(); },
   abre: abre, fecha: function () { D.close(); }, volta: function () { tela = ''; pinta(); }, cols: function () { F.cols = !F.cols; pinta(); }, excelPlan: excelPlan,
-  ficha: function (b) { ficha(b.dataset.l || X.loja, b.dataset.n); }, abreConf: function () { F.conf = !F.conf; },
+  ficha: function (b) { ficha(b.dataset.l || X.loja, b.dataset.n); }, hist: function (b) { hist(b.dataset.l, b.dataset.n); }, pau: function (b) { F.pau = F.pau === b.dataset.k ? '' : b.dataset.k; pinta(); },
+  abreConf: function () { F.conf = !F.conf; },
   poeLoja: function (b) { var s = $('select', b.parentNode); if (!s.value) { s.focus(); return avisa('Escolha a loja antes.'); } destino([{ nome: b.dataset.n, codigo: b.dataset.k, destino: s.value }], nm(b.dataset.n) + ' está em ' + lj(s.value)); },
   saiu: function (b) { destino([{ nome: b.dataset.n, codigo: b.dataset.k, destino: 'saiu' }], 'Marcado como não trabalha mais'); }, voltaConf: function (b) { destino([{ nome: b.dataset.n, codigo: b.dataset.k, destino: '' }], 'Voltou para a lista'); },
   saiuTodos: function () { var L = X.conferir.filter(function (c) { return !c.destino; }).map(function (c) { return { nome: c.nome, codigo: String(c.codigo), destino: 'saiu' }; }); janela('Marcar ' + pl(L.length, 'nome', 'nomes') + ' como não trabalham mais?', '<p>Eles saem da lista e não aparecem para as lojas. Dá para desfazer um a um.</p>', 'Marcar', function () { destino(L, 'Lista concluída'); }); },
@@ -709,7 +812,7 @@ var AC = {
   socio: function () { janela('Incluir sócio', '<label>Nome<input name="n" maxlength="120" required></label><label>Salário<input name="v" inputmode="decimal" placeholder="0,00" required></label>', 'Incluir', function (f) { var v = numero(f.elements.v.value); if (!(v > 0)) { $('.erro', f).textContent = 'Informe o salário.'; return; } poeFolha('socios', f.elements.n.value.replace(/\s+/g, ' ').trim().toUpperCase(), { salario: v }, '', false); }); },
   desligar: function (b) { var l = b.dataset.l, n = b.dataset.n; janela('Desligar ' + esc(nm(n)) + '?', '<label>Último dia de trabalho<input type="date" name="d" required value="' + (b.dataset.d || X.agora.slice(0, 10)) + '"></label><p class="mute">Dá para reativar depois. Os lançamentos já feitos continuam.</p>', 'Desligar', function (f) { manda({ acao: 'rh_pessoa', op: 'desligar', loja: l, quem: n, saida: f.elements.d.value }, 'Desligado'); }, 1); },
   reativar: function (b) { manda({ acao: 'rh_pessoa', op: 'reativar', loja: b.dataset.l, quem: b.dataset.n }, 'Reativado'); }, passo: function (b) { tela = b.dataset.t; pinta(); }, proximo: proximo, novo: function () { formLoja(); },
-  sair: function () { if (fila.length) return avisa('Salvando o que falta. Toque em Sair de novo em instantes.'); api({ acao: 'sair' }).catch(function () {}); vez++; livre(); poe(null); X = null; tela = ''; aba = 'conferir'; pinta(); },
+  sair: function () { if (fila.length) return avisa('Salvando o que falta. Toque em Sair de novo em instantes.'); sai(); },
   edita: function (b) { formLoja(X.lancs.filter(function (l) { return l.id === b.dataset.id; })[0]); },
   tira: function (b) { var id = b.dataset.id; janela('Remover este lançamento?', '', 'Remover', function () {
     naHora({ acao: 'loja_excluir', id: id }, function (x) {
@@ -740,21 +843,23 @@ var AC = {
   encerrar: function () { var a = per().status !== 'aberto'; janela(a ? 'Reabrir o período?' : 'Encerrar o período?', '<p>' + (a ? 'As lojas dentro do prazo voltam a poder lançar.' : 'Nenhuma loja vai conseguir lançar, nem as que foram reabertas.') + '</p>', a ? 'Reabrir' : 'Encerrar', function () { manda({ acao: 'rh_fechar', abrir: a }, a ? 'Período reaberto' : 'Período encerrado'); }); },
   periodo: function (b) { formPeriodo(b.dataset.id); }, maisfer: function () { $('#fers').insertAdjacentHTML('beforeend', linhaFer({ data: '', nome: '' })); }, menosfer: function (b) { b.parentNode.remove(); },
   importar: function () { $('#fArq').click(); },
-  senha: function (b) { var l = b.dataset.l, u = b.dataset.u, novo = l && !X.acessos.some(function (a) { return a.usuario === l; }); if (novo) return manda({ acao: 'rh_senha', loja: l }, mostraSenha); janela('Trocar a senha?', '<p>A senha atual de ' + esc(l ? lj(l) : u) + ' para de funcionar na hora.</p>', 'Trocar', function () { manda({ acao: 'rh_senha', loja: l, usuario: u, nome: u && (X.acessos.filter(function (a) { return a.usuario === u; })[0] || {}).nome }, function (j) { if (S) mostraSenha(j); }); }); },
+  senha: function (b) { var l = b.dataset.l, u = b.dataset.u, novo = l && !X.acessos.some(function (a) { return a.usuario === l; }); if (novo) return manda({ acao: 'rh_senha', loja: l }, mostraSenha); janela('Trocar a senha?', '<p>A senha atual de ' + esc(l ? lj(l) : u) + ' para de funcionar na hora.</p>' + (l ? '' : SUA), 'Trocar', function (f) { manda({ acao: 'rh_senha', loja: l, confere: f.elements.sua && f.elements.sua.value.trim(), usuario: u, nome: u && (X.acessos.filter(function (a) { return a.usuario === u; })[0] || {}).nome }, function (j) { if (S) mostraSenha(j); }); }); },
   copia: copia,
+  ligaCodigo: function () { janela('Ligar o código no celular', '<p>Instale no celular um aplicativo autenticador, como o Google Authenticator ou o Microsoft Authenticator. Depois confirme sua senha.</p>' + SUA, 'Continuar', function (f) { manda({ acao: 'rh_codigo', op: 'criar', senha: f.elements.sua.value.trim() }, function (j) { mostraCodigo(j.segredo); delete j.segredo; }); }); },
+  tiraCodigo: function () { janela('Desligar o código?', '<p>A entrada volta a pedir só a senha.</p>' + SUA, 'Desligar', function (f) { manda({ acao: 'rh_codigo', op: 'tirar', senha: f.elements.sua.value.trim() }, 'Código desligado'); }); },
   todas: function () {
     var ls = X.lojas.filter(function (l) { return !l.rh; }), falta = ls.filter(function (l) { return !X.acessos.some(function (a) { return a.usuario === l.id; }); });
     if (falta.length) return criaTodas(falta);
     janela('Trocar a senha de todas?', '<p>As senhas atuais das ' + ls.length + ' lojas param de funcionar na hora.</p>', 'Trocar todas', function () { criaTodas(ls); });
   },
-  novorh: function () { janela('Novo acesso do RH', '<label>Nome<input name="n" maxlength="60" required></label><label>Usuário para entrar<input name="u" maxlength="40" autocapitalize="none" required></label>', 'Criar', function (f) { manda({ acao: 'rh_senha', nome: f.elements.n.value, usuario: f.elements.u.value }, mostraSenha); }); }
+  novorh: function () { janela('Novo acesso do RH', '<label>Nome<input name="n" maxlength="60" required></label><label>Usuário para entrar<input name="u" maxlength="40" autocapitalize="none" required></label>' + SUA, 'Criar', function (f) { manda({ acao: 'rh_senha', confere: f.elements.sua.value.trim(), nome: f.elements.n.value, usuario: f.elements.u.value }, mostraSenha); }); }
 };
 /* andar pela tela não espera o servidor */
-var LIVRES = { volta: 1, passo: 1, proximo: 1, aba: 1, cols: 1, mapa: 1, verres: 1, todos: 1, copia: 1 };
+var LIVRES = { volta: 1, passo: 1, proximo: 1, aba: 1, cols: 1, hist: 1, pau: 1, mapa: 1, verres: 1, todos: 1, copia: 1 };
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && AC[b.dataset.a] && (!preso || LIVRES[b.dataset.a])) AC[b.dataset.a](b); });
 document.addEventListener('submit', function (e) {
   e.preventDefault(); var f = e.target;
-  if (f.id === 'fLogin') { if (preso) return; preso = true; $('#lErro').textContent = ''; $('.b', f).disabled = true; $('.b', f).textContent = 'Entrando…'; api({ acao: 'login', usuario: sa($('#lU').value).toLowerCase().replace(/ +/g, '.'), senha: $('#lS').value.trim() }).then(function (j) { preso = false; poe({ s: j.s, papel: j.papel }); if (j.dados) X = j.dados; pinta(); abertura(j.nome); }, function (x) { preso = false; $('#lErro').textContent = x.message; $('.b', f).disabled = false; $('.b', f).textContent = 'Entrar'; }); }
+  if (f.id === 'fLogin') { if (preso) return; preso = true; $('#lErro').textContent = ''; $('.b', f).disabled = true; $('.b', f).textContent = 'Entrando…'; var u0 = sa($('#lU').value).toLowerCase().replace(/ +/g, '.'); api({ acao: 'login', usuario: u0, senha: $('#lS').value.trim(), codigo: $('#lN').value.trim(), passe: passes(u0), onde: onde() }).then(function (j) { preso = false; if (j.codigo) { $('#lC').hidden = false; $('#lN').required = true; $('#lN').focus(); $('.b', f).disabled = false; $('.b', f).textContent = 'Entrar'; return; } usou = Date.now(); if (j.passe) passes(u0, j.passe); poe({ s: j.s, papel: j.papel, nome: j.nome, u: u0 }); if (j.dados) X = j.dados; pinta(); abertura(j.nome); }, function (x) { preso = false; $('#lErro').textContent = x.message; $('.b', f).disabled = false; $('.b', f).textContent = 'Entrar'; }); }
   else if (f.id === 'fDlg') { if (salvar) { $('.erro', f).textContent = ''; salvar(f); } else D.close(); }
   else if (f.dataset.f === 'feriado') salvaLanc({ acao: 'loja_salvar', tipo: 'feriado', dados: { data: f.dataset.d, nomes: $$('input:checked', f).map(function (x) { return x.value; }) } }, function () { if (X.feitos.feriado) proximo(); avisa('Respondido'); });
   else if (f.dataset.f === 'regras') { var r = {}; $$('input', f).forEach(function (x) { r[x.name] = x.value; }); manda({ acao: 'rh_regras', regras: r }, 'Regras salvas'); }
@@ -764,7 +869,7 @@ document.addEventListener('change', function (e) {
   quantos();
   var t = e.target; if (t.id === 'sPer') manda({ acao: 'rh_dados', periodo: t.value });
   if (t.id === 'sLoja') { F.loja = t.value; pinta(); } if (t.id === 'sTipo') { F.tipo = t.value; pinta(); } if (t.id === 'sMet') { F.met = t.value; pinta(); }
-  if (t.id === 'sPlan') { F.plan = t.value; pinta(); } if (t.id === 'sCampo') { F.campo = t.value; pinta(); }
+  if (t.id === 'sPlan') { F.plan = t.value; pinta(); } if (t.id === 'sRank') { F.rank = t.value; pinta(); } if (t.id === 'sCampo') { F.campo = t.value; pinta(); }
   if (t.dataset.c && t.closest('form[data-f=plan]')) celula(t);
   if (t.id === 'fArq' && t.files.length) { importar([].slice.call(t.files)); t.value = ''; }
 });
