@@ -10348,10 +10348,10 @@ var PSPL=null,_obPs=obPlaca;obPlaca=function(x,y){if(!PSPL){if(!A.obra||!(A.obra
 /* ================= AMBIENTAÇÃO: rio, mar e natureza atrás da música, modo Relaxar, boas-vindas da noite e momentos raros =================
    Sons: gravações reais em assets/som/nat (autores e licenças em assets/som/LICENCA.txt). Cada cenário baixa só os seus.
    natQuer() diz o que se ouve em cada lugar; o mar cresce perto da beira e some longe dela (NATR: até onde se ouve, em pixels do mapa); 'rio' é a queda d'água e só toca perto de uma cachoeira (natQuedas) ou da fonte da vila. Volumes ficam no aparelho (fz-vol), fora do save. */
-var NATT={"rio":36,"mar":44,"passaros":40,"grilos":40,"vento":11,"fogueira":21,"chuva":30,"telhado":30},NTS={b:{},w:{},f:{},n:{},u:{},g:null,lp:null},NATK=1,NATAG={},NATV=1;
+var NATT={"rio":36,"mar":44,"passaros":40,"grilos":40,"vento":11,"fogueira":21,"chuva":30,"telhado":24,"telhado2":24},NTS={b:{},w:{},f:{},n:{},u:{},g:null,lp:null},NATK=1,NATAG={},NATV=1;
 /* volume de cada som em relação ao arquivo, todos gravados no mesmo volume: a música toca em volta de -33 LUFS e a água no fundo uns 10 dB abaixo dela */
-var NATG={rio:.13,mar:.24,passaros:.1,grilos:.055,vento:.12,fogueira:.13,chuva:.45,telhado:.2};
-var NATC={rio:'queda',mar:'agua',passaros:'aves',grilos:'grilos',vento:'vento',fogueira:'fogueira',chuva:'chuva',telhado:'chuva'};
+var NATG={rio:.13,mar:.24,passaros:.1,grilos:.055,vento:.12,fogueira:.13,chuva:.45,telhado:.2,telhado2:.2};
+var NATC={rio:'queda',mar:'agua',passaros:'aves',grilos:'grilos',vento:'vento',fogueira:'fogueira',chuva:'chuva',telhado:'chuva',telhado2:'chuva'};
 function volFat(k){var p=k==='n'?.7:1;return Math.min(1,VOLS[k]/100)/p}
 function volSalva(){lsSet('fz-vol',JSON.stringify(VOLS));if(AC){var t=AC.currentTime;if(MUS.on&&MUS.g)MUS.g.gain.setTargetAtTime(.9*volFat('m'),t,.1);if(SOMG)SOMG.gain.value=volFat('e');for(var k in SOMP)if(SOMP[k].context===AC)SOMP[k].gain.value=somV(k);natTick()}}
 /* ---------- onde há água ---------- */
@@ -10378,7 +10378,7 @@ function natQuer(){var q={},m=musTema(),h=gHr(),noite=isNight(),ch=CKE.chuva>.1,
  if(SCENE!=='serra'&&SCENE!=='mina')q.chuva=CKE.chuva;
  return q}
 /* ---------- tocar ---------- */
-function natPega(k){if(NTS.b[k]||NTS.w[k]||NTS.f[k]&&Date.now()<NTS.f[k])return;NTS.w[k]=1;fetch('/assets/som/nat/'+k+'.mp3?v='+(k==='telhado'?2:NATV)).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(musDec).then(function(b){delete NTS.w[k];NTS.b[k]=b;NTS.u[k]=Date.now()}).catch(function(){delete NTS.w[k];NTS.f[k]=Date.now()+45e3})}
+function natPega(k){if(NTS.b[k]||NTS.w[k]||NTS.f[k]&&Date.now()<NTS.f[k])return;NTS.w[k]=1;fetch('/assets/som/nat/'+k+'.mp3?v='+(k==='telhado'?3:NATV)).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(musDec).then(function(b){delete NTS.w[k];NTS.b[k]=b;NTS.u[k]=Date.now()}).catch(function(){delete NTS.w[k];NTS.f[k]=Date.now()+45e3})}
 function natLiga(k){var b=NTS.b[k],s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;s.loopStart=.25;s.loopEnd=.25+NATT[k];g.gain.value=0;s.connect(g);g.connect(NTS.lp);s.start(AC.currentTime+.02,.25+Math.random()*(NATT[k]-1));NTS.n[k]={s:s,g:g}}
 function natDesliga(k){var n=NTS.n[k];if(!n)return;delete NTS.n[k];try{n.s.stop();n.s.disconnect();n.g.disconnect()}catch(e){}}
 function natTick(){if(!S||!AC||AC.state!=='running'||document.hidden)return;
@@ -10399,7 +10399,7 @@ function natTrovao(jaFoi){if(!S||!S.sound||!AC||AC.state!=='running'||document.h
 /* ---------- a música descansa: 3 voltas do tema (pelo menos 3 minutos), 1 minuto só de natureza, e volta do começo ---------- */
 var MUD=null,MUD_={d:0,k:'',t:0},MUDP=60,MUDT=180;
 var _msAmb=musStart;musStart=function(){var on=MUS.on,r=_msAmb.apply(this,arguments);if(!on&&MUS.on){MUS.g.gain.value=.9*volFat('m');MUD=AC.createGain();try{MULP.disconnect();MULP.connect(MUD);MUD.connect(MUS.m)}catch(e){MULP.connect(MUS.m);MUD=null}MUD_={d:0,k:'',t:0}}return r};
-function mudTick(){if(!MUD||!MUS.on||!AC||AC.state!=='running')return;var t=AC.currentTime,q=NTS.q||{},tem=(q.rio||q.mar||q.passaros||q.grilos||q.vento||q.chuva||q.telhado)&&!q.abafa&&volFat('n')>0&&volFat('m')>0;
+function mudTick(){if(!MUD||!MUS.on||!AC||AC.state!=='running')return;var t=AC.currentTime,q=NTS.q||{},tem=(q.rio||q.mar||q.passaros||q.grilos||q.vento||q.chuva||q.telhado||q.telhado2)&&!q.abafa&&volFat('n')>0&&volFat('m')>0;
  if(MUC!==MUD_.k){MUD_={d:0,k:MUC,t:t};MUD.gain.cancelScheduledValues(t);MUD.gain.setTargetAtTime(1,t,.3);return}if(!MUC)return;
  if(!MUD_.d){if(tem&&t-MUD_.t>=Math.max(MUDT,MUT[MUC]*3)){MUD_.d=1;MUD_.t=t;MUD.gain.setTargetAtTime(0,t,2)}}
  else if(!tem||t-MUD_.t>=MUDP){var k=MUC;MUD_={d:0,k:k,t:t};MUD.gain.cancelScheduledValues(t);MUD.gain.setValueAtTime(0,t);if(MUA[k])musToca(k);MUD.gain.setTargetAtTime(1,t+.1,2.2)}}
@@ -10491,7 +10491,7 @@ function mrrDraw(on){if(!MRR)return;var t=performance.now(),e=(t-MRR.t)/1000,z=c
  X.restore();X.globalAlpha=1}
 var _psMrr=psDesenha;psDesenha=function(objs){if(MRR&&MRR.k==='peixe'&&MRR.s===SCENE){var f=function(){mrrDraw(true)};objs.push({b:MRR.p[1]+2,f:f,vida:f})}return _psMrr.apply(this,arguments)};
 var _drAmb=draw;draw=function(){var r=_drAmb.apply(this,arguments),t=performance.now();try{if(!MRRT)MRRT=t+6e4;if(!MRR&&t>MRRT&&!panel&&!MRG&&!CV&&S){MRRT=t+(mrrNasce()?RLX?25e3+Math.random()*3e4:9e4+Math.random()*11e4:8e3)}else if(RLX&&MRRT-t>55e3)MRRT=t+12e3;if(MRR){mrrDraw();X.setTransform(DPR,0,0,DPR,0,0)}}catch(e){MRR=null}return r};
-if(typeof guiaMais==='function')guiaMais({id:'relaxar',cap:'passeio',ic:'x_bonf0',n:'Relaxar',r:'Só olhar e escutar a fazenda',p:['No <b>Menu</b>, toque em <b>Relaxar</b>: o boneco senta e a energia volta aos poucos, dentro do limite do dia. Dá para escolher um tempo para desligar sozinho.','Em <b>Onde ficar</b>, escolha o lugar da fazenda: cachoeira, píer, fogueira, horta, onde você estiver ou <b>Dentro de casa</b>, com a chuva batendo no telhado. Em <b>Passear</b>, a câmera anda sozinha pelo mapa.','Escolha também o <b>clima</b>: chuva calma, chuva com trovões, vento, neblina e outros. É só para olhar e ouvir: a horta segue o tempo de verdade.','O botão <b>Lugar e clima</b> troca tudo sem sair do Relaxar. No fim do <b>Menu</b> ficam os volumes, com uma barra para cada som.'],ir:['Relaxar agora',function(){closePanel();rlxCard()}]});
+if(typeof guiaMais==='function')guiaMais({id:'relaxar',cap:'passeio',ic:'x_bonf0',n:'Relaxar',r:'Só olhar e escutar a fazenda',p:['No <b>Menu</b>, toque em <b>Relaxar</b>: o boneco senta e a energia volta aos poucos, dentro do limite do dia. Dá para escolher um tempo para desligar sozinho.','Em <b>Onde ficar</b>, escolha o lugar da fazenda: cachoeira, píer, fogueira, horta, onde você estiver ou <b>Dentro de casa</b>, com a chuva batendo no telhado e dois sons para escolher. Em <b>Passear</b>, a câmera anda sozinha pelo mapa.','Escolha também o <b>clima</b>: chuva calma, chuva com trovões, vento, neblina e outros. É só para olhar e ouvir: a horta segue o tempo de verdade.','O botão <b>Lugar e clima</b> troca tudo sem sair do Relaxar. No fim do <b>Menu</b> ficam os volumes, com uma barra para cada som.'],ir:['Relaxar agora',function(){closePanel();rlxCard()}]});
 /* ================= VILA VIVA: o que estava parado na vila ganha movimento =================
    Só desenho: nada no save, nada bloqueia (menos o varal). Tudo calculado pela hora, só o que está na tela, e parado com "reduzir movimento".
    Copas: a parte de cima de cada árvore anda 1 px na lufada, recortada do próprio chão pintado (VVA = [desenho, x, y]). */
@@ -15812,7 +15812,7 @@ function rlxTecla(e){if(rlxAberto()){if(e.key==='Escape'){e.preventDefault();e.s
  o.addEventListener('click',function(e){var b=e.target.closest('[data-cl]');if(!b)return;e.stopImmediatePropagation();rlxMuda(b.dataset.cl)},true);
  c.addEventListener('click',function(e){if(!RLX||c.classList.contains('noite'))return;var t=e.target,b=t.closest('button'),ab=rlxAberto();if(!ab&&!(b&&b.classList.contains('fz-rlxb')))return;e.stopImmediatePropagation();e.stopPropagation();
   if(!ab){rlxPainel(1);return}if(!t.closest('.fz-card')||b&&b.hasAttribute('data-rx')){rlxPainel(0);return}if(!b)return;
-  if(b.dataset.lg!==undefined)rlxLugar(b.dataset.lg);else if(b.dataset.cl!==undefined)rlxMuda(b.dataset.cl);else if(b.hasAttribute('data-volsom')){$('fzSnd').click();rlxSons()}else if(b.hasAttribute('data-volab'))volAbre(b)},true)})();
+  if(b.dataset.cht!==undefined)rlxTlMuda(b.dataset.cht);else if(b.dataset.lg!==undefined)rlxLugar(b.dataset.lg);else if(b.dataset.cl!==undefined)rlxMuda(b.dataset.cl);else if(b.hasAttribute('data-volsom')){$('fzSnd').click();rlxSons()}else if(b.hasAttribute('data-volab'))volAbre(b)},true)})();
 /* ---------- volumes: três gerais e, abrindo, cada som ---------- */
 var VOLAB=false,VOLL=[['m','Música'],['n','Ambiente'],['e','Efeitos']],VOLI=[['chuva','Chuva'],['trovao','Trovões'],['vento','Vento'],['queda','Cachoeira e fonte'],['agua','Mar'],['aves','Pássaros'],['grilos','Grilos'],['fogueira','Fogueira'],['bichos','Bichos'],['veic','Veículos']];
 volHTML=function(){function r(q){return'<label><span>'+q[1]+'</span><input type="range" min="0" max="100" step="10" value="'+VOLS[q[0]]+'" data-vol="'+q[0]+'" aria-label="Volume: '+q[1]+'" style="--v:'+VOLS[q[0]]+'%"><b>'+VOLS[q[0]]+'</b></label>'}
@@ -15820,7 +15820,7 @@ volHTML=function(){function r(q){return'<label><span>'+q[1]+'</span><input type=
 function volAbre(b){VOLAB=!VOLAB;var v=b.closest('.fz-vols'),p=v.parentNode;v.outerHTML=volHTML();p.querySelector('[data-volab]').focus({preventScroll:true})}
 root.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-volab]');if(b)volAbre(b)});
 /* soltou a barra: toca uma amostra, para ouvir a altura mesmo sem chuva ou longe do rio */
-root.addEventListener('change',function(e){var k=e.target.dataset&&e.target.dataset.vol;if(!k||!VOLS[k]||!S||!S.sound)return;if(k==='trovao')natTrovao(1);else if(k==='bichos'){if(VOLB)VOLB('dog')}else if(k==='veic')sndBuzina();else for(var n in NATC)if(NATC[n]===k&&n!=='telhado'){NTS.pv=n;NTS.pt=Date.now()+3500}});
+root.addEventListener('change',function(e){var k=e.target.dataset&&e.target.dataset.vol;if(!k||!VOLS[k]||!S||!S.sound)return;if(k==='trovao')natTrovao(1);else if(k==='bichos'){if(VOLB)VOLB('dog')}else if(k==='veic')sndBuzina();else for(var n in NATC)if(NATC[n]===k&&n.indexOf('telhado')<0){NTS.pv=n;NTS.pt=Date.now()+3500}});
 /* ================= LUZ DA CASA: acesa, meia-luz ou apagada, na fazenda, na ilha e na casa da árvore =================
    Save: `luz` no objeto da casa (1 meia-luz, 2 apagada; sem o campo, acesa). A visita vê a luz que o dono deixou.
    Com a luz acesa nada é desenhado a mais. Móvel novo que brilha: uma linha em LUCF, e só. A luz não atravessa parede. */
@@ -21285,5 +21285,21 @@ var _abLg=rlxAbre;rlxAbre=function(){var u=!RLX&&USO&&(USO.k==='senta'||USO.k===
  o.addEventListener('click',function(e){var b=e.target.closest('[data-lg]');if(!b)return;e.stopImmediatePropagation();rlxLugar(b.dataset.lg)},true);
  var cd=rlxCard;rlxCard=function(){rlxLgs();return cd.apply(this,arguments)};var pn=rlxPainel;rlxPainel=function(on){if(on)rlxLgs();return pn.apply(this,arguments)}})();
 NOVS.unshift(['relaxlugar','x_lg_queda','Escolha onde relaxar','No Relaxar dá para escolher onde ficar na fazenda: na cachoeira, no píer, na fogueira, na horta, onde você estiver ou dentro de casa, com chuva no telhado. O barulho da cachoeira ficou mais baixo e macio, e só toca perto dela.','Menu → Relaxar']);NOVV='2026-12-28relaxlugar';GUNOV.relaxlugar='relaxar';
+/* dois sons de chuva no telhado, à escolha em "Dentro de casa": '' chuva cheia (telhado.mp3) e '2' gotinhas na telha (telhado2.mp3). Escolha no aparelho (fz-rlxtl), fora do save */
+var RLXTL=lsGet('fz-rlxtl')==='2'?'2':'';
+SP.x_lg_tl1=rlxDes(['4...3...4...3..4','4..43...4..43..4','...4..4....4..4.','.3....4..3....4.','.3..4....3..4...','....4..4....4..4','.4.....4.4.....4','.4.3.....4.3....','...3..w....3..w.','.w...www.w...www','oooooooooooooooo','orRRoorRRoorRRoo','orRRRorRRRorRRRo','orrRRorrRRorrRRo','oorroooorroooorr','.oooo..oooo..ooo'],{'3':'#58b0e4','4':'#9ad8f4',w:'#ffffff',o:'#3a2418',r:'#a8382e',R:'#d8604a'});
+SP.x_lg_tl2=rlxDes(['................','...4............','...4.......4....','..434......4....','..333.....434...','...3......333...','.......4...3....','.......4........','......434....4..','.w.w..333..w.w..','..w....3....w...','oooooooooooooooo','orRRoorRRoorRRoo','orRRRorRRRorRRRo','orrRRorrRRorrRRo','.oooo..oooo..ooo'],{'3':'#58b0e4','4':'#9ad8f4',w:'#ffffff',o:'#3a2418',r:'#a8382e',R:'#d8604a'});
+function rlxTlK(){return RLXTL?'telhado2':'telhado'}
+var _tlDt=rlxTelhado;rlxTelhado=function(){var q=_tlDt.apply(this,arguments);if(RLXTL&&q.telhado){q.telhado2=q.telhado;delete q.telhado}return q};
+function rlxTls(){var on=rlxLg().k==='dentro';root.querySelectorAll('.fz-chtb').forEach(function(d){d.hidden=!on;d.querySelectorAll('[data-cht]').forEach(function(b){var s=b.dataset.cht===RLXTL;b.classList.toggle('ghost',!s);b.setAttribute('aria-pressed',s)})})}
+/* escolher já toca uma amostra; dentro de casa, no Relaxar, o som troca na hora */
+function rlxTlMuda(k){RLXTL=k;lsSet('fz-rlxtl',k);rlxTls();if(!(RLX&&RLX.anda&&SCENE==='casa')){NTS.pv=rlxTlK();NTS.pt=Date.now()+5000}}
+var _ntTl=natQuer;natQuer=function(){var q=_ntTl.apply(this,arguments);if(/^telhado/.test(NTS.pv||'')&&Date.now()<NTS.pt)delete q.abafa;return q};
+(function(){var o=$('fzRlxC'),c=$('fzRlx');if(!o||!c)return;var h='<div class="fz-chtb" hidden><p class="fz-p"><b>Chuva no telhado</b></p><div class="fz-chtg">'+[['','x_lg_tl1','Chuva cheia'],['2','x_lg_tl2','Gotinhas na telha']].map(function(t){return'<button type="button" class="fz-btn ghost" data-cht="'+t[0]+'">'+irIm(t[1])+'<span>'+t[2]+'</span></button>'}).join('')+'</div></div>';
+ [o,c].forEach(function(e){e.querySelector('.fz-rlxl').insertAdjacentHTML('afterend',h)});
+ o.querySelector('.fz-chtb').addEventListener('click',function(ev){var b=ev.target.closest('[data-cht]');ev.stopPropagation();if(b)rlxTlMuda(b.dataset.cht)});
+ var lg=rlxLugar;rlxLugar=function(k){var r=lg.apply(this,arguments);rlxTls();if(k==='dentro')[o,c].forEach(function(e){var d=e.querySelector('.fz-chtb');if(d.offsetParent)d.scrollIntoView({block:'nearest'})});return r};
+ var ls=rlxLgs;rlxLgs=function(){var r=ls.apply(this,arguments);rlxTls();return r}})();
+NOVS.unshift(['doistelhados','x_lg_tl2','Dois sons de chuva no telhado','No Relaxar, em Dentro de casa, escolha entre a chuva cheia e as gotinhas batendo na telha. São gravações de chuva de verdade.','Menu → Relaxar → Dentro de casa']);NOVV='2026-12-28doistelhados';GUNOV.doistelhados='relaxar';
 requestAnimationFrame(loop);
 })();

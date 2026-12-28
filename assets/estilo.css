@@ -2749,3 +2749,6 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot #fzRlxC [data-ok]{position:sticky;bottom:0;z-index:2}#fzRoot #fzRlxC [data-ok]::after{content:"";position:absolute;left:0;right:0;top:calc(100% + 8px);height:14px;background:#fcf3dc;pointer-events:none}
 @media(max-height:500px) and (min-width:560px){#fzRoot #fzRlxC .fz-rlxl{grid-template-columns:repeat(6,minmax(0,1fr))}}
 #fzRoot #fzRlxC .fz-card{scroll-padding-bottom:70px}
+/* som da chuva no telhado, no Relaxar */
+#fzRoot .fz-chtg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 12px}#fzRoot .fz-chtg .fz-btn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:70px;padding:4px 0!important;font:12px/13px FzPixel,monospace;text-align:center;white-space:normal}#fzRoot .fz-chtg .fz-btn span{display:block}
+#fzRoot .fz-chtg .fz-irm{display:block;width:32px;height:32px;object-fit:contain;image-rendering:pixelated;flex:none;margin:0}#fzRoot .fz-chtb[hidden]{display:none}
