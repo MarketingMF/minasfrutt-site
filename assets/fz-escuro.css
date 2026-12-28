@@ -209,5 +209,6 @@
 #fzRoot .fz-romg>div{border-image:url(/assets/img/fz/esc/fr_bar.png?v=1) 4 fill/8px round;--mio:#fffaf0 border-box;background:var(--mio)!important;--mir:0px;border-radius:var(--mir)!important}
 #fzRoot .fz-hisb{border-image:url(/assets/img/fz/esc/fr_menu.png?v=1) 8 fill/16px round;--mio:#fbf3dc border-box;background:var(--mio)!important;--mir:0px;border-radius:var(--mir)!important}
 #fzRoot .fz-hisb.carta{border-image:none;background:#fff3d6!important}
+#fzRoot .fz-auth .fz-aok input{border-image:none!important;background:#fffaf0!important}
 #fzPanel[data-dg=mural]{--dg-p:#f0dcb4}
 #fzRoot .fz-hud .fz-panel .fz-l1{background:#f6e8c4!important}
