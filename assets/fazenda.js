@@ -21149,14 +21149,18 @@ function agvArvs(){var L=[];if(SCENE==='floresta')FLO.arv.forEach(function(a,i){
 function agvPerto(o){var w=SCENE==='floresta'?function(x,y){return!!FLO.agua[y]&&FLO.agua[y].charAt(x)==='w'}:function(x,y){return terr(x,y)==='w'},r=(o[0].naturalWidth||o[0].width)/2,h=(o[0].naturalHeight||o[0].height)/1.35;for(var y=Math.floor(o[2]/TS);y<=Math.floor((o[2]+h)/TS);y++)for(var x=Math.floor((o[1]-r)/TS);x<=Math.floor((o[1]+r)/TS);x++)if(w(x,y))return true;return false}
 var AGVID=0;function agvChao(){var im=agvChaoIm();if(!im)return;var t=performance.now(),k=SCENE+(SCENE==='fora'?fzCh():''),T=AGVT,f=FXCALMO?0:Math.floor(t/300)%4;
  if(AGVK!==k||AGVC._im!==im){AGVK=k;AGVC={_im:im};AGVR={};AGVL=[];AGVLT=0}
- var x0=Math.max(0,Math.floor(cam.x/T)),y0=Math.max(0,Math.floor(cam.y/T)),x1=Math.min(Math.ceil(WW/T)-1,Math.floor((cam.x+VW/cam.z)/T)),y1=Math.min(Math.ceil(WH/T)-1,Math.floor((cam.y+VH/cam.z)/T)),x,y,p,lim=t+22,mais=0;
+ var x0=Math.max(0,Math.floor(cam.x/T)),y0=Math.max(0,Math.floor(cam.y/T)),x1=Math.min(Math.ceil(WW/T)-1,Math.floor((cam.x+VW/cam.z)/T)),y1=Math.min(Math.ceil(WH/T)-1,Math.floor((cam.y+VH/cam.z)/T)),x,y,p,lim=t+22,mais=0,V=[];
  function pega(x,y){var c=x+','+y;if(AGVC[c]===undefined){try{AGVC[c]=agvFaz(im,x,y)}catch(e){AGVC[c]=null}mais++}return AGVC[c]}
- for(y=y0;y<=y1;y++)for(x=x0;x<=x1;x++){if(AGVC[x+','+y]===undefined&&performance.now()>lim)continue;p=pega(x,y);if(p)X.drawImage(p.c,f*T,0,T,T,x*T,y*T,T,T)}
+ for(y=y0;y<=y1;y++)for(x=x0;x<=x1;x++){if(AGVC[x+','+y]===undefined&&performance.now()>lim)continue;p=pega(x,y);if(p)V.push([p.c,f*T,T,T,x*T,y*T])}
  /* o que está logo fora da tela fica pronto antes de a câmera chegar */
  if(!mais)a:for(y=y0-1;y<=y1+1;y++)for(x=x0-1;x<=x1+1;x++)if(x>=0&&y>=0&&x*T<WW&&y*T<WH&&AGVC[x+','+y]===undefined){pega(x,y);break a}
  if(t>AGVLT){AGVLT=t+1500;AGVL=agvArvs().filter(agvPerto)}
- AGVL.forEach(function(o){if(!azVe(o[1],o[2]+20,50))return;var im2=o[0],c=(im2._agv||(im2._agv=++AGVID))+','+Math.round(o[1])+','+Math.round(o[2]),r=AGVR[c];if(r===undefined){if(performance.now()>lim+8)return;try{r=agvReflexo(im2,im,o[1],o[2])}catch(e){r=null}AGVR[c]=r}if(r)X.drawImage(r.c,f*r.w,0,r.w,r.h,r.x,r.y,r.w,r.h)});
- agvLuz(x0,y0,x1,y1,t)}
+ AGVL.forEach(function(o){if(!azVe(o[1],o[2]+20,50))return;var im2=o[0],c=(im2._agv||(im2._agv=++AGVID))+','+Math.round(o[1])+','+Math.round(o[2]),r=AGVR[c];if(r===undefined){if(performance.now()>lim+8)return;try{r=agvReflexo(im2,im,o[1],o[2])}catch(e){r=null}AGVR[c]=r}if(r)V.push([r.c,f*r.w,r.w,r.h,r.x,r.y])});
+ agvJunta(V,x0*T,y0*T,(x1-x0+1)*T,(y1-y0+1)*T,k+'|'+f);agvLuz(x0,y0,x1,y1,t)}
+/* junta os pedaços e reflexos à vista numa folha só, em tamanho natural, e desenha a folha de uma vez, como o chão. Os 4 quadros moram lado a lado: ampliados direto na tela, o Safari do iPhone deixava passar a beira do quadro vizinho e riscava a tela */
+var AGVB=null,AGVBK='';function agvJunta(V,x,y,w,h,k){if(!V.length||w<1||h<1)return;var q=k+'|'+[x,y,w,h,V.length]+'|'+V.map(function(v){return(v[0]._agv||(v[0]._agv=++AGVID))+'.'+v[4]+'.'+v[5]}).join();
+ if(!AGVB)AGVB=document.createElement('canvas');if(q!==AGVBK){AGVBK=q;if(AGVB.width!==w||AGVB.height!==h){AGVB.width=w;AGVB.height=h}var g=AGVB.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,w,h);V.forEach(function(v){g.drawImage(v[0],v[1],0,v[2],v[3],v[4]-x,v[5]-y,v[2],v[3])})}
+ var a=Math.max(0,Math.floor(cam.x)-x),b=Math.max(0,Math.floor(cam.y)-y),c=Math.min(w-a,Math.ceil(VW/cam.z)+2),d=Math.min(h-b,Math.ceil(VH/cam.z)+2);if(c>0&&d>0)X.drawImage(AGVB,a,b,c,d,x+a,y+b,c,d)}
 /* brilhos que piscam na luz do céu e anéis de peixe ou folha, a 8 passos por segundo */
 function agvLuz(x0,y0,x1,y1,t){if(FXCALMO)return;var g=Math.floor(t/125),sol=!insChove(),mar=SCENE==='praia'||SCENE==='ilha';for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){var p=AGVC[x+','+y];if(!p)continue;
   if(sol)p.br.forEach(function(b,i){var q=(g+i*11+(b[0]*7)%29)%34;if(q>6)return;var w=[1,2,4,5,4,2,1][q];fxPx(q===3?'#ffffff':'#c4f0f4',b[0]-(w>>1),b[1],w,1);if(q===3)fxPx('#ffffff',b[0],b[1]-1,1,3)});
