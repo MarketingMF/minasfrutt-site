@@ -441,7 +441,7 @@ function soilSig(){var n=0,m=0,k;for(k in S.till)if(S.till[k])n++;for(k in S.cro
 function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(dt);return}
  X.setTransform(1,0,0,1,0,0);X.imageSmoothingEnabled=false;if(!bg._op||!fxCobre(bg.width,bg.height)){X.fillStyle='#79bf56';X.fillRect(0,0,cv.width,cv.height)}
  var z=cam.z*DPR,btx_=-Math.round(cam.x*z),bty_=-Math.round(cam.y*z);X.setTransform(z,0,0,z,btx_,bty_);
- var vx0_=Math.max(0,Math.floor(cam.x)),vy0_=Math.max(0,Math.floor(cam.y)),vw_=Math.min(bg.width-vx0_,Math.ceil(VW/cam.z)+2),vh_=Math.min(bg.height-vy0_,Math.ceil(VH/cam.z)+2);if(vw_>0&&vh_>0){X.drawImage(bg,vx0_,vy0_,vw_,vh_,vx0_,vy0_,vw_,vh_);var mw_=WETBG&&!VISIT?molhado(now()):0;if(mw_>.01){X.globalAlpha=mw_*.8;fxVazada(WETBG,0,0);X.globalAlpha=1}}CLICK=[];
+ var vx0_=Math.max(0,Math.floor(cam.x)),vy0_=Math.max(0,Math.floor(cam.y)),vw_=Math.min(bg.width-vx0_,Math.ceil(VW/cam.z)+2),vh_=Math.min(bg.height-vy0_,Math.ceil(VH/cam.z)+2);if(vw_>0&&vh_>0){X.drawImage(bg,vx0_,vy0_,vw_,vh_,vx0_,vy0_,vw_,vh_);var mw_=WETBG&&!VISIT?molhado(now()):0;if(mw_>.01){X.globalAlpha=mw_*.8;fxVazada(WETBG,0,0);X.globalAlpha=1}}agvChao();CLICK=[];
  var t=now(),bob=Math.sin(t/250)*1.5,i,j;
  if(AOK){BGOBJ.forEach(function(o){var f=Math.floor(t/110)%(o.anim||1),im=aget(o.n+(o.anim?f:''));if(im)X.drawImage(im,o.x,o.y)});
   /* brilhos na água */
@@ -19759,7 +19759,7 @@ function pxaFaz(ch,r){var x0=Math.max(0,r[0]-2),y0=Math.max(0,r[1]-2),W=Math.min
  return{x:x0,y:y0,w:W,h:H,f:[0,1,2,3].map(function(f){return mk(W,H,function(g){var q=g.createImageData(W,H),d=q.data,a=f*Math.PI/2;for(var y=0;y<H;y++)for(var x=0;x<W;x++){var i=(y*W+x)*4,R=s[i],G=s[i+1],B_=s[i+2];if(!(B_>R+38&&B_>=G-12))continue;
   var X_=x+x0-r[0],Y_=y+y0-r[1],ex=r[2]+r[4]+Math.round(Math.sin(Y_*.75+a)*1.6),ey=r[3]+r[5]+Math.round(Math.sin(X_*.42+a)*1.4);if(X_<r[4]/2||Y_<r[5]/2||X_>=ex||Y_>=ey)continue;
   var fx=X_-r[2],fy=Y_-r[3],fora=Math.max(fx/r[4],fy/r[5]);if(fora>.45&&(Y_+f)%4===3&&((X_>>2)*7+Y_*3)%5<3)continue;
-  pxaPoe(d,i,Math.round(R*.72)<<16|Math.round(G*.76)<<8|Math.round(B_*.84))}g.putImageData(q,0,0)})})}}
+  pxaPoe(d,i,0x001c50,72)}g.putImageData(q,0,0)})})}}
 function pxaOnda(t){var ch=pxaChao();if(!ch)return;var f=FXCALMO?0:Math.floor(t/260)%4;pxaRegs().forEach(function(r){if(r[0]>cam.x+VW/cam.z||r[0]+r[2]+14<cam.x||r[1]>cam.y+VH/cam.z||r[1]+r[3]+14<cam.y)return;var k=SCENE+r.join(),o=PXAO[k];if(!o||o.ch!==ch){try{o=pxaFaz(ch,r)||{f:null}}catch(e){o={f:null}}o.ch=ch;PXAO[k]=o}if(o.f)X.drawImage(o.f[f],o.x,o.y)})}
 /* reflexo tremido embaixo de cada pato do lago */
 function pxaSil(im){return im._pxa||(im._pxa=pxaPinta(im,function(d){for(var i=0;i<d.length;i+=4)if(d[i+3]>200)pxaPoe(d,i,0x083a62);else d[i+3]=0}))}
@@ -21088,5 +21088,79 @@ NOVS.unshift(['romance','x_i_coracao','Namore e case com um morador','Conquiste 
 /* na vila, quem tem história para contar aparece com o coração em cima da cabeça */
 var _cdHis=cidDraw;cidDraw=function(objs,t,at){var r=_cdHis.apply(this,arguments);if(!VISIT&&XS&&XS.npc)XS.npc.forEach(function(n){if(!HIS[n.k]||n.dentro&&!MOR||!hisPend(n.k))return;objs.push({b:n.y+.3,f:function(){if(n._r)emoteDraw('coracao',n.x,n.y-22,1)}})});return r};
 NOVS.unshift(['curarapida','cura_m4','O queijo cura mais rápido','Agora a meia cura fica pronta em '+qjPz(QJF[1][1])+' e o queijo reserva em '+qjPz(QJF[4][1])+', pelos mesmos preços. As peças que já estavam na prateleira também ganham.','Toque na Queijaria e entre na sala de cura']);NOVV='2026-12-27cura';GUNOV.curarapida='cura';
+/* ================= ÁGUA VIVA: seis camadas na água de todos os mapas =================
+   Fundo mais escuro longe da beira, luz do céu, reflexo das árvores, beira que lambe a terra, barranco escuro com a linha da água que sobe e desce, anéis, brilhos e vitórias-régias que balançam.
+   Só desenho, por cima do chão pronto (cena/*_chao.png): caminhos, bloqueios e save não mudam. Feita em pedaços de 96 px, 4 quadros cada, só onde a câmera passa. Prefixo agv. */
+var AGVT=96,AGVC={},AGVK='',AGVR={},AGVL=[],AGVLT=0,AGVF=0;
+/* cores de cada água: [escuro do reflexo, reflexo com folha, fundo, meio, luz do céu, luz forte, fio claro, brilho] */
+var AGVP={rio:[0x0a4a72,0x0c5a78,0x0d5f92,0x1073a6,0x1f88b8,0x3aa6ca,0x5fb8d0,0xc4f0f4],mata:[0x083a58,0x0a4a62,0x0b4a6e,0x0f6590,0x1a7aa4,0x3095b6,0x5fb8d0,0xc4f0f4],ama:[0x08465f,0x0a5666,0x0b5a84,0x0f6c96,0x1b86ab,0x35a3bf,0x5fc0d0,0xc4f0f4]};
+var AGVA={};(function(){function p(l,v){l.split(' ').forEach(function(h){AGVA[parseInt(h,16)]=v})}
+ p('1073a6 0d5f92 094766 083a5a 0f6c96 0b5a84 09425d',1);p('0f6590 0b4a6e',2);p('1f90c4 1a80ad 135979 1a88b0',3);p('46acc8 5fb8d0 8fd0e0 4fb4d8 3a9fc4 3a7280 58808a',4);p('1080bd 1896cf 2bb0dc 0d6ba6 0b5c94',5);p('5accdf 98e6e4 c4f0f4',6)})();
+/* onde o céu bate: manchas grandes e deitadas */
+function agvN(x,y){return Math.sin(x*.037+y*.012+.6)+Math.sin(y*.052-x*.021+2.2)*.75+Math.sin(x*.11+y*.07)*.28}
+/* altura da mata refletida embaixo do barranco: copas redondas lado a lado */
+function agvMata(x,m){var a=Math.abs(Math.sin(x/11+Math.sin(x*.031)*2)),b=Math.sin(x*.053+1)*.5+.5;return m?6+Math.round(a*7+b*9):4+Math.round(a*3+b*4)}
+function agvH(a,b){var h=(a*374761393+b*668265263)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)%1000/1000}
+function agvRio(){return SCENE==='fora'&&/amazonia/.test(fzCh())?'ama':'rio'}
+function agvChaoIm(){return SCENE==='floresta'?flmPronta('chao'):SCENE==='fora'||SCENE==='praia'||SCENE==='ilha'?azImg(azK(),'chao'):null}
+function agvLe(im,x,y,w,h){var c=document.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,-x,-y);return g.getImageData(0,0,w,h).data}
+/* um pedaço do mapa: tipo de água de cada ponto, distância do barranco de cima, da beira de baixo e dos lados, e os quatro quadros */
+function agvFaz(im,cx,cy){var T=AGVT,ML=24,MT=76,MB=26,W=T+ML*2,H=T+MT+MB,X0=cx*T-ML,Y0=cy*T-MT,s=agvLe(im,X0,Y0,W,H),n=W*H,a=new Uint8Array(n),i,x,y,k,tem=0,mata=0;
+ for(i=0;i<n;i++)if(s[i*4+3]){k=AGVA[s[i*4]<<16|s[i*4+1]<<8|s[i*4+2]]||0;a[i]=k;if(k){x=i%W;y=i/W|0;if(x>=ML&&x<W-ML&&y>=MT&&y<MT+T)tem++;if(k===2)mata++}}if(tem<12)return null;
+ /* ilhas pequenas dentro da água: vitórias-régias */
+ var L=[],vis=new Uint8Array(n),boia=new Int16Array(n);for(i=0;i<n;i++){if(a[i]||vis[i]||!s[i*4+3])continue;var q=[i],ok=true,x0=W,x1=0,y0=H,y1=0;vis[i]=1;for(k=0;k<q.length;k++){var j=q[k];x=j%W;y=j/W|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(!x||!y||x===W-1||y===H-1){ok=false}
+   [x?j-1:-1,x<W-1?j+1:-1,j-W,j+W].forEach(function(v){if(v>=0&&v<n&&!vis[v]&&!a[v]){vis[v]=1;q.push(v)}})}
+  if(ok&&q.length>7&&q.length<130&&x1-x0<17&&y1-y0<12){L.push({p:q,f:Math.floor(agvH(X0+x0,Y0+y0)*4),x0:x0,x1:x1,y1:y1});q.forEach(function(v){boia[v]=L.length;a[v]=mata>40?2:1})}else if(ok&&q.length<8)q.forEach(function(v){a[v]=mata>40?2:1})}
+ var up=new Uint8Array(n),dn=new Uint8Array(n),lf=new Uint8Array(n),rt=new Uint8Array(n);
+ for(i=0;i<n;i++)if(a[i]){up[i]=i<W||!s[(i-W)*4+3]?90:Math.min(90,up[i-W]+1);lf[i]=i%W&&s[i*4-1]?Math.min(40,lf[i-1]+1):40}
+ for(i=n-1;i>=0;i--)if(a[i]){dn[i]=i>=n-W||!s[(i+W)*4+3]?40:Math.min(40,dn[i+W]+1);rt[i]=i%W<W-1&&s[i*4+7]?Math.min(40,rt[i+1]+1):40}
+ var M_=mata>40,il=SCENE==='ilha',P=AGVP[M_?'mata':agvRio()],br=[],ane=[],q0=[0,1,1,0],q1=[0,1,2,1];
+ var c=mk(T*4,T,function(g){for(var f=0;f<4;f++){var o=g.createImageData(T,T),d=o.data,poe=function(x,y,c,al){if(x<0||y<0||x>=T||y>=T)return;pxaPoe(d,(y*T+x)*4,c,al)};
+  for(y=0;y<T;y++){var wy=cy*T+y,jt=Math.round(Math.sin(wy*.9+f*Math.PI/2)*1.4+(agvH(wy>>1,7)-.5)*9);for(x=0;x<T;x++){i=(y+MT)*W+x+ML;k=a[i];var wx=cx*T+x,u,l;
+   if(!k){/* chão molhado na beira de baixo e dos lados */
+    if(s[i*4+3]&&!boia[i]&&(a[i-W]||a[i-2*W]||a[i-1]||a[i+1])&&!a[i+W]&&s[i*4+1]>60)poe(x,y,0x062a34,a[i-W]||a[i-1]||a[i+1]?74:40);continue}
+   u=up[i];l=dn[i];var v=Math.min(lf[i],rt[i]),wl=((wx+(f&1))>>1);
+   if(k>=5){/* mar: a cor já tem camadas; entra só a espuma fina que vai e vem */
+    if(k===5&&u+l>18&&(l===3+q1[f]||u===5+q1[f])&&agvH((wx+wy)/7|0,3)<.5)poe(x,y,0x98e6e4,200);if(f===0&&k===5&&u>14&&agvH(wx,wy)<.0035)br.push([wx,wy]);continue}
+   if(k===4&&(il||u<7||l<7||v<7))continue;
+   var xx=wx+jt,nn=agvN(xx,(wy+Math.sin(xx*.29)*2.2+Math.sin(xx*.117+2)*3.4+agvH(xx>>2,5)*3)*1.5),h0=agvMata(xx,M_&&!il),h1=h0+3+(agvH(wx>>2,wy>>1)*3|0),z;
+   if(k!==3||u<6||u>13&&l>13&&v>13){
+    if(u<=3)z=0;
+    else if(u<h0)z=agvH(xx>>1,wy>>1)<(M_?.3:.2)?1:0;
+    else if(u<h1||v<3)z=2;
+    else z=nn>.62&&u>h1+9&&l>6&&v>6?5:nn>-.05&&u>h1+4&&l>3&&v>4?4:nn<-1&&l>8?2:3;
+    /* barranco: a linha da água sobe e desce um ponto */
+    if(u===2+q0[f]&&agvH(wx/5|0,wy>>2)<.55)z=6;
+    poe(x,y,P[z]);if(f===0&&z===5&&agvH(wx,wy)<.022)br.push([wx,wy]);if(f===0&&z===3&&l>9&&v>9&&agvH(wx,wy+9)<.006)ane.push([wx,wy])}
+   /* beira de baixo e dos lados: tracinhos que chegam e voltam */
+   if((l===2+q1[f]||v===2+q1[f]&&u>5)&&agvH((wx+wy*2)/6|0,(wx-wy)/14|0)<.46)poe(x,y,l===2||v===2?P[7]:P[6])}}
+  L.forEach(function(b){var de=((f+b.f)&3)>1?1:0;b.p.forEach(function(j){poe(j%W-ML,(j/W|0)-MT+1,P[0])});b.p.forEach(function(j){poe(j%W-ML,(j/W|0)-MT+de,s[j*4]<<16|s[j*4+1]<<8|s[j*4+2])});
+   if(de)for(k=b.x0+1;k<b.x1;k++)if((k+b.f)%4)poe(k-ML,b.y1-MT+3,P[6])});
+  g.putImageData(o,f*T,0)}});
+ return{c:c,br:br.slice(0,9),ane:ane.slice(0,5)}}
+/* reflexo de cada árvore perto da água: de cabeça para baixo, achatado, com as linhas andando pontos inteiros */
+function agvReflexo(im,src,bx,by){var K=1.35,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,W=iw+8,H=Math.floor(ih/K),x0=Math.round(bx-iw/2)-4,y0=Math.round(by),t,s,m=0;if(!iw||H<6)return null;
+ s=agvLe(src,x0,y0,W,H);t=agvLe(im,0,0,iw,ih);var ok=new Uint8Array(W*H);for(var i=0;i<W*H;i++){var k=s[i*4+3]?AGVA[s[i*4]<<16|s[i*4+1]<<8|s[i*4+2]]:0;if(k&&k<4){ok[i]=k;m++}}if(m<14)return null;
+ var P=null;for(i=0;i<W*H;i++)if(ok[i]&&ok[i]<3){P=ok[i]===2?AGVP.mata:null;break}P=P||AGVP[agvRio()];
+ return{x:x0,y:y0,w:W,h:H,c:mk(W*4,H,function(g){for(var f=0;f<4;f++){var o=g.createImageData(W,H),d=o.data;for(var y=0;y<H;y++){var u=y/H,sy=ih-1-Math.floor(y*K),j=Math.round(Math.sin((y+y0)*.8+f*Math.PI/2)*(u>.4?1.9:1.1)+(agvH(y+y0,3)-.5)*2);if(sy<0)continue;for(var x=0;x<W;x++){var i=y*W+x,sx=x-4-j;if(!ok[i]||sx<0||sx>=iw)continue;var q=(sy*iw+sx)*4;if(t[q+3]<200)continue;if(u>.55&&(y+f)%5===0&&agvH((x+x0)>>2,y)<.6)continue;var lu=t[q]*.3+t[q+1]*.59+t[q+2]*.11;pxaPoe(d,i*4,P[lu>112?1:0])}}g.putImageData(o,f*W,0)}})}}
+function agvArvs(){var L=[];if(SCENE==='floresta')FLO.arv.forEach(function(a,i){if(!florCut(i))L.push([xa('tv'+a[2]+'_verao'),a[0]*TS+8,(a[1]+1)*TS-1])});
+ else if(SCENE==='fora'){NAT.forEach(function(n){if(n[0]==='t'&&!natCut(n))L.push([aget(n[1]),n[2]*TS+8,(n[3]+1)*TS])});var mu=pomMuda();S.trees.forEach(function(tr){var s=TREE_SLOTS[tr.s];if(s&&tr!==mu)L.push([A[tr.k+(now()>=tr.r?'_r':'_g')]||A.sapling,s[0]*TS+8,(s[1]+1)*TS])});var g=fzArvIm();if(g)L.push([g,FZC.arv.x+(g.naturalWidth||g.width)/2,FZC.arv.b])}
+ return L.filter(function(o){return o[0]&&(o[0].naturalWidth||o[0].width)&&o[0].complete!==false})}
+function agvPerto(o){var w=SCENE==='floresta'?function(x,y){return!!FLO.agua[y]&&FLO.agua[y].charAt(x)==='w'}:function(x,y){return terr(x,y)==='w'},r=(o[0].naturalWidth||o[0].width)/2,h=(o[0].naturalHeight||o[0].height)/1.35;for(var y=Math.floor(o[2]/TS);y<=Math.floor((o[2]+h)/TS);y++)for(var x=Math.floor((o[1]-r)/TS);x<=Math.floor((o[1]+r)/TS);x++)if(w(x,y))return true;return false}
+var AGVID=0;function agvChao(){var im=agvChaoIm();if(!im)return;var t=performance.now(),k=SCENE+(SCENE==='fora'?fzCh():''),T=AGVT,f=FXCALMO?0:Math.floor(t/300)%4;
+ if(AGVK!==k||AGVC._im!==im){AGVK=k;AGVC={_im:im};AGVR={};AGVL=[];AGVLT=0}
+ var x0=Math.max(0,Math.floor(cam.x/T)),y0=Math.max(0,Math.floor(cam.y/T)),x1=Math.min(Math.ceil(WW/T)-1,Math.floor((cam.x+VW/cam.z)/T)),y1=Math.min(Math.ceil(WH/T)-1,Math.floor((cam.y+VH/cam.z)/T)),x,y,p,lim=t+22,mais=0;
+ function pega(x,y){var c=x+','+y;if(AGVC[c]===undefined){try{AGVC[c]=agvFaz(im,x,y)}catch(e){AGVC[c]=null}mais++}return AGVC[c]}
+ for(y=y0;y<=y1;y++)for(x=x0;x<=x1;x++){if(AGVC[x+','+y]===undefined&&performance.now()>lim)continue;p=pega(x,y);if(p)X.drawImage(p.c,f*T,0,T,T,x*T,y*T,T,T)}
+ /* o que está logo fora da tela fica pronto antes de a câmera chegar */
+ if(!mais)a:for(y=y0-1;y<=y1+1;y++)for(x=x0-1;x<=x1+1;x++)if(x>=0&&y>=0&&x*T<WW&&y*T<WH&&AGVC[x+','+y]===undefined){pega(x,y);break a}
+ if(t>AGVLT){AGVLT=t+1500;AGVL=agvArvs().filter(agvPerto)}
+ AGVL.forEach(function(o){if(!azVe(o[1],o[2]+20,50))return;var im2=o[0],c=(im2._agv||(im2._agv=++AGVID))+','+Math.round(o[1])+','+Math.round(o[2]),r=AGVR[c];if(r===undefined){if(performance.now()>lim+8)return;try{r=agvReflexo(im2,im,o[1],o[2])}catch(e){r=null}AGVR[c]=r}if(r)X.drawImage(r.c,f*r.w,0,r.w,r.h,r.x,r.y,r.w,r.h)});
+ agvLuz(x0,y0,x1,y1,t)}
+/* brilhos que piscam na luz do céu e anéis de peixe ou folha, a 8 passos por segundo */
+function agvLuz(x0,y0,x1,y1,t){if(FXCALMO)return;var g=Math.floor(t/125),sol=!insChove(),mar=SCENE==='praia'||SCENE==='ilha';for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){var p=AGVC[x+','+y];if(!p)continue;
+  if(sol)p.br.forEach(function(b,i){var q=(g+i*11+(b[0]*7)%29)%34;if(q>6)return;var w=[1,2,4,5,4,2,1][q];fxPx(q===3?'#ffffff':'#c4f0f4',b[0]-(w>>1),b[1],w,1);if(q===3)fxPx('#ffffff',b[0],b[1]-1,1,3)});
+  if(!mar)p.ane.forEach(function(b,i){var c=Math.floor((g+i*37+b[0])/110),q=(g+i*37+b[0])%110;if(q>9||agvH(c,b[0])>.55)return;X.globalAlpha=q>6?.45:.8;flmAnel(b[0],b[1],1+q);X.globalAlpha=1})}}
+var _xoAgv=xExtraObjs;xExtraObjs=function(){agvChao();return _xoAgv.apply(this,arguments)};
 requestAnimationFrame(loop);
 })();
