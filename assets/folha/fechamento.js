@@ -39,31 +39,113 @@ function pl(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
 function lj(id) { var l = (X.lojas || []).filter(function (x) { return x.id === id; })[0]; return l ? l.nome : id; }
 function semana(s) { return ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][new Date(s + 'T12:00:00Z').getUTCDay()]; }
 
+/* o Google às vezes não responde: nenhum pedido espera para sempre. Entrar e consultar tentam de novo sozinhos;
+   salvar não repete sozinho, porque pode ter sido salvo. */
+var SO_LE = { login: 1, loja_dados: 1, rh_dados: 1 };
+function pede(o, vez2) {
+  var c = window.AbortController ? new AbortController() : null, le = SO_LE[o.acao], fora;
+  var tempo = new Promise(function (ok, no) { fora = setTimeout(function () { no(1); if (c) c.abort(); }, le ? window.FOLHA_LIMITE || 20000 : 60000); });
+  var ida = fetch(API, { method: 'POST', body: JSON.stringify(o), signal: c ? c.signal : undefined }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('O servidor não respondeu como esperado. Tente de novo; se continuar, avise o RH.'); } });
+  return Promise.race([ida, tempo]).then(function (j) { clearTimeout(fora); return j; }, function (e) {
+    clearTimeout(fora);
+    if (e === 1 && le && !vez2) { var b = $('#fLogin .b'); if (b && b.disabled) b.textContent = 'Ainda entrando…'; return pede(o, 1); }
+    if (e === 1) { e = new Error(le ? 'O servidor demorou demais para responder. Tente de novo.' : 'O servidor demorou demais. Confira se foi salvo antes de tentar de novo.'); e.rede = 1; throw e; }
+    if (!e || !e.message || e instanceof TypeError) { e = new Error('Sem conexão agora. Tente de novo.'); e.rede = 1; } throw e;
+  });
+}
 function api(o) {
   if (S) o.s = S.s;
   var p = window.FOLHA_TESTE ? window.FOLHA_TESTE(o) : !API ? Promise.reject(new Error('O endereço do servidor ainda não foi configurado.')) :
-    fetch(API, { method: 'POST', body: JSON.stringify(o) }).then(function (r) { if (!r.ok) throw 0; return r.json().catch(function () { throw new Error('O servidor não respondeu como esperado. Tente de novo; se continuar, avise o RH.'); }); }, function () { throw 0; });
-  return p.catch(function (e) { throw e && e.message ? e : new Error('Sem conexão agora. Tente de novo.'); }).then(function (j) {
+    pede(o);
+  return p.then(function (j) {
     if (j.ok) return j;
     if (j.erro === 'sessao') { poe(null); X = null; D.close(); pinta(); throw new Error('Entre de novo para continuar.'); }
     throw new Error(j.erro);
   });
 }
-/* um pedido por vez: toque duplo não lança duas vezes */
+/* Resposta na hora: a mudança aparece na tela e vai para uma fila, que salva um pedido por vez.
+   base = o que o servidor confirmou; X = base com o que ainda está na fila. Se o servidor recusar, a mudança sai da tela e a pessoa é avisada. */
+var base = null, fila = [], salvando = false, falhou = false, esperas = [], pend = 0, dedo = false;
+function copiaX(x) { return JSON.parse(JSON.stringify(x)); }
+function marca() { document.body.classList.toggle('salvando', !!fila.length); }
+function completa(o) {
+  if (X && !('periodo' in o)) o.periodo = X.loja ? X.periodo && X.periodo.id : X.periodo;
+  if (peloRH() && o.acao.indexOf('loja_') === 0) o.loja = X.loja;
+  return o;
+}
+function naHora(o, aplica, depois) {
+  if (preso) return; completa(o);
+  if (!fila.length) { base = X; X = copiaX(base); }
+  var op = { o: o, aplica: aplica, volta: null };
+  /* guarda a janela preenchida, para devolver se não salvar */
+  if (D.open) { var caixa = document.createDocumentFragment(), fn = salvar; while (D.firstChild) caixa.appendChild(D.firstChild); D.close(); op.volta = function () { D.textContent = ''; D.appendChild(caixa); salvar = fn; D.showModal(); }; }
+  fila.push(op); aplica(X); marca(); pinta(); if (depois) depois(); roda();
+}
+function roda() {
+  if (salvando || !fila.length) return; salvando = true;
+  var v = vez, op = fila[0];
+  api(op.o).then(function (j) { if (v !== vez) return; base = j; base.t0 = Date.now(); passou(op); }, function (e) {
+    if (v !== vez) return; if (!S || !X) return esquece();
+    /* sem resposta não dá para saber se salvou: pergunta ao servidor antes de tirar da tela */
+    var foi = false;
+    return (e.rede ? api({ acao: S.papel === 'rh' && !peloRH() ? 'rh_dados' : 'loja_dados', periodo: op.o.periodo, loja: op.o.loja }).then(function (j) { if (v !== vez) return; var o = op.o, conta = function (x) { return x.lancs.filter(function (l) { return l.tipo === o.tipo && l.nome === o.nome; }).length; }; foi = !o.id && o.nome && o.dados && conta(j) > conta(base); base = j; base.t0 = Date.now(); }, function () {}) : Promise.resolve()).then(function () { if (v !== vez || !S || !X) return; if (foi) passou(op); else recusou(op, e); });
+  }).then(function () { if (v !== vez || !fila.length && !esperas.length) return; roda(); if (!fila.length) { var es = esperas, f = falhou; esperas = []; falhou = false; es.forEach(function (p) { if (f) p.no(new Error()); else p.ok(); }); } });
+}
+function recusou(op, e) {
+    falhou = true; passou(op);
+    if (op.volta && !D.open) { op.volta(); var x = $('.erro', D); if (x) { x.textContent = 'Não foi salvo. ' + e.message; x.scrollIntoView({ block: 'nearest' }); return; } }
+    avisa('Não foi salvo. ' + e.message, 8000);
+}
+function passou() { salvando = false; fila.shift(); marca(); X = copiaX(base); fila.forEach(function (f) { f.aplica(X); }); repinta(); }
+function esquece() { var es = esperas; fila = []; salvando = false; falhou = false; esperas = []; marca(); es.forEach(function (p) { p.no(new Error()); }); }
+function esvazia() { return fila.length ? new Promise(function (ok, no) { esperas.push({ ok: ok, no: no }); }) : Promise.resolve(); }
+/* redesenha sem atrapalhar quem está no meio de um toque ou de um formulário */
+function repinta() {
+  if (dedo) { setTimeout(repinta, 60); return; } if (!X) return;
+  var foco = document.activeElement, ant = $$('form', E).map(function (f) { return $$('input', f).map(function (i) { return { v: i.value, c: i.checked, m: i.checked !== i.defaultChecked || i.value !== i.defaultValue, f: i === foco }; }); }), ab = $$('details', E).map(function (d) { return d.open; });
+  pinta();
+  $$('form', E).forEach(function (f, a) { $$('input', f).forEach(function (i, b) { var x = ant[a] && ant[a][b]; if (!x) return; if (x.m) { if (i.type === 'checkbox') i.checked = x.c; else i.value = x.v; } if (x.f) i.focus({ preventScroll: true }); }); });
+  $$('details', E).forEach(function (d, i) { if (ab[i]) d.open = true; }); quantos();
+}
+document.addEventListener('pointerdown', function () { dedo = true; }, true);
+['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { setTimeout(function () { dedo = false; }, 30); }, true); });
+addEventListener('beforeunload', function (e) { if (fila.length) { e.preventDefault(); e.returnValue = ''; } });
+/* o que cada toque muda na tela antes de o servidor confirmar */
+function poeLanc(o) {
+  var id = '~' + ++pend;
+  return function (x) {
+    var ls = x.lancs, j = o.loja || x.loja, l = ls.filter(function (y) { return y.loja === j && y.tipo === o.tipo && (o.id ? y.id === o.id : o.tipo === 'feriado' ? y.dados.data === o.dados.data : o.tipo === 'vale' && y.nome === o.nome); })[0];
+    if (!l) { l = { id: id, loja: j, tipo: o.tipo, status: 'ok', original: null, motivo: '' }; ls.push(l); }
+    l.nome = o.nome || ''; l.dados = o.dados; l.pend = true;
+    if (o.tipo === 'vale') x.vale.forEach(function (v) { if (v.nome === o.nome && (!v.loja || v.loja === j)) { v.recebe = o.dados.recebe; v.motivo = o.dados.motivo; v.id = l.id; } });
+    if (!x.feitos || o.tipo === 'vale') return;
+    if (x.envio.nada) delete x.envio.nada[o.tipo];
+    x.feitos[o.tipo] = o.tipo !== 'feriado' || x.periodo.feriados.every(function (f) { return ls.some(function (y) { return y.tipo === 'feriado' && y.dados.data === f.data; }); });
+  };
+}
+function salvaLanc(o, depois) { naHora(o, poeLanc(completa(o)), depois); }
+function trataLanc(o, dito) {
+  naHora(o, function (x) {
+    var l = x.lancs.filter(function (y) { return y.id === o.id; })[0]; if (!l) return; l.pend = true;
+    if (o.op === 'barrar') { l.status = 'barrado'; l.motivo = o.motivo; }
+    else if (o.op === 'editar') { if (!l.original) l.original = { nome: l.nome, dados: l.dados }; l.nome = o.nome; l.dados = o.dados; l.status = 'editado'; l.motivo = o.motivo; }
+    else { if (l.original) { l.nome = l.original.nome; l.dados = l.original.dados; } l.original = null; l.status = 'ok'; l.motivo = ''; }
+  }, function () { avisa(dito); });
+}
+/* para o que precisa da resposta antes de seguir (enviar, trocar de período, senhas): um pedido por vez, depois da fila */
 function manda(o, ok) {
   if (preso) return; preso = true; document.body.classList.add('ocupado');
   var v = vez; /* se trocou de usuário no meio, a resposta antiga é ignorada */
-  if (X && !('periodo' in o)) o.periodo = X.loja ? X.periodo && X.periodo.id : X.periodo;
-  if (peloRH() && o.acao.indexOf('loja_') === 0) o.loja = X.loja;
-  return api(o).then(function (j) { if (v !== vez) return; X = j; D.close(); pinta(); if (typeof ok === 'function') ok(j); else if (ok) avisa(ok); })
-    .catch(function (e) { if (v !== vez) return; var x = D.open && $('.erro', D); if (x) { x.textContent = e.message; x.scrollIntoView({ block: 'nearest' }); } else if ($('#lErro')) $('#lErro').textContent = e.message; else if (!X) falha(e.message); else avisa(e.message); })
+  completa(o);
+  return esvazia().then(function () { return api(o); }).then(function (j) { if (v !== vez) return; X = j; D.close(); pinta(); if (typeof ok === 'function') ok(j); else if (ok) avisa(ok); })
+    .catch(function (e) { if (v !== vez || !e.message) return; var x = D.open && $('.erro', D); if (x) { x.textContent = e.message; x.scrollIntoView({ block: 'nearest' }); } else if ($('#lErro')) $('#lErro').textContent = e.message; else if (!X) falha(e.message); else avisa(e.message); })
     .then(function () { if (v === vez) livre(); });
 }
 /* o RH respondendo por uma loja que é dele (Matriz): a tela é a da loja, a entrada é a do RH */
 function peloRH() { return !!(S && S.papel === 'rh' && X && X.loja); }
 function doRHmesmo(id) { return (X.lojas || []).some(function (l) { return l.id === id && l.rh; }); }
 function livre() { preso = false; document.body.classList.remove('ocupado'); }
-function avisa(t) { A.textContent = t; A.hidden = false; clearTimeout(avisa.t); avisa.t = setTimeout(function () { A.hidden = true; }, 3000); }
+function avisa(t, ms) { A.textContent = t; A.hidden = false; clearTimeout(avisa.t); avisa.t = setTimeout(function () { A.hidden = true; }, ms || 3000); }
 function falha(t) { E.innerHTML = '<div class="vazio" style="padding-top:20dvh"><b>Não consegui abrir</b><p>' + esc(t) + '</p><p><button class="b cheio" data-a="abre" style="margin-top:14px">Tentar de novo</button></p></div>'; }
 function abre() { E.innerHTML = '<p class="vazio" style="padding-top:20dvh">Carregando…</p>'; manda({ acao: S.papel === 'rh' ? 'rh_dados' : 'loja_dados', periodo: '' }); }
 
@@ -191,10 +273,10 @@ function pintaPasso(muda) {
   } else if (t === 'vale') {
     var grupo = function (rec, tit) { var v = X.vale.filter(function (x) { return x.recebe === rec; }); return !v.length ? '' : '<h2>' + tit + ' <span class="mute">' + v.length + '</span></h2><div class="nomes">' + v.map(function (x) {
       var l = ls.filter(function (y) { return y.id === x.id; })[0];
-      return '<div class="vl"><div><b>' + esc(nm(x.nome)) + '</b><small>' + [x.id ? (peloRH() ? 'Mudado pelo RH: ' : 'Mudado pela loja: ') + esc(x.motivo) : x.por ? esc(x.por.charAt(0).toUpperCase() + x.por.slice(1)) : '', x.afastado ? 'Está afastado no quadro, o RH confere' : ''].filter(Boolean).join('. ') + '</small></div>' + (muda && (!l || l.status === 'ok') ? '<button class="link" data-a="' + (x.id ? 'tira' : 'vale') + '" data-id="' + esc(x.id) + '" data-n="' + esc(x.nome) + '" data-r="' + (x.recebe ? '' : 1) + '">' + (x.id ? 'Desfazer' : 'Mudar') + '</button>' : '') + '</div>';
+      return '<div class="vl"><div><b>' + esc(nm(x.nome)) + '</b><small>' + [x.id ? (peloRH() ? 'Mudado pelo RH: ' : 'Mudado pela loja: ') + esc(x.motivo) : x.por ? esc(x.por.charAt(0).toUpperCase() + x.por.slice(1)) : '', x.afastado ? 'Está afastado no quadro, o RH confere' : ''].filter(Boolean).join('. ') + '</small></div>' + (l && l.pend ? '<small>Salvando…</small>' : muda && (!l || l.status === 'ok') ? '<button class="link" data-a="' + (x.id ? 'tira' : 'vale') + '" data-id="' + esc(x.id) + '" data-n="' + esc(x.nome) + '" data-r="' + (x.recebe ? '' : 1) + '">' + (x.id ? 'Desfazer' : 'Mudar') + '</button>' : '') + '</div>';
     }).join('') + '</div>'; };
     h += grupo(false, 'Não recebem') + grupo(true, 'Recebem') + ls.filter(function (l) { return l.status !== 'ok'; }).map(function (l) { return '<div class="lista">' + cartao(l) + '</div>'; }).join('');
-    if (muda) h += '<div class="duo">' + (X.feitos.vale ? '<button class="b cheio" data-a="proximo">Próximo item</button>' : '<button class="b cheio" data-a="nada">Conferi a lista</button>') + '</div>';
+    if (muda) h += '<div class="duo">' + (X.feitos.vale ? '<button class="b cheio" data-a="proximo">Próximo item</button>' : '<button class="b cheio" data-a="nada"' + (fila.length ? ' disabled>Atualizando a lista…' : '>Conferi a lista') + '</button>') + '</div>';
   } else {
     h += '<div class="lista">' + ls.map(function (l) { return cartao(l, muda); }).join('') + '</div>';
     if (!ls.length) h += X.feitos[t] ? '<div class="vazio"><b>Nada a informar</b><p>' + (peloRH() ? 'Se surgir algo, é só lançar.' : 'Foi o que você respondeu. Se lembrar de algo, é só lançar.') + '</p></div>' : muda ? '<div class="vazio"><b>' + { falta: 'Alguém faltou?', ferias: 'Alguém sai de férias?', rescisao: 'Alguém saiu ou vai sair?', atestado: 'Ficou algum atestado de fora?', valor: 'Algum valor a mais para pagar?', outro: 'Mais alguma coisa?' }[t] + '</b></div>' : '';
@@ -203,7 +285,7 @@ function pintaPasso(muda) {
   }
   E.innerHTML = h + '</main>'; quantos();
 }
-function cartao(l, muda) { return '<div class="it s-' + l.status + '"><b>' + esc(titulo(l)) + '</b><span class="d">' + esc(resumo(l)) + '</span>' + (l.dados.obs ? '<span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + (muda && l.status === 'ok' ? '<div class="ac"><button class="link" data-a="edita" data-id="' + l.id + '">Editar</button><button class="link" data-a="tira" data-id="' + l.id + '">Remover</button></div>' : '') + '</div>'; }
+function cartao(l, muda) { return '<div class="it s-' + l.status + (l.pend ? ' pend' : '') + '"><b>' + esc(titulo(l)) + '</b><span class="d">' + esc(resumo(l)) + '</span>' + (l.dados.obs ? '<span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + (l.pend ? '<span class="mute">Salvando…</span>' : muda && l.status === 'ok' ? '<div class="ac"><button class="link" data-a="edita" data-id="' + l.id + '">Editar</button><button class="link" data-a="tira" data-id="' + l.id + '">Remover</button></div>' : '') + '</div>'; }
 function proximo() { var i = ORDEM.indexOf(tela), r = ORDEM.slice(i + 1).concat(ORDEM.slice(0, i)).filter(function (t) { return !X.feitos[t]; })[0]; tela = r || ''; pinta(); }
 
 /* ---------- formulário de lançamento, usado pela loja e pelo RH ---------- */
@@ -237,7 +319,7 @@ function janela(t, corpo, botao, fn, perigo) {
 }
 function formLoja(l) {
   var t = l ? l.tipo : tela;
-  janela((l ? 'Editar ' : 'Lançar ') + UM[t], campos(t, l, X.pessoas, X.periodo), 'Salvar', function (f) { var o = colhe(f, t, l); o.acao = 'loja_salvar'; o.tipo = t; if (l) o.id = l.id; manda(o, 'Salvo'); });
+  janela((l ? 'Editar ' : 'Lançar ') + UM[t], campos(t, l, X.pessoas, X.periodo), 'Salvar', function (f) { var o = colhe(f, t, l); o.acao = 'loja_salvar'; o.tipo = t; if (l) o.id = l.id; salvaLanc(o, function () { avisa('Lançado'); }); });
 }
 /* ---------- RH ---------- */
 function per() { return X.periodos.filter(function (p) { return p.id === X.periodo; })[0]; }
@@ -275,7 +357,7 @@ function filtros(tipo) { return '<div class="filtro"><select id="sLoja" aria-lab
 function lancs() {
   var ls = X.lancs.filter(function (l) { return (!F.loja || l.loja === F.loja) && (!F.tipo || l.tipo === F.tipo); }).sort(function (a, b) { return ORDEM.indexOf(a.tipo) - ORDEM.indexOf(b.tipo) || (a.nome < b.nome ? -1 : 1); });
   return '<h1>' + pl(ls.length, 'lançamento', 'lançamentos') + '</h1>' + filtros(1) + (ls.length ? '<div class="cx"><table class="pilha"><thead><tr><th>Loja</th><th>Colaborador</th><th>Tipo</th><th>Informação</th><th></th></tr></thead><tbody>' + ls.map(function (l) {
-    return '<tr class="it2"><td>' + sel(l.loja) + '</td><td><b>' + esc(titulo(l, per().feriados)) + '</b></td><td class="mute">' + esc(TIPOS[l.tipo].split(',')[0] === 'Ajuda de custo' ? 'Valor' : TIPOS[l.tipo]) + '</td><td>' + (l.status === 'barrado' ? '<s>' + esc(resumo(l)) + '</s>' : esc(resumo(l))) + (l.dados.obs ? '<br><span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + '</td><td class="n"><button class="link" data-a="tratar" data-id="' + l.id + '">Tratar</button></td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="vazio"><b>Nada por aqui</b><p>Nenhum lançamento com esse filtro.</p></div>');
+    return '<tr class="it2"><td>' + sel(l.loja) + '</td><td><b>' + esc(titulo(l, per().feriados)) + '</b></td><td class="mute">' + esc(TIPOS[l.tipo].split(',')[0] === 'Ajuda de custo' ? 'Valor' : TIPOS[l.tipo]) + '</td><td>' + (l.status === 'barrado' ? '<s>' + esc(resumo(l)) + '</s>' : esc(resumo(l))) + (l.dados.obs ? '<br><span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + '</td><td class="n">' + (l.pend ? '<small class="mute">Salvando…</small>' : '<button class="link" data-a="tratar" data-id="' + l.id + '">Tratar</button>') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="vazio"><b>Nada por aqui</b><p>Nenhum lançamento com esse filtro.</p></div>');
 }
 function valeRH() {
   var v = X.vale.filter(function (x) { return !F.loja || x.loja === F.loja; }), q = v.filter(function (x) { return !x.recebe; }), m = v.filter(function (x) { return x.id; }), R = X.regras;
@@ -335,7 +417,7 @@ function recado(c) { return 'Fechamento da folha, ' + (c.nome || c.usuario) + '\
 function linhaSenha(c, i) { return '<div class="vl ace"><div><b>' + esc(c.nome || c.usuario) + '</b><small>Usuário <b>' + esc(c.usuario) + '</b></small><small>Senha <b class="cod">' + esc(c.senha) + '</b></small></div><button type="button" class="b" data-a="copia" data-i="' + i + '">Copiar</button></div>'; }
 function mostraSenha(j) { var c = j.senha; c.nome = lj(c.usuario); novas = [c]; janela('Senha criada', '<p>Usuário <b>' + esc(c.usuario) + '</b></p><p class="senha">' + esc(c.senha) + '</p><p>Copie agora e mande para quem vai usar. Ela não aparece de novo; se perder, crie outra.</p><button type="button" class="b cheio" data-a="copia" data-i="0">Copiar mensagem com o acesso</button>', '', null); }
 function criaTodas(lojas) {
-  if (preso) return; preso = true; document.body.classList.add('ocupado'); var v = vez, feitas = [], p = Promise.resolve();
+  if (preso) return; if (fila.length) return avisa('Espere terminar de salvar e tente de novo.'); preso = true; document.body.classList.add('ocupado'); var v = vez, feitas = [], p = Promise.resolve();
   lojas.forEach(function (l) { p = p.then(function () { if (v !== vez) throw new Error(); return api({ acao: 'rh_senha', loja: l.id, periodo: X.periodo }); }).then(function (j) { if (v !== vez) throw new Error(); X = j; feitas.push({ nome: l.nome, usuario: j.senha.usuario, senha: j.senha.senha }); }); });
   /* se parar no meio, mostra as que já foram criadas, porque as antigas delas não valem mais */
   p.catch(function (e) { return e; }).then(function (e) {
@@ -374,6 +456,7 @@ function lerArquivo(nome, buf) {
   throw new Error(nome + ': não reconheci este arquivo. Use os que o Controle de Pessoal baixa.');
 }
 function importar(fs) {
+  if (fila.length) return avisa('Espere terminar de salvar e tente de novo.');
   avisa('Lendo os arquivos…');
   xlsx().then(function () { return Promise.all(fs.map(function (f) { return f.arrayBuffer().then(function (b) { return lerArquivo(f.name, b); }); })); }).then(function (as) {
     var O = ['quadro', 'atestados', 'banco'], msg = []; as.sort(function (a, b) { return O.indexOf(a.tipo) - O.indexOf(b.tipo); });
@@ -401,25 +484,31 @@ function excel() {
 var AC = {
   todos: function (b) { var c = $$('input', b.closest('form')), t = c.some(function (x) { return !x.checked; }); c.forEach(function (x) { x.checked = t; }); b.textContent = t ? 'Desmarcar todos' : 'Marcar todos'; quantos(); },
   abre: abre, fecha: function () { D.close(); }, volta: function () { tela = ''; pinta(); }, passo: function (b) { tela = b.dataset.t; pinta(); }, proximo: proximo, novo: function () { formLoja(); },
-  sair: function () { api({ acao: 'sair' }).catch(function () {}); vez++; livre(); poe(null); X = null; tela = ''; aba = 'conferir'; pinta(); },
+  sair: function () { if (fila.length) return avisa('Salvando o que falta. Toque em Sair de novo em instantes.'); api({ acao: 'sair' }).catch(function () {}); vez++; livre(); poe(null); X = null; tela = ''; aba = 'conferir'; pinta(); },
   edita: function (b) { formLoja(X.lancs.filter(function (l) { return l.id === b.dataset.id; })[0]); },
-  tira: function (b) { var id = b.dataset.id; janela('Remover este lançamento?', '', 'Remover', function () { manda({ acao: 'loja_excluir', id: id }, 'Removido'); }, 1); },
-  nada: function () { manda({ acao: 'loja_nada', tipo: tela, sim: true }, proximo); },
-  vale: function (b) { var n = b.dataset.n, r = !!b.dataset.r; janela(esc(nm(n)) + (r ? ' deve receber?' : ' não deve receber?'), '<label>Por quê?<textarea name="m" rows="3" maxlength="300" required></textarea></label>', r ? 'Deve receber' : 'Não deve receber', function (f) { manda({ acao: 'loja_salvar', tipo: 'vale', nome: n, dados: { recebe: r, motivo: f.elements.m.value } }, 'Salvo'); }); },
+  tira: function (b) { var id = b.dataset.id; janela('Remover este lançamento?', '', 'Remover', function () {
+    naHora({ acao: 'loja_excluir', id: id }, function (x) {
+      var l = x.lancs.filter(function (y) { return y.id === id; })[0]; if (!l) return; x.lancs = x.lancs.filter(function (y) { return y !== l; });
+      if (l.tipo === 'vale') x.vale.forEach(function (v) { if (v.id === id) { v.recebe = !v.recebe; v.id = ''; v.motivo = ''; } });
+      else x.feitos[l.tipo] = !!(x.envio.nada && x.envio.nada[l.tipo]) || l.tipo !== 'feriado' && x.lancs.some(function (y) { return y.tipo === l.tipo; });
+    }, function () { avisa('Removido'); });
+  }, 1); },
+  nada: function () { var t = tela; naHora({ acao: 'loja_nada', tipo: t, sim: true }, function (x) { x.envio.nada = x.envio.nada || {}; x.envio.nada[t] = true; x.feitos[t] = true; }, proximo); },
+  vale: function (b) { var n = b.dataset.n, r = !!b.dataset.r; janela(esc(nm(n)) + (r ? ' deve receber?' : ' não deve receber?'), '<label>Por quê?<textarea name="m" rows="3" maxlength="300" required></textarea></label>', r ? 'Deve receber' : 'Não deve receber', function (f) { salvaLanc({ acao: 'loja_salvar', tipo: 'vale', nome: n, dados: { recebe: r, motivo: f.elements.m.value } }, function () { avisa('Mudado'); }); }); },
   responder: function (b) { antes = {}; manda({ acao: 'loja_dados', loja: b.dataset.l }); },
-  painel: function () { tela = ''; manda({ acao: 'rh_dados' }); },
+  painel: function () { manda({ acao: 'rh_dados' }, function () { tela = ''; }); },
   enviar: function () { if (peloRH()) return manda({ acao: 'loja_enviar' }, festeja); janela('Enviar ao RH?', '<p>Confira se está tudo certo. Dá para corrigir até o fim do prazo.</p>', 'Enviar', function () { manda({ acao: 'loja_enviar' }, festeja); }); },
   corrigir: function () { manda({ acao: 'loja_corrigir' }, peloRH() ? 'Mude o que precisar e conclua de novo' : 'Mude o que precisar e envie de novo'); },
   mapa: function (b) { F.loja = b.dataset.l; F.tipo = b.dataset.t === 'vale' ? '' : b.dataset.t; aba = b.dataset.t === 'vale' ? 'vale' : 'lancs'; pinta(); },
   aba: function (b) { aba = b.dataset.t; pinta(); }, verres: function () { F.res = !F.res; pinta(); }, excel: excel,
-  resolver: function (b) { manda({ acao: 'rh_resolver', chave: b.dataset.k, sim: !!b.dataset.s }); },
+  resolver: function (b) { var k = b.dataset.k, s = !!b.dataset.s; naHora({ acao: 'rh_resolver', chave: k, sim: s }, function (x) { x.divergencias.forEach(function (d) { if (d.chave === k) d.resolvida = s; }); }); },
   tratar: function (b) { tratar(b.dataset.id); },
-  tVoltar: function (b) { manda({ acao: 'rh_tratar', op: 'voltar', id: b.dataset.id }, 'Voltou ao que a loja informou'); },
-  tBarrar: function (b) { var id = b.dataset.id; janela('Barrar lançamento', MOT, 'Barrar', function (f) { manda({ acao: 'rh_tratar', op: 'barrar', id: id, motivo: f.elements.rhMotivo.value }, 'Barrado'); }, 1); },
-  tEditar: function (b) { var l = X.lancs.filter(function (x) { return x.id === b.dataset.id; })[0]; janela('Editar ' + UM[l.tipo], campos(l.tipo, l, pessoas(l.loja), per()) + MOT, 'Salvar', function (f) { var o = colhe(f, l.tipo, l); o.acao = 'rh_tratar'; o.op = 'editar'; o.id = l.id; o.motivo = f.elements.rhMotivo.value; manda(o, 'Editado'); }); },
+  tVoltar: function (b) { trataLanc({ acao: 'rh_tratar', op: 'voltar', id: b.dataset.id }, 'Voltou ao que a loja informou'); },
+  tBarrar: function (b) { var id = b.dataset.id; janela('Barrar lançamento', MOT, 'Barrar', function (f) { trataLanc({ acao: 'rh_tratar', op: 'barrar', id: id, motivo: f.elements.rhMotivo.value }, 'Barrado'); }, 1); },
+  tEditar: function (b) { var l = X.lancs.filter(function (x) { return x.id === b.dataset.id; })[0]; janela('Editar ' + UM[l.tipo], campos(l.tipo, l, pessoas(l.loja), per()) + MOT, 'Salvar', function (f) { var o = colhe(f, l.tipo, l); o.acao = 'rh_tratar'; o.op = 'editar'; o.id = l.id; o.motivo = f.elements.rhMotivo.value; trataLanc(o, 'Editado'); }); },
   lancar: function () {
     if (!F.loja || !F.tipo || F.tipo === 'feriado') return avisa(F.tipo === 'feriado' ? doRHmesmo(F.loja) ? 'Responda o feriado em Conferir, no botão da ' + lj(F.loja) + '.' : 'O feriado é respondido pela loja. Depois você pode editar.' : 'Escolha a loja e o tipo nos filtros antes de lançar.');
-    var t = F.tipo, j = F.loja; janela('Lançar ' + UM[t] + ', ' + esc(lj(j)), campos(t, null, pessoas(j), per()), 'Salvar', function (f) { var o = colhe(f, t); o.acao = 'rh_lancar'; o.tipo = t; o.loja = j; manda(o, 'Lançado'); });
+    var t = F.tipo, j = F.loja; janela('Lançar ' + UM[t] + ', ' + esc(lj(j)), campos(t, null, pessoas(j), per()), 'Salvar', function (f) { var o = colhe(f, t); o.acao = 'rh_lancar'; o.tipo = t; o.loja = j; salvaLanc(o, function () { avisa('Lançado'); }); });
   },
   reabrir: function (b) { var l = b.dataset.l; janela('Reabrir para ' + esc(lj(l)), '<div class="g2"><label>Até o dia<input type="date" name="d" value="' + X.agora.slice(0, 10) + '" required></label><label>Horário<input type="time" name="h" value="18:00" required></label></div>', 'Reabrir', function (f) { manda({ acao: 'rh_reabrir', loja: l, ate: f.elements.d.value + 'T' + f.elements.h.value }, 'Loja reaberta'); }); },
   encerrar: function () { var a = per().status !== 'aberto'; janela(a ? 'Reabrir o período?' : 'Encerrar o período?', '<p>' + (a ? 'As lojas dentro do prazo voltam a poder lançar.' : 'Nenhuma loja vai conseguir lançar, nem as que foram reabertas.') + '</p>', a ? 'Reabrir' : 'Encerrar', function () { manda({ acao: 'rh_fechar', abrir: a }, a ? 'Período reaberto' : 'Período encerrado'); }); },
@@ -434,12 +523,14 @@ var AC = {
   },
   novorh: function () { janela('Novo acesso do RH', '<label>Nome<input name="n" maxlength="60" required></label><label>Usuário para entrar<input name="u" maxlength="40" autocapitalize="none" required></label>', 'Criar', function (f) { manda({ acao: 'rh_senha', nome: f.elements.n.value, usuario: f.elements.u.value }, mostraSenha); }); }
 };
-document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && AC[b.dataset.a] && !preso) AC[b.dataset.a](b); });
+/* andar pela tela não espera o servidor */
+var LIVRES = { volta: 1, passo: 1, proximo: 1, aba: 1, mapa: 1, verres: 1, todos: 1, copia: 1 };
+document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && AC[b.dataset.a] && (!preso || LIVRES[b.dataset.a])) AC[b.dataset.a](b); });
 document.addEventListener('submit', function (e) {
   e.preventDefault(); var f = e.target;
-  if (f.id === 'fLogin') { if (preso) return; preso = true; $('#lErro').textContent = ''; $('.b', f).disabled = true; $('.b', f).textContent = 'Entrando…'; api({ acao: 'login', usuario: sa($('#lU').value).toLowerCase().replace(/ +/g, '.'), senha: $('#lS').value.trim() }).then(function (j) { preso = false; poe({ s: j.s, papel: j.papel }); pinta(); abertura(j.nome); }, function (x) { preso = false; $('#lErro').textContent = x.message; $('.b', f).disabled = false; $('.b', f).textContent = 'Entrar'; }); }
+  if (f.id === 'fLogin') { if (preso) return; preso = true; $('#lErro').textContent = ''; $('.b', f).disabled = true; $('.b', f).textContent = 'Entrando…'; api({ acao: 'login', usuario: sa($('#lU').value).toLowerCase().replace(/ +/g, '.'), senha: $('#lS').value.trim() }).then(function (j) { preso = false; poe({ s: j.s, papel: j.papel }); if (j.dados) X = j.dados; pinta(); abertura(j.nome); }, function (x) { preso = false; $('#lErro').textContent = x.message; $('.b', f).disabled = false; $('.b', f).textContent = 'Entrar'; }); }
   else if (f.id === 'fDlg') { if (salvar) { $('.erro', f).textContent = ''; salvar(f); } else D.close(); }
-  else if (f.dataset.f === 'feriado') manda({ acao: 'loja_salvar', tipo: 'feriado', dados: { data: f.dataset.d, nomes: $$('input:checked', f).map(function (x) { return x.value; }) } }, function () { if (X.feitos.feriado) proximo(); avisa('Salvo'); });
+  else if (f.dataset.f === 'feriado') salvaLanc({ acao: 'loja_salvar', tipo: 'feriado', dados: { data: f.dataset.d, nomes: $$('input:checked', f).map(function (x) { return x.value; }) } }, function () { if (X.feitos.feriado) proximo(); avisa('Respondido'); });
   else if (f.dataset.f === 'regras') { var r = {}; $$('input', f).forEach(function (x) { r[x.name] = x.value; }); manda({ acao: 'rh_regras', regras: r }, 'Regras salvas'); }
 });
 function quantos() { $$('form[data-f=feriado]').forEach(function (f) { var q = $('.quantos', f), n = $$('input:checked', f).length; if (q) q.textContent = n ? '(' + pl(n, 'trabalhou', 'trabalharam') + ')' : '(ninguém trabalhou)'; }); }
@@ -449,7 +540,7 @@ document.addEventListener('change', function (e) {
   if (t.id === 'sLoja') { F.loja = t.value; pinta(); } if (t.id === 'sTipo') { F.tipo = t.value; pinta(); } if (t.id === 'sMet') { F.met = t.value; pinta(); }
   if (t.id === 'fArq' && t.files.length) { importar([].slice.call(t.files)); t.value = ''; }
 });
-window.FOLHA = { abertura: abertura, entrar: function (s, nome) { vez++; livre(); poe(s); X = null; tela = ''; aba = 'conferir'; if (D.open) D.close(); pinta(); if (nome) abertura(nome); }, ler: lerArquivo };
+window.FOLHA = { abertura: abertura, entrar: function (s, nome) { vez++; livre(); esquece(); poe(s); X = null; tela = ''; aba = 'conferir'; if (D.open) D.close(); pinta(); if (nome) abertura(nome); }, ler: lerArquivo };
 pinta();
 try { if (!sessionStorage.getItem('mf-folha-ab')) { sessionStorage.setItem('mf-folha-ab', '1'); abertura(); } } catch (e) {}
 })();
