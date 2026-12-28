@@ -373,6 +373,8 @@ function tickWorld(dt){
   var ks=Object.keys(S.crops).filter(function(k){return!S.crops[k].p&&!scareProt(k)});
   if(VISIT)return;if(cat&&ks.length&&!scare&&S.lv>=2&&S.pets&&S.pets[0]){toast(S.pets[0].n+' espantou um pássaro-preto!',2200)}if(ks.length&&!scare&&!cat&&S.lv>=2&&!avEspanta()){var kk=ks[rnd(0,ks.length-1)];S.crops[kk].p=1;S.crops[kk].pt=t;toast('Um pássaro-preto está bicando sua horta!',3000);SFX.bad();tip('passaro','Pássaro-preto na horta! Toque nele rápido para espantar.',{crop:kk,until:function(){return!S.crops[kk]||!S.crops[kk].p}})}}
  var wq_=climaHoje(),molh_=wq_==='chuva'||wq_==='tempestade';if(!S.rainNext)S.rainNext=t+rnd(240,420)*1000;if(S.rain>t&&S.rainNext<S.rain)S.rainNext=S.rain+chvSeca(molh_);if(molh_&&!(S.rain>t)&&S.rainNext-t>720000)S.rainNext=t+20000;if(!molh_&&S.rainNext-t<300000&&!(S.rain>t)&&wq_!=='sol')S.rainNext=t+rnd(600,1200)*1000;
+ /* Relaxar é só enfeite: o relógio da chuva sorteada para enquanto ele dura e continua de onde estava na saída. Quem relaxa por uma hora não ganha nem perde chuva na horta e na caixa d'água */
+ if(RLX&&!VISIT&&!(S.rain>t)){if(RLX.rn===undefined)RLX.rn=Math.max(6e4,S.rainNext-t);S.rainNext=t+RLX.rn}
  if(t>S.rainNext){S.rainIni=t;S.rain=t+(molh_?rnd(240,420):rnd(60,120))*1000;S.rainNext=S.rain+chvSeca(molh_);}
  if(!CHVQ&&CHVAV!==S.rainIni&&S.rainIni&&chvCai(t)){CHVAV=S.rainIni;chvAvisa()}
 }
@@ -10346,7 +10348,7 @@ var PSPL=null,_obPs=obPlaca;obPlaca=function(x,y){if(!PSPL){if(!A.obra||!(A.obra
 /* ================= AMBIENTAÇÃO: rio, mar e natureza atrás da música, modo Relaxar, boas-vindas da noite e momentos raros =================
    Sons: gravações reais em assets/som/nat (autores e licenças em assets/som/LICENCA.txt). Cada cenário baixa só os seus.
    natQuer() diz o que se ouve em cada lugar; o mar cresce perto da beira e some longe dela (NATR: até onde se ouve, em pixels do mapa); 'rio' é a queda d'água e só toca perto de uma cachoeira (natQuedas) ou da fonte da vila. Volumes ficam no aparelho (fz-vol), fora do save. */
-var NATT={"rio":36,"mar":44,"passaros":40,"grilos":40,"vento":11,"fogueira":21,"chuva":30,"telhado":40},NTS={b:{},w:{},f:{},n:{},u:{},g:null,lp:null},NATK=1,NATAG={},NATV=1;
+var NATT={"rio":36,"mar":44,"passaros":40,"grilos":40,"vento":11,"fogueira":21,"chuva":30,"telhado":30},NTS={b:{},w:{},f:{},n:{},u:{},g:null,lp:null},NATK=1,NATAG={},NATV=1;
 /* volume de cada som em relação ao arquivo, todos gravados no mesmo volume: a música toca em volta de -33 LUFS e a água no fundo uns 10 dB abaixo dela */
 var NATG={rio:.13,mar:.24,passaros:.1,grilos:.055,vento:.12,fogueira:.13,chuva:.45,telhado:.2};
 var NATC={rio:'queda',mar:'agua',passaros:'aves',grilos:'grilos',vento:'vento',fogueira:'fogueira',chuva:'chuva',telhado:'chuva'};
@@ -10376,7 +10378,7 @@ function natQuer(){var q={},m=musTema(),h=gHr(),noite=isNight(),ch=CKE.chuva>.1,
  if(SCENE!=='serra'&&SCENE!=='mina')q.chuva=CKE.chuva;
  return q}
 /* ---------- tocar ---------- */
-function natPega(k){if(NTS.b[k]||NTS.w[k]||NTS.f[k]&&Date.now()<NTS.f[k])return;NTS.w[k]=1;fetch('/assets/som/nat/'+k+'.mp3?v='+NATV).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(musDec).then(function(b){delete NTS.w[k];NTS.b[k]=b;NTS.u[k]=Date.now()}).catch(function(){delete NTS.w[k];NTS.f[k]=Date.now()+45e3})}
+function natPega(k){if(NTS.b[k]||NTS.w[k]||NTS.f[k]&&Date.now()<NTS.f[k])return;NTS.w[k]=1;fetch('/assets/som/nat/'+k+'.mp3?v='+(k==='telhado'?2:NATV)).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(musDec).then(function(b){delete NTS.w[k];NTS.b[k]=b;NTS.u[k]=Date.now()}).catch(function(){delete NTS.w[k];NTS.f[k]=Date.now()+45e3})}
 function natLiga(k){var b=NTS.b[k],s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;s.loopStart=.25;s.loopEnd=.25+NATT[k];g.gain.value=0;s.connect(g);g.connect(NTS.lp);s.start(AC.currentTime+.02,.25+Math.random()*(NATT[k]-1));NTS.n[k]={s:s,g:g}}
 function natDesliga(k){var n=NTS.n[k];if(!n)return;delete NTS.n[k];try{n.s.stop();n.s.disconnect();n.g.disconnect()}catch(e){}}
 function natTick(){if(!S||!AC||AC.state!=='running'||document.hidden)return;
@@ -10845,7 +10847,7 @@ function egDica(){return!!(typeof BVS!=='undefined'&&BVS||document.querySelector
 function egDia(){var h=gHr();return h>=6&&h<18}
 function egLivre(){return !(typeof RLX!=='undefined'&&RLX)&&!(typeof TUTF!=='undefined'&&TUTF&&TUTF.f)&&S&&AUTH&&!VISIT&&EGPRONTO&&S.lv>=2&&!panel&&!MODE&&!DORME&&!FISHING&&!F.swim&&!(typeof VIAG!=='undefined'&&VIAG)&&!(typeof MOR!=='undefined'&&MOR)&&!(typeof MRG!=='undefined'&&MRG)&&!coachOn()&&!egDica()}
 function egPode(e){return e.c.indexOf(SCENE)>=0&&(!e.h||(e.h==='dia'?egDia():isNight()))&&(SCENE!=='mina'||(XS&&XS.en))}
-function egChance(e){var v=e.id==='saci'&&CKE.vento>.4?3:1;return e.m?egSorte()*v/e.m:0}
+function egChance(e){var v=e.id==='saci'&&(RLX?climaVisual(now()):CKE).vento>.4?3:1;return e.m?egSorte()*v/e.m:0}
 function egMinuto(){for(var L=EGS.filter(function(e){return e.m&&egPode(e)}),i=0;i<L.length;i++)if(Math.random()<egChance(L[i])){EGPEND={id:L[i].id,ate:performance.now()+45000,c:SCENE};return L[i].id}return null}
 addEventListener('pointerdown',function(){EGTOQ=Date.now()},true);addEventListener('keydown',function(){EGTOQ=Date.now()},true);
 setInterval(function(){try{if(!S||!AUTH||document.hidden)return;if(!EGPRONTO){egMonta();return}if(!egLivre()||Date.now()-EGTOQ>60000)return;
@@ -15380,7 +15382,7 @@ var VRX=[7,31,55];
 function vrSol(a,b){/* horas de sol (das 6 às 18) entre dois momentos, pelo relógio do jogo */if(b-a>4*864e5)a=b-4*864e5;var h=0,p=6e5,g;for(var t=a;t<b;t+=p){var d=Math.min(p,b-t),D=new Date(t+d/2);g=((D.getHours()+D.getMinutes()/60+TOFF)%24+24)%24;if(g>=6&&g<18)h+=d}return h/36e5}
 function vrE(c){var f=c.p/VRK[c.k].h;return f>=1?2:f>=.45?1:0}
 /* VARAL E CEU: vale a chuva que aparece no céu da fazenda (climaVisual), nunca S.rain sozinho: com a cidade escolhida, a chuva da horta não se vê. Corda que já molhou (m=-1) não pede mais nada até a chuva acabar */
-function vrChove(){return climaVisual(now()).chuva>.1&&(ceuVis()||!rocaLonge())}
+function vrChove(){return climaVisual(now()).chuva>.1&&(!!ceuAgora()||!rocaLonge())}
 function vrRisco(c){return!!c&&!c.g&&c.p<VRK[c.k].h&&c.m!==-1}
 function vrTic(){var s=!VISIT&&vrS(),t=now(),ch;if(!s)return;ch=vrChove();s.c.forEach(function(c){if(!c)return;var d=t-c.u,h=VRK[c.k].h;c.u=t;if(d<=0)return;if(c.g||c.p>=h){if(!ch)c.m=0;return}if(ch&&d<6e4){if(c.m>=0&&(c.m+=d/1000)>VRM){c.m=-1;c.p*=.5;toast('A chuva molhou o varal! '+ITEMS[c.k].n+' perdeu metade do sol que tinha tomado.',3600)}return}if(!ch)c.m=0;c.p=Math.min(h,c.p+vrSol(t-d,t))})}
 function vrPend(i,k){var s=vrS();if(VISIT||!s||!VRK[k]||s.c[i]||(S.inv[k]||0)<VRQ)return;S.inv[k]-=VRQ;if(!S.inv[k])delete S.inv[k];s.c[i]={k:k,p:0,u:now(),g:vrChove()?1:0,m:0};s.v++;SFX.plant();gain(5,0);var L=s.c.indexOf(0);VRE=L<0?VRE:L;esCopia();save();renderPanel();toast(ITEMS[k].n+' no varal! Seca com '+VRK[k].h+' horas de sol.',2600)}
