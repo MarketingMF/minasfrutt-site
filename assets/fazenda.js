@@ -3047,7 +3047,7 @@ viagemDraw=function(dt){root.classList.toggle('fz-viag',!!VIAG);if(!VIAG)return;
  if(tr){X.fillStyle='#8a7a6a';X.fillRect(0,ty-4,VW,22);for(var sx=-((T*sp)%14);sx<VW;sx+=14){X.fillStyle='#6a4428';X.fillRect(sx,ty-2,8,18)}X.fillStyle='#c0c6d0';X.fillRect(0,ty+1,VW,2);X.fillRect(0,ty+11,VW,2);X.fillStyle='#5a6070';X.fillRect(0,ty+3,VW,1);X.fillRect(0,ty+13,VW,1)}
  else{X.fillStyle='#5a5a62';X.fillRect(0,ty-6,VW,26);X.fillStyle='#f2e6a0';for(var dx=-((T*sp)%40);dx<VW;dx+=40)X.fillRect(dx,ty+6,20,2);X.fillStyle='#3e3e44';X.fillRect(0,ty-6,VW,2)}
  for(var i2=-1;i2<10;i2++){var fx=((i2*90-T*sp*1.4)%(VW+120)+VW+120)%(VW+120)-60;X.fillStyle=noite?'#183020':'#3f8f3a';X.beginPath();X.ellipse(fx,VH-8,22,12,0,0,7);X.fill()}
- var vim=((VIAG.v==='carro'||(VIAG.v==='onibus'&&S.lux&&S.lux.carro))&&SP.lux_truck)||xa(tr?'trem':'onibus');if(vim){var sc=tr?Math.min(1.5,VW*.92/vim.width):Math.min(2.4,VW*.6/vim.width),w=vim.width*sc,h=vim.height*sc,ent=Math.min(1,T/1.4),sai=T>D-1.4?(T-(D-1.4))/1.4:0,x=(VW-w)/2+(1-ent)*(VW)-sai*(VW),bob=Math.round(Math.sin(T*(tr?11:9))*1.2+(Math.random()<.04?1:0)),yb=(tr?ty+8:ty+10)-h+bob;
+ var vim=(VIAG.v==='carro'&&SP.lux_truck)||xa(tr?'trem':'onibus');if(vim){var sc=tr?Math.min(1.5,VW*.92/vim.width):Math.min(2.4,VW*.6/vim.width),w=vim.width*sc,h=vim.height*sc,ent=Math.min(1,T/1.4),sai=T>D-1.4?(T-(D-1.4))/1.4:0,x=(VW-w)/2+(1-ent)*(VW)-sai*(VW),bob=Math.round(Math.sin(T*(tr?11:9))*1.2+(Math.random()<.04?1:0)),yb=(tr?ty+8:ty+10)-h+bob;
   X.save();X.translate(x+w/2,yb+h);X.rotate(Math.sin(T*3.1)*(tr?.006:.01));X.drawImage(vim,-w/2,-h,w,h);X.restore();
   if(tr){var chx=x+w-26*sc,chy=yb+8*sc;if(Math.random()<.6)VIAG.fx.push({x:chx,y:chy,r:3,a:.9,vx:-40-sp*.25,vy:-18-Math.random()*12})}else if(Math.random()<.3)VIAG.fx.push({x:x+6,y:yb+h-8,r:2,a:.5,vx:-60,vy:-4})}
  VIAG.fx=VIAG.fx.filter(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*9;p.a-=dt*.45;X.fillStyle='rgba(240,240,244,'+Math.max(0,p.a)+')';X.beginPath();X.arc(p.x,p.y,p.r,0,7);X.fill();return p.a>0});
@@ -3108,7 +3108,7 @@ viagemDraw=function(dt){root.classList.toggle('fz-viag',!!VIAG);if(!VIAG)return;
  if(tr){X.fillStyle='#8a7a6a';X.fillRect(0,ty-4,VW,22);for(var sx=-((T*sp)%14);sx<VW;sx+=14){X.fillStyle='#6a4428';X.fillRect(sx,ty-2,8,18)}X.fillStyle='#c0c6d0';X.fillRect(0,ty+1,VW,2);X.fillRect(0,ty+11,VW,2);X.fillStyle='#5a6070';X.fillRect(0,ty+3,VW,1);X.fillRect(0,ty+13,VW,1)}
  else{X.fillStyle='#5a5a62';X.fillRect(0,ty-6,VW,26);X.fillStyle='#f2e6a0';for(var dx=-((T*sp)%40);dx<VW;dx+=40)X.fillRect(dx,ty+6,20,2);X.fillStyle='#3e3e44';X.fillRect(0,ty-6,VW,2)}
  for(var i2=-1;i2<10;i2++){var fx=((i2*90-T*sp*1.4)%(VW+120)+VW+120)%(VW+120)-60;X.fillStyle=noite?'#142818':'#2f7a32';X.beginPath();X.ellipse(fx,VH-6,24,13,0,0,7);X.fill();X.fillStyle=noite?'#1c3a22':'#3f9a3e';X.beginPath();X.ellipse(fx+8,VH-10,14,8,0,0,7);X.fill()}
- var vim=((VIAG.v==='carro'||(VIAG.v==='onibus'&&S.lux&&S.lux.carro))&&SP.lux_truck)||xa(tr?'trem':'onibus');if(vim){var sc=tr?Math.min(1.5,VW*.92/vim.width):Math.min(2.4,VW*.6/vim.width),w=vim.width*sc,h=vim.height*sc,ent=Math.min(1,T/1.4),sai=T>D-1.4?(T-(D-1.4))/1.4:0,dir=VIAG.volta?-1:1,x=(VW-w)/2+dir*(sai*VW-(1-ent)*VW),bob=Math.round(Math.sin(T*(tr?11:9))*1.2+(Math.random()<.04?1:0)),yb=(tr?ty+8:ty+10)-h+bob;
+ var vim=(VIAG.v==='carro'&&SP.lux_truck)||xa(tr?'trem':'onibus');if(vim){var sc=tr?Math.min(1.5,VW*.92/vim.width):Math.min(2.4,VW*.6/vim.width),w=vim.width*sc,h=vim.height*sc,ent=Math.min(1,T/1.4),sai=T>D-1.4?(T-(D-1.4))/1.4:0,dir=VIAG.volta?-1:1,x=(VW-w)/2+dir*(sai*VW-(1-ent)*VW),bob=Math.round(Math.sin(T*(tr?11:9))*1.2+(Math.random()<.04?1:0)),yb=(tr?ty+8:ty+10)-h+bob;
   X.save();X.translate(x+w/2,yb+h);if(dir<0)X.scale(-1,1);X.rotate(Math.sin(T*3.1)*(tr?.006:.01));X.drawImage(vim,-w/2,-h,w,h);X.restore();
   if(tr){var chx=dir>0?x+w-26*sc:x+26*sc,chy=yb+8*sc;if(Math.random()<.6)VIAG.fx.push({x:chx,y:chy,r:3,a:.9,vx:dir*(-40-sp*.25),vy:-18-Math.random()*12})}else if(Math.random()<.3)VIAG.fx.push({x:dir>0?x+6:x+w-6,y:yb+h-8,r:2,a:.5,vx:-dir*60,vy:-4})}
  VIAG.fx=VIAG.fx.filter(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*9;p.a-=dt*.45;X.fillStyle='rgba(240,240,244,'+Math.max(0,p.a)+')';X.beginPath();X.arc(p.x,p.y,p.r,0,7);X.fill();return p.a>0});
@@ -3134,7 +3134,7 @@ viagemDraw=function(dt){if(!VIAG){return _vdTrilho(dt)}var f=vFundo(VIAG.dest),b
  var C=vCor(cimg),nk=noite&&VIAG.dest!=='praia'?.55:1,gy=Math.round(VH*.76),sp=tr?240:190,off=T*sp*dir;
  /* chão da frente no tom da paisagem */
  var gg=X.createLinearGradient(0,gy-14,0,VH);gg.addColorStop(0,rgb(C,.9*nk,0));gg.addColorStop(.18,rgb(C,.85*nk,.9));gg.addColorStop(1,rgb(C,.55*nk,1));X.fillStyle=gg;X.fillRect(0,gy-14,VW,VH-gy+14);
- var vim=((VIAG.v==='carro'||(VIAG.v==='onibus'&&S.lux&&S.lux.carro))&&SP.lux_truck)||xa(tr?'trem':'onibus'),apoio;
+ var vim=(VIAG.v==='carro'&&SP.lux_truck)||xa(tr?'trem':'onibus'),apoio;
  if(tr){/* aterro, brita, dormentes e dois trilhos */
   X.fillStyle=rgb([150,130,110],.8*nk);X.beginPath();X.moveTo(0,gy+2);X.lineTo(VW,gy+2);X.lineTo(VW,gy+40);X.lineTo(0,gy+40);X.fill();
   for(var bx=-((off%6)+6)%6;bx<VW;bx+=6){X.fillStyle=rgb([120,108,96],nk);X.fillRect(bx,gy+6+((bx*7)&3),2,1);X.fillStyle=rgb([176,160,140],nk);X.fillRect(bx+3,gy+30+((bx*5)&3),2,1)}
@@ -3181,7 +3181,7 @@ viagemDraw=function(dt){root.classList.toggle('fz-viag',!!VIAG);if(!VIAG)return;
  cena(c1,1-mx,[0,1]);if(mx>0)cena(c2,mx,[0,1]);
  /* tom do fim de tarde e da noite sobre a paisagem */
  if(per==='tarde'){X.fillStyle='rgba(224,106,68,.16)';X.fillRect(0,0,VW,VH)}else if(noite){X.fillStyle='rgba(18,26,54,.45)';X.fillRect(0,0,VW,VH)}
- var vim=((VIAG.v==='carro'||(VIAG.v==='onibus'&&S.lux&&S.lux.carro))&&SP.lux_truck)||xa(tr?'trem':'onibus'),apoio;
+ var vim=(VIAG.v==='carro'&&SP.lux_truck)||xa(tr?'trem':'onibus'),apoio;
  if(tr){X.fillStyle=rgb([150,130,110],.8*nk);X.fillRect(0,gy+2,VW,38);
   for(var bx=-((off%6)+6)%6;bx<VW;bx+=6){X.fillStyle=rgb([120,108,96],nk);X.fillRect(bx,gy+6+((bx*7)&3),2,1);X.fillStyle=rgb([176,160,140],nk);X.fillRect(bx+3,gy+30+((bx*5)&3),2,1)}
   for(var sx=-(((off%16)+16)%16);sx<VW+16;sx+=16){X.fillStyle=rgb([92,60,36],nk);X.fillRect(sx,gy+10,10,16);X.fillStyle=rgb([120,82,50],nk);X.fillRect(sx,gy+10,10,2)}
@@ -4741,7 +4741,7 @@ function rotaDraw(T,D){if(!VIAG)return;var de=VIAG.de||(VIAG.volta?(SCENE==='for
  var y=(VH*.06|0)+62,x0=Math.round(VW*.2),x1=Math.round(VW*.8),k=Math.max(0,Math.min(1,(T-1)/(D-2)));
  X.fillStyle='rgba(46,26,16,.6)';X.fillRect(x0-34,y-26,x1-x0+68,60);X.fillStyle='#f3dfb2';for(var x=x0+20;x<x1-20;x+=8)X.fillRect(x,y-1,4,2);
  X.fillStyle='#ffd23a';X.fillRect(x0+20,y-1,Math.round((x1-x0-40)*k),2);
- rotaIc(RIC[de]||11,x0,y,2);rotaIc(RIC[pa]||11,x1,y,2);rotaIc(VIAG.v==='trem'?65:(VIAG.v==='carro'||(S.lux&&S.lux.carro))?90:64,x0+20+(x1-x0-40)*k,y-14,2);
+ rotaIc(RIC[de]||11,x0,y,2);rotaIc(RIC[pa]||11,x1,y,2);rotaIc(VIAG.v==='trem'?65:VIAG.v==='carro'?90:64,x0+20+(x1-x0-40)*k,y-14,2);
  X.font='12px FzPixel,monospace';X.textAlign='center';X.fillStyle='#fff';X.fillText(RNM[de]||'',x0,y+28);X.fillText(RNM[pa]||'',x1,y+28)}
 
 /* orla da praia ondulada: a areia entra e sai do mar em curvas, nada de linha reta */
@@ -4831,12 +4831,11 @@ function barRecolhe(){var B=S.bar;if(!B||!B.cx)return;var v=B.cx;B.cx=0;S.coins+
 function barCompra(){var nx=S.bar?S.bar.lv+1:1,L=BARL[nx];if(!L||S.coins<L.c||S.lv<L.lv)return;S.coins-=L.c;if(!S.bar)S.bar={lv:1,e:{},cx:0,t:now(),vd:0};else S.bar.lv=nx;SFX.up();toast(nx===1?'Barraca comprada! Ela fica na vila, no bairro novo, perto dos trilhos. Monte cestas com a sua colheita.':'Agora você tem: '+L.n+'!',5000);save();hud();renderPanel()}
 
 /* ---------- bens caros ---------- */
-var BENS=[{k:'carro',n:'Caminhão-feira Minas Frutt',c:35000,lv:8,ic:90,d:'Viagens de ônibus de graça e mais rápidas. Estacione na fazenda.'},{k:'pura',n:'Cavalo puro-sangue',c:22000,lv:7,ic:68,d:'Cavalo preto 30% mais rápido.',req:function(){return S.mont&&S.mont.cavalo},rq:'Precisa ter cavalo'}];
-function bemCompra(k){var b=BENS.filter(function(x){return x.k===k})[0];S.lux=S.lux||{};if(!b||S.lux[k]||S.coins<b.c||S.lv<b.lv||(b.req&&!b.req()))return;S.coins-=b.c;S.lux[k]=1;if(k==='carro'){S.dinv=S.dinv||{};S.dinv.lux_truck=(S.dinv.lux_truck||0)+1}if(k==='pura')cavPura();SFX.up();toast(k==='carro'?'Caminhão-feira comprado! As viagens de ônibus agora são de graça. Estacione o caminhão na fazenda em Decorar → Minhas decorações.':'Seu cavalo agora é um puro-sangue!',5500);save();hud();renderPanel()}
+var BENS=[{k:'carro',n:'Caminhão-feira Minas Frutt',c:35000,lv:8,ic:90,d:'Toque nele para viajar e levar a colheita ao Atacadão. Anda com gasolina.'},{k:'pura',n:'Cavalo puro-sangue',c:22000,lv:7,ic:68,d:'Cavalo preto 30% mais rápido.',req:function(){return S.mont&&S.mont.cavalo},rq:'Precisa ter cavalo'}];
+function bemCompra(k){var b=BENS.filter(function(x){return x.k===k})[0];S.lux=S.lux||{};if(!b||S.lux[k]||S.coins<b.c||S.lv<b.lv||(b.req&&!b.req()))return;S.coins-=b.c;S.lux[k]=1;if(k==='carro'){S.dinv=S.dinv||{};S.dinv.lux_truck=(S.dinv.lux_truck||0)+1}if(k==='pura')cavPura();SFX.up();toast(k==='carro'?'Caminhão-feira comprado, com o tanque cheio! Toque em Ver para colocar na fazenda.':'Seu cavalo agora é um puro-sangue!',5500);save();hud();renderPanel()}
 function cavPura(){if(!S||!S.lux||!S.lux.pura)return;for(var k in A){if(k.indexOf('x_cav_')!==0||k.slice(-2)==='_o'||A[k+'_o'])continue;var s=A[k];if(!s||!s.getContext)continue;var c=document.createElement('canvas');c.width=s.width;c.height=s.height;var x=c.getContext('2d');x.drawImage(s,0,0);var d=x.getImageData(0,0,c.width,c.height),p=d.data;
  for(var i=0;i<p.length;i+=4){if(p[i+3]<10)continue;var r=p[i],g=p[i+1],b=p[i+2];if(r>g+12&&g>=b-4&&r>60){var l=(r*.3+g*.59+b*.11)/255,v=Math.round(22+l*95);p[i]=v;p[i+1]=v;p[i+2]=Math.round(v*1.18)}}x.putImageData(d,0,0);A[k+'_o']=s;A[k]=c}}
 var _mmLux=montMul;montMul=function(){var m=_mmLux();return MONT==='cavalo'&&S&&S.lux&&S.lux.pura?m*1.3:m};
-var _vgLux=viagem;viagem=function(v,dest,preco){if(S&&S.lux&&S.lux.carro&&v==='onibus'&&!VIAG){_vgLux.call(this,'carro',dest,0);if(VIAG){VIAG.dur=Math.min(VIAG.dur||10,6);toast('Indo de caminhão-feira: viagem de graça!',2200)}return}return _vgLux.apply(this,arguments)};
 
 /* ---------- manutenção leve das máquinas: a cada 7 dias; sem ela a máquina fica 50% mais lenta ---------- */
 function mtPreco(m){return Math.round((MACH[m.k].c0||MACH[m.k].c)*.08*machUp(m))}
@@ -4878,7 +4877,7 @@ function renderNeg(){var T=$('fzPTitle'),h='',st=S.coins;T.textContent='Negócio
  else if(NGSUB==='encomendas'){var E=S.enc;if(!E)h+='<p class="fz-empty">'+(S.lv<3?'Encomendas especiais liberam no nível 3.':'Nenhuma encomenda agora. A próxima chega em '+fmt(Math.max(0,(S.encN||now())-now())/1000)+'.')+'</p>';
   else{var tem=S.inv[E.k]||0;h+='<p class="fz-p">Uma encomenda grande paga muito mais que a venda comum, mas tem prazo.</p><ul class="fz-ord"><li><div class="fz-oh"><b>'+E.de+'</b><small>'+ngFmt(E.c)+' moedas · '+E.xp+' xp · vence em '+fmt(Math.max(0,E.e-now())/1000)+'</small></div><div class="fz-items"><span class="fz-need'+(tem>=E.n?' ok':'')+'"><img src="'+ic(E.k)+'" alt="">'+Math.min(tem,E.n)+'/'+E.n+' '+ITEMS[E.k].n.toLowerCase()+'</span></div><div class="fz-ob"><button class="fz-btn" data-a="encent" '+(tem>=E.n?'':'disabled')+'>Entregar</button></div></li></ul>'}}
  else if(NGSUB==='bens'){S.lux=S.lux||{};h+='<p class="fz-p">Coisas caras que todo mundo vê quando visita a sua fazenda.</p><ul class="fz-list">';
-  BENS.forEach(function(b){var tem=S.lux[b.k],l=b.lv>S.lv,rq=b.req&&!b.req();h+=line(ngIc(b.ic),b.n,tem?'Seu':l?'Libera no nível '+b.lv:b.d,tem?'<em>Seu</em>':l?'<em>Nível '+b.lv+'</em>':rq?'<em>'+b.rq+'</em>':'<button class="fz-btn sm" data-a="bembuy" data-k="'+b.k+'" '+(st<b.c?'disabled':'')+'>'+ngFmt(b.c)+' moedas</button>')});
+  BENS.forEach(function(b){var tem=S.lux[b.k],l=b.lv>S.lv,rq=b.req&&!b.req();h+=line(ngIc(b.ic),b.n,tem?'Seu':l?'Libera no nível '+b.lv:b.d,tem?(b.k==='carro'?'<button class="fz-btn sm" data-a="camver">Ver</button>':'<em>Seu</em>'):l?'<em>Nível '+b.lv+'</em>':rq?'<em>'+b.rq+'</em>':'<button class="fz-btn sm" data-a="bembuy" data-k="'+b.k+'" '+(st<b.c?'disabled':'')+'>'+ngFmt(b.c)+' moedas</button>')});
   h+='</ul><button class="fz-btn ghost wide" data-a="ngdeco">Ver decorações de luxo (fonte, estátua dourada…)</button>'}
  else if(NGSUB==='riqueza'){h+='<p class="fz-p"><b>Títulos</b> (pelo maior patrimônio que você já teve)</p><ul class="fz-list">';TITR.forEach(function(t,i){h+=line(ngIc(i<=ti?42:38),t[0],t[1]?'A partir de '+ngFmt(t[1])+' moedas':'Para começar',i<=ti?'<em>Conquistado</em>':'')});
   h+='</ul><p class="fz-p"><b>Ranking da semana</b> · quem mais ganhou moedas de segunda a domingo. Você ganhou <b>'+moeH(ngFmt((S.gs&&S.gs.v)||0))+'</b> esta semana.</p><div id="fzRank"><p class="fz-p small"><span class="fz-cgal">Carregando o ranking...</span></p></div><p class="fz-p small">Prêmios toda segunda-feira: 1º 5.000 moedas e troféu de ouro, 2º 3.000 e troféu de prata, 3º 2.000 e troféu de bronze, do 4º ao 10º 800 moedas. O ranking também fica no mural da vila.</p>'}
@@ -5375,7 +5374,7 @@ function vcPart(x,c,per,T,w,h,R,off,ch){var i,n,t=T+20;function ps(i,vx,vy,ba){v
  else if((c==='vila'||c==='campo'||c==='floresta')&&!ch){var cs=c==='floresta'?['#6cc04a','#b8e86c','#3f8a35']:['#f5cf3a','#ff9ac6','#fff2a0'];for(i=0;i<16;i++){var q=ps(i,-14-i%3*5,11+i%4*4,.6),f=(Math.floor(t*6)+i)%4;x.fillStyle=cs[i%3];x.fillRect(q[0]+Math.round(Math.sin(t*2+i)*4),q[1],f<2?2:1,f<2?1:2)}}
  if(ch&&c!=='serra'){for(n=0;n<90;n++){var ry=((vcH(n,21)*h+t*(230+n%3*50))%(h+16))-16|0,rx=((vcH(n,22)*w*1.3-t*70-off)%(w+30)+w+30)%(w+30)-10|0;x.fillStyle=n%3?'#7fa2c8':'#bfe6ff';x.fillRect(rx,ry,1,5);x.fillRect(rx-1,ry+5,1,3)}}}
 /* veículo em tamanho de pixel inteiro; o trem é comprido, então a câmera passeia da locomotiva até o último vagão */
-function vcVeic(x,T,D,dir,w,R,noite,dt){var tr=VIAG.v==='trem',im=((VIAG.v==='carro'||(VIAG.v==='onibus'&&S.lux&&S.lux.carro))&&SP.lux_truck)||xa(tr?'trem':'onibus');if(!im||!im.width)return;
+function vcVeic(x,T,D,dir,w,R,noite,dt){var tr=VIAG.v==='trem',im=(VIAG.v==='carro'&&SP.lux_truck)||xa(tr?'trem':'onibus');if(!im||!im.width)return;
  var L=im.width,hb=vBase(im),ap=tr?R+1:R+25,e=Math.min(1,Math.max(0,(T-.3)/1.5)),sa=Math.max(0,(T-(D-1.5))/1.5),ea=1-(1-e)*(1-e)*(1-e),f;
  if(L>w*.8){var p=Math.max(0,Math.min(1,(T-3)/(D-4.6)));p=p*p*(3-2*p);f=w*.8+p*Math.max(0,L-w*.72)}else f=(w+L)/2;f=f*ea-(1-ea)*6+sa*sa*(w+L);
  var xl=Math.round(dir>0?f-L:w-f),y=ap-hb+(Math.floor(T*8)%(tr?9:5)===0?-1:0);
@@ -5394,7 +5393,7 @@ function vcFecha(x,w,h,es){if(es>.05){x.fillStyle='rgba(54,64,96,'+(Math.round(e
 function vcPlaca(T,D){var w=Math.min(VW-24,360),x=Math.round((VW-w)/2),de=VIAG.de||(VIAG.volta?(SCENE==='fora'?'cidade':SCENE):'fazenda'),pa=VIAG.volta?'fazenda':VIAG.dest;if(de===pa)de='fazenda';
  var baixo=VH<460,y=vcPy(),h=baixo?74:104;vcTab(x,y,w,h);X.textAlign='center';X.fillStyle='#2e1a10';X.font='16px FzPixel,monospace';var tx=VIAG.volta?'De volta para casa':(VDEST[VIAG.dest]||'Viajando…');X.fillText(tx,x+(w>>1),y+24);
  var ly=y+(baixo?48:58),x0=x+44,x1=x+w-44,a=x0+24,b=x1-24,k=Math.max(0,Math.min(1,(T-1)/(D-2))),i;X.fillStyle='#542a12';for(i=a;i<b;i+=8)X.fillRect(i,ly,4,2);X.fillStyle='#fff2a0';X.fillRect(a,ly,Math.round((b-a)*k),2);
- rotaIc(RIC[de]||11,x0,ly,2);rotaIc(RIC[pa]||11,x1,ly,2);rotaIc(VIAG.v==='trem'?65:(VIAG.v==='carro'||(S.lux&&S.lux.carro))?90:64,Math.round(a+(b-a)*k),ly-(baixo?8:14),2);
+ rotaIc(RIC[de]||11,x0,ly,2);rotaIc(RIC[pa]||11,x1,ly,2);rotaIc(VIAG.v==='trem'?65:VIAG.v==='carro'?90:64,Math.round(a+(b-a)*k),ly-(baixo?8:14),2);
  if(!baixo){X.font='12px FzPixel,monospace';X.fillStyle='#2e1a10';X.fillText(RNM[de]||'',x0,y+h-12);X.fillText(RNM[pa]||'',x1,y+h-12)}}
 function vcCenario(x,c,im,ini,fim,off,R,w,T,per){var M=VC_M[c];for(var i=ini;i<fim;i++){vcCam(x,im,M[i],off,R,w);if(M[i][5].length)vcBrilho(x,M[i],off,R,w,T,per==='tarde'?'#fff2a0':per==='noite'?'#bfe6ff':'#ffffff');
   if(i===1&&c!=='praia')vcNevoa(x,per,off*.2+T*4,R-(c==='floresta'?26:34),w,c==='floresta'?26:14,c==='floresta'?5:3)}}
@@ -8881,7 +8880,7 @@ F('info','salvar',47,'Guardar o progresso','Conta e novidades',['O jogo salva so
 })();
 /* textos que saem dos dados do jogo, para nunca ficarem velhos */
 function guTxt(e){if(e.id==='horarios')return['<span class="fz-guh">'+Object.keys(LOJAH).map(function(k){var h=LOJAH[k],b=(CID.bld||[]).filter(function(x){return x.id===k})[0];return b?'<span><b>'+b.n+'</b><i>'+String(h).replace(/^das /,'')+'</i></span>':''}).join('')+'<span><b>Mercadinho 24h</b><i>sempre aberto</i></span></span>'];
- if(e.id==='viagens'){return['Da fazenda sai o <b>ônibus</b> para a vila ('+TDEST.cidade[1]+' moedas). Da estação da vila saem a floresta ('+TDEST.floresta[1]+'), a praia ('+TDEST.praia[1]+') e a Serra ('+TDEST.serra[1]+', no nível 5).','A volta para casa é grátis. O <b>barco</b> para o alto-mar e a ilha sai do píer da praia.']}
+ if(e.id==='viagens'){return['Da fazenda sai o <b>ônibus</b> para a vila ('+TDEST.cidade[1]+' moedas). Da estação da vila saem a floresta ('+TDEST.floresta[1]+'), a praia ('+TDEST.praia[1]+') e a Serra ('+TDEST.serra[1]+', no nível 5).','A volta para casa é grátis. O <b>barco</b> para o alto-mar e a ilha sai do píer da praia.','Quem tem o <b>caminhão-feira</b> toca nele, na fazenda, e vai direto a qualquer um desses lugares gastando gasolina.']}
  return e.p}
 
 /* ---------- a tela ---------- */
@@ -10150,7 +10149,7 @@ if(typeof trDes==='function'&&typeof trQ==='function'){
 /* ---------- viagem: o jogador aparece na janela do caminhão, do ônibus e do trem ---------- */
 var GSV=0,GSJ=[64,26,10,10],GSVK={onibus:[52,27,10,11],trem:[167,32,9,10]};
 function gsRosto(x){var im=A.av_fi_e0;if(!im)return;var j=GSV;x.save();x.beginPath();x.rect(j[0],j[1],j[2],j[3]);x.clip();x.drawImage(im,j[0]+(j[2]>>1)-16,j[1]+j[3]-19);x.restore()}
-var _vvGs=vcVeic;vcVeic=function(){GSV=VIAG.v==='trem'?GSVK.trem:(VIAG.v==='carro'||S.lux&&S.lux.carro)&&SP.lux_truck?GSJ:GSVK.onibus;try{return _vvGs.apply(this,arguments)}finally{GSV=0}};
+var _vvGs=vcVeic;vcVeic=function(){GSV=VIAG.v==='trem'?GSVK.trem:VIAG.v==='carro'&&SP.lux_truck?GSJ:GSVK.onibus;try{return _vvGs.apply(this,arguments)}finally{GSV=0}};
 var _vaGs=vtAnda;vtAnda=function(x){_vaGs.apply(this,arguments);if(GSV)gsRosto(x)};
 var _vjGs=vJanelas;vJanelas=function(im){var j=_vjGs.apply(this,arguments);if(!j||!GSV)return j;return mk(j.width,j.height,function(x){x.drawImage(j,0,0);gsRosto(x)})};
 /* ---------- dentro das casas, lojas e capela: a montaria fica do lado de fora ---------- */
@@ -18413,11 +18412,11 @@ function pdoCena(L){var o=pdoEl(),cv=o.querySelector('canvas'),rw=root.clientWid
  var U=[],ks=Object.keys(L.it).filter(function(k){return ITEMS[k]});for(i=0;U.length<7&&i<7;i++)ks.forEach(function(k){if(L.it[k]>i&&U.length<7)U.push(k)});
  if(PDON)cancelAnimationFrame(PDON.raf);
  c=PDON={L:L,U:U,W:W,H:H,x:cv.getContext('2d'),t0:performance.now(),ab:Date.now(),som:{},P:[],ult:-1,q:pdoQuem(L.st),cor:null,sh:0,ch:typeof CKE==='object'&&CKE&&CKE.chuva>.1};
- c.passo=.24;c.T1=.45+U.length*c.passo+.42;c.T2=c.T1+1.75;c.up=Math.min(.24,1.1/Math.max(1,U.length));c.T3=c.T2+.12+U.length*c.up+.5;c.T4=c.T3;c.T5=c.T4+.42;
+ c.passo=.24;c.T1=.45+U.length*c.passo+.42;c.T2=c.T1+(L.cam?3.4:1.75);c.up=Math.min(.24,1.1/Math.max(1,U.length));c.T3=c.T2+.12+U.length*c.up+.5;c.T4=c.T3;c.T5=c.T4+.42;
  c.x.imageSmoothingEnabled=false;ks.forEach(function(k){if(PXR[k])dgI('peixes/'+pxrArq(k))});dgI('viagem/px/campo');dgI('viagem/px/vila');dgI('caixote');rmPega(c.q);
  o.querySelector('h2').textContent='Preparando a carga';var F=o.querySelector('.pdo-fim');F.classList.remove('on');
  o.querySelector('.pdo-q').innerHTML=rmHTML(c.q,1,'pdo-r')+'<div><b>'+esc((CNPC[c.q]&&CNPC[c.q].n)||(c.q==='cida'?'Dona Cida':''))+'</b><p>'+esc(L.f)+'</p></div>';
- o.querySelector('.pdo-p').innerHTML='<span class="pdo-m">'+moeH(FXCALMO?ngFmt(L.v):'0')+'</span><span>+'+ngFmt(L.xp)+' xp</span>'+(L.b>0?'<small>Bônus de '+ngFmt(L.b)+' moedas já somado</small>':'');
+ o.querySelector('.pdo-p').innerHTML='<span class="pdo-m">'+moeH(FXCALMO?ngFmt(L.v):'0')+'</span>'+(L.xp?'<span>+'+ngFmt(L.xp)+' xp</span>':'')+(L.b>0?'<small>Bônus de '+ngFmt(L.b)+' moedas já somado</small>':'');
  o.querySelector('.pdo-l').innerHTML='<p>'+esc(L.st)+'</p><ul>'+ks.map(function(k){return'<li><img alt="" src="'+(PXR[k]?pxrUrl(pxrArq(k)):ic(k))+'"'+(PXR[k]?' class="px"':'')+'><span>'+esc(ITEMS[k].n)+' ×'+ngFmt(L.it[k])+'</span></li>'}).join('')+'</ul>';o.querySelector('.pdo-l').classList.remove('sai');
  o.classList.add('on');if(FXCALMO)pdoPula();c.raf=requestAnimationFrame(pdoRoda)}
 function pdoRoda(){var c=PDON;if(!c)return;c.raf=requestAnimationFrame(pdoRoda);var t=(performance.now()-c.t0)/1000,q=Math.floor(t*15);if(q===c.ult)return;var dt=c.ult<0?1/15:Math.min(.1,(q-c.ult)/15);c.ult=q;try{pdoDes(c,q/15,q,dt)}catch(e){if(!c.er){c.er=1;console.warn('entrega',e)}}
@@ -18427,7 +18426,7 @@ function pdoFim(c){c.fim=1;c.fimT=Date.now();var o=$('fzEntr');o.querySelector('
  (function vai(){if(PDON!==c)return;var k=Math.min(1,(performance.now()-t0)/750),n=Math.floor(k*14);if(n!==u){u=n;m.innerHTML=moeH(ngFmt(k<1?Math.floor(c.L.v*n/14):c.L.v));if(k<1&&n%2)beep(1320+n*30,.04,'square',.02)}if(k<1)requestAnimationFrame(vai)})()}
 function pdoPo(c,x,y,n,cor,f){if(FXCALMO)return;for(var i=0;i<n;i++)c.P.push({x:x,y:y,vx:(Math.random()-.5)*(f||60),vy:-20-Math.random()*(f||60),c:cor[i%cor.length],a:.45+Math.random()*.35,g:150})}
 function pdoArco(x,k,x0,y0,x1,y1,u,alto,gi){var s=pdoMini(k);if(!s)return;var X=x0+(x1-x0)*u,Y=y0+(y1-y0)*u-Math.sin(u*Math.PI)*alto;x.save();x.translate(Math.round(X),Math.round(Y));if(gi&&u>.5)x.scale(-1,1);x.drawImage(s,-(s.width>>1),-(s.height>>1));x.restore()}
-function pdoDes(c,t,q,dt){var x=c.x,W=c.W,H=c.H,U=c.U,n=U.length,per=dgPer(),i,k,u,e=0,D=Math.max(430,W+250),o,R=H-22;x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;
+function pdoDes(c,t,q,dt){var x=c.x,W=c.W,H=c.H,U=c.U,n=U.length,per=dgPer(),i,k,u,e=0,D=c.L.cam?W+620:Math.max(430,W+250),o,R=H-22;x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;
  if(c.sh>0){c.sh--;x.translate(c.sh%2?2:-2,c.sh%3?1:-1)}
  if(t>c.T1){u=Math.min(1,(t-c.T1)/(c.T2-c.T1));e=u*u*(3-2*u)}var sc=Math.round(D*e),anda=t>c.T1&&t<c.T2,vel=anda?Math.sin((t-c.T1)/(c.T2-c.T1)*Math.PI):0;
  pdoCeu(x,W,H,q>>1,per);
@@ -18437,7 +18436,7 @@ function pdoDes(c,t,q,dt){var x=c.x,W=c.W,H=c.H,U=c.U,n=U.length,per=dgPer(),i,k
  if(b)for(i=0;bx+i<W;i+=320)x.drawImage(b,320,54,320,60,bx+i,R-56,320,60);
  if(bx>-24&&bx<W+24)pdoMoita(x,bx,R-9);
  /* gramado da fazenda, com cerca, e a calçada da cidade */
- var gx=W+90-sc;if(gx>0){x.fillStyle='#55a33a';x.fillRect(0,R-9,Math.min(W,gx),13);x.fillStyle='#7ec433';x.fillRect(0,R-9,Math.min(W,gx),2);for(i=-(sc%3);i<Math.min(W,gx);i+=3)x.fillRect(i,R-10-((i+sc)*7%4>1?1:0),1,2);
+ var gx=W+(c.L.cam?170:90)-sc;if(gx>0){x.fillStyle='#55a33a';x.fillRect(0,R-9,Math.min(W,gx),13);x.fillStyle='#7ec433';x.fillRect(0,R-9,Math.min(W,gx),2);for(i=-(sc%3);i<Math.min(W,gx);i+=3)x.fillRect(i,R-10-((i+sc)*7%4>1?1:0),1,2);
   for(i=-(sc%22);i<Math.min(W,gx-8);i+=22){x.fillStyle='#5a3a20';x.fillRect(i-1,R-23,5,17);x.fillStyle='#eccb96';x.fillRect(i,R-22,3,15);x.fillStyle='#5a3a20';x.fillRect(i+4,R-20,18,4);x.fillRect(i+4,R-14,18,4);x.fillStyle='#d8b07a';x.fillRect(i+4,R-19,18,2);x.fillRect(i+4,R-13,18,2)}}
  var cx0=Math.max(0,gx);if(cx0<W){x.fillStyle='#b8b0a8';x.fillRect(cx0,R-9,W-cx0,13);x.fillStyle='#d8d2c8';x.fillRect(cx0,R-9,W-cx0,2);x.fillStyle='#8f8880';for(i=cx0-((sc+cx0)%14);i<W;i+=14)if(i>=cx0)x.fillRect(i,R-7,1,9)}
  /* rua */
@@ -18448,7 +18447,7 @@ function pdoDes(c,t,q,dt){var x=c.x,W=c.W,H=c.H,U=c.U,n=U.length,per=dgPer(),i,k
  if(Fc&&LX<W+4)x.drawImage(Fc[0],LX,R-6-130);
  if(Fc&&LX<W+4&&noite)x.drawImage(Fc[1],LX,R-6-130);
  /* postes passando: dão velocidade */
- if(anda)for(i=0;i<5;i++){var pl=150+i*95-sc*1.15;if(pl>-8&&pl<W&&pl+sc*1.15<D-60){pl|=0;x.fillStyle='#2c1f1a';x.fillRect(pl,R-58,3,62);x.fillRect(pl-4,R-62,11,5);x.fillStyle=per==='manha'?'#e8f4fa':'#ffe08a';x.fillRect(pl-2,R-60,7,3)}}
+ if(anda)for(i=0;i<(c.L.cam?10:5);i++){var pl=150+i*95-sc*1.15;if(pl>-8&&pl<W&&pl+sc*1.15<D-60){pl|=0;x.fillStyle='#2c1f1a';x.fillRect(pl,R-58,3,62);x.fillRect(pl-4,R-62,11,5);x.fillStyle=per==='manha'?'#e8f4fa':'#ffe08a';x.fillRect(pl-2,R-60,7,3)}}
  /* cliente na porta da loja */
  var T0=c.T2+.12,ent=t>T0?Math.min(n,Math.floor((t-T0)/c.up)):0,sp,jy=0,cy=R-1;
  if(LX<W){sp=pdoGente(c.q,q>>2);if(t>c.T2){u=(t-T0)%c.up/c.up;if(t<c.T3-.4&&ent>0)jy=Math.round(Math.sin(u*Math.PI)*4);else if(t>=c.T4&&!FXCALMO)jy=Math.round(Math.abs(Math.sin((t-c.T4)*6.5))*7)}if(sp){dgSombra(x,CX,cy+1,13);x.drawImage(sp,CX-(sp.width>>1),cy-dgFolga(sp)[1]-dgFolga(sp)[3]+1-jy)}
@@ -21301,5 +21300,82 @@ var _ntTl=natQuer;natQuer=function(){var q=_ntTl.apply(this,arguments);if(/^telh
  var lg=rlxLugar;rlxLugar=function(k){var r=lg.apply(this,arguments);rlxTls();if(k==='dentro')[o,c].forEach(function(e){var d=e.querySelector('.fz-chtb');if(d.offsetParent)d.scrollIntoView({block:'nearest'})});return r};
  var ls=rlxLgs;rlxLgs=function(){var r=ls.apply(this,arguments);rlxTls();return r}})();
 NOVS.unshift(['doistelhados','x_lg_tl2','Dois sons de chuva no telhado','No Relaxar, em Dentro de casa, escolha entre a chuva cheia e as gotinhas batendo na telha. São gravações de chuva de verdade.','Menu → Relaxar → Dentro de casa']);NOVV='2026-12-28doistelhados';GUNOV.doistelhados='relaxar';
+/* ================= CAMINHÃO-FEIRA: viajar, levar a carga ao Atacadão e pôr gasolina =================
+   Toque no caminhão parado na fazenda. Save: S.cam = {g: litros no tanque, v: entregas, m: moedas em vendas}; quem já tinha o caminhão começa com o tanque cheio.
+   CAMN: tanque, preço do litro, litros por viagem (ida e volta) e da entrega. A gasolina da viagem só sai do tanque na chegada (CMP); a volta nunca gasta, então ninguém fica preso.
+   CMV: mapa onde o caminhão está parado. CAMP: vaga em cada mapa [x, y do primeiro quadrado, base em pixels]. */
+var CAMN={tq:100,p:5,v:{cidade:4,floresta:6,praia:8,serra:10},e:8},CAMP={cidade:[4,23],floresta:[22,42],praia:[21,4],serra:[16,50]},CMV=null,CMP=null;
+SP.x_cam_gas=rlxDes(['..oooooooo......','..oyyyyyyo.oo...','.oyrrrrrrsoogo..','.orooooooso.ogo.','.orobbwwoso.oogo','.orobwwboso.oogo','.orooooooso..ogo','.oyrrrrrrso..odo','.orrrwrrrsoo.odo','.orrwwwrrsedoodo','.orwwwwwrsoddoo.','.orwwwwwrsoooo..','.orrwwwrrso.....','.ossssssssso....','oeggggggggeo....','oooooooooooo....'],{o:'#2e1a10',r:'#de5c01',s:'#8a3400',y:'#f9c719',w:'#ffffff',b:'#58a8f0',g:'#a5afbe',d:'#363b48',e:'#687284'});
+function camTem(){return!!(S&&S.lux&&S.lux.carro)}
+function camS(){var c=S.cam;if(!c||typeof c!=='object')c=S.cam={g:CAMN.tq,v:0,m:0};var g=+c.g;c.g=isFinite(g)?Math.max(0,Math.min(CAMN.tq,Math.floor(g))):CAMN.tq;return c}
+function camObj(){var L=S&&S.place||[];for(var i=0;i<L.length;i++)if(L[i].k==='lux_truck')return L[i];return null}
+function camAqui(){return SCENE==='fora'?!!camObj():CMV===SCENE&&!!XS&&!MOR}
+function camLt(n){return n+(n===1?' litro':' litros')}
+function camAbre(){openPanel('cam');var c=$('fzBody').closest('.fz-card');if(c)c.scrollTop=0}
+/* ---------- gasolina ---------- */
+function camPoe(n){if(VISIT||!camTem())return;var s=camS(),q=Math.min(n,CAMN.tq-s.g,Math.floor(S.coins/CAMN.p));if(!(q>0))return;S.coins-=q*CAMN.p;s.g+=q;SFX.coin();[220,247,277].forEach(function(f,i){setTimeout(function(){beep(f,.12,'triangle',.05)},120+i*130)});save();hud();renderPanel();toast('+'+camLt(q)+' no tanque.',2000)}
+function camSemGas(n){SFX.bad();toast('Falta gasolina: precisa de '+camLt(n)+' e o tanque tem '+camS().g+'.',3000)}
+/* ---------- viajar ---------- */
+function camVai(d){if(VISIT||VIAG||!camTem()||!camAqui())return;if(d==='serra'&&S.lv<5){toast('A serra libera no nível 5.');return}var n=CAMN.v[d];if(!n||d===SCENE)return;if(camS().g<n){camSemGas(n);return}viagem('carro',d,0);if(VIAG&&VIAG.v==='carro'&&VIAG.dest===d&&!VIAG.volta){VIAG.dur=6;CMP={d:d,g:n}}}
+var _vgCam=viagem;viagem=function(v){var a=VIAG,r=_vgCam.apply(this,arguments);if(VIAG&&!a){CMP=null;if(v!=='carro')CMV=null}return r};
+var _xeCam=xEnter;xEnter=function(k){var r=_xeCam.apply(this,arguments);if(CMP){var c=CMP;CMP=null;if(c.d===k&&SCENE===k){var s=camS();s.g=Math.max(0,s.g-c.g);CMV=k;save()}}return r};
+/* quem chegou de caminhão volta nele, por qualquer botão de voltar */
+var _xxCam=xExit;xExit=function(silent){if(silent||VIAG||!CMV||CMV!==SCENE)return _xxCam.apply(this,arguments);if(MOR)mExit();vPreload('fazenda');closePanel();popClose();if(XS)XS.pesca=null;if(FISHING&&!REEL)FISHING=null;VIAG={v:'carro',t:0,dest:'fazenda',fx:[],dur:6,volta:true};sndBuzina()};
+/* ---------- parado nos outros mapas ---------- */
+function camVaga(){var p=CMV&&CMV===SCENE&&XS&&!MOR&&CAMP[SCENE];return p?{x:p[0]*TS,y:(p[1]+1)*TS,tx:p[0],ty:p[1]}:null}
+function camDes(x,y,noite){var im=SP.lux_truck;if(!im)return;X.fillStyle='rgba(20,30,20,.3)';X.fillRect(x+5,y-3,86,3);X.fillRect(x+10,y,76,1);X.drawImage(im,x,y-im.height);if(noite&&im._jn)X.drawImage(im._jn,x,y-im.height)}
+var _psCam=psDesenha;psDesenha=function(objs){if(SCENE==='fora'){if(CMV&&!VIAG)CMV=null;var o=!VISIT&&!MODE&&camTem()&&camObj();if(o&&camS().g<CAMN.v.cidade&&azVe(o.x*TS+48,o.y*TS,80)){var g=function(){var b=FXCALMO?0:Math.round(Math.sin(now()/420)*1.5),x=o.x*TS+40,y=(o.y+1)*TS-76+b;X.fillStyle='#3b2412';X.fillRect(x-3,y-2,22,20);X.fillRect(x-2,y-3,20,22);X.fillRect(x+6,y+19,4,2);X.fillStyle='#fff8e6';X.fillRect(x-2,y-2,20,20);X.drawImage(SP.x_cam_gas,x,y)};objs.push({b:(o.y+1)*TS,f:g,vida:g})}}
+ else{var v=camVaga();if(v){for(var i=0;i<6;i++)XB[(v.tx+i)+','+v.ty]=1;var f=function(){camDes(v.x,v.y,isNight())};objs.push({b:v.y-1,f:f,vida:f})}}return _psCam.apply(this,arguments)};
+function camAnda(){var v=camVaga();if(!v)return;var p=nearFree(v.tx+3,v.ty+1);F.q=[];F.t=null;QEND=null;FOLLOW=true;enqueue(p[0],p[1],camAbre,8,8)}
+var _xtCam=xTap;xTap=function(w){var v=camVaga();if(v&&!jtPas()&&!FISHING&&w.x>=v.x&&w.x<v.x+96&&w.y>=v.y-55&&w.y<v.y+2&&!(XS.npc||[]).some(function(n){return n._r&&!n.dentro&&n.y>v.y-6&&Math.hypot(w.x-n.x,w.y-(n.y-8))<12})){camAnda();return true}return _xtCam.apply(this,arguments)};
+/* Menu "Voltar à fazenda" e "Ir para" levam até o caminhão */
+var _viCam=voltaIr;voltaIr=function(){if(!CMV||CMV!==SCENE||!voltaPode()||JT||F.swim||MRG||FISHING)return _viCam.apply(this,arguments);closePanel();popClose();if(MOR)mExit();toast('Indo até o caminhão para voltar.',2600);camAnda()};
+if($('fzVolta'))$('fzVolta').onclick=function(){voltaIr()};
+['cidade','floresta','praia','serra'].forEach(function(k){var f=IRM[k];if(f)IRM[k]=function(){var L=f.apply(this,arguments),v=camVaga(),p;if(v){p=nearFree(v.tx+3,v.ty+1);L.unshift([irIm(90),'Caminhão',p[0],p[1],camAbre,8,8])}return L}});
+var _ilCam=irLugares;irLugares=function(){var L=_ilCam.apply(this,arguments),o=SCENE==='fora'&&!VISIT&&camTem()&&camObj(),p;if(o){p=nearFree(o.x+3,o.y+1);L.push([irIm(90),'Caminhão',p[0],p[1],camAbre,8,8])}return L};
+/* ---------- toque na fazenda ---------- */
+function camAlvo(w){var p=camObj();return!!p&&w.x>=p.x*TS&&w.x<(p.x+6)*TS&&w.y>=(p.y+1)*TS-55&&w.y<(p.y+1)*TS+2}
+var _vtCam=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!VISIT&&!MODE&&camTem()&&camAlvo(w)&&!inFieldAll(Math.floor(w.x/TS),Math.floor(w.y/TS))){var p=camObj(),s=nearFree(p.x+3,p.y+1);enqueue(s[0],s[1],function(){if(camObj())camAbre()},8,8);return true}return _vtCam.apply(this,arguments)};
+var _tpCam=tap;tap=function(cx,cy){if(VISIT&&SCENE==='fora'&&!MODE&&camAlvo(toWorld(cx,cy))){popClose();toast('O caminhão-feira desta fazenda.',2600);return}return _tpCam.apply(this,arguments)};
+/* ---------- carga para o Atacadão: a mesma janela de escolher quanto vender, somando Armazém e caixotes ---------- */
+function camF(k){return Math.round(ITEMS[k].p*1.25*(buffOn('venda')?1.2:1))}
+function camKs(){var o={},c=cbCx().c,k;for(k in S.inv)if(S.inv[k]>0)o[k]=1;for(k in c)o[k]=1;return Object.keys(o).filter(function(k){return ITEMS[k]&&(CROPS[k]||['laranja','maca','banana'].indexOf(k)>=0)})}
+var CAMCX=null,_vtmCam=vdTem;vdTem=function(k){var n=_vtmCam.apply(this,arguments);if(VD&&VD.cam)n+=Math.floor((CAMCX||(CAMCX=cbCx().c))[k]||0);return n};
+function camCarga(){if(VISIT||!camTem())return;if(SCENE!=='fora'){toast('A colheita está na fazenda. Volte para carregar o caminhão.',3000);return}if(camS().g<CAMN.e){camSemGas(CAMN.e);return}CAMCX=null;var L=camKs();if(!L.length){toast('Sem colheita no Armazém e nos caixotes.');return}
+ vdAbre({cam:1,t:'Minas Frutt Atacado',x:'Escolha o que vai no caminhão, do Armazém e dos caixotes. O Chico e o Toninho pagam <b>25% a mais</b>.',ks:L,f:camF})}
+var _vrCam=vdRender;vdRender=function(){CAMCX=null;var r=_vrCam.apply(this,arguments);if(VD&&VD.cam&&panel==='venda'){var T=$('fzPTitle'),s=T.querySelector('small');T.textContent='Carregar';if(s)T.appendChild(s)}return r};
+var _vpCam=vdPinta;vdPinta=function(){var r=_vpCam.apply(this,arguments);if(VD&&VD.cam){var T=vdTot(),v=$('fzBody').querySelector('.fz-vdv');if(v)v.textContent=T.n?'Levar '+fmtN(T.n)+' por '+fmtN(T.v):'Escolha a carga'}return r};
+var _vvCam=vdVende;vdVende=function(){return VD&&VD.cam?camVende():_vvCam.apply(this,arguments)};
+function camVende(){if(VISIT||SCENE!=='fora'||!camTem()||PDON)return;CAMCX=null;var s=camS(),T=vdTot(),it={},ba=0;if(!T.n)return;if(s.g<CAMN.e){camSemGas(CAMN.e);return}
+ vdKs().forEach(function(k){var q=vdQ(k);if(q>0){it[k]=q;ba+=Math.round(ITEMS[k].p*(buffOn('venda')?1.2:1))*q}});
+ amiVenda(function(){for(var k in it){var q=it[k];cxList().forEach(function(x,i){if(i===S.carry||!q||!x[k])return;var m=Math.min(q,Math.floor(x[k]));x[k]-=m;q-=m;if(!(x[k]>0))delete x[k]});if(q>0)S.inv[k]-=q}gain(0,T.v)},null,[],1);
+ s.g-=CAMN.e;s.v=(+s.v||0)+1;s.m=(+s.m||0)+T.v;CAMCX=null;VD=null;capEv('vender');capEv('atacado');hud();save();closePanel();
+ pdoCena({cam:1,st:'Minas Frutt Atacado',it:it,v:T.v,b:Math.max(0,T.v-ba),xp:0,f:pdoSorte({it:it,st:'cam'},PDOO)})}
+/* na cena, o Atacado aparece com a fachada e a doca de verdade */
+var _plCam=pdoLoja0;pdoLoja0=function(st){var F2=st==='Minas Frutt Atacado'&&ljFachada();if(!F2||!F2[1])return _plCam.apply(this,arguments);return['d','n'].map(function(q){return mk(176,130,function(x){x.drawImage(F2[1][q],28,6)})})};
+var _pdCam=pdoDes;pdoDes=function(c,t){if(c.L.cam&&!c.fim){if(t>c.T1&&t<c.T2-.4&&!FXCALMO&&!c.pulou&&Math.floor(t*8)!==c.mot){c.mot=Math.floor(t*8);beep(62+c.mot%2*8,.09,'sawtooth',.018)}}return _pdCam.apply(this,arguments)};
+/* ---------- janela ---------- */
+DGT.cam={t:'doca',c:'doca'};
+function camPainel(){var B=$('fzBody'),s=camTem()?camS():null,p=camObj(),h='';$('fzPTitle').textContent='Caminhão-feira';$('fzPCoins').textContent=fmtMoeda(S.coins);
+ if(!s){B.innerHTML='<div class="fz-hc ok"><b>Caminhão-feira</b><p>'+BENS[0].d+'</p><button class="fz-btn wide fz-cmg" data-cam="comprar">Ver em Negócios</button></div>';camLiga(B);return}
+ var fora=SCENE==='fora',aqui=camAqui(),falta=CAMN.tq-s.g,pode=Math.floor(S.coins/CAMN.p),v20=Math.min(20,falta),en=Math.min(falta,pode);
+ h+='<div class="fz-hc ok fz-cmt"><b><img alt="" src="'+ic('x_cam_gas')+'">Gasolina</b><p>'+s.g+' de '+camLt(CAMN.tq)+'. Cada litro custa '+moeH(CAMN.p)+'.</p><div class="fz-asptq fz-cmq'+(s.g<CAMN.v.cidade?' ba':'')+'" role="img" aria-label="Tanque com '+s.g+' de '+camLt(CAMN.tq)+'"><i style="width:'+Math.round(s.g/CAMN.tq*100)+'%"></i></div>'+
+  (falta?'<div class="fz-cmb">'+(falta>20?'<button class="fz-btn ghost" data-cam="l20" '+(pode<20?'disabled':'')+'><span>+20 litros</span>'+moeH(20*CAMN.p)+'</button>':'')+'<button class="fz-btn" data-cam="cheio" '+(en?'':'disabled')+'><span>'+(en&&en<falta?'Pôr '+camLt(en):'Encher')+'</span>'+moeH((en||falta)*CAMN.p)+'</button></div>':'<p class="fz-small">Tanque cheio.</p>')+'</div>';
+ if(!p&&fora)h+='<div class="fz-hc ok"><b>Guardado</b><p>Coloque o caminhão na fazenda para usar.</p><button class="fz-btn wide fz-cmg" data-cam="lugar">Colocar na fazenda</button></div>';
+ else if(!aqui)h+='<p class="fz-p">O caminhão está parado na fazenda. Volte para viajar nele ou carregar.</p>';
+ if(aqui&&fora)h+='<h4 class="fz-h fz-cmh">Vender no Atacadão</h4><div class="fz-hc ok"><p>Escolha a colheita, do Armazém e dos caixotes. Vende com 25% a mais, a qualquer hora. Gasta '+camLt(CAMN.e)+'.</p><button class="fz-btn wide fz-cmg" data-cam="carga">Carregar o caminhão</button></div>';
+ if(aqui){h+='<h4 class="fz-h fz-cmh">Viajar</h4><ul class="fz-list fz-cml">';if(!fora)h+=line(ngIc(RIC.fazenda||11),'Fazenda','A volta não gasta gasolina.','<button class="fz-btn sm" data-cam="volta">Voltar</button>');
+  Object.keys(CAMN.v).forEach(function(d){if(d===SCENE)return;var n=CAMN.v[d],et=ETK[d]&&!etAberta(d)&&!JT,nv=et||d==='serra'&&S.lv<5;h+=line(ngIc(RIC[d]||11),TDEST[d][0],et?'Abre quando a sua fazenda virar '+ETN[ETK[d]]+'.':nv?'Libera no nível 5.':'Gasta '+camLt(n)+(s.g<n?'. Falta gasolina.':fora?', ida e volta.':'.'),'<button class="fz-btn sm" data-cam="ir" data-d="'+d+'" '+(nv||s.g<n?'disabled':'')+'>Ir</button>')});h+='</ul>'}
+ if(s.v>0)h+='<p class="fz-small" style="text-align:center">'+fmtN(s.v)+(s.v>1?' entregas':' entrega')+' no Atacadão: '+moeH(ngFmt(s.m||0))+'</p>';
+ B.innerHTML=h;camLiga(B)}
+function camLiga(B){B.querySelectorAll('[data-cam]').forEach(function(b){b.onclick=function(){var a=b.dataset.cam;if(a==='l20')camPoe(20);else if(a==='cheio')camPoe(CAMN.tq);else if(a==='carga')camCarga();else if(a==='ir')camVai(b.dataset.d);else if(a==='volta')xExit();else if(a==='comprar'){NGSUB='bens';openPanel('negocios')}else if(a==='lugar'){S.dinv=S.dinv||{};if(!(S.dinv.lux_truck>0))S.dinv.lux_truck=1;startPlace('lux_truck')}}})}
+var _rpCam=renderPanel;renderPanel=function(){if(panel==='cam'){var cc=$('fzClChip');if(cc)cc.style.display='none';camPainel();return}return _rpCam.apply(this,arguments)};
+var _dcCam=doAction;doAction=function(d){if(d&&d.a==='camver'){camAbre();return}return _dcCam.apply(this,arguments)};
+/* ---------- guia, novidade e tutorial ---------- */
+guiaMais({id:'cam',cap:'moeda',ic:90,n:'Usar o caminhão-feira',r:'Viajar e vender no Atacadão sem sair da fazenda',p:['Compre em <b>Negócios, Bens</b> e coloque na fazenda. Toque nele para ir direto à vila, à floresta, à praia ou à Serra. A volta não gasta gasolina.','Em <b>Carregar o caminhão</b> você escolhe a colheita e ele leva até o Atacadão, que paga 25% a mais, a qualquer hora.','Ele anda com gasolina: toque no caminhão para encher o tanque. Sem gasolina, o ônibus e o trem continuam saindo.'],lv:BENS[0].lv,ir:['Ver o caminhão',function(){camAbre()}],fez:function(){return!!(S.cam&&S.cam.v>0)}});
+NOVS.unshift(['caminhao','x_cam_gas','O caminhão agora trabalha','Toque no caminhão da fazenda para ir direto aos lugares ou levar a colheita ao Atacadão com 25% a mais. Ele anda com gasolina, e o primeiro tanque é por nossa conta.','Toque no caminhão']);NOVV='2026-12-28caminhao';GUNOV.caminhao='cam';
+tutMais('cam',{t:'Caminhão-feira',q:'elder',n:'Raimundo',p:[[function(){return SP.lux_truck},'Para onde vamos?','Toque no caminhão para ir direto à vila, à floresta, à praia ou à Serra.'],[function(){return SP.x_cam_gas},'Carga e gasolina','Ele também leva a colheita ao Atacadão, com 25% a mais. Só não esqueça de encher o tanque.']],
+ cx:function(){return SCENE==='fora'&&!panel&&!MODE&&camTem()&&!!camObj()},onde:'Volte para a fazenda e eu mostro.',faz:function(){var p=camObj();if(!p)return null;return{t:'Toque no caminhão.',w:[(p.x+3)*TS,(p.y+1)*TS-28],ok:function(){return panel==='cam'||!camObj()}}},pr:['100 moedas para a gasolina',function(){S.coins+=100;hud()}]});
+setInterval(function(){try{if(!S||!AUTH||VISIT||SCENE!=='fora'||!camTem()||S.tutp&&S.tutp.cam||TUTQ||TUTF||panel||MODE||!tutLivre())return;var p=camObj();if(p&&Math.hypot(F.x-(p.x+3)*TS,F.y-(p.y+1)*TS)<120)tutChama('cam')}catch(e){}},2500);
 requestAnimationFrame(loop);
 })();

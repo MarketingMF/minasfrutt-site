@@ -2752,3 +2752,10 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 /* som da chuva no telhado, no Relaxar */
 #fzRoot .fz-chtg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 12px}#fzRoot .fz-chtg .fz-btn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:70px;padding:4px 0!important;font:12px/13px FzPixel,monospace;text-align:center;white-space:normal}#fzRoot .fz-chtg .fz-btn span{display:block}
 #fzRoot .fz-chtg .fz-irm{display:block;width:32px;height:32px;object-fit:contain;image-rendering:pixelated;flex:none;margin:0}#fzRoot .fz-chtb[hidden]{display:none}
+/* caminhão-feira: tanque, botões de gasolina e lugares */
+#fzRoot .fz-cmt>b img{display:inline-block;width:32px;height:32px;image-rendering:pixelated;vertical-align:-10px;margin-right:6px}
+#fzRoot .fz-cmq i{background:#f0a32e}#fzRoot .fz-cmq.ba i{background:#cf4a3a}
+#fzRoot .fz-cmb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#fzRoot .fz-cmb .fz-btn{flex:1 1 130px;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px}
+#fzRoot .fz-cml li>img{width:32px;height:32px;image-rendering:pixelated}#fzRoot .fz-cml .fz-btn{min-width:72px;min-height:40px}
+#fzRoot #fzPanel .fz-cmh{margin:14px 0 8px}
+#fzRoot .fz-cmg{margin-top:8px}
