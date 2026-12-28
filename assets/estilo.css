@@ -2738,3 +2738,8 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-romg div.novo b{color:#a0283c}
 #fzRoot .fz-hisl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 12px}
 #fzRoot .fz-romg small{font-family:FzPixel,monospace;font-size:16px;line-height:1;color:#a0283c}
+/* som 8D: chave, explicação e teste no alto dos volumes */
+#fzRoot .fz-s8{grid-column:1/-1;display:grid;gap:6px;margin-bottom:4px}
+#fzRoot .fz-s8 .fz-chvb{width:100%;min-height:44px}
+#fzRoot .fz-s8p{margin:0;min-height:40px;font:16px/20px FzPixel,monospace;color:var(--ui-tx)}
+#fzRoot .fz-s8 .fz-btn{min-height:44px;font:16px FzPixel,monospace;padding:4px 8px}

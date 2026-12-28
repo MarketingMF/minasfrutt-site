@@ -185,7 +185,7 @@ function add(k,q){S.inv[k]=(S.inv[k]||0)+q}
 /* ================= SOM (WebAudio leve) ================= */
 /* volumes do aparelho (música, natureza, efeitos), de 0 a 100 */
 var VOLS={m:100,n:70,e:100,chuva:100,trovao:100,vento:100,agua:100,aves:100,grilos:100,fogueira:100,bichos:100,veic:100},SOMG=null,SOMQ='',SOMP={},VOLB=null;try{var vo_=JSON.parse(localStorage.getItem('fz-vol')||'{}');for(var vk_ in VOLS)if(vo_[vk_]>=0&&vo_[vk_]<=100)VOLS[vk_]=+vo_[vk_];if(vo_.bichos===undefined)VOLS.bichos=VOLS.veic=VOLS.e}catch(e){}
-function somSai(){if(!SOMG||SOMG.context!==AC){SOMG=AC.createGain();SOMG.connect(AC.destination)}SOMG.gain.value=VOLS.e/100;if(!SOMQ)return SOMG;var x=SOMP[SOMQ];if(!x||x.context!==AC){x=SOMP[SOMQ]=AC.createGain();x.connect(AC.destination)}x.gain.value=somV(SOMQ);return x}
+function somSai(){if(!SOMG||SOMG.context!==AC){SOMG=AC.createGain();SOMG.connect(somFim('e'))}SOMG.gain.value=VOLS.e/100;if(!SOMQ)return SOMG;var x=SOMP[SOMQ];if(!x||x.context!==AC){x=SOMP[SOMQ]=AC.createGain();x.connect(somFim(SOMQ))}x.gain.value=somV(SOMQ);return x}
 /* sons com volume próprio: o que tocar dentro de somPor(grupo,função) sai pela barra daquele grupo; somT é o setTimeout que não perde o grupo */
 function somV(k){return VOLS[k]/100*(k==='aves'?volFat('n')*NATK:1)}
 function somDe(k){return somPor(k,somSai)()}
@@ -643,7 +643,7 @@ function musNote(t,f,d,type,v){var o=AC.createOscillator(),g=AC.createGain();o.t
 var HATB=null,RAINB=null;function musBird(t){try{var o=AC.createOscillator(),g=AC.createGain(),f0=2200+Math.random()*900,n=2+(Math.random()*3|0);o.type='sine';g.gain.setValueAtTime(0,t);for(var k=0;k<n;k++){var tk=t+k*.09;o.frequency.setValueAtTime(f0,tk);o.frequency.exponentialRampToValueAtTime(f0*1.35,tk+.05);g.gain.setValueAtTime(.012,tk);g.gain.exponentialRampToValueAtTime(.0005,tk+.07)}o.connect(g);g.connect(MUS.g);o.start(t);o.stop(t+n*.09+.1)}catch(e){}}
 function musVento(t){try{var b=RAINB;if(!b){var n=AC.sampleRate*2;b=RAINB=AC.createBuffer(1,n,AC.sampleRate);var d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1}var s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;s.loop=true;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(380,t);f.frequency.linearRampToValueAtTime(900,t+3);f.frequency.linearRampToValueAtTime(420,t+7);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.03,t+2.5);g.gain.linearRampToValueAtTime(0,t+7.5);s.connect(f);f.connect(g);g.connect(MUS.g);s.start(t);s.stop(t+8)}catch(e){}}
 function musHat(t){var b=HATB;if(!b){var n=Math.floor(AC.sampleRate*.04);b=HATB=AC.createBuffer(1,n,AC.sampleRate);var d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)}var s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='highpass';f.frequency.value=6000;g.gain.value=.012;s.buffer=b;s.connect(f);f.connect(g);g.connect(MUS.g);s.start(t)}
-function musRain(on){if(on&&!MUS.rainSrc){var b=RAINB;if(!b){var n=AC.sampleRate*2;b=RAINB=AC.createBuffer(1,n,AC.sampleRate);var d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1}var s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=1400;g.gain.value=.035;s.connect(f);f.connect(g);g.connect(AC.destination);s.start();MUS.rainSrc=s;MUS.rainG=g}
+function musRain(on){if(on&&!MUS.rainSrc){var b=RAINB;if(!b){var n=AC.sampleRate*2;b=RAINB=AC.createBuffer(1,n,AC.sampleRate);var d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1}var s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=1400;g.gain.value=.035;s.connect(f);f.connect(g);g.connect(somFim('n'));s.start();MUS.rainSrc=s;MUS.rainG=g}
  else if(!on&&MUS.rainSrc){MUS.rainSrc.stop();MUS.rainSrc=null}}
 function musTick(){if(!MUS.on||!AC)return;var m=musMode();
  if(m!==MUS.mode){MUS.mode=m;MUS.step=0;musRain(m==='chuva'&&S.sound)}
@@ -656,7 +656,7 @@ function musTick(){if(!MUS.on||!AC)return;var m=musMode();
   if(sg.hat&&i%2===1)musHat(t);
   if(sg.fx)sg.fx(t,i,ch,sp,st);
   MUS.next+=sp;MUS.step++}}
-function musStart(){if(MUS.on||S.music===false||!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();MUS.g=AC.createGain();MUS.g.gain.value=.9;MUS.g.connect(AC.destination);MUS.on=true;MUS.mode='';MUS.next=AC.currentTime+.1;setInterval(musTick,90)}catch(e){}}
+function musStart(){if(MUS.on||S.music===false||!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();MUS.g=AC.createGain();MUS.g.gain.value=.9;MUS.g.connect(somFim('m'));MUS.on=true;MUS.mode='';MUS.next=AC.currentTime+.1;setInterval(musTick,90)}catch(e){}}
 function musStop(){if(!MUS.on)return;MUS.on=false;try{MUS.g.disconnect()}catch(e){}musRain(false)}
 addEventListener('pointerdown',function f(){musStart();removeEventListener('pointerdown',f)},{once:true});
 
@@ -7036,7 +7036,7 @@ musTick=function(){if(!MUS.on||!AC||document.hidden)return;var k=musTema(),n=Dat
  if(MUF[k]&&MUC!==k){musSai(1);if(MUS.next<AC.currentTime){MUS.next=AC.currentTime+.05;MUS.mode=''}return _tkMu()}
  if(n-MUTM>500){MUTM=n;musClima()}};
 musStart=function(){if(MUS.on||S.music===false||!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();
- MUS.g=AC.createGain();MUS.g.gain.value=.9;MUS.g.connect(AC.destination);MUS.m=AC.createGain();MUS.m.gain.value=MUVOL;MUS.m.connect(MUS.g);MULP=AC.createBiquadFilter();MULP.type='lowpass';MULP.Q.value=.5;MULP.frequency.value=15000;MULP.connect(MUS.m);
+ MUS.g=AC.createGain();MUS.g.gain.value=.9;MUS.g.connect(somFim('m'));MUS.m=AC.createGain();MUS.m.gain.value=MUVOL;MUS.m.connect(MUS.g);MULP=AC.createBiquadFilter();MULP.type='lowpass';MULP.Q.value=.5;MULP.frequency.value=15000;MULP.connect(MUS.m);
  MUS.on=true;MUS.mode='';MUS.next=0;MUC='';MUN=null;clearInterval(MUS.iv);MUS.iv=setInterval(function(){try{musTick()}catch(e){}},90)}catch(e){}};
 musStop=function(){if(!MUS.on)return;MUS.on=false;clearInterval(MUS.iv);var o=MUN,g=MUS.g;MUN=null;MUC='';try{g.gain.setTargetAtTime(0,AC.currentTime,.05);if(o)o.s.stop(AC.currentTime+.35);setTimeout(function(){try{g.disconnect();if(o)o.s.disconnect()}catch(e){}},600)}catch(e){}musRain(false)};
 /* som para quando o jogo sai da tela e volta no retorno; o iPhone só libera o som depois de um toque completo */
@@ -10380,7 +10380,7 @@ function natPega(k){if(NTS.b[k]||NTS.w[k]||NTS.f[k]&&Date.now()<NTS.f[k])return;
 function natLiga(k){var b=NTS.b[k],s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;s.loopStart=.25;s.loopEnd=.25+NATT[k];g.gain.value=0;s.connect(g);g.connect(NTS.lp);s.start(AC.currentTime+.02,.25+Math.random()*(NATT[k]-1));NTS.n[k]={s:s,g:g}}
 function natDesliga(k){var n=NTS.n[k];if(!n)return;delete NTS.n[k];try{n.s.stop();n.s.disconnect();n.g.disconnect()}catch(e){}}
 function natTick(){if(!S||!AC||AC.state!=='running'||document.hidden)return;
- if(!NTS.g){NTS.lp=AC.createBiquadFilter();NTS.lp.type='lowpass';NTS.lp.frequency.value=15000;NTS.g=AC.createGain();NTS.g.gain.value=1;NTS.lp.connect(NTS.g);NTS.g.connect(AC.destination)}
+ if(!NTS.g){NTS.lp=AC.createBiquadFilter();NTS.lp.type='lowpass';NTS.lp.frequency.value=15000;NTS.g=AC.createGain();NTS.g.gain.value=1;NTS.lp.connect(NTS.g);NTS.g.connect(somFim('n'))}
  var v=S.sound?volFat('n'):0,q=v?natQuer():{},t=AC.currentTime,n=Date.now();if(v&&NTS.pv){if(n<NTS.pt)q[NTS.pv]=Math.max(q[NTS.pv]||0,1);else NTS.pv=''}
  NTS.g.gain.setTargetAtTime(v*NATK*(MUD_.d?1.35:1),t,.6);NTS.lp.frequency.setTargetAtTime(q.abafa?900:15000,t,.4);if(MUS.rainG)MUS.rainG.gain.setTargetAtTime(.035*volFat('n')*VOLS.chuva/100*NATK,t,.3);
  for(var k in NATT){var a=(q[k]||0)*VOLS[NATC[k]]/100;if(!(a>.01))delete q[k];if(a>.01){NTS.u[k]=n;if(!NTS.b[k])natPega(k);else if(!NTS.n[k])natLiga(k)}
@@ -10393,7 +10393,7 @@ setInterval(function(){try{natTick();mudTick()}catch(e){}},300);
 /* trovão: três gravações no mesmo arquivo [começo, duração], cada vez mais perto ou mais longe; nunca a mesma duas vezes seguidas */
 var TROV=[[0,5.9],[6.2,6.9],[13.4,7]],TROVU=-1;
 function natTrovao(jaFoi){if(!S||!S.sound||!AC||AC.state!=='running'||document.hidden||!VOLS.trovao||!volFat('n'))return;var b=NTS.b.trovao,i,l,s,f,g;if(!b){natPega('trovao');if(NTS.f.trovao)beep(55,.7,'sawtooth',.05*volFat('n')*VOLS.trovao/100);else if(jaFoi!==2)setTimeout(function(){natTrovao(2)},1500);return}
- if(!NTS.g)return;NTS.u.trovao=Date.now();do i=Math.floor(Math.random()*3);while(i===TROVU);TROVU=i;l=Math.random();s=AC.createBufferSource();f=AC.createBiquadFilter();g=AC.createGain();s.buffer=b;s.playbackRate.value=.86+Math.random()*.2;f.type='lowpass';f.frequency.value=700+(1-l)*5000;g.gain.value=(.24-.12*l)*VOLS.trovao/100;s.connect(f);f.connect(g);g.connect(NTS.g);s.onended=function(){try{g.disconnect()}catch(e){}};s.start(AC.currentTime+.02,TROV[i][0],TROV[i][1])}
+ if(!NTS.g)return;NTS.u.trovao=Date.now();do i=Math.floor(Math.random()*3);while(i===TROVU);TROVU=i;l=Math.random();s=AC.createBufferSource();f=AC.createBiquadFilter();g=AC.createGain();s.buffer=b;s.playbackRate.value=.86+Math.random()*.2;f.type='lowpass';f.frequency.value=700+(1-l)*5000;g.gain.value=(.24-.12*l)*VOLS.trovao/100;s.connect(f);f.connect(g);g.connect(sdTrovao());s.onended=function(){try{g.disconnect()}catch(e){}};s.start(AC.currentTime+.02,TROV[i][0],TROV[i][1])}
 /* ---------- a música descansa: 3 voltas do tema (pelo menos 3 minutos), 1 minuto só de natureza, e volta do começo ---------- */
 var MUD=null,MUD_={d:0,k:'',t:0},MUDP=60,MUDT=180;
 var _msAmb=musStart;musStart=function(){var on=MUS.on,r=_msAmb.apply(this,arguments);if(!on&&MUS.on){MUS.g.gain.value=.9*volFat('m');MUD=AC.createGain();try{MULP.disconnect();MULP.connect(MUD);MUD.connect(MUS.m)}catch(e){MULP.connect(MUS.m);MUD=null}MUD_={d:0,k:'',t:0}}return r};
@@ -12376,7 +12376,7 @@ function avPasso(b,dt,t){b.t+=dt;var v=AVBR[b.e],u,s;
   /* no chão anda aos pulinhos; no puleiro olha para os lados */
   if(!FXCALMO&&b.t>b.pj){b.pj=b.t+.8+Math.random()*2.2;b.pt=t;if(b.a&&b.a.tp==='chao'){if(Math.random()<.6)b.fl=!b.fl;b.px=(b.fl?-1:1)*4}else if(b.a&&b.a.tp==='alto'&&Math.random()<.5)b.fl=!b.fl}
   if(b.px){var m=Math.min(Math.abs(b.px),dt*22)*(b.px<0?-1:1);b.x+=m;b.px=Math.abs(b.px-m)<.05?0:b.px-m}
-  if(b.a&&b.a.tp==='alto'&&t>AVV.cd&&!VISIT&&azVe(b.x,b.y-b.z,0)&&Math.random()<dt*.16){AVV.cd=t+9e3;avCanto(b.e,.6);b.cn=t}
+  if(b.a&&b.a.tp==='alto'&&t>AVV.cd&&!VISIT&&azVe(b.x,b.y-b.z,0)&&Math.random()<dt*.16){AVV.cd=t+9e3;avCanto(b.e,.6,b.x);b.cn=t}
   if(b.t>=b.d&&!(FXCALMO&&b.p))avProx(b);return}
  u=Math.min(1,b.t/b.d);s=u*u*(3-2*u);var w=Math.sin(u*Math.PI);b.x=b.x0+(b.x1-b.x0)*s;b.y=b.y0+(b.y1-b.y0)*s;b.z=b.z0+(b.z1-b.z0)*s+b.alt*w+(v.gr?0:Math.sin(b.t*5+b.s)*3*w);if(u<1)return;
  b.t=0;if(b.st==='sai'){b.fim=1;return}if(b.st==='casa'){b.st='dentro';b.a=null;b.d=8+Math.random()*16;return}
@@ -12401,7 +12401,7 @@ var _vgAv=vidaGlow;vidaGlow=function(t){var r=_vgAv.apply(this,arguments);if(SCE
 function avCanto(e,v){if(!S.sound||!AC||AC.state!=='running')return;var a=AVBR[e],t=AC.currentTime+.02,out=somDe('aves');AVV.ct++;a.c.forEach(function(n){var o=AC.createOscillator(),g=AC.createGain(),d=n[2],m=(a.w==='sawtooth'?.012:n[0]>4500?.014:.03)*(v||1);o.type=a.w||'sine';o.frequency.setValueAtTime(n[0],t);o.frequency.exponentialRampToValueAtTime(n[1],t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(m,t+Math.min(.02,d*.3));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.02);t+=d+n[3]})}
 /* ---------- tocar na ave registra no álbum; o prêmio de cada espécie sai uma vez só ---------- */
 function avAcha(e){var s=avS(),v=AVBR[e],R=AVR[v.r],nova=!s.a[e];if(nova){s.a[e]=[1,Date.now()];if(e===3&&!s.jb)s.jb=now();S.coins+=R.c;gain(8+v.r*8,0);SFX.up();save();hud();var n=avN();/* espera o dedo sair: o mesmo toque fecharia o cartão */setTimeout(function(){zoomVer({campo:1,src:avFig(e,12,20,20,0,1),t:'Ave nova: '+v.n,s:R.n+' · '+n+' de '+AVBR.length+' no álbum',d:v.d+' (+'+fmtN(R.c)+' moedas)'})},450);if(panel==='aves')renderPanel()}else{s.a[e][0]++;save()}return nova}
-function avToque(b){var t=performance.now();if(t-(b.tc||0)<900)return;b.tc=t;b.cn=t;AVV.cd=t+6e3;var nova=avAcha(b.e);setTimeout(function(){avCanto(b.e,1)},nova?500:0);if(!nova)float(b.x,b.y-b.z-20,null,AVBR[b.e].n);if(b.st==='pousa')b.d=Math.max(b.d,b.t+3)}
+function avToque(b){var t=performance.now();if(t-(b.tc||0)<900)return;b.tc=t;b.cn=t;AVV.cd=t+6e3;var nova=avAcha(b.e);setTimeout(function(){avCanto(b.e,1,b.x)},nova?500:0);if(!nova)float(b.x,b.y-b.z-20,null,AVBR[b.e].n);if(b.st==='pousa')b.d=Math.max(b.d,b.t+3)}
 var _vtAv=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!VISIT&&!MODE){var m=null,md=13;AVV.L.forEach(function(b){if(b.st==='dentro'||!b._r)return;var d=Math.hypot(w.x-b._r.x-10,w.y-b._r.y-10);if(d<md){md=d;m=b}});if(m){avToque(m);return true}
   var i=placedHit(w),p=i>=0&&S.place[i];if(p&&AVO[p.k]){enqueue(p.x,p.y+1,function(){avAbre('casas',p.k==='x_av_com'?S.place.indexOf(p):-1)},8,6);return true}}return _vtAv.apply(this,arguments)};
 function avAbre(t,pk){AVT=t||'album';AVPICK=pk==null?-1:pk;openPanel('aves')}
@@ -14010,7 +14010,7 @@ var _voMj=vidaObjs;vidaObjs=function(objs){var r=_voMj.apply(this,arguments);if(
  function ob(b,x,y,w,h,f,k){if(k){var d=mjD(k),dx=d[0]*TS,dy=d[1]*TS,f0=f;x+=dx;y+=dy;if(b>-1e3)b+=dy;if(mjGh()===k)return;f=function(){X.save();X.translate(dx,dy);f0();X.restore()}}if(x+w>cam.x&&x<cam.x+VW/cam.z&&y+h>cam.y&&y<cam.y+VH/cam.z)objs.push({b:b,vida:f})}
  if(mjTem('b')&&MJI.bica)ob(-9.35e4,816,62,120,80,function(){X.drawImage(String(mjD('b'))==='0,0'?MJI.bica[q%4]:mjBica(q%4),816,62)},'b');
  if(mjTem('m')&&MJI.monjolo)ob(300,1050,244,88,56,function(){X.fillStyle='rgba(30,50,20,.28)';X.fillRect(1054,297,54,4);var u=FXCALMO?0:Math.floor(t/1000*FXP.cena)%44,f;/* o cocho leva quase 5 segundos para encher, vira, derrama e a mão cai */f=[0,1,2,3,3,4,5,5,6,7][u<37?Math.min(3,Math.floor(u/10)):u-34];X.save();X.translate(2188,0);X.scale(-1,1);X.drawImage(MJI.monjolo[f],1050,244);X.restore();
-  if(f===7&&MJSOM!==1&&!document.hidden){var cm=mjCentro('m');mjToc(Math.hypot(F.x-cm[0],F.y-cm[1]-10))}MJSOM=f===7?1:0},'m');
+  if(f===7&&MJSOM!==1&&!document.hidden){var cm=mjCentro('m');sdDe('bichos',cm[0]);mjToc(Math.hypot(F.x-cm[0],F.y-cm[1]-10))}MJSOM=f===7?1:0},'m');
  if(mjTem('e')){if(MJI.chao)ob(-9.4e4,1205,330,150,40,function(){X.drawImage(String(mjD('e'))==='0,0'?MJI.chao[0]:mjChao(),1205,330)},'e');if(MJI.engenho)ob(345,1160,225,136,120,function(){X.drawImage(MJI.engenho[FXCALMO?0:Math.floor(t/190)%4],1160,249);var j=mjJ('e');if(j&&!FXCALMO&&mjProntos('e')<j.n)for(var i=0;i<4;i++){var u=(t/2600+i/4)%1;X.globalAlpha=(1-u)*.75;var w=u>.5?5:u>.2?4:3;fxPx(i%2?'#eef3f8':'#c2d8ee',Math.round(1272+Math.sin(u*5+i)*3+u*7),Math.round(249-u*24),w,w-1)}X.globalAlpha=1},'e')}
  if(MODE)return r;
  for(var k in MJO)(function(k){var c=mjCentro(k);if(mjPlacaOn(k)&&MJI.placa){var p=MJO[k].pl,x=p[0]*TS-2,y=(p[1]+1)*TS;ob(y-2,x,y-24,20,26,function(){X.drawImage(MJI.placa,x,y-24)})}
@@ -20347,7 +20347,7 @@ function ctgSuspense(){return!!(JCD||GPULL||S.gcarry||S.carry!=null||panel||ovOn
 function ctgBanda(){return!!(S&&S.sound&&S.music!==false&&AC&&AC.state==='running'&&VOLS.m>0)}
 /* ---------- som: a banda sai pelo volume da música; a nota de cada planta, pelo de efeitos ---------- */
 var _ssCtg=somSai;somSai=function(){return CTGO||_ssCtg.apply(this,arguments)};
-function ctgBus(){if(!CTG.bus||CTG.bus.context!==AC){CTG.bus=AC.createGain();CTG.bus.gain.value=volFat('m')*CTGVO;CTG.bus.connect(AC.destination)}return CTG.bus}
+function ctgBus(){if(!CTG.bus||CTG.bus.context!==AC){CTG.bus=AC.createGain();CTG.bus.gain.value=volFat('m')*CTGVO;CTG.bus.connect(somFim('m'))}return CTG.bus}
 function ctgPor(b,fn){var o=CTGO;CTGO=b;try{fn()}finally{CTGO=o}}
 function ctgMusica(){if(MUS.on&&MUS.m&&AC)MUS.m.gain.setTargetAtTime(0,AC.currentTime,.25)}
 var _mcCtg=musClima;musClima=function(){var r=_mcCtg.apply(this,arguments);if(CTGV)ctgMusica();return r};
@@ -20381,7 +20381,7 @@ comboHit=function(wx,wy){if(!CTG){CMB.n=0;ctgComeca()}rvPega();var c=CTG,t=perfo
  if(CMB.n>(S.cmbBest||0))S.cmbBest=CMB.n;if(b=jcMoedas(CMB.n)){S.coins+=b;setTimeout(function(){SFX.coin()},120);float(wx,wy-26,null,'+'+b+' da cantiga')}ctgPlaca()};
 /* fim: dominante e tônica com a viola rasgada, palmas se a roda encheu */
 function ctgFim(quieto){var c=CTG,n=CMB.n;if(!c)return;CTG=null;CMB.n=0;CTGV=null;
- if(!quieto&&n>=3&&S&&ctgBanda()&&c.t0!==null){var b=AC.createGain(),t=AC.currentTime+.22,T=c.P.N[0].C?(CTGM[c.i].t+c.tom)%12:0,h=Math.max(.3,c.u*2);b.gain.value=volFat('m')*CTGVO;b.connect(AC.destination);
+ if(!quieto&&n>=3&&S&&ctgBanda()&&c.t0!==null){var b=AC.createGain(),t=AC.currentTime+.22,T=c.P.N[0].C?(CTGM[c.i].t+c.tom)%12:0,h=Math.max(.3,c.u*2);b.gain.value=volFat('m')*CTGVO;b.connect(somFim('m'));
   ctgPor(b,function(){function A(C,x,v){ctgVozes(C,52,79).forEach(function(q,i){rvSom({k:i%2?'c':'v',n:q,v:v},x+i*.014)})}A([(T+7)%12,(T+11)%12,(T+2)%12,(T+5)%12],t,.3);A([T,(T+4)%12,(T+7)%12],t+h,.4);if(c.l>=3){rvSom({p:'pand',v:.5},t);rvSom({p:'pand',v:.6},t+h)}if(c.l>=5)for(var i=0;i<14;i++)rvSom({p:'palma',v:.2+Math.random()*.2},t+h+.25+i*.09+Math.random()*.05)});
   setTimeout(function(){try{b.disconnect()}catch(e){}},5e3)}
  if(c.bus){var o=c.bus;try{o.gain.setTargetAtTime(0,AC.currentTime+.18,.04)}catch(e){}setTimeout(function(){try{o.disconnect()}catch(e){}},1500)}
@@ -21166,5 +21166,59 @@ function agvLuz(x0,y0,x1,y1,t){if(FXCALMO)return;var g=Math.floor(t/125),sol=!in
   if(sol)p.br.forEach(function(b,i){var q=(g+i*11+(b[0]*7)%29)%34;if(q>6)return;var w=[1,2,4,5,4,2,1][q];fxPx(q===3?'#ffffff':'#c4f0f4',b[0]-(w>>1),b[1],w,1);if(q===3)fxPx('#ffffff',b[0],b[1]-1,1,3)});
   if(!mar)p.ane.forEach(function(b,i){var c=Math.floor((g+i*37+b[0])/110),q=(g+i*37+b[0])%110;if(q>9||agvH(c,b[0])>.55)return;X.globalAlpha=q>6?.45:.8;flmAnel(b[0],b[1],1+q);X.globalAlpha=1})}}
 var _xoAgv=xExtraObjs;xExtraObjs=function(){agvChao();return _xoAgv.apply(this,arguments)};
+/* ================= SOM 8D: os dois alto-falantes do celular (ou o fone) =================
+   Todo som do jogo sai por somFim(canal), nunca por AC.destination: m música, n natureza, e efeitos, aves, bichos, veic.
+   Desligado, o canal vai direto para a saída, igual a antes. Ligado: a música abre e balança devagar; pássaros, grilos e vento dão a volta; rio, mar, fogueira, monjolo, trovão e ave cantando
+   vêm do lado em que estão no mapa; o efeito sai do lado do toque. Somando os dois lados a música volta igual: celular de um alto-falante não perde nada.
+   A escolha fica no aparelho (fz-8d). Sem escolha: ligado no celular e no tablet, desligado no computador. */
+var SDPODE=!!(window.AudioContext&&AudioContext.prototype.createStereoPanner),SDON=SDPODE&&(lsGet('fz-8d')?lsGet('fz-8d')==='1':COARSE),SDB={},SDT={x:0,t:-1e9},SDL={},SDG=1.45,SDTE=0;
+/* posição de um lado (-1) ao outro (1); entrada sempre em estéreo, para o meio soar igual ao de antes */
+function sdPan(v,para){var p=AC.createStereoPanner();p.channelCount=2;p.channelCountMode='explicit';p.pan.value=v||0;if(para)p.connect(para);return p}
+function sdGan(v,de,para,saida,entrada){var g=AC.createGain();g.gain.value=v;de.connect(g,saida||0);g.connect(para,0,entrada||0);return g}
+/* saída comum: realça a voz do som, que o alto-falante pequeno perde, e segura os picos */
+function sdMesa(){if(SDB.mesa)return SDB.mesa;var q=AC.createBiquadFilter(),c=AC.createDynamicsCompressor();q.type='peaking';q.frequency.value=2600;q.Q.value=.7;q.gain.value=2.5;c.threshold.value=-4;c.knee.value=4;c.ratio.value=12;c.attack.value=.003;c.release.value=.2;q.connect(c);sdGan(.84,c,AC.destination);return SDB.mesa=q}
+/* música: as gravações são quase iguais nos dois lados. Afasta os lados e soma uma cópia atrasada 11 ms, que entra positiva num e negativa no outro */
+function sdAbre(para){var i=AC.createGain(),s=AC.createChannelSplitter(2),j=AC.createChannelMerger(2),m=AC.createGain(),f=AC.createBiquadFilter(),d=AC.createDelay(.05),a=(1+SDG)/2,b=(1-SDG)/2;i.channelCount=2;i.channelCountMode='explicit';i.connect(s);sdGan(a,s,j,0,0);sdGan(b,s,j,1,0);sdGan(b,s,j,0,1);sdGan(a,s,j,1,1);
+ m.channelCount=1;m.channelCountMode='explicit';i.connect(m);f.type='highpass';f.frequency.value=300;d.delayTime.value=.011;m.connect(f);f.connect(d);sdGan(.6,d,j,0,0);sdGan(-.6,d,j,0,1);j.connect(para);return i}
+function somFim(k){if(SDB.ac!==AC)SDB={ac:AC,c:{}};var c=SDB.c[k];if(!c){c=SDB.c[k]={i:AC.createGain()};sdFia(c,k)}return c.i}
+function sdFia(c,k){c.i.disconnect();if(!SDON){c.i.connect(AC.destination);return}if(!c.p)c.p=sdPan(0,k==='m'?sdAbre(sdMesa()):sdMesa());c.i.connect(c.p)}
+function sdVai(k,v,s){var c=SDB.c&&SDB.c[k];if(c&&c.p)c.p.pan.setTargetAtTime(Math.max(-1,Math.min(1,v)),AC.currentTime,s)}
+/* lado de um ponto do mapa, medido de quem ouve */
+function sdLado(x){return Math.max(-.9,Math.min(.9,(x-natOuv()[0])/150))}
+function sdDe(k,x){if(!SDON||!AC)return;somFim(k);SDL[k]=performance.now();sdVai(k,sdLado(x),.008)}
+/* água: média da que está perto; cercado de água, fica no meio */
+function sdAgua(){var L=natAgua(),o=natOuv(),s=0,w=0,i,a,b,d,q,r=SCENE==='praia'||SCENE==='ilha'?320:170;for(i=0;i<L.length;i++){a=L[i][0]-o[0];b=L[i][1]-o[1];d=a*a+b*b;if(d>r*r)continue;q=1/(d+600);s+=q*a/Math.sqrt(d+60);w+=q}return w?s/w*.9:0}
+/* cada som contínuo da natureza ganha o seu lugar */
+function sdNat(k){var n=NTS.n[k];if(!n)return;try{n.g.disconnect();if(!SDON){n.g.connect(NTS.lp);return}if(!n.p){n.f=AC.createBiquadFilter();n.f.type='lowpass';n.f.frequency.value=15000;n.p=sdPan(0,NTS.lp);n.f.connect(n.p)}n.g.connect(n.f)}catch(e){}}
+var _nlSd=natLiga;natLiga=function(k){var r=_nlSd.apply(this,arguments);if(SDON){sdNat(k);sdTick()}return r};
+var _ndSd=natDesliga;natDesliga=function(k){var n=NTS.n[k],r=_ndSd.apply(this,arguments);if(n&&n.p)try{n.f.disconnect();n.p.disconnect()}catch(e){}return r};
+/* volta em torno de quem ouve: segundos por volta, onde começa, até onde vai; atrás, o som chega mais abafado */
+var SDV={passaros:[22,0,.9],grilos:[31,2.6,.85],vento:[13,1,.95]};
+function sdTick(){if(!SDON||!AC||AC.state!=='running'||document.hidden)return;var t=AC.currentTime,n=performance.now(),k,v,q,a;
+ for(k in NTS.n){v=NTS.n[k];if(!v.p)continue;q=SDV[k];if(q){a=t/q[0]*6.283+q[1];v.p.pan.setTargetAtTime(Math.sin(a)*q[2],t,.25);v.f.frequency.setTargetAtTime(9750+5250*Math.cos(a),t,.25)}
+  else{a=0;if(k==='fogueira'&&typeof FZC!=='undefined')a=sdLado(FZC.fogo.x);else if(k==='rio'||k==='mar')a=SCENE==='cidade'&&typeof CID!=='undefined'&&CID.fonte?sdLado((CID.fonte[0]+1.5)*TS):SCENE==='mar'?0:sdAgua();v.p.pan.setTargetAtTime(a,t,.4)}}
+ sdVai('m',Math.sin(t/18*6.283)*.45,.25);sdVai('veic',Math.sin(t/6*6.283)*.85,.2);
+ ['aves','bichos'].forEach(function(k){if(SDL[k]&&n-SDL[k]>2500){SDL[k]=0;sdVai(k,0,.2)}});if(SDT.t>0&&n-SDT.t>5000){SDT.t=0;sdVai('e',0,.4)}}
+setInterval(function(){try{sdTick()}catch(e){}},250);
+addEventListener('pointerdown',function(e){if(!SDON||!AC)return;SDT.t=performance.now();sdVai('e',(e.clientX/Math.max(1,innerWidth)*2-1)*.8,.008)},{capture:true,passive:true});
+var _acSd=avCanto;avCanto=function(e,v,x){if(x!==undefined)sdDe('aves',x);return _acSd.apply(this,arguments)};
+/* trovão: nasce num lado e atravessa o céu */
+function sdTrovao(){if(!SDON)return NTS.g;var l=(Math.random()<.5?-1:1)*(.5+Math.random()*.4),t=AC.currentTime,p=sdPan(l,NTS.g);p.pan.setValueAtTime(l,t+.6);p.pan.linearRampToValueAtTime(-l*.7,t+6);setTimeout(function(){try{p.disconnect()}catch(e){}},9500);return p}
+/* ---------- chave e teste, junto dos volumes (Menu e Relaxar) ---------- */
+function sdMuda(){SDON=!SDON;lsSet('fz-8d',SDON?'1':'0');SDTE++;if(!AC||!SDB.c)return;var B=SDB,t=AC.currentTime,k;for(k in B.c){B.c[k].i.gain.cancelScheduledValues(t);B.c[k].i.gain.setTargetAtTime(0,t,.015)}
+ setTimeout(function(){for(var k in B.c){sdFia(B.c[k],k);B.c[k].i.gain.setTargetAtTime(1,AC.currentTime,.03)}for(k in NTS.n)sdNat(k);sdTick()},90)}
+function sdDiz(s){root.querySelectorAll('.fz-s8p').forEach(function(p){p.textContent=s})}
+var SDTX='O som se espalha e gira em volta de você. Para celular com dois alto-falantes ou fone. Se o seu tem um só, pode desligar.';
+function sdNota(p,f,t){[1,2.01,3.02].forEach(function(m,i){var o=AC.createOscillator(),g=AC.createGain();o.type=i?'sine':'triangle';o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime([.13,.05,.03][i],t+.006);g.gain.exponentialRampToValueAtTime(.0004,t+.5/(i*.5+1));o.connect(g);g.connect(p);o.start(t);o.stop(t+.55)})}
+function sdTeste(){if(!S.sound){sdDiz('Ligue o Som, em Ajustes, para ouvir o teste.');return}try{if(!AC){beep(1,.01,'sine',.0001);if(!AC)return}if(AC.state!=='running')AC.resume();somFim('e');
+  var id=++SDTE,p=sdPan(-1,sdMesa()),i,ve=function(ms,f){setTimeout(function(){if(id===SDTE)f();else try{p.disconnect()}catch(e){}},ms)},toca=function(l,fs){p.pan.setValueAtTime(l,AC.currentTime);fs.forEach(function(f,i){sdNota(p,f,AC.currentTime+.03+i*.28)})};
+  sdDiz('Um lado...');toca(-1,[523,659,784]);ve(1500,function(){sdDiz('O outro lado...');toca(1,[523,659,784])});
+  ve(3000,function(){sdDiz('Agora girando...');var t=AC.currentTime;p.pan.setValueAtTime(-1,t);for(i=1;i<=64;i++)p.pan.linearRampToValueAtTime(-Math.cos(i/64*12.566),t+i*.0625);[523,587,659,784,880,784,659,587,523,587,659,784,880,1046].forEach(function(f,i){sdNota(p,f,t+.03+i*.28)})});
+  ve(7300,function(){sdDiz('Trocou de lado? Está funcionando. Saiu tudo do mesmo lugar? Pode desligar.');try{p.disconnect()}catch(e){}})}catch(e){}}
+var _vhSd=volHTML;volHTML=function(){var h=_vhSd.apply(this,arguments);if(!SDPODE)return h;return h.replace('<div class="fz-vols">','<div class="fz-vols"><div class="fz-s8">'+chvB(SDON,'Som 8D','data-s8="on"')+'<p class="fz-s8p" aria-live="polite">'+SDTX+'</p>'+(SDON?'<button type="button" class="fz-btn ghost" data-s8="teste">Testar os dois lados</button>':'')+'</div>')};
+/* na captura: o Relaxar segura os toques da janela dele */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-s8]');if(!b)return;if(b.dataset.s8==='teste'){sdTeste();return}sdMuda();/* troca o quadro depois do toque: o Relaxar fecha a janela se o botão tocado já saiu da tela */setTimeout(function(){var v=b.closest('.fz-vols'),p=v&&v.parentNode;if(!p)return;v.outerHTML=volHTML();var c=p.querySelector('[data-s8="on"]');if(c)c.focus({preventScroll:true})},0);if(SDON)setTimeout(function(){if(SDON)sdTeste()},260)},true);
+if(SDPODE){guiaMais({id:'som8d',cap:'jeito',ic:80,n:'Som 8D',r:'O som em volta de você',p:['No celular com <b>dois alto-falantes</b>, ou com <b>fone</b>, os sons vêm de lugares diferentes: o rio do lado em que ele está, os pássaros dando a volta, o trovão atravessando o céu.','Com o celular <b>deitado</b>, um alto-falante fica de cada lado e o efeito aparece mais.','Se o seu celular tem um alto-falante só, desligue em <b>Menu → Volume dos sons</b>. Lá também tem um teste.'],ir:['Abrir o Menu',function(){menuAbre(true);var s=root.querySelector('.fz-mnsec.sons'),m=root.querySelector('.fz-mnb');if(s&&m)m.scrollTop+=s.getBoundingClientRect().top-m.getBoundingClientRect().top}],fez:function(){return SDON}});
+NOVS.unshift(['som8d',80,'Som 8D no celular','Os sons agora usam os dois alto-falantes do celular: o rio vem do lado dele, os pássaros dão a volta e o trovão atravessa o céu. Dá para ligar, desligar e testar.','Menu → Volume dos sons']);NOVV='2026-12-28som8d';GUNOV.som8d='som8d'}
 requestAnimationFrame(loop);
 })();
