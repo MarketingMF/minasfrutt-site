@@ -437,7 +437,7 @@ var AC = {
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && AC[b.dataset.a] && !preso) AC[b.dataset.a](b); });
 document.addEventListener('submit', function (e) {
   e.preventDefault(); var f = e.target;
-  if (f.id === 'fLogin') { if (preso) return; preso = true; $('#lErro').textContent = ''; $('.b', f).disabled = true; api({ acao: 'login', usuario: sa($('#lU').value).toLowerCase().replace(/ +/g, '.'), senha: $('#lS').value.trim() }).then(function (j) { preso = false; poe({ s: j.s, papel: j.papel }); pinta(); abertura(j.nome); }, function (x) { preso = false; $('#lErro').textContent = x.message; $('.b', f).disabled = false; }); }
+  if (f.id === 'fLogin') { if (preso) return; preso = true; $('#lErro').textContent = ''; $('.b', f).disabled = true; $('.b', f).textContent = 'Entrando…'; api({ acao: 'login', usuario: sa($('#lU').value).toLowerCase().replace(/ +/g, '.'), senha: $('#lS').value.trim() }).then(function (j) { preso = false; poe({ s: j.s, papel: j.papel }); pinta(); abertura(j.nome); }, function (x) { preso = false; $('#lErro').textContent = x.message; $('.b', f).disabled = false; $('.b', f).textContent = 'Entrar'; }); }
   else if (f.id === 'fDlg') { if (salvar) { $('.erro', f).textContent = ''; salvar(f); } else D.close(); }
   else if (f.dataset.f === 'feriado') manda({ acao: 'loja_salvar', tipo: 'feriado', dados: { data: f.dataset.d, nomes: $$('input:checked', f).map(function (x) { return x.value; }) } }, function () { if (X.feitos.feriado) proximo(); avisa('Salvo'); });
   else if (f.dataset.f === 'regras') { var r = {}; $$('input', f).forEach(function (x) { r[x.name] = x.value; }); manda({ acao: 'rh_regras', regras: r }, 'Regras salvas'); }
