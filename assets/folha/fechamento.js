@@ -110,7 +110,7 @@ function naHora(o, aplica, depois, q) {
   var op = { o: o, aplica: aplica, volta: null, q: q };
   /* guarda a janela preenchida, para devolver se não salvar */
   if (D.open) { var caixa = document.createDocumentFragment(), fn = salvar; while (D.firstChild) caixa.appendChild(D.firstChild); D.close(); op.volta = function () { D.textContent = ''; D.appendChild(caixa); salvar = fn; D.showModal(); }; }
-  fila.push(op); aplica(X); marca(); if (q) celulas(); else pinta(); if (depois) depois(); roda();
+  fila.push(op); aplica(X); marca(); if (q) celulas(); else pinta(); if (depois) depois(); roda(); return op;
 }
 function roda() {
   if (salvando || !fila.length) return; salvando = true;
@@ -156,7 +156,7 @@ function poeLanc(o) {
     x.feitos[o.tipo] = o.tipo !== 'feriado' || x.periodo.feriados.every(function (f) { return ls.some(function (y) { return y.tipo === 'feriado' && y.dados.data === f.data; }); });
   };
 }
-function salvaLanc(o, depois) { naHora(o, poeLanc(completa(o)), depois); }
+function salvaLanc(o, depois) { return naHora(o, poeLanc(completa(o)), depois); }
 function trataLanc(o, dito) {
   naHora(o, function (x) {
     var l = x.lancs.filter(function (y) { return y.id === o.id; })[0]; if (!l) return; l.pend = true;
@@ -313,12 +313,22 @@ function pintaPasso(muda) {
     h += grupo(false, 'Não recebem') + grupo(true, 'Recebem') + ls.filter(function (l) { return l.status !== 'ok'; }).map(function (l) { return '<div class="lista">' + cartao(l) + '</div>'; }).join('');
     if (muda) h += '<div class="duo">' + (X.feitos.vale ? '<button class="b cheio" data-a="proximo">Próximo item</button>' : '<button class="b cheio" data-a="nada"' + (fila.length ? ' disabled>Atualizando a lista…' : '>Conferi a lista') + '</button>') + '</div>';
   } else {
-    h += '<div class="lista">' + ls.map(function (l) { return cartao(l, muda); }).join('') + '</div>';
+    h += '<div class="lista">' + (t === 'falta' ? porPessoa(ls, muda) : ls.map(function (l) { return cartao(l, muda); }).join('')) + '</div>';
     if (!ls.length) h += X.feitos[t] ? '<div class="vazio"><b>Nada a informar</b><p>' + (peloRH() ? 'Se surgir algo, é só lançar.' : 'Foi o que você respondeu. Se lembrar de algo, é só lançar.') + '</p></div>' : muda ? '<div class="vazio"><b>' + { falta: 'Alguém faltou?', ferias: 'Alguém sai de férias?', rescisao: 'Alguém saiu ou vai sair?', atestado: 'Ficou algum atestado de fora?', valor: 'Algum valor a mais para pagar?', outro: 'Mais alguma coisa?' }[t] + '</b></div>' : '';
     if (t === 'falta' || t === 'atestado') { if (X.solides.length) h += '<details class="mute"><summary>Já estão no Sólides (' + X.solides.length + '), não precisa lançar</summary><ul>' + X.solides.map(function (a) { return '<li>' + esc(nm(a.nome)) + ', ' + br(a.inicio) + ', ' + (a.dias ? pl(a.dias, 'dia', 'dias') : esc(a.horas || 'algumas horas')) + '</li>'; }).join('') + '</ul></details>'; }
     if (muda) h += '<div class="duo"><button class="b' + (ls.length || X.feitos[t] ? '' : ' cheio') + '" data-a="novo">' + (ls.length ? 'Lançar mais' : 'Lançar ' + UM[t]) + '</button>' + (X.feitos[t] ? '<button class="b cheio" data-a="proximo">Próximo item</button>' : '<button class="b" data-a="nada">Nada a informar</button>') + '</div>';
   }
   E.innerHTML = h + '</main>'; quantos();
+}
+/* faltas: um cartão por colaborador, com os dias dele em ordem */
+function porPessoa(ls, muda) {
+  var ns = [], g = {}; ls.forEach(function (l) { if (!g[l.nome]) { g[l.nome] = []; ns.push(l.nome); } g[l.nome].push(l); });
+  return ns.map(function (n) {
+    var L = g[n].sort(function (a, b) { return a.dados.data < b.dados.data ? -1 : 1; }), q = L.reduce(function (s, l) { return l.status === 'barrado' ? s : s + l.dados.dias; }, 0);
+    return '<div class="it fal"><b>' + esc(nm(n)) + '<span>' + pl(q, 'dia', 'dias') + '</span></b>' + L.map(function (l) {
+      return '<div class="fd s-' + l.status + '"><div><span class="d">' + esc(resumo(l)) + '</span>' + (l.dados.obs ? '<span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + '</div>' + (l.pend ? '<span class="mute">Salvando…</span>' : muda && l.status === 'ok' ? '<div class="ac"><button class="link" data-a="edita" data-id="' + l.id + '">Editar</button><button class="link" data-a="tira" data-id="' + l.id + '">Remover</button></div>' : '') + '</div>'; }).join('') +
+      (muda ? '<button class="link" data-a="novo" data-n="' + esc(n) + '">Lançar mais dias</button>' : '') + '</div>';
+  }).join('');
 }
 function cartao(l, muda) { return '<div class="it s-' + l.status + (l.pend ? ' pend' : '') + '"><b>' + esc(titulo(l)) + '</b><span class="d">' + esc(resumo(l)) + '</span>' + (l.dados.obs ? '<span class="mute">' + esc(l.dados.obs) + '</span>' : '') + doRH(l) + (l.pend ? '<span class="mute">Salvando…</span>' : muda && l.status === 'ok' ? '<div class="ac"><button class="link" data-a="edita" data-id="' + l.id + '">Editar</button><button class="link" data-a="tira" data-id="' + l.id + '">Remover</button></div>' : '') + '</div>'; }
 function proximo() { var i = ORDEM.indexOf(tela), r = ORDEM.slice(i + 1).concat(ORDEM.slice(0, i)).filter(function (t) { return !X.feitos[t]; })[0]; tela = r || ''; pinta(); }
@@ -417,6 +427,7 @@ function campos(t, l, pessoas, per) {
   function obs(r) { return '<label>' + (r || 'Observação (se precisar)') + '<textarea name="obs" rows="2" maxlength="300">' + esc(d.obs) + '</textarea></label>'; }
   if (t === 'feriado') return '<div class="marca">' + pessoas.map(function (p) { return '<label><input type="checkbox" name="nomes" value="' + esc(p.nome) + '"' + (d.nomes && d.nomes.indexOf(p.nome) >= 0 ? ' checked' : '') + '>' + esc(nm(p.nome)) + '</label>'; }).join('') + '</div>';
   o = '<label>Colaborador<select name="nome"' + (t === 'outro' ? '' : ' required') + '><option value="">' + (t === 'outro' ? 'Loja toda' : 'Escolha') + '</option>' + pessoas.map(function (p) { return '<option value="' + esc(p.nome) + '"' + (l && l.nome === p.nome ? ' selected' : '') + '>' + esc(nm(p.nome)) + '</option>'; }).join('') + '</select></label>';
+  if (t === 'falta' && !l) return o + calendario(per) + '<label class="lin"><input type="checkbox" name="justificada">Tem justificativa</label>' + obs('Justificativa ou observação') + '<p class="mute">Vale para todos os dias marcados. Se só alguns têm justificativa, salve esses primeiro e depois os outros.</p>';
   if (t === 'falta') o += '<div class="g2">' + data('data', 'Dia da falta', d.data) + dias(d.dias || 1, 'Dias seguidos') + '</div><label class="lin"><input type="checkbox" name="justificada"' + (d.justificada ? ' checked' : '') + '>Tem justificativa</label>' + obs('Justificativa ou observação');
   if (t === 'ferias') o += '<div class="g2">' + data('inicio', 'Primeiro dia', d.inicio) + dias(d.dias || 30) + '</div>' + obs();
   if (t === 'rescisao') o += data('data', 'Data da rescisão', d.data) + escolha('motivo', 'Motivo', ['Pediu demissão', 'Dispensa sem justa causa', 'Dispensa por justa causa', 'Fim de contrato', 'Acordo'], d.motivo) + escolha('aviso', 'Aviso prévio', ['Trabalhado', 'Indenizado', 'Não se aplica'], d.aviso) + obs();
@@ -425,6 +436,33 @@ function campos(t, l, pessoas, per) {
   if (t === 'vale') o += '<label class="lin"><input type="checkbox" name="recebe"' + (d.recebe ? ' checked' : '') + '>Recebe o vale compras</label><label>Motivo<input name="motivoVale" maxlength="300" value="' + esc(d.motivo) + '" required></label>';
   if (t === 'outro') o += '<label>O que o RH precisa saber<textarea name="texto" rows="4" maxlength="1000" required>' + esc(d.texto) + '</textarea></label>';
   return o;
+}
+/* faltas novas: todos os dias do período numa folhinha, para marcar quantos precisar */
+function calendario(per) {
+  var h = '', v = (new Date(per.inicio + 'T12:00:00Z').getUTCDay() + 6) % 7, m = '';
+  for (var i = 0; i < v; i++) h += '<i></i>';
+  for (var d = per.inicio; d <= per.fim; d = mais(d, 1)) { h += '<label title="' + semana(d) + '"><input type="checkbox" data-dia="' + d + '" aria-label="' + br(d) + ', ' + semana(d) + '"><span>' + (d.slice(5, 7) !== m ? '<small>' + MESES[d.slice(5, 7) - 1].slice(0, 3).toLowerCase() + '</small>' : '') + +d.slice(8) + '</span></label>'; m = d.slice(5, 7); }
+  return '<div class="campo"><span>Dias em que faltou <b class="qdias" aria-live="polite"></b></span><div class="cal"><em>seg</em><em>ter</em><em>qua</em><em>qui</em><em>sex</em><em>sáb</em><em>dom</em>' + h + '</div><p class="mute jadias"></p></div>';
+}
+function lojaForm() { return X.loja || F.loja; }
+function jaFaltou(nome) { var r = {}; if (nome) X.lancs.forEach(function (l) { if (l.tipo === 'falta' && l.nome === nome && (!l.loja || l.loja === lojaForm())) for (var i = 0; i < l.dados.dias; i++) r[mais(l.dados.data, i)] = 1; }); return r; }
+function marcaDias() {
+  var f = $('#fDlg'); if (!f || !$('.cal', f)) return; var ja = jaFaltou(f.elements.nome.value), n = 0, k = 0;
+  $$('[data-dia]', f).forEach(function (i) { var j = !!ja[i.dataset.dia]; i.disabled = j; if (j) { i.checked = false; k++; } if (i.checked) n++; i.parentNode.className = j ? 'ja' : ''; });
+  $('.qdias', f).textContent = n ? pl(n, 'dia', 'dias') : ''; $('.jadias', f).textContent = k ? 'Os riscados já foram lançados.' : '';
+}
+/* dias seguidos viram um lançamento só; os separados, um para cada */
+function salvaFaltas(f, base) {
+  var nome = f.elements.nome.value, ds = $$('[data-dia]:checked', f).map(function (i) { return i.dataset.dia; }), ju = f.elements.justificada.checked, obs = f.elements.obs.value.trim(), er = !ds.length ? 'Marque os dias em que a pessoa faltou.' : ju && !obs ? 'Escreva a justificativa.' : '';
+  if (er) { $('.erro', f).textContent = er; return; }
+  var gs = []; ds.forEach(function (d) { var g = gs[gs.length - 1]; if (g && mais(g.data, g.dias) === d) g.dias++; else gs.push({ data: d, dias: 1 }); });
+  var volta = null, texto = pl(ds.length, 'dia lançado', 'dias lançados') + ' para ' + nm(nome);
+  gs.forEach(function (g, i) {
+    var o = { tipo: 'falta', nome: nome, dados: { data: g.data, dias: g.dias, justificada: ju, obs: obs } }; Object.keys(base).forEach(function (k) { o[k] = base[k]; });
+    var op = salvaLanc(o, i ? null : function () { avisa(texto); }); if (!op) return;
+    /* se um deles não salvar, a janela volta com os dias que faltam */
+    if (!i && op.volta) { var v = op.volta; volta = function () { v(); marcaDias(); }; } op.volta = volta;
+  });
 }
 function colhe(f, t, l) {
   var d = {}; if (t === 'feriado') return { nome: '', dados: { data: l.dados.data, nomes: $$('[name=nomes]:checked', f).map(function (x) { return x.value; }) } };
@@ -437,9 +475,10 @@ function janela(t, corpo, botao, fn, perigo) {
   D.innerHTML = '<h2>' + t + '</h2><form id="fDlg">' + corpo + '<p class="erro" role="alert"></p><div class="duo" style="margin:0"><button type="button" class="b" data-a="fecha">' + (botao ? 'Cancelar' : 'Fechar') + '</button>' + (botao ? '<button class="b ' + (perigo ? 'perigo' : 'cheio') + '">' + botao + '</button>' : '') + '</div></form>';
   salvar = fn; if (!D.open) D.showModal();
 }
-function formLoja(l) {
+function formLoja(l, nome) {
   var t = l ? l.tipo : tela;
-  janela((l ? 'Editar ' : 'Lançar ') + UM[t], campos(t, l, X.pessoas, X.periodo), 'Salvar', function (f) { var o = colhe(f, t, l); o.acao = 'loja_salvar'; o.tipo = t; if (l) o.id = l.id; salvaLanc(o, function () { avisa('Lançado'); }); });
+  janela((l ? 'Editar ' : 'Lançar ') + UM[t], campos(t, l, X.pessoas, X.periodo), 'Salvar', function (f) { if (t === 'falta' && !l) return salvaFaltas(f, { acao: 'loja_salvar' }); var o = colhe(f, t, l); o.acao = 'loja_salvar'; o.tipo = t; if (l) o.id = l.id; salvaLanc(o, function () { avisa('Lançado'); }); });
+  if (nome) $('#fDlg').elements.nome.value = nome; marcaDias();
 }
 /* ---------- RH ---------- */
 function per() { return X.periodos.filter(function (p) { return p.id === X.periodo; })[0]; }
@@ -811,7 +850,7 @@ var AC = {
   pessoa: function (b) { formPessoa(b.dataset.l, b.dataset.n); },
   socio: function () { janela('Incluir sócio', '<label>Nome<input name="n" maxlength="120" required></label><label>Salário<input name="v" inputmode="decimal" placeholder="0,00" required></label>', 'Incluir', function (f) { var v = numero(f.elements.v.value); if (!(v > 0)) { $('.erro', f).textContent = 'Informe o salário.'; return; } poeFolha('socios', f.elements.n.value.replace(/\s+/g, ' ').trim().toUpperCase(), { salario: v }, '', false); }); },
   desligar: function (b) { var l = b.dataset.l, n = b.dataset.n; janela('Desligar ' + esc(nm(n)) + '?', '<label>Último dia de trabalho<input type="date" name="d" required value="' + (b.dataset.d || X.agora.slice(0, 10)) + '"></label><p class="mute">Dá para reativar depois. Os lançamentos já feitos continuam.</p>', 'Desligar', function (f) { manda({ acao: 'rh_pessoa', op: 'desligar', loja: l, quem: n, saida: f.elements.d.value }, 'Desligado'); }, 1); },
-  reativar: function (b) { manda({ acao: 'rh_pessoa', op: 'reativar', loja: b.dataset.l, quem: b.dataset.n }, 'Reativado'); }, passo: function (b) { tela = b.dataset.t; pinta(); }, proximo: proximo, novo: function () { formLoja(); },
+  reativar: function (b) { manda({ acao: 'rh_pessoa', op: 'reativar', loja: b.dataset.l, quem: b.dataset.n }, 'Reativado'); }, passo: function (b) { tela = b.dataset.t; pinta(); }, proximo: proximo, novo: function (b) { formLoja(null, b.dataset.n); },
   sair: function () { if (fila.length) return avisa('Salvando o que falta. Toque em Sair de novo em instantes.'); sai(); },
   edita: function (b) { formLoja(X.lancs.filter(function (l) { return l.id === b.dataset.id; })[0]); },
   tira: function (b) { var id = b.dataset.id; janela('Remover este lançamento?', '', 'Remover', function () {
@@ -837,7 +876,7 @@ var AC = {
   lancar: function () {
     if (F.tipo === 'valor' && X.folha) { F.plan = F.loja || F.plan; aba = 'plan'; return pinta(); }
     if (!F.loja || !F.tipo || F.tipo === 'feriado') return avisa(F.tipo === 'feriado' ? doRHmesmo(F.loja) ? 'Responda o feriado em Conferir, no botão da ' + lj(F.loja) + '.' : 'O feriado é respondido pela loja. Depois você pode editar.' : 'Escolha a loja e o tipo nos filtros antes de lançar.');
-    var t = F.tipo, j = F.loja; janela('Lançar ' + UM[t] + ', ' + esc(lj(j)), campos(t, null, pessoas(j), per()), 'Salvar', function (f) { var o = colhe(f, t); o.acao = 'rh_lancar'; o.tipo = t; o.loja = j; salvaLanc(o, function () { avisa('Lançado'); }); });
+    var t = F.tipo, j = F.loja; janela('Lançar ' + UM[t] + ', ' + esc(lj(j)), campos(t, null, pessoas(j), per()), 'Salvar', function (f) { if (t === 'falta') return salvaFaltas(f, { acao: 'rh_lancar', loja: j }); var o = colhe(f, t); o.acao = 'rh_lancar'; o.tipo = t; o.loja = j; salvaLanc(o, function () { avisa('Lançado'); }); }); marcaDias();
   },
   reabrir: function (b) { var l = b.dataset.l; janela('Reabrir para ' + esc(lj(l)), '<div class="g2"><label>Até o dia<input type="date" name="d" value="' + X.agora.slice(0, 10) + '" required></label><label>Horário<input type="time" name="h" value="18:00" required></label></div>', 'Reabrir', function (f) { manda({ acao: 'rh_reabrir', loja: l, ate: f.elements.d.value + 'T' + f.elements.h.value }, 'Loja reaberta'); }); },
   encerrar: function () { var a = per().status !== 'aberto'; janela(a ? 'Reabrir o período?' : 'Encerrar o período?', '<p>' + (a ? 'As lojas dentro do prazo voltam a poder lançar.' : 'Nenhuma loja vai conseguir lançar, nem as que foram reabertas.') + '</p>', a ? 'Reabrir' : 'Encerrar', function () { manda({ acao: 'rh_fechar', abrir: a }, a ? 'Período reaberto' : 'Período encerrado'); }); },
@@ -866,7 +905,7 @@ document.addEventListener('submit', function (e) {
 });
 function quantos() { $$('form[data-f=feriado]').forEach(function (f) { var q = $('.quantos', f), n = $$('input:checked', f).length; if (q) q.textContent = n ? '(' + pl(n, 'trabalhou', 'trabalharam') + ')' : '(ninguém trabalhou)'; }); }
 document.addEventListener('change', function (e) {
-  quantos();
+  quantos(); marcaDias(); if ($('#fDlg .cal')) $('#fDlg .erro').textContent = '';
   var t = e.target; if (t.id === 'sPer') manda({ acao: 'rh_dados', periodo: t.value });
   if (t.id === 'sLoja') { F.loja = t.value; pinta(); } if (t.id === 'sTipo') { F.tipo = t.value; pinta(); } if (t.id === 'sMet') { F.met = t.value; pinta(); }
   if (t.id === 'sPlan') { F.plan = t.value; pinta(); } if (t.id === 'sRank') { F.rank = t.value; pinta(); } if (t.id === 'sCampo') { F.campo = t.value; pinta(); }
