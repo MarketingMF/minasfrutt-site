@@ -184,7 +184,7 @@ function add(k,q){S.inv[k]=(S.inv[k]||0)+q}
 
 /* ================= SOM (WebAudio leve) ================= */
 /* volumes do aparelho (música, natureza, efeitos), de 0 a 100 */
-var VOLS={m:100,n:70,e:100,chuva:100,trovao:100,vento:100,agua:100,aves:100,grilos:100,fogueira:100,bichos:100,veic:100},SOMG=null,SOMQ='',SOMP={},VOLB=null;try{var vo_=JSON.parse(localStorage.getItem('fz-vol')||'{}');for(var vk_ in VOLS)if(vo_[vk_]>=0&&vo_[vk_]<=100)VOLS[vk_]=+vo_[vk_];if(vo_.bichos===undefined)VOLS.bichos=VOLS.veic=VOLS.e}catch(e){}
+var VOLS={m:100,n:70,e:100,chuva:100,trovao:100,vento:100,agua:100,queda:100,aves:100,grilos:100,fogueira:100,bichos:100,veic:100},SOMG=null,SOMQ='',SOMP={},VOLB=null;try{var vo_=JSON.parse(localStorage.getItem('fz-vol')||'{}');for(var vk_ in VOLS)if(vo_[vk_]>=0&&vo_[vk_]<=100)VOLS[vk_]=+vo_[vk_];if(vo_.queda===undefined)VOLS.queda=VOLS.agua;if(vo_.bichos===undefined)VOLS.bichos=VOLS.veic=VOLS.e}catch(e){}
 function somSai(){if(!SOMG||SOMG.context!==AC){SOMG=AC.createGain();SOMG.connect(somFim('e'))}SOMG.gain.value=VOLS.e/100;if(!SOMQ)return SOMG;var x=SOMP[SOMQ];if(!x||x.context!==AC){x=SOMP[SOMQ]=AC.createGain();x.connect(somFim(SOMQ))}x.gain.value=somV(SOMQ);return x}
 /* sons com volume próprio: o que tocar dentro de somPor(grupo,função) sai pela barra daquele grupo; somT é o setTimeout que não perde o grupo */
 function somV(k){return VOLS[k]/100*(k==='aves'?volFat('n')*NATK:1)}
@@ -10057,7 +10057,7 @@ var _ibTv=inBuild;inBuild=function(){var r=_ibTv.apply(this,arguments);JAN.L=[];
 var JANC={sol:null,tarde:[[255,226,160],[239,138,74]],noite:[[70,92,150],[24,34,80]],nublado:[[222,232,242],[159,180,220]],chuva:[[159,180,204],[90,116,144]],nchuva:[[62,90,160],[18,26,54]],neblina:[[244,248,250],[200,214,226]]};
 function janSpr(k){var b=mPiece('jan:ver:d');if(!b)return null;if(!JAN.m){var d=rvPx(b).data;JAN.m=[];for(var i=0;i<d.length;i+=4)if(d[i]===46&&d[i+1]===175)JAN.m.push([(i/4)%b.width,Math.floor(i/4/b.width)])}
  var c=JANC[k];return c?(janSpr[k]=janSpr[k]||rvPinta(b,{'167,252,230':c[0],'46,175,199':c[1]})):b}
-function janPinta(){if(!JAN.L.length||!IN.bg||!JAN.b)return;var n=performance.now(),i,j;if(n-JAN.t>500){JAN.t=n;var v={},h=gHr(),no=isNight();try{v=climaVisual(now())||{}}catch(e){}JAN.ch=(v.chuva||0)>.15;JAN.k=JAN.ch?no?'nchuva':'chuva':no?'noite':(v.neblina||0)>.4?'neblina':(v.nuvem||0)>.5?'nublado':h<7||h>=17?'tarde':'sol'}
+function janPinta(){if(!JAN.L.length||!IN.bg||!JAN.b)return;var n=performance.now(),i,j;if(n-JAN.t>500){JAN.t=n;var v={},h=gHr(),no=isNight();try{v=RLX&&CKV||climaVisual(now())||{}}catch(e){}JAN.ch=(v.chuva||0)>.15;JAN.k=JAN.ch?no?'nchuva':'chuva':no?'noite':(v.neblina||0)>.4?'neblina':(v.nuvem||0)>.5?'nublado':h<7||h>=17?'tarde':'sol'}
  var f=JAN.ch&&!FXCALMO?Math.floor(n/125)%12:0,id=JAN.k+f+(RVJAN.complete?1:0);if(id===JAN.id)return;var im=janSpr(JAN.k);if(!im)return;JAN.id=id;var g=IN.bg.getContext('2d');
  JAN.L.forEach(function(q){g.drawImage(JAN.b,q[0]-2,q[1]-2,62,92,q[0]-2,q[1]-2,62,92);g.drawImage(im,q[0],q[1]);
   if(JAN.k==='sol'||JAN.k==='tarde')for(j=0;j<26;j++){g.fillStyle=JAN.k==='sol'?'rgba(255,242,160,.16)':'rgba(255,190,110,.18)';[6,18].forEach(function(a){var x=q[0]+a+(j>>1),w=Math.min(10,q[2]-x);if(w>0)g.fillRect(x,q[1]+50+j,w,1)})}
@@ -10345,11 +10345,11 @@ var _cdPs=cidDraw;cidDraw=function(objs){var r=_cdPs.apply(this,arguments);if(MO
 var PSPL=null,_obPs=obPlaca;obPlaca=function(x,y){if(!PSPL){if(!A.obra||!(A.obra.naturalWidth||A.obra.width))return _obPs(x,y);PSPL=mk(27,28,function(g){var X0=X;g.imageSmoothingEnabled=false;X=g;try{_obPs(13,27)}finally{X=X0}})}X.drawImage(PSPL,x-13,y-27)};
 /* ================= AMBIENTAÇÃO: rio, mar e natureza atrás da música, modo Relaxar, boas-vindas da noite e momentos raros =================
    Sons: gravações reais em assets/som/nat (autores e licenças em assets/som/LICENCA.txt). Cada cenário baixa só os seus.
-   natQuer() diz o que se ouve em cada lugar; a água cresce perto da beira e some longe dela (NATR: até onde se ouve, em pixels do mapa). Volumes ficam no aparelho (fz-vol), fora do save. */
-var NATT={"rio":36,"mar":44,"passaros":40,"grilos":40,"vento":11,"fogueira":21,"chuva":30},NTS={b:{},w:{},f:{},n:{},u:{},g:null,lp:null},NATK=1,NATAG={},NATV=1;
+   natQuer() diz o que se ouve em cada lugar; o mar cresce perto da beira e some longe dela (NATR: até onde se ouve, em pixels do mapa); 'rio' é a queda d'água e só toca perto de uma cachoeira (natQuedas) ou da fonte da vila. Volumes ficam no aparelho (fz-vol), fora do save. */
+var NATT={"rio":36,"mar":44,"passaros":40,"grilos":40,"vento":11,"fogueira":21,"chuva":30,"telhado":40},NTS={b:{},w:{},f:{},n:{},u:{},g:null,lp:null},NATK=1,NATAG={},NATV=1;
 /* volume de cada som em relação ao arquivo, todos gravados no mesmo volume: a música toca em volta de -33 LUFS e a água no fundo uns 10 dB abaixo dela */
-var NATG={rio:.19,mar:.24,passaros:.1,grilos:.055,vento:.12,fogueira:.13,chuva:.45};
-var NATC={rio:'agua',mar:'agua',passaros:'aves',grilos:'grilos',vento:'vento',fogueira:'fogueira',chuva:'chuva'};
+var NATG={rio:.13,mar:.24,passaros:.1,grilos:.055,vento:.12,fogueira:.13,chuva:.45,telhado:.2};
+var NATC={rio:'queda',mar:'agua',passaros:'aves',grilos:'grilos',vento:'vento',fogueira:'fogueira',chuva:'chuva',telhado:'chuva'};
 function volFat(k){var p=k==='n'?.7:1;return Math.min(1,VOLS[k]/100)/p}
 function volSalva(){lsSet('fz-vol',JSON.stringify(VOLS));if(AC){var t=AC.currentTime;if(MUS.on&&MUS.g)MUS.g.gain.setTargetAtTime(.9*volFat('m'),t,.1);if(SOMG)SOMG.gain.value=volFat('e');for(var k in SOMP)if(SOMP[k].context===AC)SOMP[k].gain.value=somV(k);natTick()}}
 /* ---------- onde há água ---------- */
@@ -10361,15 +10361,15 @@ function natAgua(){var k=SCENE+(SCENE==='fora'?MW:'');if(NATAG[k])return NATAG[k
 function natPerto(L,x,y){var m=1e9;for(var i=0;i<L.length;i++){var a=L[i][0]-x,b=L[i][1]-y,d=a*a+b*b;if(d<m)m=d}return Math.sqrt(m)}
 /* de 0 (longe) a 1 (na beira), em curva suave */
 function natCurva(d,r){var u=1-Math.min(1,Math.max(0,d-20)/r);return u*u*(3-2*u)}
-var NATR={rio:200,mar:420};
+var NATR={mar:420};
 /* de onde se ouve: do boneco ou, no modo Relaxar, do meio da tela */
 function natOuv(){return RLX&&RLX.anda?[cam.x+VW/cam.z/2,cam.y+VH/cam.z/2]:[F.x,F.y]}
 function natQuer(){var q={},m=musTema(),h=gHr(),noite=isNight(),ch=CKE.chuva>.1,dia=h>=5.5&&h<18.6&&!ch,o=natOuv(),d;
  if(!S||otAbre()||/^(entrada|viagem|merg_|fliperama|pedido|casamento|festa|treno|mina)/.test(m)||$('fzCeu')&&$('fzCeu').style.display==='flex')return q;
  if(typeof MARV==='function'&&MARV()||SCENE==='mar'){q.mar=1.5;q.vento=.3+CKE.vento*.7;q.chuva=CKE.chuva;return q}
- if(SCENE==='casa'||MOR){if(MOR&&MOR.lj)return q;if(noite&&!ch)q.grilos=.5;else if(dia)q.passaros=.4;q.abafa=1;return q}
- if(SCENE==='fora'||SCENE==='floresta')q.rio=1.9*natCurva(natPerto(natAgua(),o[0],o[1]),NATR.rio);
- else if(SCENE==='praia'||SCENE==='ilha')q.mar=1.8*natCurva(natPerto(natAgua(),o[0],o[1]),NATR.mar);
+ if(SCENE==='casa'||MOR){if(MOR&&MOR.lj)return q;if(noite&&!ch)q.grilos=.5;else if(dia)q.passaros=.4;q.abafa=1;return SCENE==='casa'?rlxTelhado(q):q}
+ d=natQueda(o)[0];if(d>.01)q.rio=d;
+ if(SCENE==='praia'||SCENE==='ilha')q.mar=1.8*natCurva(natPerto(natAgua(),o[0],o[1]),NATR.mar);
  else if(SCENE==='cidade'&&typeof CID!=='undefined'&&CID.fonte)q.rio=1.4*natCurva(Math.hypot((CID.fonte[0]+1.5)*TS-o[0],(CID.fonte[1]+1.5)*TS-o[1]),110);
  if(SCENE==='serra'){q.vento=.75+CKE.vento*.7}else{if(dia)q.passaros=SCENE==='floresta'?1.2:SCENE==='praia'?.5:1;if(noite&&!ch)q.grilos=SCENE==='praia'?.5:1;if(CKE.vento>.3)q.vento=CKE.vento}
  if(SCENE==='fora'&&noite&&typeof FZC!=='undefined'){d=natCurva(Math.hypot(FZC.fogo.x-o[0],FZC.fogo.y-o[1]),90);if(d>.02)q.fogueira=d*1.3}
@@ -10397,7 +10397,7 @@ function natTrovao(jaFoi){if(!S||!S.sound||!AC||AC.state!=='running'||document.h
 /* ---------- a música descansa: 3 voltas do tema (pelo menos 3 minutos), 1 minuto só de natureza, e volta do começo ---------- */
 var MUD=null,MUD_={d:0,k:'',t:0},MUDP=60,MUDT=180;
 var _msAmb=musStart;musStart=function(){var on=MUS.on,r=_msAmb.apply(this,arguments);if(!on&&MUS.on){MUS.g.gain.value=.9*volFat('m');MUD=AC.createGain();try{MULP.disconnect();MULP.connect(MUD);MUD.connect(MUS.m)}catch(e){MULP.connect(MUS.m);MUD=null}MUD_={d:0,k:'',t:0}}return r};
-function mudTick(){if(!MUD||!MUS.on||!AC||AC.state!=='running')return;var t=AC.currentTime,q=NTS.q||{},tem=(q.rio||q.mar||q.passaros||q.grilos||q.vento||q.chuva)&&!q.abafa&&volFat('n')>0&&volFat('m')>0;
+function mudTick(){if(!MUD||!MUS.on||!AC||AC.state!=='running')return;var t=AC.currentTime,q=NTS.q||{},tem=(q.rio||q.mar||q.passaros||q.grilos||q.vento||q.chuva||q.telhado)&&!q.abafa&&volFat('n')>0&&volFat('m')>0;
  if(MUC!==MUD_.k){MUD_={d:0,k:MUC,t:t};MUD.gain.cancelScheduledValues(t);MUD.gain.setTargetAtTime(1,t,.3);return}if(!MUC)return;
  if(!MUD_.d){if(tem&&t-MUD_.t>=Math.max(MUDT,MUT[MUC]*3)){MUD_.d=1;MUD_.t=t;MUD.gain.setTargetAtTime(0,t,2)}}
  else if(!tem||t-MUD_.t>=MUDP){var k=MUC;MUD_={d:0,k:k,t:t};MUD.gain.cancelScheduledValues(t);MUD.gain.setValueAtTime(0,t);if(MUA[k])musToca(k);MUD.gain.setTargetAtTime(1,t+.1,2.2)}}
@@ -10408,7 +10408,7 @@ root.addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset
 /* ================= MODO RELAXAR: o boneco senta, os menus somem e a câmera passeia pelo mapa ================= */
 var RLX=null,RLXT=0,RLXF=[];
 (function(){var m=document.querySelector('.fz-menu');if(!m)return;var b=document.createElement('button');b.className='fz-mb';b.id='fzRelax';b.title='Relaxar';b.innerHTML='<img src="/assets/img/fz/ui/relaxar.png?v=1" alt=""><span>Relaxar</span>';m.appendChild(b);b.onclick=function(){rlxCard()};
- var o=document.createElement('div');o.className='fz-ov';o.id='fzRlxC';o.innerHTML='<div class="fz-card mini"><div class="fz-ph"><b>Relaxar</b><button type="button" class="fz-x" data-x aria-label="Fechar">×</button></div><p class="fz-p">Só olhe e escute. A câmera passeia sozinha e a energia volta aos poucos. Um toque na tela traz você de volta.</p><p class="fz-p"><b>Desligar sozinho</b></p><div class="fz-rlxt">'+[0,15,30,60].map(function(n){return'<button type="button" class="fz-btn ghost" data-m="'+n+'">'+(n?n+' min':'Não')+'</button>'}).join('')+'</div><button type="button" class="fz-btn wide" data-ok>Começar</button></div>';root.appendChild(o);
+ var o=document.createElement('div');o.className='fz-ov';o.id='fzRlxC';o.innerHTML='<div class="fz-card mini"><div class="fz-ph"><b>Relaxar</b><button type="button" class="fz-x" data-x aria-label="Fechar">×</button></div><p class="fz-p">Só olhe e escute. A energia volta aos poucos. Um toque na tela traz você de volta.</p><p class="fz-p"><b>Desligar sozinho</b></p><div class="fz-rlxt">'+[0,15,30,60].map(function(n){return'<button type="button" class="fz-btn ghost" data-m="'+n+'">'+(n?n+' min':'Não')+'</button>'}).join('')+'</div><button type="button" class="fz-btn wide" data-ok>Começar</button></div>';root.appendChild(o);
  function pinta(){o.querySelectorAll('[data-m]').forEach(function(b){var s=+b.dataset.m===RLXT;b.setAttribute('aria-pressed',s);b.classList.toggle('ghost',!s)})}
  o.addEventListener('click',function(e){var b=e.target.closest('button');if(e.target===o||b&&b.hasAttribute('data-x')){o.classList.remove('on');return}if(!b)return;if(b.dataset.m!==undefined){RLXT=+b.dataset.m;pinta();return}o.classList.remove('on');rlxAbre(RLXT)});
  rlxCard=function(){var n=rlxNao();if(n){toast(n);return}menuAbre(false);pinta();o.classList.add('on')};
@@ -10417,7 +10417,7 @@ var RLX=null,RLXT=0,RLXF=[];
  c.addEventListener('click',function(e){e.stopPropagation();if(RLX&&performance.now()-RLX.t0>900)rlxFecha()});
  addEventListener('keydown',function(e){if(RLX&&!e.repeat&&!rlxTecla(e)){e.preventDefault();e.stopImmediatePropagation();rlxFecha()}},true)})();
 function rlxCard(){}
-function rlxNao(){if(!S)return'Entre na fazenda primeiro.';if(VISIT)return'Volte para a sua fazenda para relaxar.';if(SCENE==='casa'||SCENE==='mina'||SCENE==='mar'||MOR)return'Vá para um lugar ao ar livre para relaxar.';if(F.swim)return'Saia da água primeiro.';if(typeof trOn==='function'&&trOn())return'Desça do trator primeiro.';if(FISHING||MODE||VIAG||MRG||S.gcarry||S.carry!=null||typeof CENA!=='undefined'&&CENA||NOEL&&NOEL.cam||typeof trenoMus==='function'&&trenoMus())return'Termine o que está fazendo primeiro.';return''}
+function rlxNao(){if(!S)return'Entre na fazenda primeiro.';if(VISIT)return'Volte para a sua fazenda para relaxar.';if(SCENE==='mina'||SCENE==='mar'||MOR||NAR)return'Vá para um lugar ao ar livre ou para a sua casa para relaxar.';if(DORME)return'Levante da cama primeiro.';if(F.swim)return'Saia da água primeiro.';if(typeof trOn==='function'&&trOn())return'Desça do trator primeiro.';if(FISHING||MODE||VIAG||MRG||S.gcarry||S.carry!=null||typeof CENA!=='undefined'&&CENA||NOEL&&NOEL.cam||typeof trenoMus==='function'&&trenoMus())return'Termine o que está fazendo primeiro.';return''}
 /* por onde a câmera passa: água e cantinhos, um longe do outro, sempre indo para o mais perto */
 function rlxRota(){var c=[],L=natAgua(),i,p=[F.x,F.y-10],r=[],mx=VW/cam.z/2,my=VH/cam.z/2;function pos(q){return[clamp(q[0],Math.min(mx,WW/2),Math.max(WW-mx,WW/2)),clamp(q[1],Math.min(my,WH/2),Math.max(WH-my,WH/2))]}
  if(SCENE==='fora')c.push([FZC.banco.x,FZC.banco.y],[FZC.fogo.x,FZC.fogo.y],[FZC.pier.x,FZC.pier.y],HOUSE_R?[HOUSE_R.x+HOUSE_R.w/2,HOUSE_R.y+HOUSE_R.h]:[F.x,F.y],[(FIELD.x+FIELD.w/2)*TS,(FIELD.y+FIELD.h/2)*TS]);
@@ -10439,7 +10439,7 @@ var _uxAmb=usoSai;usoSai=function(){if(!USO||!USO.pp||!USO.pp.rlx)return _uxAmb.
 function rlxAbre(min){var n=rlxNao();if(n||RLX){if(n)toast(n);return}bvFecha();closePanel();popClose();
  RLX={t0:performance.now(),sc:SCENE,ox:F.x,oy:F.y,min:min||0,fim:min?Date.now()+min*6e4:0,anda:0,i:0,p:0,av:[]};if(USO)usoSai();RLX.ox=F.x;RLX.oy=F.y;
  var c=$('fzRlx');c.className='fz-rlxc on escuro';c.querySelector('p').textContent=min?'Desliga em '+min+' minutos. Toque para voltar.':'Toque na tela para voltar.';root.classList.add('fz-rlx');rlxTela(1);
- setTimeout(function(){if(!RLX)return;rlxSenta();RLX.r=rlxRota();centerOn(F.x,F.y-10);RLX.c=[cam.x+VW/cam.z/2,cam.y+VH/cam.z/2];RLX.p=7;RLX.anda=1;c.classList.remove('escuro')},520);
+ setTimeout(function(){if(!RLX)return;rlxPoe()},520);
  setTimeout(function(){if(RLX)c.classList.add('calmo')},6500)}
 function rlxFecha(){var R=RLX;if(!R)return;RLX=null;NATK=1;rlxTela(0);if(AC&&AC.state!=='running'&&S.sound)AC.resume();if(MUS.g&&MUS.on)MUS.g.gain.setTargetAtTime(.9*volFat('m'),AC.currentTime,.5);if(USO)usoSai();if(SCENE===R.sc){F.x=R.ox;F.y=R.oy;F.q=[];F.t=null;FOLLOW=true}
  $('fzRlx').className='fz-rlxc';root.classList.remove('fz-rlx');hud();R.av.forEach(function(a){toast(a[0],a[1])})}
@@ -10459,7 +10459,7 @@ var _fpAmb=fpsAlvo;fpsAlvo=function(){var f=_fpAmb.apply(this,arguments);return 
 /* o que o jogo quer dizer espera a pessoa voltar */
 var _toAmb=toast;toast=function(t,ms){if(!t)return;var q=RLX||BVS;if(!q)return _toAmb.apply(this,arguments);if(/Toque na tela para levantar/.test(t))return;if(!q.av.some(function(a){return a[0]===t}))q.av.push([t,ms]);if(q.av.length>3)q.av.shift()};
 /* ================= BOAS-VINDAS DA NOITE: quem entra depois das 18h vê as luzes acenderem, uma vez por noite ================= */
-var BVS=null,BVT0=Date.now(),BVH=0,BVF=['Que bom que você chegou. Aqui ninguém tem pressa.','A fazenda estava esperando você. Pode respirar fundo.','Acendemos as luzes para você chegar.','O dia já passou. Agora é só escutar o rio.','Tudo em paz por aqui. O resto fica para amanhã.','Sente um pouco. A noite cuida da fazenda.','Descansar também faz parte do dia na roça.'];
+var BVS=null,BVT0=Date.now(),BVH=0,BVF=['Que bom que você chegou. Aqui ninguém tem pressa.','A fazenda estava esperando você. Pode respirar fundo.','Acendemos as luzes para você chegar.','O dia já passou. Agora é só escutar a noite.','Tudo em paz por aqui. O resto fica para amanhã.','Sente um pouco. A noite cuida da fazenda.','Descansar também faz parte do dia na roça.'];
 function bvNoite(){var d=new Date(Date.now()-6*36e5);return(AUTH?AUTH.u:'')+d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
 function bvPode(){var h=gHr();return S&&AUTH&&(h>=18||h<5)&&!VISIT&&SCENE==='fora'&&!otAbre()&&!panel&&!MODE&&!VIAG&&!RLX&&!BVS&&!FISHING&&!CENA&&!(NOEL&&NOEL.cam)&&S.lv>=2&&S.coach===99&&!root.querySelector('.fz-ov.on,.fz-dlg.on,.fz-tut,.fz-pxr.on')&&lsGet('fz-bv')!==bvNoite()}
 function bvAbre(){lsSet('fz-bv',bvNoite());BVS={t0:performance.now(),av:[]};var d=Math.floor(Date.now()/864e5),e=$('fzBv');if(!e){e=document.createElement('div');e.id='fzBv';e.className='fz-bv';root.appendChild(e);e.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b&&BVS&&performance.now()-BVS.t0<1200)return;bvFecha();if(b&&b.dataset.r)rlxCard()})}
@@ -10489,7 +10489,7 @@ function mrrDraw(on){if(!MRR)return;var t=performance.now(),e=(t-MRR.t)/1000,z=c
  X.restore();X.globalAlpha=1}
 var _psMrr=psDesenha;psDesenha=function(objs){if(MRR&&MRR.k==='peixe'&&MRR.s===SCENE){var f=function(){mrrDraw(true)};objs.push({b:MRR.p[1]+2,f:f,vida:f})}return _psMrr.apply(this,arguments)};
 var _drAmb=draw;draw=function(){var r=_drAmb.apply(this,arguments),t=performance.now();try{if(!MRRT)MRRT=t+6e4;if(!MRR&&t>MRRT&&!panel&&!MRG&&!CV&&S){MRRT=t+(mrrNasce()?RLX?25e3+Math.random()*3e4:9e4+Math.random()*11e4:8e3)}else if(RLX&&MRRT-t>55e3)MRRT=t+12e3;if(MRR){mrrDraw();X.setTransform(DPR,0,0,DPR,0,0)}}catch(e){MRR=null}return r};
-if(typeof guiaMais==='function')guiaMais({id:'relaxar',cap:'passeio',ic:'x_bonf0',n:'Relaxar',r:'Só olhar e escutar a fazenda',p:['No <b>Menu</b>, toque em <b>Relaxar</b>: o boneco senta, a câmera passeia pelo mapa e a energia volta aos poucos, dentro do limite do dia. Dá para escolher um tempo para desligar sozinho.','Escolha também o <b>clima</b>: chuva calma, chuva com trovões, vento, neblina e outros. É só para olhar e ouvir: a horta segue o tempo de verdade.','O botão <b>Clima e sons</b> troca tudo durante o passeio. No fim do <b>Menu</b> ficam os volumes, com uma barra para cada som.'],ir:['Relaxar agora',function(){closePanel();rlxCard()}]});
+if(typeof guiaMais==='function')guiaMais({id:'relaxar',cap:'passeio',ic:'x_bonf0',n:'Relaxar',r:'Só olhar e escutar a fazenda',p:['No <b>Menu</b>, toque em <b>Relaxar</b>: o boneco senta e a energia volta aos poucos, dentro do limite do dia. Dá para escolher um tempo para desligar sozinho.','Em <b>Onde ficar</b>, escolha o lugar da fazenda: cachoeira, píer, fogueira, horta, onde você estiver ou <b>Dentro de casa</b>, com a chuva batendo no telhado. Em <b>Passear</b>, a câmera anda sozinha pelo mapa.','Escolha também o <b>clima</b>: chuva calma, chuva com trovões, vento, neblina e outros. É só para olhar e ouvir: a horta segue o tempo de verdade.','O botão <b>Lugar e clima</b> troca tudo sem sair do Relaxar. No fim do <b>Menu</b> ficam os volumes, com uma barra para cada som.'],ir:['Relaxar agora',function(){closePanel();rlxCard()}]});
 /* ================= VILA VIVA: o que estava parado na vila ganha movimento =================
    Só desenho: nada no save, nada bloqueia (menos o varal). Tudo calculado pela hora, só o que está na tela, e parado com "reduzir movimento".
    Copas: a parte de cima de cada árvore anda 1 px na lufada, recortada do próprio chão pintado (VVA = [desenho, x, y]). */
@@ -15810,15 +15810,15 @@ function rlxTecla(e){if(rlxAberto()){if(e.key==='Escape'){e.preventDefault();e.s
  o.addEventListener('click',function(e){var b=e.target.closest('[data-cl]');if(!b)return;e.stopImmediatePropagation();rlxMuda(b.dataset.cl)},true);
  c.addEventListener('click',function(e){if(!RLX||c.classList.contains('noite'))return;var t=e.target,b=t.closest('button'),ab=rlxAberto();if(!ab&&!(b&&b.classList.contains('fz-rlxb')))return;e.stopImmediatePropagation();e.stopPropagation();
   if(!ab){rlxPainel(1);return}if(!t.closest('.fz-card')||b&&b.hasAttribute('data-rx')){rlxPainel(0);return}if(!b)return;
-  if(b.dataset.cl!==undefined)rlxMuda(b.dataset.cl);else if(b.hasAttribute('data-volsom')){$('fzSnd').click();rlxSons()}else if(b.hasAttribute('data-volab'))volAbre(b)},true)})();
+  if(b.dataset.lg!==undefined)rlxLugar(b.dataset.lg);else if(b.dataset.cl!==undefined)rlxMuda(b.dataset.cl);else if(b.hasAttribute('data-volsom')){$('fzSnd').click();rlxSons()}else if(b.hasAttribute('data-volab'))volAbre(b)},true)})();
 /* ---------- volumes: três gerais e, abrindo, cada som ---------- */
-var VOLAB=false,VOLL=[['m','Música'],['n','Ambiente'],['e','Efeitos']],VOLI=[['chuva','Chuva'],['trovao','Trovões'],['vento','Vento'],['agua','Rio e mar'],['aves','Pássaros'],['grilos','Grilos'],['fogueira','Fogueira'],['bichos','Bichos'],['veic','Veículos']];
+var VOLAB=false,VOLL=[['m','Música'],['n','Ambiente'],['e','Efeitos']],VOLI=[['chuva','Chuva'],['trovao','Trovões'],['vento','Vento'],['queda','Cachoeira e fonte'],['agua','Mar'],['aves','Pássaros'],['grilos','Grilos'],['fogueira','Fogueira'],['bichos','Bichos'],['veic','Veículos']];
 volHTML=function(){function r(q){return'<label><span>'+q[1]+'</span><input type="range" min="0" max="100" step="10" value="'+VOLS[q[0]]+'" data-vol="'+q[0]+'" aria-label="Volume: '+q[1]+'" style="--v:'+VOLS[q[0]]+'%"><b>'+VOLS[q[0]]+'</b></label>'}
  return'<div class="fz-vols">'+VOLL.map(r).join('')+'<button type="button" class="fz-btn ghost" data-volab aria-expanded="'+VOLAB+'">'+(VOLAB?'Mostrar menos':'Ajustar cada som')+'</button>'+(VOLAB?VOLI.map(r).join(''):'')+'</div>'};
 function volAbre(b){VOLAB=!VOLAB;var v=b.closest('.fz-vols'),p=v.parentNode;v.outerHTML=volHTML();p.querySelector('[data-volab]').focus({preventScroll:true})}
 root.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-volab]');if(b)volAbre(b)});
 /* soltou a barra: toca uma amostra, para ouvir a altura mesmo sem chuva ou longe do rio */
-root.addEventListener('change',function(e){var k=e.target.dataset&&e.target.dataset.vol;if(!k||!VOLS[k]||!S||!S.sound)return;if(k==='trovao')natTrovao(1);else if(k==='bichos'){if(VOLB)VOLB('dog')}else if(k==='veic')sndBuzina();else for(var n in NATC)if(NATC[n]===k){NTS.pv=n==='mar'&&/^(fora|floresta|cidade)$/.test(SCENE)?'rio':n;NTS.pt=Date.now()+3500}});
+root.addEventListener('change',function(e){var k=e.target.dataset&&e.target.dataset.vol;if(!k||!VOLS[k]||!S||!S.sound)return;if(k==='trovao')natTrovao(1);else if(k==='bichos'){if(VOLB)VOLB('dog')}else if(k==='veic')sndBuzina();else for(var n in NATC)if(NATC[n]===k&&n!=='telhado'){NTS.pv=n;NTS.pt=Date.now()+3500}});
 /* ================= LUZ DA CASA: acesa, meia-luz ou apagada, na fazenda, na ilha e na casa da árvore =================
    Save: `luz` no objeto da casa (1 meia-luz, 2 apagada; sem o campo, acesa). A visita vê a luz que o dono deixou.
    Com a luz acesa nada é desenhado a mais. Móvel novo que brilha: uma linha em LUCF, e só. A luz não atravessa parede. */
@@ -21196,7 +21196,7 @@ var _ndSd=natDesliga;natDesliga=function(k){var n=NTS.n[k],r=_ndSd.apply(this,ar
 var SDV={passaros:[22,0,.9],grilos:[31,2.6,.85],vento:[13,1,.95]};
 function sdTick(){if(!SDON||!AC||AC.state!=='running'||document.hidden)return;var t=AC.currentTime,n=performance.now(),k,v,q,a;
  for(k in NTS.n){v=NTS.n[k];if(!v.p)continue;q=SDV[k];if(q){a=t/q[0]*6.283+q[1];v.p.pan.setTargetAtTime(Math.sin(a)*q[2],t,.25);v.f.frequency.setTargetAtTime(9750+5250*Math.cos(a),t,.25)}
-  else{a=0;if(k==='fogueira'&&typeof FZC!=='undefined')a=sdLado(FZC.fogo.x);else if(k==='rio'||k==='mar')a=SCENE==='cidade'&&typeof CID!=='undefined'&&CID.fonte?sdLado((CID.fonte[0]+1.5)*TS):SCENE==='mar'?0:sdAgua();v.p.pan.setTargetAtTime(a,t,.4)}}
+  else{a=0;if(k==='fogueira'&&typeof FZC!=='undefined')a=sdLado(FZC.fogo.x);else if(k==='rio'||k==='mar')a=SCENE==='cidade'&&typeof CID!=='undefined'&&CID.fonte?sdLado((CID.fonte[0]+1.5)*TS):k==='rio'?sdLado(natQueda(natOuv())[1]):SCENE==='mar'?0:sdAgua();v.p.pan.setTargetAtTime(a,t,.4)}}
  sdVai('m',Math.sin(t/18*6.283)*.45,.25);sdVai('veic',Math.sin(t/6*6.283)*.85,.2);
  ['aves','bichos'].forEach(function(k){if(SDL[k]&&n-SDL[k]>2500){SDL[k]=0;sdVai(k,0,.2)}});if(SDT.t>0&&n-SDT.t>5000){SDT.t=0;sdVai('e',0,.4)}}
 setInterval(function(){try{sdTick()}catch(e){}},250);
@@ -21218,7 +21218,70 @@ function sdTeste(){if(!S.sound){sdDiz('Ligue o Som, em Ajustes, para ouvir o tes
 var _vhSd=volHTML;volHTML=function(){var h=_vhSd.apply(this,arguments);if(!SDPODE)return h;return h.replace('<div class="fz-vols">','<div class="fz-vols"><div class="fz-s8">'+chvB(SDON,'Som 8D','data-s8="on"')+'<p class="fz-s8p" aria-live="polite">'+SDTX+'</p>'+(SDON?'<button type="button" class="fz-btn ghost" data-s8="teste">Testar os dois lados</button>':'')+'</div>')};
 /* na captura: o Relaxar segura os toques da janela dele */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-s8]');if(!b)return;if(b.dataset.s8==='teste'){sdTeste();return}sdMuda();/* troca o quadro depois do toque: o Relaxar fecha a janela se o botão tocado já saiu da tela */setTimeout(function(){var v=b.closest('.fz-vols'),p=v&&v.parentNode;if(!p)return;v.outerHTML=volHTML();var c=p.querySelector('[data-s8="on"]');if(c)c.focus({preventScroll:true})},0);if(SDON)setTimeout(function(){if(SDON)sdTeste()},260)},true);
-if(SDPODE){guiaMais({id:'som8d',cap:'jeito',ic:80,n:'Som 8D',r:'O som em volta de você',p:['No celular com <b>dois alto-falantes</b>, ou com <b>fone</b>, os sons vêm de lugares diferentes: o rio do lado em que ele está, os pássaros dando a volta, o trovão atravessando o céu.','Com o celular <b>deitado</b>, um alto-falante fica de cada lado e o efeito aparece mais.','Se o seu celular tem um alto-falante só, desligue em <b>Menu → Volume dos sons</b>. Lá também tem um teste.'],ir:['Abrir o Menu',function(){menuAbre(true);var s=root.querySelector('.fz-mnsec.sons'),m=root.querySelector('.fz-mnb');if(s&&m)m.scrollTop+=s.getBoundingClientRect().top-m.getBoundingClientRect().top}],fez:function(){return SDON}});
-NOVS.unshift(['som8d',80,'Som 8D no celular','Os sons agora usam os dois alto-falantes do celular: o rio vem do lado dele, os pássaros dão a volta e o trovão atravessa o céu. Dá para ligar, desligar e testar.','Menu → Volume dos sons']);NOVV='2026-12-28som8d';GUNOV.som8d='som8d'}
+if(SDPODE){guiaMais({id:'som8d',cap:'jeito',ic:80,n:'Som 8D',r:'O som em volta de você',p:['No celular com <b>dois alto-falantes</b>, ou com <b>fone</b>, os sons vêm de lugares diferentes: a cachoeira do lado em que ela está, os pássaros dando a volta, o trovão atravessando o céu.','Com o celular <b>deitado</b>, um alto-falante fica de cada lado e o efeito aparece mais.','Se o seu celular tem um alto-falante só, desligue em <b>Menu → Volume dos sons</b>. Lá também tem um teste.'],ir:['Abrir o Menu',function(){menuAbre(true);var s=root.querySelector('.fz-mnsec.sons'),m=root.querySelector('.fz-mnb');if(s&&m)m.scrollTop+=s.getBoundingClientRect().top-m.getBoundingClientRect().top}],fez:function(){return SDON}});
+NOVS.unshift(['som8d',80,'Som 8D no celular','Os sons agora usam os dois alto-falantes do celular: a cachoeira vem do lado dela, os pássaros dão a volta e o trovão atravessa o céu. Dá para ligar, desligar e testar.','Menu → Volume dos sons']);NOVV='2026-12-28som8d';GUNOV.som8d='som8d'}
+/* ================= CACHOEIRA NO LUGAR DELA E LUGAR DO RELAXAR =================
+   Som de queda d'água só onde a água cai: natQuedas() lista as quedas de cada mapa [x, y, até onde se ouve em pixels, força]. O resto do rio não tem som. Queda nova entra ali.
+   Relaxar: RLXLG lista os lugares da fazenda {k, n:nome, i:ícone, pode(), vai() senta o boneco e devolve o meio da câmera ou nada}. '' é o passeio de sempre. Escolha no aparelho (fz-rlxlg), fora do save. */
+function natQuedas(){var L=[],p,x;if(SCENE==='fora'){x=FZ_MAP.queda[0]*TS;L.push([x,100,150,1.9],[x,50,150,1.9]);p=S&&esObj('poc');if(p)L.push([p.x*TS+68,(p.y+1)*TS-70,80,1.1])}else if(SCENE==='ilha')L.push([368,214,130,1.6],[368,150,130,1.6]);return L}
+/* a mais forte para quem está em o: [força, x] */
+function natQueda(o){var r=[0,0];natQuedas().forEach(function(q){var v=q[3]*natCurva(Math.hypot(q[0]-o[0],q[1]-o[1]),q[2]);if(v>r[0])r=[v,q[0]]});return r}
+/* queda macia: um filtro tira o chiado agudo da gravação; o volume está em NATG.rio */
+var QDF=1300,_nlQd=natLiga;natLiga=function(k){var r=_nlQd.apply(this,arguments),n=NTS.n[k],f;if(k==='rio'&&n){f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=QDF;f.Q.value=-6;n.s.disconnect();n.s.connect(f);f.connect(n.g)}return r};
+/* desenhos 16x16 dos botões: caminho, queda e balanço */
+function rlxDes(L,C){return mk(16,16,function(g){L.forEach(function(l,y){for(var x=0;x<16;x++){var c=C[l.charAt(x)];if(c){g.fillStyle=c;g.fillRect(x,y,1,1)}}})})}
+SP.x_lg_pass=rlxDes(['................','......oooo......','.....owwwwo.....','.....owwrro.....','....owwrrwwo....','....owrrwwwo....','...oowwrwwwoo...','..obbooooooobo..','..obbbbbbbbbbo..','.oblbbbbbbbblbo.','.obbbbbbbbbbbbo.','.obddddddddddbo.','..oooooooooooo..','................','................','................'],{o:'#3a2418',w:'#fff2cf',r:'#d8483a',b:'#c8955a',l:'#e6bd84',d:'#8a5a34'});
+SP.x_lg_queda=rlxDes(['..gggg....gggg..','.ggGgG4334GgGgg.','.gGbbr3443rbbGg.','..bBbr4334rbBb..','..bbBr3w43rBbb..','..rrrr34w3rrrr..','.rRRrr4334rrRRr.','.rRRRr3w43rRRRr.','.rrRrr34w3rrRrr.','..rrrr4343rrrr..','..rrrwwwwwwrrr..','.222wwwwwwww222.','.2322ww33ww2232.','.22333222233322.','..222222222222..','....22222222....'],{g:'#2f7a34',G:'#63b548',b:'#6b4220',B:'#94613a',r:'#5d4338',R:'#a07a62','2':'#1f6fae','3':'#58b0e4','4':'#9ad8f4',w:'#ffffff'});
+SP.x_lg_bal=rlxDes(['.gGGgggGGggGgGg.','gGggGGgGgGGggGGg','.ggGgggggGgggGg.','..c..gGgg...c...','..c.........c...','..c.........c...','..c.........c...','..c.........c...','..c.........c...','..c.........c...','..c.........c...','.oooooooooooooo.','.obbbbbbbbbbbbo.','.oddddddddddddo.','.oooooooooooooo.','................'],{g:'#2f7a34',G:'#63b548',c:'#c8a068',o:'#3a2418',b:'#d8a565',d:'#8a5a34'});
+var RLXL=lsGet('fz-rlxlg')||'';
+function rlxChao(x,y,dir){USO={k:'senta',pp:{k:'dc253',rlx:1},t:0,mont:MONT};MONT=null;F.x=x;F.y=y;F.dir=dir||'down';F.flip=false;F.q=[];F.t=null;F.moving=false}
+function rlxLivre(x,y){var p=nearFree(x,y);rlxChao(p[0]*TS+8,p[1]*TS+10)}
+var RLXLG=[
+ {k:'',n:'Passear',i:'x_lg_pass'},
+ {k:'aqui',n:'Onde estou',i:'x_fa_cad',vai:function(){var u=RLX.u;if(u){USO=u.u;USO.t=0;if(USO.mont)MONT=null;F.x=u.x;F.y=u.y;F.dir=u.d;F.flip=u.f;F.q=[];F.t=null;F.moving=false}else rlxChao(RLX.ox,RLX.oy)}},
+ {k:'cach',n:'Cachoeira',i:'x_lg_queda',vai:function(){if(FAZ.cach)fzSenta('cach',FACH.px,FACH.py-1,'down',0,'');else rlxLivre(FACH.x,FACH.y+1);return[916,104]}},
+ {k:'pier',n:'Píer do lago',i:'x_b_canoa',vai:function(){fzSenta('pier',FZC.pier.x+4,FZC.pier.y+4,'down',0,'')}},
+ {k:'fogo',n:'Fogueira',i:'x_bonf0',vai:function(){var p=FZC.tor[0];fzSenta('tor',p[0],p[1]+10,'side',0,'');USO.pp.esq=false;return[FZC.fogo.x-14,FZC.fogo.y-8]}},
+ {k:'banco',n:'Banco',i:'dc253',vai:function(){fzSenta('banco',FZC.banco.x,FZC.banco.y-1,'down',0,'')}},
+ {k:'bal',n:'Balanço',i:'x_lg_bal',vai:function(){fzSenta('balanco',FZC.bal.x,FZC.bal.y+1,'down',0,'');return[FZC.bal.x-20,FZC.bal.y-34]}},
+ {k:'horta',n:'Horta',i:'r_cenoura',vai:function(){rlxLivre(FIELD.x+Math.floor(FIELD.w/2),FIELD.y+FIELD.h);return[F.x,F.y-34]}},
+ {k:'casa',n:'Frente da casa',i:11,vai:function(){var h=housePos();rlxLivre(h[0]+1,h[1]+2);return[F.x,F.y-34]}},
+ {k:'rede',n:'Rede',i:'x_fa_rede',pode:function(){return faAcha()!==null},vai:function(){for(var i=RLXS.length-1;i>=0;i--)if(RLXS[i].s==='fora'&&RLXS[i].pode()){RLXS[i].senta();return}}},
+ {k:'crm',n:'Caraman\u00adchão',i:function(){return ESO.crm.k},pode:function(){return!!cmPos()},vai:function(){var p=cmPos();fzSenta('crm',p.x,p.y,'down',0,'')}},
+ {k:'poco',n:'Poço de banho',i:'x_pc_poco',pode:function(){return!!esObj('poc')},vai:function(){var o=pcXY(esObj('poc'));fzSenta('poco',o[0]+142,o[1]-15,'down',0,'');return[o[0]+100,o[1]-50]}}];
+/* dentro de casa: senta no móvel de sentar mais perto, ou no chão; a chuva bate no telhado (som telhado.mp3) */
+function rlxMovel(){var b=null,m=1e9;PL().forEach(function(p){if(!SENTAR[p.k]||p.x==null)return;var q=usoPos(p),d=Math.hypot(q.x-F.x,q.y-F.y);if(d<m){m=d;b=p}});return b}
+RLXLG.splice(3,0,{k:'dentro',n:'Dentro de casa',i:'x_lg_dentro',vai:function(){var p=rlxMovel(),q,d;if(p){q=usoPos(p);d=ldD(p);USO={k:'senta',pp:p,t:0,tv:null};F.x=q.x;F.y=q.y+.5;F.dir=d===2?'up':d?'side':'down';F.flip=d===3;F.q=[];F.t=null;F.moving=false}else rlxLivre(IN.exit[0],IN.exit[1]-2);return[F.x,F.y-44]}});
+SP.x_lg_dentro=rlxDes(['..4....4....4...','.4....4....4....','......rr........','....rrRRrr....4.','..rrRRRRRRrr.4..','rrRRRRRRRRRRrr..','.oooooooooooo...','.owwwwwwwwwwo.4.','.ow3344w3344o4..','.ow3344w3344o...','.owwwwwwwwwwo...','.owsswwwwsswo.4.','.owssssssss wo..','.oowsswwssowo...','.oooooooooooo...','................'],{r:'#7a2a22',R:'#c8483a',o:'#3a2418',w:'#f6dfae','3':'#ffd25a','4':'#58b0e4',s:'#8a5a34'});
+/* cena em que o Relaxar começou: da fazenda dá para ir e voltar de dentro de casa sem sair do Relaxar */
+function rlxBase(){return RLX&&RLX.base||SCENE}
+function rlxLugs(){var s=rlxBase();return RLXLG.filter(function(l){return s==='casa'?l.k==='aqui'||l.k==='dentro'&&!!rlxMovel():!l.k||l.k==='aqui'||s==='fora'&&(!l.pode||l.pode())})}
+/* entrar sem as dicas, presentes e avisos de quem entra andando: eles esperam a visita de verdade */
+function rlxPorta(dentro){var a=RLX.av.slice(),t=tip,p=tvPresente,u=tutEspera;tip=tvPresente=tutEspera=function(){};try{if(dentro)enterHouse();else exitHouse()}finally{tip=t;tvPresente=p;tutEspera=u;RLX.av=a}RLX.sc=SCENE}
+var _rfLg=rlxFecha;rlxFecha=function(){var R=RLX;if(R&&R.base==='fora'&&SCENE==='casa'){if(USO)usoSai();rlxPorta(0)}var r=_rfLg.apply(this,arguments);if(R&&SCENE==='casa'){var c=climaVisual(now())||{};CKPR.forEach(function(k){CKE[k]=c[k]||0})}return r};
+/* dentro de casa o jogo não anda o clima nem os raios; aqui eles andam, só no som e nas janelas */
+function rlxTempo(){ckAnda();var t=performance.now();if(CKE.raio>.2){if(!CKFT)CKFT=t+2500;if(t>CKFT){CKFT=t+12000+Math.random()*14000;natTrovao()}}}
+function rlxChove(c){return!!c&&c.chuva>.1}
+/* o clima que vale durante o Relaxar também aparece nas janelas da casa (janPinta) */
+function rlxTelhado(q){if(!RLX||!RLX.anda||!(CKE.chuva>.05))return q;return{telhado:(.55+.45*CKE.chuva)*Math.min(1,CKE.chuva*3),vento:CKE.vento>.3?CKE.vento*.3:0}}
+function rlxLg(){var L=rlxLugs();return L.filter(function(l){return l.k===RLXL})[0]||L[0]}
+function rlxLgHTML(){var a=rlxLg().k;return rlxLugs().map(function(l){var n=l.k==='rede'&&faAcha().k==='x_fa_cad'?'Cadeira':l.n,i=typeof l.i==='function'?l.i():l.i;return'<button type="button" class="fz-btn'+(l.k===a?'':' ghost')+'" data-lg="'+l.k+'" aria-pressed="'+(l.k===a)+'">'+irIm(i)+'<span>'+n+'</span></button>'}).join('')}
+function rlxLgs(){root.querySelectorAll('.fz-rlxl').forEach(function(g){g.innerHTML=rlxLgHTML()})}
+/* senta, aponta a câmera e clareia; no passeio a câmera segue a rota, num lugar escolhido ela fica */
+function rlxPoe(){var c=$('fzRlx'),l=rlxLg(),q,d=RLX.base==='fora'&&l.k==='dentro';if(d!==(SCENE==='casa')&&RLX.base==='fora')rlxPorta(d);if(!d){F.x=RLX.ox;F.y=RLX.oy}if(l.vai)try{q=l.vai()||[F.x,F.y-10]}catch(e){q=null;USO=null}
+ if(!q){rlxSenta();RLX.r=rlxRota()}RLX.fix=q||null;q=q||[F.x,F.y-10];centerOn(q[0],q[1]);RLX.c=[cam.x+VW/cam.z/2,cam.y+VH/cam.z/2];if(RLX.fix)RLX.r=[RLX.c.slice()];RLX.i=0;RLX.v=0;RLX.p=7;RLX.anda=1;c.classList.remove('escuro')}
+var RLXKA=null;function rlxLugar(k){/* em casa a chuva vem junto; ao sair volta o clima de antes, se a pessoa não escolheu outro */if(k==='dentro'&&RLXL!=='dentro'){if(!rlxChove(rlxClima()||climaVisual(now()))){RLXKA=RLXK;rlxMuda('garoa')}else RLXKA=null}else if(k!=='dentro'&&RLXKA!==null){if(RLXK==='garoa')rlxMuda(RLXKA);RLXKA=null}
+ RLXL=k;lsSet('fz-rlxlg',k);var a=rlxLg().k,R=RLX;root.querySelectorAll('.fz-rlxl [data-lg]').forEach(function(b){var s=b.dataset.lg===a;b.classList.toggle('ghost',!s);b.setAttribute('aria-pressed',s)});try{beep(660,.04,'triangle',.03)}catch(e){}
+ if(!R||!R.anda||R.noite)return;$('fzRlx').classList.add('escuro');clearTimeout(R.tl);R.tl=setTimeout(function(){if(RLX!==R||SCENE!==R.sc)return;if(USO)usoSai();rlxPoe()},520)}
+/* parado no lugar: girar o celular ou mudar o tamanho da tela não tira o boneco do meio */
+var _cfLg=camFollow;camFollow=function(){var r=_cfLg.apply(this,arguments);if(RLX&&RLX.anda){if(RLX.fix)centerOn(RLX.fix[0],RLX.fix[1]);if(SCENE==='casa')rlxTempo()}return r};
+/* quem já estava sentado continua no mesmo assento em "Onde estou" */
+var _abLg=rlxAbre;rlxAbre=function(){var u=!RLX&&USO&&(USO.k==='senta'||USO.k==='rede')&&!(USO.pp&&USO.pp.fz==='rit')?{u:USO,x:F.x,y:F.y,d:F.dir,f:F.flip}:null,o=RLX,r=_abLg.apply(this,arguments);if(RLX&&RLX!==o){RLX.u=u;RLX.base=RLX.sc}return r};
+(function(){var o=$('fzRlxC'),c=$('fzRlx');if(!o||!c)return;var h='<p class="fz-p"><b>Onde ficar</b></p><div class="fz-rlxl"></div>';
+ o.querySelector('.fz-p').insertAdjacentHTML('afterend',h);c.querySelector('.fz-rlxg').insertAdjacentHTML('beforebegin',h+'<p class="fz-p"><b>Clima</b></p>');
+ c.querySelector('.fz-rlxb span').textContent='Lugar e clima';c.querySelector('.fz-rlxp .fz-ph b').textContent='Lugar e clima';c.querySelector('.fz-rlxp').setAttribute('aria-label','Lugar, clima e sons');
+ o.addEventListener('click',function(e){var b=e.target.closest('[data-lg]');if(!b)return;e.stopImmediatePropagation();rlxLugar(b.dataset.lg)},true);
+ var cd=rlxCard;rlxCard=function(){rlxLgs();return cd.apply(this,arguments)};var pn=rlxPainel;rlxPainel=function(on){if(on)rlxLgs();return pn.apply(this,arguments)}})();
+NOVS.unshift(['relaxlugar','x_lg_queda','Escolha onde relaxar','No Relaxar dá para escolher onde ficar na fazenda: na cachoeira, no píer, na fogueira, na horta, onde você estiver ou dentro de casa, com chuva no telhado. O barulho da cachoeira ficou mais baixo e macio, e só toca perto dela.','Menu → Relaxar']);NOVV='2026-12-28relaxlugar';GUNOV.relaxlugar='relaxar';
 requestAnimationFrame(loop);
 })();

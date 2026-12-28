@@ -2743,3 +2743,9 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-s8 .fz-chvb{width:100%;min-height:44px}
 #fzRoot .fz-s8p{margin:0;min-height:40px;font:16px/20px FzPixel,monospace;color:var(--ui-tx)}
 #fzRoot .fz-s8 .fz-btn{min-height:44px;font:16px FzPixel,monospace;padding:4px 8px}
+/* lugar do Relaxar */
+#fzRoot .fz-rlxl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}#fzRoot .fz-rlxl .fz-btn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:70px;padding:4px 0!important;font:12px/13px FzPixel,monospace;text-align:center;white-space:normal}#fzRoot .fz-rlxl .fz-btn span{display:block}
+#fzRoot .fz-rlxl .fz-irm{display:block;width:32px;height:32px;object-fit:contain;image-rendering:pixelated;flex:none;margin:0}
+#fzRoot #fzRlxC [data-ok]{position:sticky;bottom:0;z-index:2}#fzRoot #fzRlxC [data-ok]::after{content:"";position:absolute;left:0;right:0;top:calc(100% + 8px);height:14px;background:#fcf3dc;pointer-events:none}
+@media(max-height:500px) and (min-width:560px){#fzRoot #fzRlxC .fz-rlxl{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#fzRoot #fzRlxC .fz-card{scroll-padding-bottom:70px}
