@@ -199,3 +199,7 @@ small .antes{margin-right:.4em}.ct-pr .antes,.pr .antes{display:block;font-size:
 .ct-card .ct-pr.com{font-size:46px}
 @media(max-width:700px){.ct-pr .antes,.pr .antes{font-size:18px;margin-bottom:3px}.ct-card .ct-pr.com{font-size:38px}.gr .com .c3{font-size:.84em}.gr .com .c4{font-size:.62em}.of .ct-card .com .c3{font-size:.66em}.of .ct-card .com .c4{font-size:.5em}}
 .ct-itens .ct-mud{display:block;font-weight:700}.ct-itens .ct-foi{display:block;font-weight:700}
+/* animações: camada dos respingos e das frutas que voam, e a cesta atrás da barra do carrinho */
+.mv{position:fixed;left:0;top:0;width:0;height:0;z-index:90;pointer-events:none}.mv>*{position:absolute;max-width:none}.mv .g{border-radius:50% 50% 50% 8%}.mv .f{border-radius:0 90% 0 90%}
+.mv b{font:800 21px/1 Alegreya,"Trebuchet MS",sans-serif;color:#fff;background:#177d3f;padding:7px 12px;border-radius:10px;white-space:nowrap;opacity:0}
+.cesta{position:absolute;left:20px;top:-39px;height:50px;z-index:-1;pointer-events:none}.cesta>span{position:absolute;left:0;top:0;width:50px;height:50px;transition:transform .3s cubic-bezier(.2,.8,.2,1)}.cesta .fru{width:50px;height:50px}.cesta .fru.int img{border-radius:50%;mix-blend-mode:normal}

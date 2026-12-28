@@ -8,7 +8,10 @@ var ABRE=['1090','1274','1380','932','1472','1335','24'],PAREDE=['1090','1250','
 var C=MFP.carrinho(),st=C.st,P={},A=[],G=[],k=0,H=$('#h');
 var qt=C.qtd,preco=C.preco,save=C.save;
 /* de = a foto que voa para o carrinho */
-function some(id,s,de){var p=P[id];if(!p)return;C.poe(p,s*C.passo(p));parede();botao();barra();if(s>0&&de)MFA.voa(de,$('#hbar').firstChild)}
+function some(id,s,de){var p=P[id];if(!p)return;C.poe(p,s*C.passo(p));parede();botao();barra();if(s>0&&de)MFA.voa(de,$('#hbar').firstChild,id);numero(id,s)}
+
+/* o número do cartão responde ao toque */
+function numero(id,s){var q=$('#parede [data-id="'+CSS.escape(id)+'"] .ct-q'),p=P[id];if(!q)return;if(s>0&&st.cart[id]===C.passo(p))MFA.faz(q,[{transform:'scale(.4)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,1.4,.4,1)'});MFA.faz(q.children[1],[{transform:'translateY('+s*12+'px)',opacity:0},{transform:'none',opacity:1}],{duration:220})}
 
 /* ---------- abertura ---------- */
 /* o nome enche a largura, até um limite de altura */
@@ -46,14 +49,16 @@ $('#parede').addEventListener('click',function(e){var b=e.target.closest('[data-
 /* ---------- carrinho e loja ---------- */
 function barra(){C.barra($('#hbar'),P);if(window.MF_topo)MF_topo()}
 var S=$('#qual');if(MFP.fixa)$('.qual').hidden=true;if(st.loja)S.value=st.loja;if(S.value!==(st.loja||''))S.value='';
-S.addEventListener('change',function(){st.loja=S.value||null;save();if(window.MF_EV)MF_EV('loja_cat',S.value);if(st.loja&&MFP.escolhe)MFP.escolhe(st.loja);$('.qual').hidden=!!MFP.fixa;monta(true);busca()});
+S.addEventListener('change',function(){st.loja=S.value||null;save();if(window.MF_EV)MF_EV('loja_cat',S.value);if(st.loja&&MFP.escolhe)MFP.escolhe(st.loja);$('.qual').hidden=!!MFP.fixa;chegou=1;monta(true);busca()});
 function monta(fica){if(!TODOS.length)return;P={};TODOS.forEach(function(p){if(!st.loja||preco(p))P[p.id]=p});var at=A[k]&&A[k].id,L=Object.keys(P).map(function(i){return P[i]}).filter(MFP.recortada);
  var of=L.filter(function(p){return p.d}),pega=function(c){return P[c]};
  function junta(a,b,n){var v={};return a.concat(b).filter(function(p){return p&&!v[p.id]&&(v[p.id]=1)}).slice(0,n)}
  var ab=junta(ABRE.map(pega),[],7);if(ab.length<3)ab=L.slice(0,7);if(!ab.length)return;A=ab;var na={};A.forEach(function(p){na[p.id]=1});
  G=junta(of,PAREDE.map(pega).concat(L),40).filter(function(p){return !na[p.id]}).slice(0,11);
- var i=0;if(fica)A.forEach(function(p,j){if(p.id===at)i=j});abertura();if(i)mostra(i,true);parede(true);MFA.chega(document.querySelectorAll('#parede .fru'),MFA.fruta);barra()}
-var TODOS=[];cabe();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(cabe);addEventListener('resize',cabe);
+ var i=0;if(fica)A.forEach(function(p,j){if(p.id===at)i=j});abertura();if(i)mostra(i,true);parede(true);MFA.chega(document.querySelectorAll('#parede .fru'),MFA.fruta);barra();
+ /* escolheu a loja: os preços sobem para o lugar */
+ if(chegou&&st.loja){chegou=0;MFA.sobe($('#hp'));[].slice.call(document.querySelectorAll('#parede .ct-pr'),0,8).forEach(MFA.sobe)}}
+var TODOS=[],chegou=0;cabe();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(cabe);addEventListener('resize',cabe);
 /* lê a planilha na abertura e de novo quando a loja muda, para os preços serem sempre os da loja escolhida */
 function busca(){var l=st.loja;MFP.carrega().then(function(L){if(l!==st.loja)return;var pr=!TODOS.length;TODOS=L;monta(!pr)}).catch(function(){if(!TODOS.length){$('#hp').className='pr sem';$('#hp').textContent='Veja preços e produtos no catálogo'}})}
 busca();MFP.vigia(function(L){TODOS=L;monta(true)});

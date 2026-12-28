@@ -102,9 +102,9 @@ M.carrinho=function(){var K='mf-cat-v1',C={};
  C.preco=function(p){return C.st.loja?p.pr[C.st.loja]||p.geral||0:0};
  C.poe=function(p,d){if(!C.preco(p))return;if(!C.st.cart[p.id]&&d>0&&window.MF_EV)MF_EV('add',p.n0,p.id,C.st.loja);var q=Math.round(((+C.st.cart[p.id]||0)+d)*10)/10;if(q<=0)delete C.st.cart[p.id];else C.st.cart[p.id]=Math.min(q,p.u==='kg'?30:50);C.save()};
  /* barra de baixo: itens, total e o atalho para fechar o pedido */
- C.barra=function(B,P){var n=0,s=0;Object.keys(C.st.cart).forEach(function(id){var p=P[id],v=p&&C.preco(p);if(v){n++;s+=v*C.st.cart[id]}});document.body.classList.toggle('tem-bar',!!n);
+ C.barra=function(B,P){var n=0,s=0,L=[];Object.keys(C.st.cart).forEach(function(id){var p=P[id],v=p&&C.preco(p);if(v){n++;s+=v*C.st.cart[id];if(p.f)L.push({id:id,h:M.img(p,'',true)})}});document.body.classList.toggle('tem-bar',!!n);
   if(!n){B.hidden=true;B.innerHTML='';return}var nova=B.hidden||!B.firstChild;if(nova)B.innerHTML='<a href="/catalogo/?carrinho=1"><span></span><strong></strong><i>Fechar pedido</i></a>';B.hidden=false;
-  B.querySelector('span').textContent=n+(n>1?' itens':' item');s=Math.round(s*100)/100;if(window.MFA){MFA.conta(B.querySelector('strong'),s,M.brl);if(nova)MFA.sobe(B.firstChild)}else B.querySelector('strong').textContent=M.brl(s)};
+  B.querySelector('span').textContent=n+(n>1?' itens':' item');s=Math.round(s*100)/100;if(window.MFA){MFA.conta(B.querySelector('strong'),s,M.brl);if(nova)MFA.sobe(B.firstChild);/* nas receitas a cesta ficaria em cima do texto */if(MFA.cesta&&!document.querySelector('.rc'))MFA.cesta(B,L)}else B.querySelector('strong').textContent=M.brl(s)};
  C.le();return C};
 
 /* ---------- dicas (as mesmas fichas da página inicial) ---------- */
