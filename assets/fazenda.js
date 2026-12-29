@@ -6726,7 +6726,7 @@ function vvPinta(V,P,t,at){var G=V.F;if(!A[P+'fi_s0'])return;var g=[F,SKP,MONT,U
   else{var sw=MONT?9:5;X.fillRect(Math.round(x-sw),Math.round(y-1),sw*2,2);var moy=montDraw(at,t,x,y,G.dir,G.flip,G.moving);montRider(at,fs,moy);if(G.pick)pickDraw();topo+=MONT==='cavalo'?14:0}
   vvNome(V.u,x,y-26-topo)}finally{F=g[0];SKP=g[1];MONT=g[2];USO=g[3];FISHING=g[4];DORME=g[5];GPULL=g[7];G.moving=mv}}
 function vvNome(u,x,y){xNome(u,Math.round(x),Math.round(y))}
-function vvObjs(objs){if(vvLigado()&&vvVe(VV))objs.push({b:VV.dor?ldPos(VV.dor).y:ldB(VV.uso,VV.F.y+(VV.mont==='trator'?7.5:.3)),vida:vvDesenha});VP.forEach(function(P){if(vpAqui(P))objs.push({b:P.dor?ldPos(P.dor).y:ldB(P.uso,P.F.y+.3),vida:function(t,at){vvPinta(P,'vq'+P.par+'_',t,at)}})})}
+function vvObjs(objs){if(vvLigado()&&vvVe(VV))objs.push({b:VV.dor?ldPos(VV.dor).y:ldB(VV.uso,VV.F.y+(VV.mont==='trator'?7.5:.3)),vida:vvDesenha,quem:VV});VP.forEach(function(P){if(vpAqui(P))objs.push({b:P.dor?ldPos(P.dor).y:ldB(P.uso,P.F.y+.3),quem:P,vida:function(t,at){vvPinta(P,'vq'+P.par+'_',t,at)}})})}
 /* a pessoa que eu acompanho está no mesmo lugar que eu */
 function vvVe(V){return V.l?V.l===vvLug():V.c===SCENE}
 function vvTrator(){return vvLigado()&&VV.c==='fora'&&VV.mont==='trator'}
@@ -15470,7 +15470,7 @@ var LDP={ci118:[9,24],dz_38:[26,46],dz_32:[8,8],dz_40:[7,8],x_banheira:[14,32],x
 [['ci121 ci122 ci126',9,24],['lar0 lar1 lar2 lar3 lar4 lar5 lar6 lar7',9,20],['ci0 ci1 ci3 ci4 ci5',22,18],['ci12 ci13 ci15 ci16',22,30],['dc277 dc278 dc280 dc281',13,30],['dc305 dc306 dc307 dc308',13,16],['dc235 dc238 dc244 dc247 dc253',9,38],['dc264 dc265 dc266 dc267',14,32],
  ['dc195 dc205 dc199',9,9],['ci25 ci26 ci27 ci182',10,32],['ci186 ci187',11,30],['tv_mad tv_fina',10,22],['tv_gelb tv_gelp',10,12],['arc_pega arc_mem arc_voo arc_cob',10,12],['dc324 dc336 dc346 dc357',12,14],['dz_22 dz_23 dz_24 dz_25',12,12],['ci40 ci42 ci85 ci86 ci89',10,22],
  ['ci183 ci184 ci185 dz_19 dz_20 dz_21',9,20],['dc256 dc257 dc258 dc259',13,13],['dc327 dc338 dc349 dc359',14,14]].forEach(function(q){q[0].split(' ').forEach(function(k){LDP[k]=[q[1],q[2]]})});
-LDI.onload=function(){LDOK=true;ldTv();LDM={};USOIM={};if(panel==='loja'||panel==='decos')renderPanel()};LDI.src=asrc('/assets/img/fz/ui/casa_lados.png?v=1');
+LDI.onload=function(){LDOK=true;ldTv();LDM={};USOIM={};if(panel==='loja'||panel==='decos')renderPanel()};LDI.src=asrc('/assets/img/fz/ui/casa_lados.png?v=2');
 /* o móvel da TV agora tem as gavetas fechadas */
 function ldTv(){if(!LDOK)return;['tv_mad','tv_fina'].forEach(function(k){var c=ldFolha(k);if(!c||A[k]===c)return;A[k]=c;delete ICON[k];delete TVS[k]});TVTELA.tv_mad=[9,7,12,8];TVTELA.tv_fina=[7,2,18,10]}
 TVI.addEventListener('load',ldTv);
@@ -21771,5 +21771,19 @@ setTimeout(function(){if(typeof DGT!=='undefined'&&!DGT.onde)DGT.onde={t:'loja',
 guiaMais({id:'ondevender',cap:'moeda',ic:'i_suco',n:'Saber onde vender cada produto',r:'Sucos, bolos, doces e tudo mais',p:['O <b>Armazém</b> compra tudo pelo preço normal. Toque num caixote para ver quem paga mais por aquele produto.','Em <b>Onde vender por mais</b> estão todos os compradores, o que cada um leva e quanto vale o que você tem.','A <b>Cozinha ABC</b>, na vila, compra pratos do fogão com 30% a mais e comidas e bebidas das máquinas com 15%.'],ir:['Abrir',function(){openPanel('onde')}]});
 NOVS.unshift(['ondevender','i_suco','Onde vender cada produto','A Cozinha ABC agora compra sucos, bolos, doces e queijos das suas máquinas. E o Armazém mostra quem paga mais por cada produto.','Menu → Armazém → Onde vender por mais']);NOVV='2026-12-29ondevender';
 /* fim do onde vender */
+/* ================= SENTADO ENTRE OS BRAÇOS =================
+   Poltrona e sofá virados de lado: o boneco senta no assento, e o braço da frente passa por cima do colo dele.
+   BRFL = linha do desenho de lado (casa_lados.png) onde começa o braço da frente. Assento novo com braço alto entra aqui. */
+var BRFL={},BRFI={};'dc305 dc306 dc307 dc308'.split(' ').forEach(function(k){BRFL[k]=17});'dc277 dc278 dc280 dc281'.split(' ').forEach(function(k){BRFL[k]=34});
+function brfTem(p){return!!p&&SCENE==='casa'&&ldD(p)%2===1&&!!BRFL[p.k]}
+/* só o braço da frente, no mesmo tamanho do móvel; na poltrona, sem a almofada que cobre um pedaço dele */
+function brfIm(p){var c=BRFI[p.k],s=ldFolha(p.k+'|l'),a=BRFL[p.k];if(c||!s)return c;return BRFI[p.k]=mk(s.width,s.height,function(x){x.drawImage(s,6,a,12,1,6,a,12,1);x.drawImage(s,5,a+1,15,14,5,a+1,15,14);if(a===17)for(var i=7;i<15;i++)x.drawImage(s,15,a,1,4,i,a,1,4)})}
+var _upBrf=usoPos;usoPos=function(pp){var r=_upBrf.apply(this,arguments);if(brfTem(pp)&&!pp.fz&&!pp.vila&&!pp.rlx){var s=ldFolha(pp.k+'|l');r.y=ldPos(pp).y-(s?s.height:0)+BRFL[pp.k]+3}return r};
+/* móvel em que a pessoa está: o meu eu sei; o de quem visita só chega com o tipo e o lado, então vale o que está embaixo dela */
+function brfDe(u,x,y){var q=u&&u.k==='senta'&&u.pp;if(!brfTem(q))return null;var L=PL()||[],b=null,m=15;if(L.indexOf(q)>=0)return q;L.forEach(function(p){if(p.k!==q.k||ldD(p)!==ldD(q))return;var z=usoPos(p),d=Math.max(Math.abs(z.x-x),Math.abs(z.y-y));if(d<m){m=d;b=p}});return b}
+var _voBrf=vvObjs;vvObjs=function(objs){var n=objs.length,r=_voBrf.apply(this,arguments);if(SCENE!=='casa')return r;var L=[];
+ function um(u,G,o){var p=brfDe(u,G.x,G.y);if(!p)return;/* logo depois do móvel, para bicho ou mesa que está na frente continuar na frente */var b=ldPos(p).y-.6;if(o)o.b=b;if(L.indexOf(p)<0){L.push(p);objs.push({b:b+.2,vida:function(t,at){var im=brfIm(p),q=ldPos(p);if(im)at(im,q.x,q.y,ldFl(p))}})}}
+ um(USO,F,objs.filter(function(o){return o.farmer})[0]);var g=objs.slice(n).filter(function(o){return o.quem});g.forEach(function(o){um(o.quem.uso,o.quem.F,o)});return r};
+/* fim do sentado entre os braços */
 requestAnimationFrame(loop);
 })();
