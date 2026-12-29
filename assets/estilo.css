@@ -2777,3 +2777,15 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot #fzPanel .bq-ab .fz-lt em{position:absolute;top:-12px;right:-8px;min-width:20px;height:20px;box-sizing:border-box;display:grid;place-items:center;padding:0 3px;border:2px solid #fff3d6;background:#285f3a;color:#fff;font:12px/1 FzPixel,monospace;font-style:normal;text-shadow:none}
 #fzRoot #fzPanel .bq-vai{margin-top:12px}
 /* fim balcão de entregas */
+/* onde vender */
+#fzRoot #fzPanel .vnd-b{margin:0 0 10px;min-height:44px}
+#fzRoot #fzPanel .vnd-c{display:block;margin-top:4px;color:#285f3a}
+#fzRoot #fzPanel .vnd-c .vnd-p{display:inline;font-size:12px!important;line-height:15px!important;font-weight:400;color:#8a3a12!important}
+#fzRoot #fzPanel .fz-list.vnd-l{grid-template-columns:minmax(0,1fr)}
+#fzRoot #fzPanel .vnd-l u{display:block;text-decoration:none;color:#285f3a;font-size:16px;line-height:20px}
+#fzRoot #fzPanel .vnd-l small span{display:block;margin-top:4px}
+#fzRoot #fzPanel .vnd-l small .fz-moe{display:inline-flex;margin:0;vertical-align:middle}
+#fzRoot #fzPanel .vnd-l small .vnd-m{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#fzRoot #fzPanel .vnd-m img{width:16px;height:16px;object-fit:contain;image-rendering:pixelated;margin:0;padding:0;border:0;background:none}
+#fzRoot #fzPanel .vnd-m i{font-style:normal}
+/* fim onde vender */
