@@ -60,6 +60,36 @@ M.carrega=function(novo){var lj=M.fixa;return baixa(lj,novo).then(function(t){
   var of=oferta(M.num(p.preco),M.num(p.antes),p.fim);if(lj&&of.v>0)pr[lj]=of.v;
   return{id:String(p.codigo||p.nome),n0:p.nome,n:M.nome(p.nome),c:p.categoria||'Outros',u:/kg/i.test(p.unidade)?'kg':'un',pr:pr,geral:0,f:M.foto(p.foto),a:lj?of.a:0,d:!!lj&&of.a>0,ds:p.descricao||''}})}).then(function(L){if(lj===M.fixa){visto=JSON.stringify(L);if(!ultimo||novo)ultimo=Date.now()}return L})};
 
+/* ---------- pedir por unidade ----------
+   Produto vendido por kg que também se conta na mão. PESO = código:gramas de 1 unidade, em média (fonte: pedir-por-unidade/fontes/pesos.py).
+   s é o que fica guardado no aparelho: s.cart[id] continua sempre em kg; s.un[id] = quantas unidades a pessoa pediu.
+   Ter s.un[id], mesmo 0, quer dizer que ela escolheu unidade para aquele produto. */
+var PESO={};'994:640 20213:150 3643:215 2707:120 11815:80 91589:330 1045:150 1052:90 1069:130 1755:120 1083:50 1090:120 4008:120 1106:250 2608:500 1977:130 2004:130 1113:500 3773:1200 5005:180 1144:190 4312:190 2868:350 1151:2000 2042:8000 1168:110 4350:110 11952:120 1182:280 6217:250 1199:180 1205:180 18388:180 1212:200 1229:180 2059:90 2066:50 1236:155 1243:90 1250:200 1267:150 1274:135 1281:130 3797:170 1298:195 10283:170 1304:1200 4572:1200 1311:500 4589:500 2073:230 12461:225 2080:450 20329:600 12478:300 1335:420 2097:350 1328:450 2103:120 5548:90 1342:200 91558:230 12249:150 1380:9000 4558:9000 7597:6000 4268:6000 1397:2500 2936:4000 4565:4000 1403:1700 4541:1700 3865:1200 9133:1200 3889:1500 4343:1500 20589:1500 3834:1200 9140:1200 1434:1800 2332:1800 1410:1200 4336:1200 1427:1500 9157:1500 1441:120 93408:280 1458:130 1465:160 2981:110 1908:120 2585:120 1489:190 2820:300 4961:200 3537:150 1496:165 1502:190 2424:120 1526:105 190893:250 143646:400 72823:200 190923:350 1564:500 1601:500 1571:500 1588:500 1595:500 277:350 20510:350 307:400 3353:900 338:170 345:220 352:130 9690:130 369:350 300232:300 300099:300 376:300 383:250 390:325 12072:280 300502:280 406:180 2417:150 420:200 437:130 444:150 451:130 475:95 482:320 512:90 536:45 18142:45 574:2000 598:3000 611:2000 727:270 734:330 11525:300 758:220 802:215 12966:120 819:175 215:1000 208:1300 2998:130 918:155 925:110 932:165 949:140 956:120 4374:120 321:55 314:35'.split(' ').forEach(function(x){x=x.split(':');PESO[x[0]]=x[1]/1000});
+var NOMES={1564:['cacho','cachos'],1601:['cacho','cachos'],1571:['cacho','cachos'],1588:['cacho','cachos'],1595:['cacho','cachos'],321:['cabeça','cabeças'],314:['cabeça','cabeças']};
+function r3(v){return Math.round(v*1000)/1000}
+function dec(v){return String(v).replace('.',',')}
+M.peso=function(p){return p.u==='kg'&&PESO[p.id]||0};
+M.porUn=function(s,p){return !!(s.un&&s.un[p.id]!=null&&M.peso(p))};
+M.kg=function(q){return q<1?Math.round(q*1000)+' g':dec(q<10?Math.round(q*100)/100:Math.round(q*10)/10)+' kg'};
+M.unTxt=function(p,n,longo){var a=NOMES[p.id]||(longo?['unidade','unidades']:['un','un']);return n+' '+a[n===1?0:1]};
+M.passo=function(s,p){return M.porUn(s,p)?M.peso(p):p.u==='kg'?.5:1};
+/* no máximo 50 unidades e 30 kg por produto */
+function teto(p){return Math.max(1,Math.min(50,Math.floor(30/M.peso(p))))}
+function poeUn(s,p,n){n=Math.max(0,Math.min(teto(p),n));s.un[p.id]=n;if(n)s.cart[p.id]=r3(n*M.peso(p));else delete s.cart[p.id]}
+/* d em kg (ou em unidades, no que já é vendido assim) */
+M.soma=function(s,p,d){var id=p.id;if(M.porUn(s,p)){poeUn(s,p,(s.cart[id]?s.un[id]:0)+(d<0?-1:1)*Math.max(1,Math.round(Math.abs(d)/M.peso(p))));return}
+ var q=Math.round(((+s.cart[id]||0)+d)*10)/10;if(q<=0)delete s.cart[id];else s.cart[id]=Math.min(q,p.u==='kg'?30:50)};
+/* troca entre quilo e unidade sem perder o que já estava no carrinho */
+M.modo=function(s,p,un){var id=p.id,q=+s.cart[id]||0;if(!M.peso(p)||un===M.porUn(s,p))return;if(!s.un)s.un={};
+ if(un)poeUn(s,p,q?Math.max(1,Math.round(q/M.peso(p))):0);else{delete s.un[id];if(q)s.cart[id]=Math.min(30,Math.max(.5,Math.round(q*2)/2))}};
+/* peso médio corrigido depois: refaz a conta de quem já tinha unidade no carrinho */
+M.acerta=function(s,L){L.forEach(function(p){if(M.porUn(s,p)&&s.cart[p.id])poeUn(s,p,s.un[p.id]||1)})};
+M.limpaUn=function(u){var o={};Object.keys(u&&typeof u==='object'?u:{}).forEach(function(k){var n=Math.round(+u[k]);if(n>=0&&n<=50)o[k]=n});return o};
+M.qtd=function(s,p,q){return q==null&&M.porUn(s,p)?M.unTxt(p,s.un[p.id]):p.u==='kg'?dec(q==null?+s.cart[p.id]||0:q)+' kg':(q==null?+s.cart[p.id]||0:q)+' un'};
+/* no contador, o peso aproximado vai embaixo das unidades */
+M.qtdH=function(s,p){return M.esc(M.qtd(s,p))+(M.porUn(s,p)?'<small><i>cerca de </i>'+M.kg(s.cart[p.id])+'</small>':'')};
+M.chave=function(s,p){if(!M.peso(p))return '';var u=M.porUn(s,p),n=(NOMES[p.id]||['unidade'])[0];return '<div class="ct-md" role="group" aria-label="Pedir '+M.esc(p.n)+' por"><button type="button" data-a="kg" aria-pressed="'+!u+'">Quilo</button><button type="button" data-a="un" aria-pressed="'+u+'">'+n.charAt(0).toUpperCase()+n.slice(1)+'</button></div>'};
+
 /* ---------- nomes: o sistema da loja exporta sem acento ---------- */
 var AC={maca:'Maçã',mamao:'Mamão',limao:'Limão',melao:'Melão',pessego:'Pêssego',maracuja:'Maracujá',roma:'Romã',pinhao:'Pinhão',nespera:'Nêspera',uba:'Ubá',hawai:'Havaí',hadem:'Haden',
  dagua:"d'Água",italia:'Itália',vitoria:'Vitória',perola:'Pérola',asiatica:'Asiática',crisson:'Crimson',physsalis:'Physalis',jaboticaba:'Jabuticaba',pokan:'Poncã',murgot:'Murcott',abobora:'Abóbora',agriao:'Agrião',hidroponico:'Hidropônico',hidroponica:'Hidropônica',
@@ -99,12 +129,12 @@ document.addEventListener('error',function(e){var i=e.target;if(i.tagName==='IMG
 
 /* ---------- carrinho: o mesmo no catálogo, na página inicial e nas receitas ---------- */
 M.carrinho=function(){var K='mf-cat-v1',C={};
- C.le=function(){var s={};try{s=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}if(!s.cart||typeof s.cart!=='object')s.cart={};if(M.fixa)s.loja=M.fixa;C.st=s;return s};
+ C.le=function(){var s={};try{s=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}if(!s.cart||typeof s.cart!=='object')s.cart={};s.un=M.limpaUn(s.un);if(M.fixa)s.loja=M.fixa;C.st=s;return s};
  C.save=function(){try{localStorage.setItem(K,JSON.stringify(C.st))}catch(e){}};
- C.passo=function(p){return p.u==='kg'?.5:1};
- C.qtd=function(p,q){q=q==null?+C.st.cart[p.id]||0:q;return p.u==='kg'?String(q).replace('.',',')+' kg':q+' un'};
+ C.passo=function(p){return M.passo(C.st,p)};
+ C.qtd=function(p,q){return M.qtd(C.st,p,q)};C.qtdH=function(p){return M.qtdH(C.st,p)};C.modo=function(p,un){M.modo(C.st,p,un);C.save()};
  C.preco=function(p){return C.st.loja?p.pr[C.st.loja]||p.geral||0:0};
- C.poe=function(p,d){if(!C.preco(p))return;if(!C.st.cart[p.id]&&d>0&&window.MF_EV)MF_EV('add',p.n0,p.id,C.st.loja);var q=Math.round(((+C.st.cart[p.id]||0)+d)*10)/10;if(q<=0)delete C.st.cart[p.id];else C.st.cart[p.id]=Math.min(q,p.u==='kg'?30:50);C.save()};
+ C.poe=function(p,d){if(!C.preco(p))return;if(!C.st.cart[p.id]&&d>0&&window.MF_EV)MF_EV('add',p.n0,p.id,C.st.loja);M.soma(C.st,p,d);C.save()};
  /* barra de baixo: itens, total e o atalho para fechar o pedido */
  C.barra=function(B,P){var n=0,s=0,L=[];Object.keys(C.st.cart).forEach(function(id){var p=P[id],v=p&&C.preco(p);if(v){n++;s+=v*C.st.cart[id];if(p.f)L.push({id:id,h:M.img(p,'',true)})}});document.body.classList.toggle('tem-bar',!!n);
   if(!n){B.hidden=true;B.innerHTML='';return}var nova=B.hidden||!B.firstChild;if(nova)B.innerHTML='<a href="/catalogo/?carrinho=1"><span></span><strong></strong><i>Fechar pedido</i></a>';B.hidden=false;

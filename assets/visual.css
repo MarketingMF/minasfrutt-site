@@ -203,3 +203,15 @@ small .antes{margin-right:.4em}.ct-pr .antes,.pr .antes{display:block;font-size:
 .mv{position:fixed;left:0;top:0;width:0;height:0;z-index:90;pointer-events:none}.mv>*{position:absolute;max-width:none}.mv .g{border-radius:50% 50% 50% 8%}.mv .f{border-radius:0 90% 0 90%}
 .mv b{font:800 21px/1 Alegreya,"Trebuchet MS",sans-serif;color:#fff;background:#177d3f;padding:7px 12px;border-radius:10px;white-space:nowrap;opacity:0}
 .cesta{position:absolute;left:20px;top:-39px;height:50px;z-index:-1;pointer-events:none}.cesta>span{position:absolute;left:0;top:0;width:50px;height:50px;transition:transform .3s cubic-bezier(.2,.8,.2,1)}.cesta .fru{width:50px;height:50px}.cesta .fru.int img{border-radius:50%;mix-blend-mode:normal}
+/* pedir por unidade: escolha entre quilo e unidade */
+.ct-md{display:flex;background:#fff;color:var(--pre);border-radius:10px;padding:3px}.ct-md button{flex:1;min-height:40px;padding:0 8px;border-radius:8px;font-weight:700;font-size:15px;line-height:1;white-space:nowrap}.ct-md [aria-pressed=true]{background:var(--pre);color:#fff}
+.ct-card .ct-md{z-index:1;position:absolute;left:12px;right:12px;bottom:66px}.of .ct-card .ct-md{left:auto;width:172px;right:16px;bottom:68px}
+.ct-q small i{font-style:normal}.ct-q span small{display:block;font-size:13px;line-height:1.1;font-weight:650;text-align:center}.ct-q span{text-align:center;line-height:1.15}
+.ct-ptx .ct-ac{flex-wrap:wrap}.ct-ptx .ct-md{flex:1 0 100%;order:3}
+.ct-itens .ct-md{grid-column:1/3;background:#eff1ea;max-width:190px}.ct-itens .ct-md~em{grid-column:3}.ing-v .ct-q small,.ct-itens li .ct-q small{color:inherit;font-size:13px}
+@media(max-width:700px){.ct-card .ct-md{left:8px;right:8px;bottom:61px}.of .ct-card .ct-md{width:160px;right:10px;bottom:62px}}
+/* a foto encolhe para não ficar atrás dos botões */
+.ct-grid:not(.of) .ct-card:has(.ct-md) .ct-abre,.gr .ct-card:has(.ct-md) .ct-abre{padding-bottom:104px}
+@media(max-width:480px){.ct-itens .ct-q small i{display:none}.ct-itens .ct-md button{padding:0 4px}}
+@media(max-width:374px){.ct-card .ct-q small i{display:none}.ct-card .ct-q button{width:42px}.ct-grid:not(.of) .ct-card:has(.ct-md) .ct-abre,.gr .ct-card:has(.ct-md) .ct-abre{padding-bottom:52px}
+ .ct-itens li{grid-template-columns:54px 1fr auto;gap:4px 8px}.ct-itens .fru{width:54px;height:54px;padding:5px}.ct-itens .ct-q.sm button{width:33px}.ct-itens li small{font-size:13px;letter-spacing:-.01em}.ct-itens li b{overflow-wrap:anywhere}.ct-itens .ct-q.sm span{min-width:50px}}

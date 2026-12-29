@@ -31,6 +31,8 @@ $('#spForm').addEventListener('submit',function(e){e.preventDefault();var b=$('#
 /* ---------- números e datas ---------- */
 function n3(v,c){return v.toLocaleString('pt-BR',{minimumFractionDigits:c||0,maximumFractionDigits:3})}
 function qt(u,q){return u==='kg'?n3(q)+' kg':q+' un'}
+/* pedir por unidade: x[7] = quantas unidades o cliente pediu de um produto vendido por kg */
+function qtp(p){return p.un?MFP.unTxt(p,p.un):qt(p.u,p.q)}
 function pesado(u,q){return u==='kg'?n3(q,3)+' kg':q+' un'}
 function ar(v){return Math.round(v*100)/100}
 /* aceita 1,48  1.48  e também a balança em gramas: 1480 */
@@ -80,7 +82,7 @@ function recebe(p,quieto){if('e' in p)ENT=true;var velho=O;p.s.it=p.s.it||{};var
  p.p.it.forEach(function(_,i){if(JSON.stringify(velho.s.it[i])!==JSON.stringify(p.s.it[i]))pItem(i)});conta()}
 function aplica(p,i,y){if(y.s)p.s.it[i]=y;else delete p.s.it[i]}
 function cab(t,s){return '<div class="sp-l1"><button type="button" class="sp-volta" data-a="volta" aria-label="Voltar para a lista"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><div><b>'+esc(t)+'</b><small>'+esc(s)+'</small></div></div>'}
-function prod(i){var x=O.p.it[i];return{id:x[0],n:MFP.nome(x[1]),u:x[2],q:x[3],p:x[4],f:MFP.foto(x[5]),c:x[6]||'Outros'}}
+function prod(i){var x=O.p.it[i];return{id:x[0],n:MFP.nome(x[1]),u:x[2],q:x[3],p:x[4],f:MFP.foto(x[5]),c:x[6]||'Outros',un:x[7]||0}}
 function prodT(y){return{id:y.c,n:MFP.nome(y.n),u:y.u,p:y.p,f:MFP.foto(y.f)}}
 function foto(p,g){return p.f?MFP.img(p,'',true,g):'<span class="fru sem"></span>'}
 function valor(i){var x=O.p.it[i],y=O.s.it[i]||{s:'ok'};return y.s==='falta'?0:ar((y.s==='troca'?y.p:x[4])*(y.q||x[3]))}
@@ -97,11 +99,11 @@ function pinta(){var p=O.p,kg=0,un=0,G=[];T.innerHTML=cab(p.nome||'Sem nome',(re
   '<div class="sp-pe"><div><small id="spFalta"></small><b id="spTot"></b></div><button type="button" class="sp-b cheio" id="spFecha" data-a="fecha">Fechar pedido</button></div>';
  p.it.forEach(function(_,i){pItem(i)});conta();rede()}
 function pItem(i){var e=$('#spI'+i);if(!e)return;var p=prod(i),y=O.s.it[i],h,r=RAS[i];e.style.cssText=MFP.estilo(p);e.className='sp-it'+(y?y.s==='falta'?' nao':' feito':'');
- if(!y)h='<p class="sp-qt">'+qt(p.u,p.q)+'<small>'+brl(p.p)+'/'+p.u+'</small></p>'+(p.u==='kg'?
+ if(!y)h='<p class="sp-qt">'+qtp(p)+'<small>'+(p.un?'cerca de '+MFP.kg(p.q)+'<br>':'')+brl(p.p)+'/'+p.u+'</small></p>'+(p.u==='kg'?
    '<div class="sp-peso"><label>Peso na balança<input inputmode="decimal" autocomplete="off" maxlength="8" placeholder="'+n3(p.q,3)+'" value="'+esc(r||'')+'" data-peso></label><button type="button" class="sp-b cheio" data-a="ok">Separei</button><p class="eco" aria-live="polite" hidden></p></div>':
    '<div class="sp-un"><div class="sp-qn"><button type="button" data-a="-" aria-label="Diminuir">−</button><span>'+(r||p.q)+'</span><button type="button" data-a="+" aria-label="Aumentar">+</button></div><button type="button" class="sp-b cheio" data-a="ok">Separei</button></div>')+
    '<div class="sp-ac"><button type="button" class="sp-link" data-a="falta">Faltou</button><button type="button" class="sp-link" data-a="troca">Trocar</button></div>';
- else{var t=y.s==='troca'?prodT(y):null;h='<p class="sp-res">'+(y.s==='falta'?NAO+'<span>Faltou<small>Pedido: '+qt(p.u,p.q)+'</small></span>':OK+'<span>'+(t?'Trocado por '+esc(t.n)+' (código '+esc(t.id)+'), '+pesado(t.u,y.q):y.q?pesado(p.u,y.q):qt(p.u,p.q))+'<small>'+(p.u==='kg'&&!t&&!y.q?'Sem peso da balança. ':'')+(t||y.q&&y.q!==p.q?'Pedido: '+qt(p.u,p.q)+'. ':'')+brl(valor(i))+'</small></span>')+'</p><div class="sp-ac"><button type="button" class="sp-link" data-a="desfaz">Desfazer</button></div>'}
+ else{var t=y.s==='troca'?prodT(y):null;h='<p class="sp-res">'+(y.s==='falta'?NAO+'<span>Faltou<small>Pedido: '+qtp(p)+'</small></span>':OK+'<span>'+(t?'Trocado por '+esc(t.n)+' (código '+esc(t.id)+'), '+pesado(t.u,y.q):y.q?pesado(p.u,y.q):qtp(p))+'<small>'+(p.u==='kg'&&!t&&!y.q?'Sem peso da balança. ':'')+(t||y.q&&y.q!==p.q?'Pedido: '+qtp(p)+'. ':'')+brl(valor(i))+'</small></span>')+'</p><div class="sp-ac"><button type="button" class="sp-link" data-a="desfaz">Desfazer</button></div>'}
  e.innerHTML='<button type="button" class="sp-ft" data-a="foto" aria-label="Ver a foto grande: '+esc(p.n)+'">'+foto(p)+'</button><div class="sp-tx"><h3>'+esc(p.n)+'<small class="cod">Código '+esc(p.id)+'</small></h3>'+h+'</div>';eco(i);filtra()}
 function filtra(){$$('.sp-it').forEach(function(e){e.hidden=so&&!!O.s.it[e.dataset.i]});$$('#spCorpo section').forEach(function(s){s.hidden=!$('.sp-it:not([hidden])',s)})}
 function conta(){if(!$('#spTot'))return;var f=feitos(),n=O.p.it.length;$('#spBar').style.width=f/n*100+'%';$('#spTot').textContent=brl(total());$('#spFalta').textContent=f<n?(n-f>1?'Faltam ':'Falta ')+(n-f)+' de '+n:'Tudo marcado';$('#spFecha').disabled=f<n}
@@ -114,7 +116,7 @@ function folha(){var e=$('#spImp'),tem=!!(S&&O&&O.p);document.body.classList.tog
  var p=O.p,G=[],kg=0,un=0;p.it.forEach(function(x,i){if(x[2]==='kg')kg+=x[3];else un+=x[3];if(G.indexOf(prod(i).c)<0)G.push(prod(i).c)});
  e.innerHTML='<h1>'+esc(p.nome||'Sem nome')+'</h1><p><b>Pedido '+cod(O.id)+'</b> · '+quando(O.h)+' · '+esc(nLoja(O.l||S.l))+'</p><p>'+esc(p.receber)+(p.bairro||p.cidade?' · '+esc([p.bairro,p.cidade].filter(Boolean).join(', ')):'')+''+(window.MFH&&p.ret?' · <b>'+esc(MFH.texto(p.ret))+'</b>':'')+'</p>'+(p.sub?'<p>Na falta de item: <b>'+esc(p.sub.toLowerCase())+'</b></p>':'')+(p.obs?'<p class="ob"><b>O cliente pediu:</b> '+esc(p.obs)+'</p>':'')+(p.fora?'<p class="ob"><b>Atenção:</b> '+vezes(p.fora,'produto não veio','produtos não vieram')+' para o painel. Confira no WhatsApp.</p>':'')+
  '<table><thead><tr><th>Código</th><th>Produto</th><th>Pedido</th><th>Separado</th></tr></thead>'+G.map(function(c){return '<tbody><tr><th colspan="4" class="g">'+esc(c)+'</th></tr>'+p.it.map(function(_,i){var x=prod(i),y=O.s.it[i],t;if(x.c!==c)return '';t=y&&y.s==='troca'?prodT(y):null;
-  return '<tr><td>'+esc(x.id)+'</td><td>'+esc(x.n)+(t?'<br><b>Trocado por '+esc(t.id)+' '+esc(t.n)+'</b>':'')+'</td><td class="n">'+qt(x.u,x.q)+'</td><td class="n">'+(!y?'<i></i>':y.s==='falta'?'Faltou':t?pesado(t.u,y.q):y.q?pesado(x.u,y.q):'Sim')+'</td></tr>'}).join('')+'</tbody>'}).join('')+'</table>'+
+  return '<tr><td>'+esc(x.id)+'</td><td>'+esc(x.n)+(t?'<br><b>Trocado por '+esc(t.id)+' '+esc(t.n)+'</b>':'')+'</td><td class="n">'+qtp(x)+(x.un?'<br>cerca de '+MFP.kg(x.q):'')+'</td><td class="n">'+(!y?'<i></i>':y.s==='falta'?'Faltou':t?pesado(t.u,y.q):y.q?pesado(x.u,y.q):'Sim')+'</td></tr>'}).join('')+'</tbody>'}).join('')+'</table>'+
  '<p class="tt"><b>'+resumo({ni:p.it.length,kg:Math.round(kg*10)/10,un:un})+'</b><br>'+(O.st==='pronto'?'Total: ':'Total até agora: ')+brl(total())+'</p><p class="as">Separado por:'+(O.s.quem&&O.s.quem.length?' '+esc(O.s.quem.join(', ')):' ______________________')+'</p>'}
 window.addEventListener('beforeprint',folha);
 
@@ -148,7 +150,7 @@ function lTroca(){var e=$('#spTr');if(!e)return;var p=prod(TI),q=MFP.norm($('#sp
  M.sort(function(a,b){var A=MFP.norm(a.n).split(' ')[0]===w,B=MFP.norm(b.n).split(' ')[0]===w;return B-A||a.n.localeCompare(b.n,'pt')});
  e.innerHTML=M.length?M.slice(0,30).map(function(x){return '<button type="button" data-t="'+esc(x.id)+'" style="'+MFP.estilo(x)+'">'+(x.f?MFP.img(x,''):'<span class="fru sem"></span>')+'<span>'+esc(x.n)+'<small class="cod">Código '+esc(x.id)+'</small></span><small>'+brl(x.p)+'/'+x.u+'</small></button>'}).join(''):'<p class="sp-nota">Nenhum produto com esse nome nesta loja.</p>'}
 function cTroca(id){var x=TR.filter(function(t){return t.id===id})[0],p=prod(TI);if(!x)return;TS=x;var q=x.u===p.u?x.u==='kg'?n3(p.q,3):p.q:x.u==='kg'?'':1;
- janela('<h2>'+esc(x.n)+'</h2><p class="sp-nota">No lugar de '+esc(p.n)+', '+qt(p.u,p.q)+'</p><form class="sp-conf" id="spCf" style="'+MFP.estilo(x)+'">'+foto(x)+'<label>'+(x.u==='kg'?'Peso na balança (kg)':'Quantas unidades')+'<input id="spCq" inputmode="'+(x.u==='kg'?'decimal':'numeric')+'" autocomplete="off" maxlength="8" value="'+q+'"></label><p class="sp-erro" id="spCe" role="alert"></p><button class="sp-b cheio">Confirmar troca</button></form>')}
+ janela('<h2>'+esc(x.n)+'</h2><p class="sp-nota">No lugar de '+esc(p.n)+', '+qtp(p)+'</p><form class="sp-conf" id="spCf" style="'+MFP.estilo(x)+'">'+foto(x)+'<label>'+(x.u==='kg'?'Peso na balança (kg)':'Quantas unidades')+'<input id="spCq" inputmode="'+(x.u==='kg'?'decimal':'numeric')+'" autocomplete="off" maxlength="8" value="'+q+'"></label><p class="sp-erro" id="spCe" role="alert"></p><button class="sp-b cheio">Confirmar troca</button></form>')}
 D.addEventListener('submit',function(e){e.preventDefault();var t=$('#spCq').value,v=TS.u==='kg'?peso(t):/^\d{1,3}$/.test(t.trim())&&+t>0?+t:NaN;if(!v){$('#spCe').textContent=TS.u==='kg'?'Escreva o peso. Exemplo: 1,480':'Escreva a quantidade.';return}
  marca(TI,{s:'troca',c:TS.id,n:TS.n,u:TS.u,p:TS.p,f:TS.f,q:v});D.close()});
 D.addEventListener('input',function(e){if(e.target.id==='spBu')lTroca()});

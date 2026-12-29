@@ -6,6 +6,7 @@ var $=function(s){return document.querySelector(s)},esc=MFP.esc,brl=MFP.brl;
 /* ABRE: os mais procurados, contados nas métricas do site por pessoa. Só entra foto grande. */
 var ABRE=['1090','1274','1380','932','1472','1335','24'],PAREDE=['1090','1250','1571','17','1311','215','1144','819','246','2424','406'];
 var C=MFP.carrinho(),st=C.st,P={},A=[],G=[],k=0,H=$('#h');
+/* pedir por unidade: contas em produtos.js */
 var qt=C.qtd,preco=C.preco,save=C.save;
 /* de = a foto que voa para o carrinho */
 function some(id,s,de){var p=P[id];if(!p)return;C.poe(p,s*C.passo(p));parede();botao();barra();if(s>0&&de)MFA.voa(de,$('#hbar').firstChild,id);numero(id,s)}
@@ -40,11 +41,11 @@ $('#hf').addEventListener('click',function(e){if(andou)e.preventDefault()});$('#
 
 /* ---------- parede ---------- */
 function cartao(p){var v=preco(p),c=st.cart[p.id];return '<article class="ct-card" style="'+MFP.estilo(p)+'" data-id="'+esc(p.id)+'"><a class="ct-abre" href="/catalogo/?p='+encodeURIComponent(p.id)+'" aria-label="Ver '+esc(p.n)+'">'+MFP.img(p)+'</a>'+(p.d?'<span class="ct-tag">Em oferta</span>':'')+
- '<h3>'+esc(p.n)+'</h3>'+(v?'<div class="ct-pr'+(p.a?' com':'')+'">'+MFP.risca(p.a)+MFP.placa(v,p.u)+'</div>'+(c?'<div class="ct-q"><button type="button" data-a="-" aria-label="Diminuir '+esc(p.n)+'">−</button><span>'+qt(p)+'</span><button type="button" data-a="+" aria-label="Aumentar '+esc(p.n)+'">+</button></div>':'<button type="button" class="ct-add" data-a="+" aria-label="Adicionar '+esc(p.n)+'">+</button>'):'')+'</article>'}
+ '<h3>'+esc(p.n)+'</h3>'+(v?'<div class="ct-pr'+(p.a?' com':'')+'">'+MFP.risca(p.a)+MFP.placa(v,p.u)+'</div>'+(c?''+MFP.chave(st,p)+'<div class="ct-q"><button type="button" data-a="-" aria-label="Diminuir '+esc(p.n)+'">−</button><span>'+C.qtdH(p)+'</span><button type="button" data-a="+" aria-label="Aumentar '+esc(p.n)+'">+</button></div>':'<button type="button" class="ct-add" data-a="+" aria-label="Adicionar '+esc(p.n)+'">+</button>'):'')+'</article>'}
 /* troca só o cartão que mudou, para as fotos não piscarem */
 function parede(tudo){var W=$('#parede');if(tudo){W.innerHTML=G.map(cartao).join('')+'<a class="tudo" href="/catalogo/">Tem muito mais na banca<span>Ver os '+Object.keys(P).length+' produtos</span></a>';return}
- G.forEach(function(p){var e=W.querySelector('[data-id="'+CSS.escape(p.id)+'"]'),t=document.createElement('div');if(!e)return;t.innerHTML=cartao(p);var a=e.querySelector('.ct-q,.ct-add'),n=t.querySelector('.ct-q,.ct-add');if(a&&n&&a.outerHTML!==n.outerHTML)a.replaceWith(n)})}
-$('#parede').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var id=b.closest('[data-id]').dataset.id,a=b.dataset.a;some(id,a==='+'?1:-1,b.closest('.ct-card').querySelector('.fru img'));var f=$('#parede [data-id="'+CSS.escape(id)+'"] [data-a="'+a+'"]')||$('#parede [data-id="'+CSS.escape(id)+'"] [data-a]');if(f)f.focus({preventScroll:true})});
+ G.forEach(function(p){var e=W.querySelector('[data-id="'+CSS.escape(p.id)+'"]'),t=document.createElement('div');if(!e)return;t.innerHTML=cartao(p);var a=e.querySelector('.ct-q,.ct-add'),n=t.querySelector('.ct-q,.ct-add'),m=e.querySelector('.ct-md'),k=t.querySelector('.ct-md');if(a&&n&&a.outerHTML!==n.outerHTML){if(m)m.remove();if(k)a.before(k);a.replaceWith(n)}})}
+$('#parede').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var id=b.closest('[data-id]').dataset.id,a=b.dataset.a;if(a==='kg'||a==='un'){C.modo(P[id],a==='un');parede();botao();barra();var fm=$('#parede [data-id="'+CSS.escape(id)+'"] [data-a="'+a+'"]');if(fm)fm.focus({preventScroll:true});return}some(id,a==='+'?1:-1,b.closest('.ct-card').querySelector('.fru img'));var f=$('#parede [data-id="'+CSS.escape(id)+'"] [data-a="'+a+'"]')||$('#parede [data-id="'+CSS.escape(id)+'"] [data-a]');if(f)f.focus({preventScroll:true})});
 
 /* ---------- carrinho e loja ---------- */
 function barra(){C.barra($('#hbar'),P);if(window.MF_topo)MF_topo()}

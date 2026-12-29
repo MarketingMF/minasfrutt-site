@@ -33,9 +33,10 @@ $$('.ing input').forEach(function(x,i){x.checked=!!mk[i];x.addEventListener('cha
 
 /* ---------- ingredientes que a loja vende ---------- */
 var C=MFP.carrinho(),P={},F=$('#feira'),I=$$('.ing li[data-p]'),bar=$('#hbar');
+/* pedir por unidade: contas em produtos.js */
 function item(li){return P[li.dataset.p]}
 function linhas(){I.forEach(function(li){var p=item(li),v=p&&C.preco(p),h=$('.ing-c',li);li.style.cssText=p?MFP.estilo(p):'';var q=+C.st.cart[li.dataset.p]||0,b=$('.ing-v',li);if(!b){b=document.createElement('div');b.className='ing-v';h.after(b)}
-  b.innerHTML=!v?(p&&C.st.loja?'<small>Não está nesta loja agora</small>':''):'<small>'+esc(p.n)+', '+MFP.risca(p.a)+'<b>'+brl(v)+'/'+p.u+'</b></small>'+(q?'<div class="ct-q sm"><button type="button" data-a="-" aria-label="Diminuir '+esc(p.n)+'">−</button><span>'+C.qtd(p)+'</span><button type="button" data-a="+" aria-label="Aumentar '+esc(p.n)+'">+</button></div>':'<button type="button" class="mais" data-a="+" aria-label="Colocar '+esc(p.n)+' no carrinho">Colocar '+C.qtd(p,+li.dataset.q)+'</button>')})}
+  b.innerHTML=!v?(p&&C.st.loja?'<small>Não está nesta loja agora</small>':''):'<small>'+esc(p.n)+', '+MFP.risca(p.a)+'<b>'+brl(v)+'/'+p.u+'</b></small>'+(q?'<div class="ct-q sm"><button type="button" data-a="-" aria-label="Diminuir '+esc(p.n)+'">−</button><span>'+C.qtdH(p)+'</span><button type="button" data-a="+" aria-label="Aumentar '+esc(p.n)+'">+</button></div>':'<button type="button" class="mais" data-a="+" aria-label="Colocar '+esc(p.n)+' no carrinho">Colocar '+C.qtd(p,+li.dataset.q)+'</button>')})}
 /* o quadro muda com a situação: sem loja, faltando itens ou tudo no carrinho */
 function quadro(){var tem=I.filter(function(li){var p=item(li);return p&&C.preco(p)}),fal=tem.filter(function(li){return!C.st.cart[li.dataset.p]}),s=0;F.hidden=false;
  fal.forEach(function(li){s+=C.preco(item(li))*li.dataset.q});
