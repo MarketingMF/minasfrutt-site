@@ -470,7 +470,7 @@ function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(
  for(k in S.crops){var ce_=CRE[k];if(!ce_){var p=kxy(k);ce_=CRE[k]={b:p[1]*TS+14,cr:null,tx:p[0],ty:p[1]}}var cx=ce_.tx,cy=ce_.ty;if(inField(cx,cy)&&inV(cx*TS,cy*TS-32,cx*TS+16,cy*TS+16)){ce_.cr=S.crops[k];objs.push(ce_)}}
  S.trees.forEach(function(tr){var sl=TREE_SLOTS[tr.s];if(!sl||tr===pomMuda())return;objs.push({b:sl[1]*TS+16,tr:tr,wx:sl[0]*TS+8,wy:sl[1]*TS+16})});
  S.mach.forEach(function(m){var sl=mqPos(m);if(!sl||m===mqMove())return;objs.push({b:sl[1]*TS+16,m:m,wx:sl[0]*TS+8,wy:sl[1]*TS+16})});
- var night_=isNight();(S.place||[]).forEach(function(p,i){var fo=foot(p);if(!(MODE&&SEL===i)&&!inV(p.x*TS-40,p.y*TS-72,(p.x+fo.w)*TS+40,(p.y+1)*TS+16))return;objs.push({b:fo.flat?-1e5+p.y:(p.y+1)*TS-1,pl:p,pi:i,wx:(p.x+fo.w/2)*TS,wy:(p.y+1)*TS})});(S.pets||[]).forEach(function(p){objs.push({b:p.y+6,pet:p})});if(!VISIT){PEST.forEach(function(p){objs.push({b:p.y+6,pest:p})});for(var nk_ in NPCV)if(NPCV[nk_].on)objs.push({b:NPCV[nk_].y,npc:NPCV[nk_]});}for(var sk_ in (S.spr||{})){var sp_k=sk_.split(',');objs.push({b:(+sp_k[1])*TS+13,spr:sk_})}if(VISIT&&!vvLigado())objs.push({b:FZ_MAP.home[1]*TS+14,owner:1});if(MODE==='place'&&GHOST)objs.push({b:1e9,ghost:1});
+ var night_=isNight();(S.place||[]).forEach(function(p,i){var fo=foot(p);if(!(MODE&&SEL===i)&&!inV(p.x*TS-40,p.y*TS-72,(p.x+fo.w)*TS+40,(p.y+1)*TS+16))return;objs.push({b:fo.flat?-1e5+p.y:(p.y+1)*TS-1,pl:p,pi:i,wx:(p.x+fo.w/2)*TS,wy:(p.y+1)*TS})});(S.pets||[]).forEach(function(p){objs.push({b:petOrdem(p),pet:p})});if(!VISIT){PEST.forEach(function(p){objs.push({b:p.y+6,pest:p})});for(var nk_ in NPCV)if(NPCV[nk_].on)objs.push({b:NPCV[nk_].y,npc:NPCV[nk_]});}for(var sk_ in (S.spr||{})){var sp_k=sk_.split(',');objs.push({b:(+sp_k[1])*TS+13,spr:sk_})}if(VISIT&&!vvLigado())objs.push({b:FZ_MAP.home[1]*TS+14,owner:1});if(MODE==='place'&&GHOST)objs.push({b:1e9,ghost:1});
  S.animals.forEach(function(a){objs.push({b:a.y+(a.k==='galinha'||a.k==='pato'?0:3),an:a})});
  AMB.rabs.forEach(function(r){objs.push({b:r.y,rb:r})});
  objs.push({b:F.y,farmer:1});vidaObjs(objs);
@@ -1510,7 +1510,7 @@ function inOk(c){return INCAT[c.g]||/^dc(10|11|22|15|16|17|25|26|27|28|72|73|74|
 function drawInside(dt){var t=now();X.setTransform(1,0,0,1,0,0);X.imageSmoothingEnabled=false;X.fillStyle='#140c08';X.fillRect(0,0,cv.width,cv.height);var z=cam.z*DPR;X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));
  if(IN.bg)X.drawImage(IN.bg,0,0);
  function at(im,wx,wy,flip){if(!im)return{x:wx,y:wy,w:0,h:0};var x0=Math.round(wx-im.width/2),y0=Math.round(wy-im.height);var pl_=pxlAntes(im,wx,wy);if(flip){X.save();X.translate(Math.round(wx),0);X.scale(-1,1);X.drawImage(im,-Math.round(im.width/2),y0);X.restore()}else X.drawImage(im,x0,y0);if(pl_)pxlBorda(im,x0,y0,flip,pl_);return{x:x0,y:y0,w:im.width,h:im.height}}
- var objs=[];PL().forEach(function(p,i){var fo=foot(p);var q=ldPos(p);objs.push({b:fo.flat?-1e5+q.y:ldNaParede(p)?-1e4+q.y:q.y-1,pl:p,pi:i,wx:q.x,wy:q.y})});objs.push({b:DORME&&DORME.pp?ldPos(DORME.pp).y:ldB(USO,F.y),farmer:1});vvObjs(objs);if(DORME&&DORME.pp&&DORME.pp.k==='x_colch')objs.push({b:(DORME.pp.y+1)*TS-1,vida:function(){if(DORME&&DORME.pp)drColPinta(DORME.pp)}});IPETS.forEach(function(o){objs.push({b:o.y+6,ipet:o})});if(MODE==='place'&&GHOST)objs.push({b:1e9,ghost:1});
+ var objs=[];PL().forEach(function(p,i){var fo=foot(p);var q=ldPos(p);objs.push({b:fo.flat?-1e5+q.y:ldNaParede(p)?-1e4+q.y:q.y-1,pl:p,pi:i,wx:q.x,wy:q.y})});objs.push({b:DORME&&DORME.pp?ldPos(DORME.pp).y:ldB(USO,F.y),farmer:1});vvObjs(objs);if(DORME&&DORME.pp&&DORME.pp.k==='x_colch')objs.push({b:(DORME.pp.y+1)*TS-1,vida:function(){if(DORME&&DORME.pp)drColPinta(DORME.pp)}});IPETS.forEach(function(o){objs.push({b:petOrdem(o),ipet:o})});if(MODE==='place'&&GHOST)objs.push({b:1e9,ghost:1});
  psDesenha(objs,function(o){if(o.vida){o.vida(t,at);return}if(o.ipet){o.ipet.heart=o.ipet.src.heart;petDraw(o.ipet,t,at);return}if(o.pl){var im=decoSprite(o.pl,t,true);if(im){var na=MODE==='place'&&GHOST&&GHOST.mv&&GHOST.mv.i===o.pi;if(na)X.globalAlpha=.25;var r=at(im,o.wx,o.wy,ldFl(o.pl));X.globalAlpha=1;o.pl._r=r;if(MODE==='edit'&&SEL===o.pi){X.strokeStyle='#ffd23a';X.strokeRect(r.x-.5,r.y-.5,r.w+1,r.h+1)}if(o.pl.t)signText(o.pl.t,o.wx,r.y-2)}return}
   if(o.ghost&&ldMao()){var lr=ldRet(GHOST),li=decoSprite(GHOST,t,false),lo=!ldMotivo(),lp=ldPos(GHOST),ly=lr.par?lr.top:lr.y0;X.fillStyle=lo?'rgba(120,230,120,.45)':'rgba(240,80,60,.5)';X.fillRect(lr.x0-1,ly-1,lr.x1-lr.x0+2,lr.y1-ly+2);if(li){X.globalAlpha=.85;at(lo?li:sgVerm(li),lp.x,lp.y-sgAlt(),ldFl(GHOST));X.globalAlpha=1}X.fillStyle=lo?'#ffffff':'#e8343a';[[lr.x0-3,lr.y1+1,4,1],[lr.x0-3,lr.y1-2,1,3],[lr.x1-1,lr.y1+1,4,1],[lr.x1+2,lr.y1-2,1,3]].forEach(function(q){X.fillRect(q[0],q[1],q[2],q[3])});return}
   if(o.ghost){var gc=CATK[GHOST.k],gfo=foot({k:GHOST.k,r:GHOST.r}),gw=gfo.w,gh=gfo.h,ok=canPlace(GHOST.k,GHOST.x,GHOST.y,GHOST.mv?GHOST.mv.i:-1),gi=decoSprite({k:GHOST.k,r:GHOST.r,tk:GHOST.tk},t,false);X.fillStyle=ok?'rgba(120,230,120,.35)':'rgba(240,80,60,.4)';X.fillRect(GHOST.x*TS,(GHOST.y-gh+1)*TS,gw*TS,gh*TS);if(gi){X.globalAlpha=.75;at(ok?gi:sgVerm(gi),(GHOST.x+gw/2)*TS,(GHOST.y+1)*TS-sgAlt(),GHOST.fl);X.globalAlpha=1}return}
@@ -2689,17 +2689,17 @@ function wkGerar(){var temA=(S.animals||[]).length>0,temM=(S.mach||[]).length>0,
  return L.map(function(p){var n=p[2]+Math.floor(Math.random()*(p[3]-p[2]+1));return{k:p[0],t:p[1].replace('{n}',n),n:n,p:0,c:p[4]+n*4,xp:20+Math.round(n/2),ok:false,ic:A[p[5]]||ITEMS[p[5]]?(ITEMS[p[5]]?ITEMS[p[5]].ic:p[5]):'r_cenoura'}})}
 
 /* ---------- pets usam o cantinho pet: comem, bebem, deitam na almofada e dormem na casinha ---------- */
-function petItens(){var L=PL(),R=[];for(var i=0;i<L.length;i++){var c=CATK[L[i].k];if(!c||c.g!=='pets')continue;var tp=/Casinha/.test(c.n)?'casa':/Almofada/.test(c.n)?'cama':/Comedouro/.test(c.n)?'pote':null;if(tp)R.push({i:i,tp:tp,fw:c.fw||1})}return R}
+function petItens(){var L=PL(),R=[];for(var i=0;i<L.length;i++){var c=CATK[L[i].k];if(!c||c.g!=='pets')continue;var de=/^Casinha/.test(c.n)?'dog':/^Toca de gato/.test(c.n)?'cat':0,tp=de?'casa':/Almofada/.test(c.n)?'cama':/Comedouro/.test(c.n)?'pote':null;if(tp)R.push({i:i,tp:tp,fw:c.fw||1,s:de})}return R}
 function petUsado(i,o){var L=SCENE==='casa'?IPETS:petList();return L.some(function(q){return q!==o&&q._act&&q._act.i===i})}
 function petAlvoDe(a){var p=PL()[a.i];if(!p)return false;var y1=(p.y+1)*TS;if(a.hh===undefined){var im=A[p.k]||(typeof xa!=='undefined'&&xa(p.k));a.hh=im?im.height:16}
  if(a.tp==='pote'){if(a.f===0){a.tx=p.x*TS-7;a.fr=true}else{a.tx=(p.x+a.fw)*TS+7;a.fr=false}a.ty=Math.min(y1-5,y1-a.hh+7)}
- else if(a.tp==='cama'){a.tx=(p.x+a.fw/2)*TS;a.ty=y1-4}else{a.tx=(p.x+.5)*TS;a.ty=y1+1}a.wx=(p.x+a.fw/2)*TS;a.wy=y1-a.hh+4;return true}
+ else if(a.tp==='cama'){a.tx=(p.x+a.fw/2)*TS;a.ty=y1-10}else{a.tx=(p.x+.5)*TS;a.ty=y1+1}a.wx=(p.x+a.fw/2)*TS;a.wy=y1-a.hh+4;return true}
 function petActStep(o,dt,night){var t=now(),a=o._act;
  if(a&&(a.ini>t+1000||(a.t0&&a.t0>t+1000))){a=o._act=null}
  if(!a){if(o.mv&&!night)return false;if(!o._nx||o._nx>t+600000)o._nx=t+rnd(4,10)*1000;if(t<o._nx)return false;o._nx=t+(night?3000:rnd(12,30)*1000);
-  var its=petItens().filter(function(x){return!petUsado(x.i,o)});if(!its.length)return false;
+  var its=petItens().filter(function(x){return(!x.s||x.s===o.t)&&!petUsado(x.i,o)});if(!its.length)return false;
   var dorme=night||isNight(),cand=its.filter(function(x){return dorme?x.tp!=='pote':true});if(!cand.length)return false;
-  if(!dorme&&Math.random()<.35)return false;var it=cand[rnd(0,cand.length-1)];
+  if(!dorme&&Math.random()<.35)return false;/* na hora de dormir, a casa dele vem antes da caminha */var sua=dorme?cand.filter(function(x){return x.s}):[];if(sua.length)cand=sua;var it=cand[rnd(0,cand.length-1)];
   a=o._act={i:it.i,tp:it.tp,fw:it.fw,f:0,t0:0,ini:t,dur:it.tp==='pote'?3500:dorme?60000:rnd(9,18)*1000};if(!petAlvoDe(a)){o._act=null;return false}}
  if(!PL()[a.i]||!petAlvoDe(a)){o._act=null;return false}
  if(SCENE==='fora'&&!a.t0&&Math.hypot(F.x-o.x,F.y-o.y)>200&&!night){o._act=null;return false}
@@ -2708,7 +2708,11 @@ function petActStep(o,dt,night){var t=now(),a=o._act;
  o.mv=false;if(a.fr!==undefined){o._fr=a.fr;o._lx=o.x}
  if(t-a.t0>a.dur){if(a.tp==='pote'&&a.f===0){a.f=1;a.t0=0;a.ini=t;var pq=PL()[a.i];if(pq){var yb=(pq.y+1)*TS+4+(pq.oy|0);petAlvoDe(a);a.wp=[[o.x,yb],[a.tx,yb]]}return true}if(night&&a.tp!=='pote'){a.t0=t;return true}if(a.tp==='casa'){o.y=a.ty+3}o._act=null;o._nx=t+rnd(10,25)*1000;return false}
  return true}
-function petActDraw(p,t){var a=p._act;if(!a||!a.t0)return null;var e=t-a.t0;
+/* ordem do desenho: quem está na caminha aparece na frente dela */
+function petOrdem(p){var a=p._act||petVisto(p);return a&&a.tp==='cama'&&Math.abs(p.x-a.tx)<14&&Math.abs(p.y-a.ty)<8?Math.max(p.y+6,a.ty+10.1):p.y+6}
+/* na visita ao vivo só chega o lugar do pet e se ele dorme: descobre em qual caminha ou casinha ele está */
+function petVisto(p){var r=VISIT&&!p.mv&&(p.src||p)._rm;if(!r||!r[3]||r[2]!==(SCENE==='casa'?1:0))return null;var k=r.join(),c=p._vc;if(c&&c.k===k)return c.a;var b=null,m=8;petItens().forEach(function(q){if(q.tp==='pote')return;var a={i:q.i,tp:q.tp,fw:q.fw,t0:1},d;if(petAlvoDe(a)&&(d=Math.hypot(a.tx-r[0],a.ty-r[1]))<m){m=d;b=a}});p._vc={k:k,a:b};return b}
+function petActDraw(p,t){var a=p._act||petVisto(p);if(!a||!a.t0)return null;var e=t-a.t0;
  if(a.tp==='casa'){zzz(a.wx+2,a.wy-6,t);return'oculto'}
  if(a.tp==='cama'){zzz(p.x+3,p.y-10,t);return'dorme'}
  if(a.tp==='pote'&&(e%600)<120){var bx=a.f===0?p.x+(p._fr?7:-7):p.x+(p._fr?7:-7);X.fillStyle=a.f===0?'#b07a3a':'#7fd0ff';X.fillRect(Math.round(bx+(Math.random()*4-2)),Math.round(p.y+2-Math.random()*3),1,1)}
@@ -8010,7 +8014,7 @@ function pRabo(t,f,q){var C=pCam(),m=pSet(),k=f.r,s=q||0,P,w=4;
 /* corpo sentado, de frente */
 var PTRO={cat:[7,7,8,8,8,9,9,10,10,11,11,12,12,12,12,12,12,12,12,11],dog:[8,8,8,9,9,10,10,11,11,11,12,12,12,12,12,12,12,12,12,11]};
 var PAL=['.p.p.','p...p','.ppp.','.ppp.'];
-function pAlmof(C,x,y,v){PAL.forEach(function(l,j){for(var i=0;i<5;i++)if(l[i]==='p'){var k=(y+(v?3-j:j))*PW+x+i;if(C.s[k])C.s[k]=7}})}
+function pAlmof(C,x,y){PAL.forEach(function(l,j){for(var i=0;i<5;i++)if(l[i]==='p'){var k=(y+j)*PW+x+i;if(C.s[k])C.s[k]=7}})}
 /* corpos do gato: meia largura por linha, sentado (s) e deitado (d); e: quanto passa do corpo normal; pt/pm: patas de trás e da frente mais abertas */
 var PCRP={mag:{n:'Magro',e:0,pt:-1,pm:0,s:[7,7,7,7,7,6,6,6,6,7,7,8,8,9,9,9,9,9,9,8],d:[7,8,8,8,8,8,7,7,7,8,8,8,9,9,9,8,6]},
  gor:{n:'Gordinho',e:3,pt:2,pm:1,s:[8,9,10,11,11,12,13,13,14,14,15,15,15,15,15,15,15,15,14,13],d:[9,11,12,13,14,14,15,15,15,15,15,15,15,14,13,12,9]},
@@ -8029,7 +8033,7 @@ function pCorpo(t,f,ergue){var C=pCam(),y0=26,F=pForma(t,f),bg=F===PCRP.bar,L=pM
  for(x=0;x<1;x++)pRisco(C,[[0,PCH]],0);[PCX,PCX-1].forEach(function(X){C.s[PCH*PW+X]=0;C.s[(PCH-1)*PW+X]=1});
  if(f.p===1)[[-3,31],[-2,32],[-1,33],[0,33],[1,32],[2,31]].forEach(function(p){C.s[p[1]*PW+PCX+p[0]]=3});
  if(f.p===2)pCachos(C,30,41);
- if(ergue){var m=pBloco(pSet(),PCX+5,27,8,8,true);pPoe(C,m,PR.pata);pBloco(m=pSet(),PCX+5,33,6,5,true);pPoe(C,m,PR.pata,{livre:function(x,y){return y<35}});for(x=PCX+6;x<PCX+10;x++)C.s[34*PW+x]=4;pAlmof(C,PCX+6,29,true)}
+ if(ergue){var m=pBloco(pSet(),PCX+5,27,8,8,true);pPoe(C,m,PR.pata);pBloco(m=pSet(),PCX+5,33,6,5,true);pPoe(C,m,PR.pata,{livre:function(x,y){return y<35}});for(x=PCX+6;x<PCX+10;x++)C.s[34*PW+x]=4;pAlmof(C,PCX+6,29)}
  pCont(C);return C}
 /* deitado de barriga para cima, visto de cima; a figura inteira é virada depois. q: patas amassando, chute: pata de trás do cachorro */
 var PBAR=[8,9,10,10,11,11,12,12,12,12,12,12,12,11,11,10,8];
@@ -16273,7 +16277,7 @@ var _iuDn=iconURL;iconURL=function(k){var c=DNOK&&(DNC[k]||(k==='fogo0'||k==='x_
 var _cdDn=card;card=function(ic_,t,s,r){return _cdDn.apply(this,arguments).replace('<img ',DNOK&&dnE(ic_)?'<img class="fz-dni" ':'<img ')};
 function dnE(u){if(!u)return false;for(var k in DNC)if(ICON[k]===u||ICON[k+'0']===u)return true;return false}
 /* o nome tem que bater com o desenho */
-[['dc15','Estante de cebola e tomate'],['dc16','Estante de couve e abóbora'],['dc17','Estante de alface'],['dc25','Estante alta de legumes'],['dc26','Estante de trigo'],['dc27','Estante alta colorida'],['dc28','Estante de uva e morango'],['dc0','Cesto de tomates'],['ci182','Penteadeira de três espelhos'],['ci139','Guirlanda com sino'],['dz_22','Toca de gato abacaxi']].forEach(function(q){if(CATK[q[0]])CATK[q[0]].n=q[1]});
+[['dc15','Estante de cebola e tomate'],['dc16','Estante de couve e abóbora'],['dc17','Estante de alface'],['dc25','Estante alta de legumes'],['dc26','Estante de trigo'],['dc27','Estante alta colorida'],['dc28','Estante de uva e morango'],['dc0','Cesto de tomates'],['ci182','Penteadeira de três espelhos'],['ci139','Guirlanda com sino'],['dz_22','Toca de gato abacaxi'],['dc324','Casinha de cachorro rosa'],['dc336','Casinha de cachorro azul'],['dc346','Casinha de cachorro amarela'],['dc357','Casinha de cachorro vermelha']].forEach(function(q){if(CATK[q[0]])CATK[q[0]].n=q[1]});
 NOVS.unshift(['decos3','flower0','Decorações redesenhadas','Mais de 170 decorações ganharam desenho novo, e as que têm fogo, água, luz ou pano agora se mexem, e os espantalhos balançam no vento. As que você já tem mudaram sozinhas.','Loja → Decoração']);NOVV='2026-12-24decos3';
 /* ================= EFEITOS E TEXTURAS RENOVADOS: pedacinhos por material, batidas, poeira, fumaça, terra da horta, praia, neve, pragas, pesca e nascimento ================= */
 var RFXM={"p_terra":[0,0,9,9,4],"q_terra":[36,0,9,9,4],"p_areia":[72,0,9,9,4],"q_areia":[108,0,9,9,4],"p_pedra":[144,0,9,9,4],"q_pedra":[180,0,9,9,4],"p_minerio":[216,0,9,9,4],"q_minerio":[252,0,9,9,4],"p_madeira":[288,0,9,9,4],"q_madeira":[324,0,9,9,4],"p_folha":[360,0,9,9,4],"q_folha":[396,0,9,9,4],"p_outono":[432,0,9,9,4],"q_outono":[468,0,9,9,4],"p_grama":[0,9,9,9,4],"p_agua":[36,9,9,9,4],"q_agua":[72,9,9,9,4],"p_moeda":[108,9,9,9,4],"p_amor":[144,9,9,9,4],"q_amor":[180,9,9,9,4],"p_estrela":[216,9,9,9,4],"p_magia":[252,9,9,9,4],"p_neve":[288,9,9,9,4],"p_bolha":[324,9,9,9,4],"p_nota":[360,9,9,9,4],"b_terra":[0,18,40,26,8],"b_areia":[0,44,40,26,8],"b_pedra":[0,70,40,26,8],"b_neve":[0,96,40,26,8],"b_agua":[0,122,40,26,9],"b_ouro":[0,148,40,26,8],"b_magia":[0,174,40,26,8],"b_golpe":[0,200,40,26,5],"fumo":[200,200,13,13,8],"fumoe":[304,200,13,13,8],"s_terra":[408,200,12,8,5],"s_areia":[0,226,12,8,5],"s_neve":[60,226,12,8,5],"s_agua":[120,226,12,8,5],"g_neve":[180,226,7,7,2],"g_areia":[194,226,7,7,2],"rato":[208,226,17,11,6],"saco":[310,226,10,11,1],"furo":[320,226,22,15,4]},RFXI=new Image(),RFXS=new Image();RFXS.onload=function(){SOILCV=null};RFXI.src=asrc('/assets/img/fz/ui/fx_acao.png?v=1');RFXS.src=asrc('/assets/img/fz/ui/solo.png?v=1');
@@ -21784,6 +21788,7 @@ var _mtVnd=machTap;machTap=function(m){var k=!VISIT&&m&&m.j&&now()>=m.j.e&&!m.up
 setTimeout(function(){if(typeof DGT!=='undefined'&&!DGT.onde)DGT.onde={t:'loja',c:'loja'}},0);
 guiaMais({id:'ondevender',cap:'moeda',ic:'i_suco',n:'Saber onde vender cada produto',r:'Sucos, bolos, doces e tudo mais',p:['O <b>Armazém</b> compra tudo pelo preço normal. Toque num caixote para ver quem paga mais por aquele produto.','Em <b>Onde vender por mais</b> estão todos os compradores, o que cada um leva e quanto vale o que você tem.','A <b>Cozinha ABC</b>, na vila, compra pratos do fogão com 30% a mais e comidas e bebidas das máquinas com 15%.'],ir:['Abrir',function(){openPanel('onde')}]});
 NOVS.unshift(['ondevender','i_suco','Onde vender cada produto','A Cozinha ABC agora compra sucos, bolos, doces e queijos das suas máquinas. E o Armazém mostra quem paga mais por cada produto.','Menu → Armazém → Onde vender por mais']);NOVV='2026-12-29ondevender';
+NOVS.unshift(['petcasa','dz_24','Cada pet na sua casinha','A casinha com osso é do cachorro, e a toca com orelhas é do gato. Com as duas, cada um dorme na sua, e na caminha eles deitam bem no meio.','Decorar → Pets']);NOVV='2026-12-29petcasa';
 /* fim do onde vender */
 /* ================= SENTADO ENTRE OS BRAÇOS =================
    Poltrona e sofá virados de lado: o boneco senta no assento, e o braço da frente passa por cima do colo dele.
