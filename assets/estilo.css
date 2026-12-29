@@ -2789,3 +2789,31 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot #fzPanel .vnd-m img{width:16px;height:16px;object-fit:contain;image-rendering:pixelated;margin:0;padding:0;border:0;background:none}
 #fzRoot #fzPanel .vnd-m i{font-style:normal}
 /* fim onde vender */
+/* família com filhos */
+#fzRoot .fz-fmll{display:flex;align-items:center;gap:8px;min-height:40px;padding:2px 0;font-size:16px}
+#fzRoot .fz-fmll+.fz-fmll{border-top:2px solid rgba(107,66,32,.25)}
+#fzRoot .fz-fmll>i{flex:none;display:flex}
+#fzRoot .fz-fmll>i img{width:24px;height:24px;image-rendering:pixelated;display:block}
+#fzRoot .fz-fmll>span{flex:1;min-width:0}
+#fzRoot .fz-hc .fz-fmll b{display:block;color:#3d1a05;font-weight:400;font-size:16px;line-height:1.1}
+#fzRoot .fz-hc .fz-fmll small{display:block;font-size:16px;line-height:1.05;color:#5e2c0b}
+#fzRoot .fz-hc .fz-fmll.ok small{color:#2f6a15}
+#fzRoot .fz-fmlf{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#fzRoot .fz-fmlf>img{width:80px;height:80px;flex:none;image-rendering:pixelated;background:#a9d67c;border:4px solid #6b3410;box-sizing:content-box}
+#fzRoot .fz-fmlf>div{flex:1;min-width:0}
+#fzRoot .fz-fmlf p b{display:inline;font-size:inherit}
+#fzRoot .fz-fmlq{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;margin:8px 0}
+#fzRoot .fz-fmlq button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0;min-height:104px;padding:2px;border-style:solid;border-width:8px;border-image:url(/assets/img/fz/ui/fr_bar.png?v=2) 4 fill/8px round;background:none;image-rendering:pixelated;color:#3d1a05;font:inherit;font-size:16px;cursor:pointer}
+#fzRoot .fz-fmlq button:disabled{opacity:.55;cursor:default}
+#fzRoot .fz-fmlq button>img{height:48px;width:64px;object-fit:contain;image-rendering:pixelated}
+#fzRoot .fz-fmlq b{font-weight:400;line-height:1.05}
+#fzRoot .fz-fmlq span{display:flex;align-items:center;gap:3px;color:#6b3410}
+#fzRoot .fz-fmlb{display:flex;flex-wrap:wrap;gap:6px}
+#fzRoot .fz-fmlb .fz-btn{flex:1 1 150px}
+#fzRoot .fz-fmln{display:flex;gap:6px;align-items:center;margin:2px 0 8px}
+#fzRoot .fz-fmln input{flex:1;min-width:0;height:40px;box-sizing:border-box;border:4px solid #6b3410;border-radius:0;background:#fffaf0;color:#3d1a05;font:inherit;font-size:16px;padding:0 8px;outline-offset:2px}
+#fzRoot .fz-fmle .fz-avp canvas{width:144px;height:144px;border-radius:0;background:#8fc862}
+#fzRoot .fz-fmle .fz-avp>div{display:flex;gap:6px}
+#fzRoot #fzPanel[data-dg] .fz-body>.fz-p.fz-fmlp{font-size:16px;line-height:20px;color:#3d1a05}
+#fzRoot .fz-fmlp b{font-size:inherit;font-weight:400;color:#8a1d10}
+#fzRoot #fzPanel .fz-fmlf p{font-size:16px;line-height:18px}

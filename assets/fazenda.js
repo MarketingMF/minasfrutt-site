@@ -16415,7 +16415,7 @@ var _raRf=revelaAnim;revelaAnim=function(o){var r=_raRf.apply(this,arguments);tr
 /* ================= CADERNO: menu único por assunto, tela principal enxuta e relógio do cantinho =================
    Botão novo do jogo: basta criar um .fz-mb em .fz-menu (com img, span e, se quiser, em de contagem). Ele entra sozinho no menu, em "Vila e amigos". */
 (function(){var mn=document.querySelector('.fz-menu'),mb=$('fzMenuMain');if(!mn||!mb)return;var P=document.createElement('div');P.id='fzMn';P.className='fz-mn';root.appendChild(P);
-var SEC=[['Na fazenda',['fzShop','fzInv','fzCad','fzDecor','fzHab']],['Animais',['fzBichos','fzAves','fzBorb','fzMata']],['Tarefas e ganhos',['fzOrders','fzMis','fzNeg','fzCq']],['Vila e amigos',['fzVis','fzMural','fzHist']],['Você',['fzPf','fzRoupaMb','fzFotoMb','fzDia']],['Descanso e ajuda',['fzRelax','fzGame','fzAbtMb','fzHelp','fzAcct']]],
+var SEC=[['Na fazenda',['fzShop','fzInv','fzCad','fzDecor','fzHab']],['Animais',['fzBichos','fzAves','fzBorb','fzMata']],['Tarefas e ganhos',['fzOrders','fzMis','fzNeg','fzCq']],['Vila e amigos',['fzVis','fzMural','fzHist']],['Você',['fzPf','fzFamMb','fzRoupaMb','fzFotoMb','fzDia']],['Descanso e ajuda',['fzRelax','fzGame','fzAbtMb','fzHelp','fzAcct']]],
  NOME={fzHelp:'Guia',fzAcct:'Conta',fzMaster:'Master',fzGoField:'Ir à horta'},IC={fzVolta:64,fzHelp:87,fzAcct:83},AJ=['fzSnd','__eco','__shk'].concat(FZSH?[]:['fzFull'],COARSE?['fzVira']:[],'fzSeason'),AJIC={__eco:61,fzSnd:80,__shk:84,fzSeason:86,fzFull:82},DENTRO=['fzDecor','fzShop','fzInv'];
 function lista(){var usados={fzVolta:1},r=SEC.map(function(s){return[s[0],s[1].slice()]});r.forEach(function(s){s[1].forEach(function(k){usados[k]=1})});
  mn.querySelectorAll('.fz-mb').forEach(function(b){if(b!==mb&&b.id&&!usados[b.id])r[3][1].push(b.id)});if(AUTH&&AUTH.master)r[5][1].push('fzMaster');
@@ -21804,5 +21804,242 @@ var _voBrf=vvObjs;vvObjs=function(objs){var n=objs.length,r=_voBrf.apply(this,ar
  function um(u,G,o){var p=brfDe(u,G.x,G.y);if(!p)return;/* logo depois do móvel, para bicho ou mesa que está na frente continuar na frente */var b=ldPos(p).y-.6;if(o)o.b=b;if(L.indexOf(p)<0){L.push(p);objs.push({b:b+.2,vida:function(t,at){var im=brfIm(p),q=ldPos(p);if(im)at(im,q.x,q.y,ldFl(p))}})}}
  um(USO,F,objs.filter(function(o){return o.farmer})[0]);var g=objs.slice(n).filter(function(o){return o.quem});g.forEach(function(o){um(o.quem.uso,o.quem.F,o)});return r};
 /* fim do sentado entre os braços */
+/* ================= FAMÍLIA COM FILHOS, parte 1: adoção, quarto e criança pequena =================
+   S.fam={v:visitas feitas, q:dia da última visita, r:{n,av} rascunho de quem vai chegar, f:[{n:nome,av:visual,d:desde,p:momentos juntos,q:dia,m:{c,b,k,l:1 (conversa, brincadeira, comida, leitura de hoje)},g:dia do último agradinho,h:histórias lidas}]}. Sem o campo, a casa não tem filhos.
+   Quem visita vê pelo visual: S.av.fm=[{n,av}]. p só cresce; se o jogador some, nada se perde. A criança nunca tem preço nem dá para devolver.
+   O corpo pequeno sai do corpo do jogador: tira linhas e colunas inteiras do desenho, sem esticar pixel. */
+var FMLE=3,FMLX=3,FMLD=3,FMLW=null,FMLM=null,FMLC=null,FMLO={},FMLED=null,FMLT=0,FMLB={},FMLAP='ana';
+var FMLQ={x_fm_urso:['Ursinho de pelúcia',600,1,0,0,17,28],x_fm_cavalo:['Cavalinho de balanço',2400,2,18,0,30,28],x_fm_blocos:['Blocos de montar',900,2,49,0,23,28],x_fm_bau:['Baú de brinquedos',1800,2,73,0,31,28]};
+Object.keys(FMLQ).forEach(function(k){var q=FMLQ[k];CATK[k]={k:k,n:q[0],g:'casa',c:q[1],c0:q[1],lv:1,fw:q[2],fh:1,_px:1};CATL.push(CATK[k])});
+(function(){var im=new Image();im.onload=function(){Object.keys(FMLQ).forEach(function(k){var q=FMLQ[k],y0=k==='x_fm_urso'?8:k==='x_fm_cavalo'?0:k==='x_fm_blocos'?9:6;SP[k]=mk(q[5],q[6]-y0,function(x){x.drawImage(im,-q[3],-y0)});delete ICON[k]});if(panel==='familia')renderPanel()};im.src=asrc('/assets/img/fz/ui/brinquedos.png?v=1')})();
+/* ---------- falas ---------- */
+var FMLG=['Oi! Eu estava te esperando!','Olha só, vi uma joaninha hoje!','O que a gente vai fazer agora?','Eu gosto daqui. Tem cheiro de terra molhada.','Sabia que eu já sei o nome de três passarinhos?','Hoje eu quero correr até cansar!','Posso ir com você?','Eu contei todas as galinhas. Depois elas andaram e perdi a conta.'],
+FMLN=['Hoje foi um dia tão cheio! Amanhã a gente faz mais.','Já estou com o coração quentinho por hoje.','Amanhã tem mais, né?'],
+FMLP=[['Por que a cenoura cresce escondida?','Para fazer surpresa','Então ela é igual presente! Vou esperar para abrir.','Para se esquentar na terra','Que esperta! A terra é o cobertor dela.'],
+['Se você fosse um bicho da fazenda, qual seria?','Um cavalo bem veloz','Aí eu ia galopar com você até o rio!','Um gato dorminhoco','Eu ia te fazer carinho na barriga.'],
+['A lua vem atrás da gente quando a gente anda?','Vem, para fazer companhia','Eu sabia! Ontem dei tchau e ela ficou.','É que ela está muito longe','Tão longe assim? Então ela enxerga bem!'],
+['Qual foi a primeira coisa que você plantou?','Uma cenoura torta','Torta é mais gostosa, tem mais história.','Não lembro mais','Então a primeira vai ser a que a gente plantar junto.'],
+['O sapo canta porque está feliz?','Canta para chamar chuva','Então hoje vou cantar com ele!','Canta para chamar os amigos','Eu também faço isso, só que gritando.'],
+['Quando eu crescer, posso ter um pé de jabuticaba só meu?','Pode, e eu ajudo a plantar','Vou dar jabuticaba para a vila inteira!','E se a gente dividir?','Dividir é melhor. Sozinho a barriga dói.'],
+['Você tem medo de trovão?','Um pouquinho','Então na próxima vez eu seguro a sua mão.','Não, é só barulho','Tá bom. Vou falar isso para ele: é só barulho!'],
+['O que a gente faz quando fica triste?','A gente conversa','Combinado. Eu te conto e você me conta.','A gente pede um abraço','Abraço de urso ou de passarinho? Eu sei os dois.'],
+['Dá para guardar vento numa garrafa?','Vamos tentar um dia','Vou separar uma garrafa bem grande!','O vento gosta de ficar solto','É verdade. Eu também não ia querer garrafa.'],
+['Por que o galo acorda tão cedo?','Ele gosta de ver o sol nascer','Um dia quero ver também. Você me chama?','Ele dorme cedo','Ah, então é por isso que você me manda dormir!'],
+['Qual é o lugar mais bonito daqui?','A horta cheia','Eu também acho! Parece um tapete de comer.','Onde você estiver','Agora eu fiquei com vergonha. Mas gostei!'],
+['Se eu plantar um brinquedo, nasce outro?','Infelizmente não','Ainda bem que perguntei antes de enterrar o ursinho!','Nasce uma história','Então vou plantar três!']],
+FMLH=[['A semente apressada',['Era uma vez uma semente que queria virar árvore no mesmo dia. Ela gritava debaixo da terra: "Já posso sair?"','A minhoca respondeu: "Primeiro a raiz, depois a folha." A semente bufou, mas esperou a chuva, e o sol, e a chuva de novo.','Um dia ela olhou para baixo e viu passarinhos dormindo nos seus galhos. "Ué", ela disse, "nem percebi que cresci."']],
+['O espantalho gentil',['Era uma vez um espantalho que não gostava de espantar ninguém. Quando os passarinhos chegavam, ele dizia: "Bom dia!"','O fazendeiro ficou preocupado com o milho. Mas os passarinhos, agradecidos, comeram só as lagartas.','Foi a melhor colheita daquele ano. E o espantalho ganhou um chapéu novo, com um ninho dentro.']],
+['A vaca que queria voar',['Era uma vez uma vaca chamada Nuvem. Com esse nome, ela tinha certeza de que sabia voar.','Todo dia ela pulava do barranquinho e caía sentada no capim. Os bichos riam, e ela ria junto.','Numa manhã de neblina, a serra sumiu e só sobrou o branco. Nuvem andou no meio dela e contou para todos: "Hoje eu voei."']],
+['O vaga-lume e a estrela',['Era uma vez um vaga-lume que tinha vergonha da sua luzinha. "A estrela brilha muito mais", ele suspirava.','Numa noite nublada, uma formiga se perdeu do formigueiro. As estrelas estavam todas atrás das nuvens.','O vaga-lume acendeu e mostrou o caminho. Lá do alto, a estrela pensou: "Queria poder chegar tão perto assim."']],
+['A abóbora gigante',['Era uma vez uma abóbora que cresceu tanto que ninguém conseguia carregar. Puxou o avô, puxou a tia, puxou o cachorro.','Por último veio um ratinho. Todo mundo riu, mas ele puxou junto, e a abóbora rolou!','Fizeram sopa para a vila inteira. E o ratinho morou na casca o inverno todo.']],
+['O rio que parou para ouvir',['Era uma vez um rio que passava sempre correndo. Ele nunca sabia o final de nenhuma história.','Um dia uma criança sentou na margem e começou a contar bem baixinho. O rio foi devagar, devagar, e fez um poço para escutar.','É por isso que todo rio tem um lugar calmo. É ali que ele espera a próxima história.']],
+['O galo que perdeu a hora',['Era uma vez um galo que dormiu demais. Quando acordou, o sol já estava no céu, sozinho.','"Desculpa!", ele cantou. O sol riu: "Eu sei o caminho. Mas sem você fica sem graça."','Desde esse dia o galo canta não para acordar o sol, mas para dar bom-dia a um amigo.']],
+['A colcha da vovó tatu',['Era uma vez uma tatu que costurava uma colcha. Cada bicho da mata deu um pedacinho: uma pena, uma folha, um fio de lã.','Quando chegou o frio, a colcha era tão grande que cobria todo mundo. Mas cada um procurava o seu pedaço.','"Achei o meu!", dizia um. "E eu achei o seu!", dizia outro. Foi assim que todos dormiram juntos.']]],
+/* visitas: [lugar, convite, pergunta, resposta 1, fala 1, resposta 2, fala 2] */
+FMLV=[['horta','Nossa, é tudo comida de verdade? Me mostra a sua horta!','Tudo isso nasceu de sementinha?','Nasceu, com água e paciência','Eu tenho um pouquinho de paciência. Dá para aprender o resto?','Quer escolher a próxima planta?','Eu posso? Quero uma que tenha flor!'],
+['bichos','Ouvi um barulho de bicho! Me leva para ver?','Eles deixam fazer carinho?','Deixam, é só ir devagar','Olha! Ele fechou o olhinho. Acho que gostou de mim.','Que tal dar um nome para um deles?','Vai se chamar Pipoca. Todos eles!'],
+['quarto','Hoje eu queria conhecer a casa por dentro. Posso?','De quem é esta cama?','É sua, se você quiser','Minha? Só minha? Posso pular nela uma vez?','Estava esperando por você','Ela estava esperando? Então não vou demorar para voltar.']];
+/* ---------- save ---------- */
+function fmlS(){return S&&!VISIT&&esMapa(S.fam)?S.fam:null}
+function fmlTxt(n){return String(n==null?'':n).replace(/[<>"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,10)}
+function fmlAv(a){a=esMapa(a)?a:{};var has=function(o,k,d){return typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k)&&k.charAt(0)!=='_'?k:d},h=Math.floor(+a.hair);return{eyes:a.eyes==='f'?'f':'m',skin:has(AVSK,a.skin,'Mel'),hair:h>=0&&h<AVD.hairn.length?h:0,hc:has(AVD.hairs,a.hc,'Castanho'),beard:0,ec:has(AVD.eyes,a.ec,'Castanho'),cm:has(AVCL,a.cm,'Amarelo'),cd:has(AVCL,a.cd,'Azul')}}
+function fmlSt(){var s=S.fam=esMapa(S.fam)?S.fam:{v:0,q:'',f:[]};if(!Array.isArray(s.f))s.f=[];s.v=Math.max(0,Math.min(FMLX,Math.floor(+s.v)||0));return s}
+/* os filhos da fazenda que está na tela */
+function fmlTela(){var L=VISIT?S.av&&S.av.fm:fmlS()&&S.fam.f;return Array.isArray(L)?L.filter(esMapa).slice(0,2):[]}
+function fmlFilho(){return VISIT?null:fmlTela()[0]||null}
+function fmlGuarda(){if(VISIT||!S.av)return;var L=fmlTela();if(L.length)S.av.fm=L.map(function(c){return{n:fmlTxt(c.n),av:fmlAv(c.av)}});else delete S.av.fm;save()}
+function fmlAberto(){return!!S&&!VISIT&&(!!fmlFilho()||etAberta('fam')&&(!S.et||S.et.n>=FMLE||!!(S.et.ab&&S.et.ab.fam)))}
+function fmlHoje(c){if(c.q!==today()||!esMapa(c.m)){c.q=today();c.m={}}return c.m}
+function fmlN(c){return Object.keys(fmlHoje(c)).length}
+function fmlUma(L,x){return L[hshS(today()+x)%L.length]}
+/* ---------- quarto ---------- */
+function fmlCasa(){return(S.casa&&Array.isArray(S.casa.place)?S.casa.place:[]).filter(function(p){return p&&CATK[p.k]})}
+function fmlFalta(){var P=fmlCasa(),sol=0,cam=0;P.forEach(function(p){if(!CAMAS[p.k])return;cam++;if(drCabe(p)===1)sol++});
+ return{cama:sol>0&&cam>1,mesa:P.some(function(p){return/\b(mesa|mesinha|escrivaninha)\b/i.test(CATK[p.k].n)}),brinq:P.some(function(p){return!!FMLQ[p.k]})}}
+function fmlQuarto(){var q=fmlFalta();return q.cama&&q.mesa&&q.brinq}
+/* ---------- corpo pequeno ---------- */
+function fmlReduz(im,b,ag){var s=im.getContext('2d').getImageData(0,0,32,32),D=s.data,R=ag?[9+b,11+b,22,25]:[9+b,11+b,18+(18<16?b:0),20,23],y,x,yy=31,o=new ImageData(32,32),O=o.data;
+ for(y=31;y>=0;y--){if(R.indexOf(y)>=0)continue;for(x=0;x<32;x++){if(x===13||x===20)continue;var X_=x<13?x+1:x>20?x-1:x,i=(y*32+x)*4,j=(yy*32+X_)*4;O[j]=D[i];O[j+1]=D[i+1];O[j+2]=D[i+2];O[j+3]=D[i+3]}yy--}
+ return mk(32,32,function(g){g.putImageData(o,0,0)})}
+function fmlQuadros(av){var L={},t0={};av=fmlAv(av);[['fi',4],['fw',6],['fcp',4]].forEach(function(q){var st=avStrip(q[0],av,'');if(!st)return;['s','n','e'].forEach(function(d,di){for(var i=0;i<q[1];i++){var im=mk(32,32,function(x){x.drawImage(st,(di*q[1]+i)*-32,0)}),t=vTopo(im);if(t0[d]==null)t0[d]=t;if(q[0]==='fi')t0[d]=Math.min(t0[d],t);L[q[0]+'_'+d+i]=[im,t,q[0]==='fcp',d]}})});
+ Object.keys(L).forEach(function(k){var q=L[k];L[k]=fmlReduz(q[0],Math.max(0,Math.min(10,q[1]-t0[q[3]])),q[2])});return L.fi_s0?L:null}
+function fmlCorpo(av){var k=JSON.stringify(fmlAv(av)),o=FMLO[k];if(o)return o.L;FMLO[k]=o={L:null};avLoad(function(){try{o.L=fmlQuadros(av)}catch(e){console.warn('família',e)}});return null}
+/* retrato para a conversa e as janelas */
+function fmlRosto(av){var L=fmlCorpo(av);if(!L)return null;var im=L.fi_s0,t=vTopo(im);return mk(20,20,function(x){x.drawImage(im,-6,-t+2)})}
+function fmlRostoU(av){var r=fmlRosto(av);return r?r.toDataURL():''}
+/* ---------- onde está ---------- */
+function fmlOnde(){if(FMLC)return'fora';var h=gHr();if(h>=21||h<6)return'cama';return h<7.5||h>=18.5||S.rain>now()||CKE.chuva>.15?'casa':'fora'}
+function fmlDentro(){return SCENE==='casa'&&!NAR&&!ILC&&!(typeof JTC!=='undefined'&&JTC)}
+function fmlAqui(o){return o==='fora'?SCENE==='fora':!!o&&fmlDentro()}
+/* cama de solteiro livre; a do jogador e a do cônjuge ficam com eles */
+function fmlCama(){var L=PL().filter(function(p){return CAMAS[p.k]&&drCabe(p)===1&&!(DORME&&DORME.pp&&drMesma(DORME.pp,p))&&!(ROMV&&ROMV.cama&&drMesma(ROMV.cama,p))&&!drNaCama(p)});return L[0]||null}
+function fmlNasce(c,o,x,y){var p=x!=null?[Math.floor(x/TS),Math.floor((y-4)/TS)]:o==='fora'?[FZ_MAP.home[0]-2,FZ_MAP.home[1]+2]:[IN.exit[0]-1,IN.exit[1]-2];p=nearFree(p[0],p[1]);return{c:c,o:o,u:VISIT?VISIT.u:'',x:p[0]*TS+8,y:p[1]*TS+10,P:[],t:1+Math.random()*2,mv:false,d:'s',fl:false,em:0,et:8,mo:'',vel:28}}
+function fmlTile(o){return[Math.floor(o.x/TS),Math.floor((o.y-4)/TS)]}
+function fmlVai(V,x,y,v){var s=fmlTile(V),p=findPath(s[0],s[1],x,y);if(!p||!p.length)return false;V.P=p.slice();V.vel=v||28;return true}
+function fmlPasseia(V){for(var i=0;i<8;i++){var x,y;if(V.o==='fora'){var h=FZ_MAP.home;x=h[0]+Math.round((Math.random()-.5)*22);y=h[1]+2+Math.floor(Math.random()*9)}else{x=1+Math.floor(Math.random()*(IN.W-2));y=3+Math.floor(Math.random()*(IN.H-3))}
+  if(blocked(x,y)||V.o==='fora'&&(inFieldAll(x,y)||inPen(x,y)||terr(x,y)==='w')||V.o!=='fora'&&IN.exit&&Math.abs(x-IN.exit[0])<2&&y>=IN.exit[1]-1)continue;var s=fmlTile(V),p=findPath(s[0],s[1],x,y);if(p&&p.length&&p.length<26&&!(V.o==='fora'&&p.some(function(q){return inFieldAll(q[0],q[1])}))){V.P=p.slice();V.vel=28;return}}}
+function fmlEmo(V,k){V.em=performance.now();V.ek=k}
+function fmlFlor(V,n,L){for(var i=0;i<n;i++)parts.push({x:V.x+(Math.random()-.5)*14,y:V.y-12,vx:(Math.random()-.5)*34,vy:-24-Math.random()*26,c:L[i%L.length],a:1})}
+function fmlAmor(V){fmlEmo(V,'coracao');fmlFlor(V,10,['#ff9ac6','#d8508a','#fff2a0']);[784,988].forEach(function(f,i){setTimeout(function(){beep(f,.1,'sine',.04)},i*110)})}
+/* ---------- passo ---------- */
+function fmlAnda(V,dt){V.mv=false;var s=V.vel*dt;while(s>0&&V.P.length){var q=V.P[0];if(blocked(q[0],q[1])&&V.mo!=='rega'){V.P=[];return}var tx=q[0]*TS+8,ty=q[1]*TS+10,dx=tx-V.x,dy=ty-V.y,d=Math.hypot(dx,dy);if(d>.4){V.mv=true;if(Math.abs(dx)>=Math.abs(dy)){V.d='e';V.fl=dx<0}else V.d=dy<0?'n':'s'}if(d<=s){V.x=tx;V.y=ty;s-=d;V.P.shift()}else{V.x+=dx/d*s;V.y+=dy/d*s;s=0}}}
+function fmlOlha(V,x,y){var dx=x-V.x,dy=y-V.y;if(Math.abs(dx)>=Math.abs(dy)){V.d='e';V.fl=dx<0}else V.d=dy<0?'n':'s'}
+function fmlSegue(V,dt,perto){var d=Math.hypot(F.x-V.x,F.y-V.y);V.sg=(V.sg||0)-dt;if(d>260){var n=nearFree(Math.floor(F.x/TS),Math.floor((F.y-4)/TS)+1);V.x=n[0]*TS+8;V.y=n[1]*TS+10;V.P=[]}else if(d>perto&&V.sg<=0){V.sg=.45;var a=fmlTile(F),b=nearFree(a[0]+(V.x<F.x?-1:1),a[1]);if(!fmlVai(V,b[0],b[1],d>70?96:62)&&!V.P.length){V.x+=(F.x-V.x)*.2;V.y+=(F.y-V.y)*.2}}if(d<=perto-6)V.P=[];if(V.P.length)fmlAnda(V,dt);else{V.mv=false;if(d<60)fmlOlha(V,F.x,F.y)}}
+function fmlPasso(dt){if(!S||!AUTH||!XOK){FMLW=null;return}var V=FMLW;
+ if(FMLC){fmlCenaPasso(dt);return}
+ if(FMLM){fmlVisPasso(dt);return}
+ var c=fmlTela()[0],o=c?fmlOnde():'';if(V&&V.mo&&V.mo!=='vis'&&V.o==='fora'&&SCENE==='fora')o='fora';if(!c||!fmlAqui(o)){if(V&&V.mo==='pega')toast('A brincadeira parou. Dá para brincar de novo quando quiser.',2600);FMLW=null;return}
+ var lug=o==='fora'?'fora':'casa';if(!V||V.c!==c&&(!VISIT||V.c.n!==c.n)||V.o!==lug||V.u!==(VISIT?VISIT.u:'')){V=FMLW=fmlNasce(c,lug)}V.c=c;
+ V.cama=o==='cama'?fmlCama():null;if(V.cama){V.P=[];V.mv=false;return}
+ if(V.mo==='pega'){fmlPega(V,dt);return}if(V.mo==='rega'){fmlRega(V,dt);return}
+ V.et-=dt;var pd=Math.hypot(F.x-V.x,F.y-V.y);if(V.et<=0){V.et=20+Math.random()*26;if(pd<80)fmlEmo(V,o==='cama'?'zz':Math.random()<.5?'feliz':'musica')}
+ if(V.fala>0){V.fala-=dt;V.mv=false;fmlOlha(V,F.x,F.y);return}
+ if(V.P.length){fmlAnda(V,dt);return}V.mv=false;V.t-=dt;if(pd<28){fmlOlha(V,F.x,F.y);V.t=Math.max(V.t,1)}if(V.t<=0){V.t=2+Math.random()*5;fmlPasseia(V)}}
+/* ---------- desenho ---------- */
+function fmlDes(t,at){var V=FMLW;if(!V)return;var L=fmlCorpo(V.c.av),x=Math.round(V.x),y=Math.round(V.y),nm=fmlTxt(V.c.n),im;if(!L)return;X.fillStyle='rgba(30,50,20,.18)';X.fillRect(x-4,y-1,8,2);
+ im=V.ag?L['fcp_'+V.d+(Math.floor(t/400)%2)]:V.mv?L['fw_'+V.d+(Math.floor(t/(V.vel>50?75:105))%6)]:L['fi_'+V.d+(Math.floor(t/260)%4)];var pu=V.pula>0&&!FXCALMO?Math.round(Math.abs(Math.sin(V.pula*9))*5):0;at(im||L.fi_s0,x,y+7-pu,V.d==='e'&&V.fl);V._r={x:x-9,y:y-17,w:18,h:22};
+ if(nm&&Math.abs(V.x-F.x)<96&&Math.abs(V.y-F.y)<72)xNome(nm,x,y-20);var e=performance.now()-V.em;if(V.em&&e<2600)emoteDraw(V.ek,x,y-(nm?22:16),V.em)}
+/* dormindo de rosto para cima: a cabeça de frente, com as pálpebras fechadas. Serve para a criança e para o cônjuge (antes aparecia a nuca) */
+var FMLDO=new Map();
+function fmlSono(im){if(!im)return null;var r=FMLDO.get(im);if(r!==undefined)return r;r=null;try{var W=im.width,H=im.height,c=mk(W,H,function(g){g.drawImage(im,0,0)}),g=c.getContext('2d'),I=g.getImageData(0,0,W,H),D=I.data,y,x,
+  px=function(x,y){var i=(y*W+x)*4;return D[i+3]?D[i]<<16|D[i+1]<<8|D[i+2]:-1},luz=function(p){return p<0?-1:(p>>16)+(p>>8&255)+(p&255)},poe=function(x,y,p){var i=(y*W+x)*4;D[i]=p>>16;D[i+1]=p>>8&255;D[i+2]=p&255;D[i+3]=255},
+  ES=[[14,15,17,18],[13,14,18,19]],E=null,L=0,oc=0;
+ for(y=3;y<H-4&&!E;y++)for(x=0;x<2&&!E;x++){var e=ES[x],ok=e.every(function(q){var l=luz(px(q,y));return l>=0&&l<70});if(!ok)continue;var a=luz(px(e[0],y+1)),b=luz(px(e[3],y+1));if(a>380&&b>380&&a===b&&luz(px(16,y))>luz(px(e[0],y))+90){E=e;L=y;oc=luz(px(e[1],y+1))===a}}
+ if(E){var pele=px(16,L),fim=L+1;if(oc){fim=L+2;for(y=L;y<=L+3;y++)for(x=13;x<=19;x++){var p=luz(px(x,y));if(p>=0&&(p<70||y>L&&y<L+3))poe(x,y,pele)}}else{while(fim<L+3&&luz(px(E[0],fim+1))>600&&luz(px(E[3],fim+1))>600&&px(E[0],fim+1)!==pele&&px(E[0],fim+1)===px(E[3],fim+1)&&px(E[1],fim+1)!==px(E[0],fim+1))fim++;for(y=L;y<=fim;y++)E.forEach(function(q){poe(q,y,pele)})}
+  E.forEach(function(q){poe(q,fim,0x211018)});g.putImageData(I,0,0);var tp=vTopo(im),ch=L+(E[0]===13?3:oc?3:4)-tp;r=mk(W,ch,function(k){k.drawImage(c,0,-tp)})}}catch(e){console.warn('família',e)}FMLDO.set(im,r);return r}
+/* cabeça no travesseiro, com a cama virada para qualquer lado; lado 1 é o lugar da direita na cama de casal */
+function fmlDeita(p,im,t,lado){var s=fmlSono(im);if(!s)return null;var b=decoSprite(p,t,true),q=ldPos(p),d=ldD(p),h=b?b.height:32,w=b?b.width:18,top=q.y-h,l=lado?7:0,x=q.x+l,y=top+7,ang=0;
+ if(d===2){y=q.y-21;ang=Math.PI}else if(d===1||d===3){x=d===1?q.x-(w>>1)+10:q.x-(w>>1)+w-10;y=top+(h>34?19:13)+(lado?-7:0);ang=d===1?-Math.PI/2:Math.PI/2}
+ x=Math.round(x);y=Math.round(y);X.save();X.translate(x,y);if(ang)X.rotate(ang);X.drawImage(s,-(s.width>>1),-(s.height>>1));X.restore();return{x:x,y:y}}
+/* o jogador deitado já fica de rosto para cima, mas sem olhos: ganha as mesmas pálpebras */
+var _lsFml=ldSono;ldSono=function(pp,P,t){try{[['s0',12],['s1',13],['n0',8],['n1',9],['e0',23],['e1',22]].forEach(function(q){var im=A[P+'fsl_'+q[0]];if(!im||im._fml||!im.getContext)return;im._fml=1;var g=im.getContext('2d'),s=q[0][0]==='s',D=function(n){return s?g.getImageData(n,q[1],1,1).data:g.getImageData(q[1],n+1,1,1).data},m=D(16);if(!m[3])return;g.fillStyle='#211018';[14,15,17,18].forEach(function(n){var c=D(n);if(c[0]===m[0]&&c[1]===m[1]&&c[2]===m[2]&&c[3])s?g.fillRect(n,q[1],1,1):g.fillRect(q[1],n+1,1,1)})})}catch(e){console.warn('família',e)}return _lsFml.apply(this,arguments)};
+function fmlDorme(t){var V=FMLW,p=V&&V.cama,L=p&&fmlCorpo(V.c.av);if(!L)return;var z=fmlDeita(p,L.fi_s0,t,0);if(!z)return;V._r={x:z.x-11,y:z.y-10,w:22,h:26};if((t/800|0)%2)emoteDraw('zz',z.x+8,z.y-8,1)}
+var _rdFml=romDorme;romDorme=function(t){var V=ROMV,p=V&&V.cama;if(!p)return;var z=fmlDeita(p,xaf('p_'+V.k+'_i',0),t,drCabe(p)===2?1:0);if(!z)return _rdFml.apply(this,arguments);V._r={x:z.x-11,y:z.y-9,w:22,h:24};if((t/700|0)%2)emoteDraw('zz',z.x+8,z.y-8,1)};
+function fmlMor(t,at){var M=FMLM||FMLC;if(!M||!M.mx)return;var im=M.mm?xaf('p_'+FMLAP+'_'+(M.mf?'w':'e'),Math.floor(t/120)%6):xaf('p_'+FMLAP+'_i',Math.floor(t/260)%4),x=Math.round(M.mx),y=Math.round(M.my);X.fillStyle='rgba(30,50,20,.18)';X.fillRect(x-5,y-1,10,2);if(im)at(im,x,y+7,false);if(Math.abs(x-F.x)<96)xNome(vNome(FMLAP),x,y-26);
+ if(FMLC&&FMLC.mala){X.fillStyle='#2e1a10';X.fillRect(x+7,y-7,9,8);X.fillRect(x+10,y-9,3,2);X.fillStyle='#c07c3c';X.fillRect(x+8,y-6,7,6);X.fillStyle='#e8b878';X.fillRect(x+8,y-6,7,1);X.fillStyle='#8a4f24';X.fillRect(x+9,y-6,1,6);X.fillRect(x+13,y-6,1,6)}}
+function fmlAlvoDes(){var M=FMLM;if(!M||!M.al||M.al.o!==(SCENE==='fora'?'fora':'casa'))return;bubble(M.al.x,M.al.y-6+(FXCALMO?0:Math.round(Math.sin(performance.now()/420))),'x_i_coracao')}
+function fmlObjs(objs){var V=FMLW;if(V)objs.push(V.cama?{b:ldPos(V.cama).y+.2,vida:fmlDorme}:{b:V.y+.2,vida:fmlDes});var M=FMLM||FMLC;if(M&&M.mx&&SCENE==='fora')objs.push({b:M.my+.1,vida:fmlMor});if(FMLM&&FMLM.al&&!MODE)objs.push({b:1e5,vida:fmlAlvoDes})}
+var _psFml=petStep;petStep=function(dt){var r=_psFml.apply(this,arguments);if(SCENE==='fora'||SCENE==='casa')grdP('familia',fmlPasso,dt);else{FMLW=null;if(FMLM)fmlVisFim('A visita ficou para depois: '+fmlTxt(S.fam.r.n)+' espera você na fazenda.')}return r};
+var _voFml=vidaObjs;vidaObjs=function(objs){var r=_voFml.apply(this,arguments);if(SCENE==='fora')fmlObjs(objs);return r};
+var _vvFml=vvObjs;vvObjs=function(objs){var r=_vvFml.apply(this,arguments);if(SCENE==='casa')fmlObjs(objs);return r};
+/* ---------- tocar ---------- */
+function fmlToca(w){var V=FMLW;if(!V||!V._r||MODE||FMLC||!xHit(V._r,w,1))return false;if(V.cama){if(DORME)return false;toast(fmlTxt(V.c.n)+' está dormindo. Shhh!',2200);return true}
+ if(V.mo==='pega'){var a=fmlTile(V),n=nearFree(a[0],a[1]);enqueue(n[0],n[1],null,8,10);return true}
+ var f=function(){if(FMLW!==V)return;V.P=[];V.fala=4;F.flip=V.x<F.x;fmlFala()};if(Math.hypot(F.x-V.x,F.y-V.y)<34){F.q=[];F.t=null;QEND=null;f();return true}V.P=[];if(!V.mo)V.fala=6;var s=nearFree(Math.floor(V.x/TS)+(F.x<V.x?-1:1),Math.floor((V.y-4)/TS));enqueue(s[0],s[1],function(){if(FMLW===V&&Math.hypot(F.x-V.x,F.y-V.y)<60)f()},8,10);return true}
+var _vtFml=vidaTap;vidaTap=function(w){return SCENE==='fora'&&fmlToca(w)||_vtFml.apply(this,arguments)};
+var _tiFml=tapInside;tapInside=function(w){if(fmlToca(w))return;return _tiFml.apply(this,arguments)};
+var _ilFml=irLugares;irLugares=function(){var L=_ilFml.apply(this,arguments),V=FMLW,M=FMLM,p;if(V&&!V.cama&&!VISIT&&!FMLC&&SCENE==='fora'){if(M){if(M.al&&M.al.o==='fora'){p=nearFree(Math.floor(M.al.x/TS),Math.floor(M.al.y/TS)+1);L.push([irIm('x_i_coracao'),'Mostrar para '+esc(fmlTxt(V.c.n)),p[0],p[1]])}}else{p=nearFree(Math.floor(V.x/TS)-1,Math.floor((V.y-4)/TS));L.push(['<img class="fz-irm" alt="" src="'+fmlRostoU(V.c.av)+'">',esc(fmlTxt(V.c.n)),p[0],p[1],function(){if(FMLW===V){V.P=[];V.fala=3}}])}}return L};
+function fmlDiz(c,t,b,sub){var r=fmlRosto(c.av);if(r)A.x_pt_fml0=r;dlg('fml',(fmlTxt(c.n)||'Criança')+(sub?' · '+sub:''),t,b||[['Que bom!',null]])}
+/* ---------- conversa e momentos ---------- */
+function fmlMais(k){var c=fmlFilho(),m;if(!c)return;m=fmlHoje(c);if(m[k]||fmlN(c)>=FMLD)return;m[k]=1;c.p=(+c.p||0)+1;save();float(FMLW?FMLW.x:F.x,(FMLW?FMLW.y:F.y)-26,null,'Momento juntos '+fmlN(c)+' de '+FMLD)}
+function fmlCarinho(){var V=FMLW;if(!V)return;V.fala=2.4;V.pula=.7;fmlAmor(V)}
+function fmlFala(){var V=FMLW,c=V&&V.c;if(!c)return;if(FMLM){fmlVisFala();return}
+ if(VISIT){fmlDiz(c,'Oi! Você veio visitar a gente? Quer ver a minha pedra da sorte?',[['Fazer um carinho',fmlCarinho],['Até mais!',null]]);return}
+ var m=fmlHoje(c),n=fmlN(c),t=fmlUma(FMLG,'g'+(S.falaN=(S.falaN||0)+1)),B=[],g=c.g!==today()&&SCENE==='fora'&&fmlAgrado(c);
+ if(g){fmlDiz(c,g[0],[[g[1],g[2]]]);return}
+ if(n>=FMLD)t=fmlUma(FMLN,c.n+S.falaN);else{if(!m.c)B.push(['Conversar',function(){fmlConversa(c)}]);if(!m.b&&SCENE==='fora')B.push(['Brincar de pega-pega',fmlPegaIni]);if(!m.k)B.push(['Comer junto',function(){fmlCome(c)}]);if(!m.l&&SCENE==='casa'&&gHr()>=17)B.push(['Ler uma história',function(){fmlLe(c)}])}
+ B.push(['Fazer um carinho',fmlCarinho]);B.push(['Até já!',null]);fmlDiz(c,t,B)}
+function fmlConversa(c){var Q=FMLP[(+c.p||0)%FMLP.length],r=function(t){return function(){if(FMLW){FMLW.fala=4;fmlAmor(FMLW)}fmlMais('c');fmlDiz(c,t)}},B=[[Q[1],r(Q[2])],[Q[3],r(Q[4])]];if(FMLW)FMLW.fala=30;setTimeout(function(){fmlDiz(c,Q[0],B)},120)}
+function fmlLe(c){var h=(+c.h||0)%FMLH.length,H=FMLH[h],i=0,V=FMLW;if(V){V.fala=90;V.ag=1}function pag(){setTimeout(function(){fmlDiz(c,H[1][i],[[i<H[1].length-1?'Virar a página':'Fim. Boa noite!',function(){i++;if(i<H[1].length){sndNoise(.05,2400,.02);pag();return}c.h=(+c.h||0)+1;if(V){V.ag=0;V.fala=3;fmlAmor(V)}fmlMais('l')}]],H[0])},120)}pag()}
+function fmlCome(c){var K=Object.keys(S.inv).filter(function(k){return S.inv[k]>0&&ITEMS[k]&&EAT[k]}).sort(function(a,b){return EAT[a]-EAT[b]}).slice(0,8);if(FMLW)FMLW.fala=20;if(!K.length){setTimeout(function(){fmlDiz(c,'Minha barriga roncou! Mas não achei nada pronto no Armazém. Pode ser uma fruta ou um prato.',[['Vou buscar!',null]])},120);return}
+ ajPop('O que vocês vão comer?',K.map(function(k){return{t:esc(ITEMS[k].n)+' ('+fmtN(S.inv[k])+')',img:ic(ITEMS[k].ic),k:k}}).concat([{t:'Agora não'}]),function(it){if(!it.k){if(FMLW)FMLW.fala=1;return}if(!(S.inv[it.k]>0))return;S.inv[it.k]--;if(!S.inv[it.k])delete S.inv[it.k];hud();var V=FMLW;if(V){V.fala=5;V.ag=1;popItem(ITEMS[it.k].ic,V.x,V.y-10)}for(var i=0;i<4;i++)setTimeout(function(){beep(300+Math.random()*120,.03,'square',.03)},i*260);
+  setTimeout(function(){if(V){V.ag=0;fmlEmo(V,'feliz');fmlFlor(V,8,['#ff9ac6','#fff2a0'])}fmlMais('k');fmlDiz(c,fmlUma(['Hmmm! Você faz a melhor comida do mundo todo.','Metade para mim, metade para você. Sobrou uma migalha para a formiga.','Estava tão bom que até o meu pé dançou!'],it.k))},1500)})}
+/* pega-pega: três encostadas; se o tempo acaba, a criança ganha e o momento vale do mesmo jeito */
+function fmlPegaIni(){var V=FMLW;if(!V||SCENE!=='fora')return;V.mo='pega';V.pg=0;V.pt=60;V.pe=1.2;V.fala=0;V.P=[];V.pula=.6;fmlEmo(V,'feliz');toast('Pega-pega! Encoste em '+fmlTxt(V.c.n)+' três vezes.',3200);SFX.plant()}
+function fmlPega(V,dt){V.pt-=dt;V.pe-=dt;V.pula=Math.max(0,(V.pula||0)-dt);var d=Math.hypot(F.x-V.x,F.y-V.y);
+ if(V.pe<=0&&d<19){V.pg++;V.pe=1.5;V.P=[];V.pula=1;fmlEmo(V,'feliz');fmlFlor(V,8,['#fff2a0','#ff9ac6','#bfe6ff']);beep(660+V.pg*110,.09,'triangle',.05);float(V.x,V.y-24,null,'Peguei! '+V.pg+' de 3');if(V.pg>=3){fmlPegaFim(V,1);return}}
+ if(V.pt<=0){fmlPegaFim(V,0);return}
+ if(V.pe>.6){V.mv=false;fmlOlha(V,F.x,F.y);return}
+ if(V.P.length){fmlAnda(V,dt);return}V.mv=false;V.ps=(V.ps||0)-dt;if(d>40&&V.ps>0){fmlOlha(V,F.x,F.y);return}V.ps=1.6+Math.random();
+ var s=fmlTile(V),b=null,bd=-1;for(var i=0;i<9;i++){var x=s[0]+Math.round((Math.random()-.5)*10),y=s[1]+Math.round((Math.random()-.5)*8);if(blocked(x,y)||inFieldAll(x,y)||inPen(x,y)||terr(x,y)==='w')continue;var q=Math.hypot(x*TS+8-F.x,y*TS+10-F.y);if(q>bd&&q<230){bd=q;b=[x,y]}}if(b)fmlVai(V,b[0],b[1],45)}
+function fmlPegaFim(V,g){V.mo='';V.P=[];V.fala=5;V.pula=0;fmlAmor(V);SFX.up();fmlMais('b');fmlDiz(V.c,g?'Ufa! Você corre muito! Amanhã eu escapo.':'Ganhei! Ninguém me pega! Quer água? Você está sem fôlego.',[['Foi divertido!',null]])}
+/* um agradinho por dia, à vista */
+function fmlAgrado(c){var V=FMLW,L=Object.keys(S.crops).filter(function(k){return CROPS[S.crops[k].c]&&cropState(S.crops[k]).thirsty}),z=function(k){var p=kxy(k);return Math.abs(p[0]*TS-V.x)+Math.abs(p[1]*TS-V.y)};
+ if(L.length){L=L.sort(function(a,b){return z(a)-z(b)}).slice(0,3);return['Vi umas plantinhas com sede. Posso molhar? Eu faço com cuidado!',['Pode sim!','Que ajuda boa!'][hshS(today())%2],function(){if(!FMLW)return;c.g=today();save();V.mo='rega';V.rg=L;V.rt=0;V.fala=0;V.P=[];V.to=26}]}
+ var f=ITEMS.girassol?'girassol':'morango';return['Fecha os olhos e abre a mão! Achei uma coisa bonita e guardei para você.','Abrir os olhos',function(){c.g=today();add(f,1);save();hud();popItem(ITEMS[f].ic,F.x,F.y-14);fmlCarinho();toast('Você ganhou: '+ITEMS[f].n.toLowerCase()+'.',2600)}]}
+function fmlRega(V,dt){V.to-=dt;if(V.ag){V.rt-=dt;if(V.rt>0)return;V.ag=0}var k=V.rg&&V.rg[0],c=k&&S.crops[k];if(!k||V.to<=0||SCENE!=='fora'){(V.rg||[]).forEach(function(q){var c=S.crops[q];if(c&&cropState(c).thirsty){c.w=nextW(c);c.d=0;c.wet=1}});V.mo='';V.P=[];V.fala=2;fmlAmor(V);toast(fmlTxt(V.c.n)+' molhou as plantinhas para você.',2600);save();return}
+ if(!c||!cropState(c).thirsty){V.rg.shift();return}var p=kxy(k),x=p[0]*TS+8,y=p[1]*TS+10;
+ if(Math.hypot(x-V.x,y-V.y)<21){V.P=[];V.mv=false;fmlOlha(V,x,y);V.ag=1;V.rt=.9;c.w=nextW(c);c.d=0;c.wet=1;particles(x,y-6,C.waterL,8);particles(x,y-4,'#ffffff',3);SFX.water();V.rg.shift();return}
+ if(!V.P.length){var b=null,bd=1e9,s=fmlTile(V);[[-1,0],[1,0],[0,1],[0,-1]].forEach(function(o){var X_=p[0]+o[0],Y_=p[1]+o[1],d=Math.abs(X_-s[0])+Math.abs(Y_-s[1]);if(!blocked(X_,Y_)&&d<bd){bd=d;b=[X_,Y_]}});if(!b||bd&&!fmlVai(V,b[0],b[1],62)||!bd)V.rg.shift();return}fmlAnda(V,dt)}
+/* ---------- as três visitas ---------- */
+function fmlPorque(){var s=fmlSt(),h=gHr();if(!s.r)return'Primeiro, conte como é a criança.';if(!fmlQuarto())return'Falta arrumar o quarto.';if(s.q===today())return'Hoje já teve visita. A próxima pode ser amanhã.';if(h<8||h>=18)return'As visitas são das 8h às 18h.';if(S.rain>now()||CKE.chuva>.15)return'Espere a chuva passar.';return''}
+function fmlChama(){var s=fmlSt(),w=fmlPorque();if(w){toast(w,2800);return}if(FMLM||FMLC)return;if(SCENE!=='fora'){toast('Volte para a frente da fazenda para receber a visita.',3000);return}
+ if(s.v>=FMLX){fmlChega();return}closePanel();var P=visitaPonto();FMLM={mx:P.x+110,my:P.y+2,tx:P.x+26,mm:1,mf:1,f:0,al:null,t:0};FMLW=fmlNasce({n:s.r.n,av:s.r.av},'fora');FMLW.x=P.x+124;FMLW.y=P.y+2;FMLW.mo='vis';F.q=[];F.t=null;MONT=null;var n=nearFree(Math.floor(P.x/TS),Math.floor((P.y+4)/TS));enqueue(n[0],n[1],null,8,10);FOLLOW=true;toast(vNome(FMLAP)+' vem chegando com '+s.r.n+'!',3000);SFX.plant()}
+function fmlVisAlvo(v){var h=FZ_MAP.home,k=FMLV[v][0],b=null,bd=1e9,p;if(k==='horta'){var z=fieldSize(),x=Math.max(FIELD.x,Math.min(FIELD.x+z[0]-1,h[0])),y=Math.max(FIELD.y,Math.min(FIELD.y+z[1]-1,h[1]));return{o:'fora',x:x*TS+8,y:y*TS+4,r:44}}
+ if(k==='bichos'){for(p in PENS){if(penState(p)!=='ok')continue;var P=PENS[p],X_=(P.x+P.w/2)*TS,Y_=(P.y+P.h)*TS,d=Math.hypot(X_-h[0]*TS,Y_-h[1]*TS);if(d<bd){bd=d;b={o:'fora',x:X_,y:Y_,r:52}}}return b||{o:'fora',x:h[0]*TS-40,y:(h[1]+4)*TS,r:40}}
+ return{o:'casa',x:0,y:0,r:40}}
+function fmlVisFim(t){FMLM=null;FMLW=null;if(t)toast(t,3600)}
+function fmlVisPasso(dt){var M=FMLM,V=FMLW,s=fmlSt(),D=FMLV[s.v]||FMLV[2];if(VISIT||!V||!s.r){FMLM=null;FMLW=null;return}
+ if(M.mm){var dx=M.tx-M.mx,q=Math.min(Math.abs(dx),40*dt);M.mx+=Math.sign(dx)*q;M.mf=dx<0;if(Math.abs(dx)<1){M.mm=0;if(M.f===9){FMLM=null;FMLW=null;return}}}
+ var o=SCENE==='fora'?'fora':fmlDentro()?'casa':'';if(!o)return;if(V.o!==o){var W=fmlNasce(V.c,o,F.x+(o==='casa'?12:0),F.y+4);W.mo='vis';FMLW=V=W}
+ V.pula=Math.max(0,(V.pula||0)-dt);
+ if(M.f===0){V.vel=40;V.mv=true;V.d='e';V.fl=true;V.x+=(M.mx+15-V.x)*Math.min(1,dt*6);V.y=M.my+1;if(!M.mm){V.mv=false;V.fl=true;M.f=1;fmlEmo(V,'exclama');M.t=.9}return}
+ if(M.f===1){M.t-=dt;if(M.t<=0&&etLivreUi()){M.f=2;fmlVisFala()}return}
+ if(M.f===2||M.f===5){/* outra conversa entrou por cima: espera e retoma */V.mv=false;M.ne=etLivreUi()?(M.ne||0)+dt:0;if(M.ne>1.6){M.ne=0;M.t=.3;M.f=M.f===2?1:4}return}
+ if(M.f===3){if(!M.al){M.al=fmlVisAlvo(s.v)}if(M.al.o==='casa'&&o==='casa'&&!M.al.ok){var p=fmlCama();M.al.ok=1;if(p){var g=ldPos(p);M.al.x=g.x;M.al.y=g.y-6}else{M.al.x=F.x;M.al.y=F.y-30}}
+  fmlSegue(V,dt,26);if(M.al.o==='casa'&&o==='fora'){var P=visitaPonto();M.porta=1}var perto=M.al.o===o&&(o!=='casa'||M.al.ok)&&Math.hypot(V.x-M.al.x,V.y-M.al.y)<M.al.r&&Math.hypot(F.x-M.al.x,F.y-M.al.y)<M.al.r+16;if(perto&&!V.P.length&&!F.moving&&etLivreUi()){M.f=4;fmlEmo(V,'duvida');M.t=.8}return}
+ if(M.f===4){V.mv=false;M.t-=dt;if(M.t<=0&&etLivreUi()){M.f=5;fmlVisPergunta(D)}return}
+ if(M.f===6){/* despedida */M.t-=dt;V.mv=false;fmlOlha(V,F.x,F.y);if(M.t>0)return;if(o==='casa'){FMLM=null;FMLW=null;return}V.P=[];M.f=9;M.tx=M.mx+150;M.mm=1}
+ if(M.f===9){var a=M.mx+14-V.x,b=M.my+1-V.y,d=Math.hypot(a,b),z=Math.min(d,(d>30?90:44)*dt);if(d>1){V.x+=a/d*z;V.y+=b/d*z;V.mv=true;V.vel=44;V.d=Math.abs(a)>=Math.abs(b)?'e':b<0?'n':'s';V.fl=a<0}M.fora=(M.fora||0)+dt;if(M.fora>9){FMLM=null;FMLW=null}}}
+function fmlVisFala(){var M=FMLM,s=fmlSt(),D=FMLV[s.v]||FMLV[2],V=FMLW;if(!M||!V)return;if(M.f===3){fmlDiz(V.c,D[0]==='quarto'?'É por aquela porta, né? Vamos!':'É para lá? Vamos, eu vou atrás de você!',[['Vamos!',null]]);return}if(M.f!==2)return;
+ dlg(FMLAP,vNome(FMLAP),['Trouxe alguém que quer muito te conhecer. Este é o primeiro passeio de vocês. Eu espero aqui.','Desde a última visita, só se fala da sua fazenda! Podem passear, eu fico por aqui.','Terceira visita! Hoje é dia de conhecer a casa. Mostre o quarto com calma.'][s.v]||'Podem passear, eu espero aqui.',[['Oi, '+V.c.n+'!',function(){setTimeout(function(){if(!FMLM||!FMLW)return;fmlDiz(FMLW.c,D[1],[['Vem comigo!',function(){if(!FMLM)return;FMLM.f=3;FMLW.pula=.6;toast(D[0]==='quarto'?'Entre em casa e mostre a cama.':D[0]==='horta'?'Leve '+FMLW.c.n+' até a horta. O coração mostra onde.':'Leve '+FMLW.c.n+' até os bichos. O coração mostra onde.',4200)}]])},150)}]])}
+function fmlVisPergunta(D){var c=FMLW.c,r=function(t){return function(){setTimeout(function(){if(!FMLM||!FMLW)return;fmlAmor(FMLW);var s=fmlSt();s.v=Math.min(FMLX,s.v+1);s.q=today();save();fmlDiz(c,t,[['Foi um dia bom!',function(){if(!FMLM)return;FMLM.f=6;FMLM.al=null;FMLM.t=1.4;SFX.up();toast(s.v>=FMLX?'Três visitas! Amanhã '+c.n+' já pode vir morar com você. Veja em Menu, Família.':'Visita '+s.v+' de '+FMLX+'. '+c.n+' volta outro dia.',5200)}]])},150)}},B=[[D[3],r(D[4])],[D[5],r(D[6])]];fmlDiz(c,D[2],B)}
+/* ---------- a chegada ---------- */
+function fmlChega(){var s=fmlSt(),P=visitaPonto();if(FMLC||!s.r||s.f.length)return;closePanel();var n=nearFree(Math.floor((P.x-22)/TS),Math.floor((P.y+4)/TS));F.q=[];F.t=null;QEND=null;MONT=null;F.x=n[0]*TS+8;F.y=n[1]*TS+10;F.dir='side';F.flip=false;FOLLOW=true;centerOn(F.x+20,F.y-12);
+ FMLW=fmlNasce({n:s.r.n,av:s.r.av},'fora');FMLW.x=P.x+126;FMLW.y=F.y;FMLW.mo='vis';FMLC={mx:P.x+110,my:F.y-1,tx:F.x+62,mm:1,mf:1,mala:1,f:0,t:0,u:0}}
+function fmlCenaPasso(dt){var M=FMLC,V=FMLW;if(SCENE!=='fora'||VISIT||!V){FMLC=null;FMLW=null;return}M.u+=dt;V.pula=Math.max(0,(V.pula||0)-dt);F.q=[];F.t=null;F.dir='side';F.flip=false;
+ if(M.mm){var dx=M.tx-M.mx,q=Math.min(Math.abs(dx),46*dt);M.mx+=Math.sign(dx)*q;if(Math.abs(dx)<1)M.mm=0}
+ if(M.f===0){V.mv=!!M.mm;V.vel=44;V.d='e';V.fl=true;V.x=Math.max(M.mx+15,V.x-60*dt);if(!M.mm){M.f=1;M.t=.9;fmlEmo(V,'exclama')}return}
+ if(M.f===1){V.mv=false;M.t-=dt;if(M.t<=0){M.f=2;V.vel=80}return}
+ if(M.f===2){var a=F.x+13-V.x,z=Math.min(Math.abs(a),88*dt);V.mv=true;V.d='e';V.fl=true;V.x+=Math.sign(a)*z;var na=V.x<M.mx+18&&V.x>M.mx-18;V.y+=((na?F.y+7:F.y)-V.y)*Math.min(1,dt*10);if(Math.abs(a)<1){V.y=F.y;V.mv=false;M.f=3;M.t=2.6;V.pula=1.4;fmlAmor(V);confetti();shake(.12);SFX.up();[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,.16,'triangle',.06)},i*140)});fmlFlor(V,26,['#ff9ac6','#d8508a','#fff2a0','#bfe6ff'])}return}
+ if(M.f===3){M.t-=dt;if(!FXCALMO&&Math.floor(M.u*4)!==Math.floor((M.u-dt)*4))fmlFlor(V,3,['#ff9ac6','#fff2a0']);if(M.t<=0){M.f=4;fmlChegaFim()}}}
+function fmlChegaFim(){var s=fmlSt(),r=s.r,c;if(!s.f.length&&r){c={n:fmlTxt(r.n),av:fmlAv(r.av),d:Date.now(),p:0,q:'',m:{},g:'',h:0};s.f.push(c);delete s.r;fmlGuarda();saveNow()}c=s.f[0];if(FMLW)FMLW.c=c;
+ fmlDiz(c,'Agora eu moro aqui? De verdade verdadeira?',[['Mora, sim. Esta é a sua casa.',fmlChega2],['Bem-vindos à nossa família!',fmlChega2]]);fmlTrava()}
+/* se a conversa for fechada por fora, a cena não fica presa */
+function fmlTrava(){var n=0,iv=setInterval(function(){var d=$('fzDlg');if(!FMLC){clearInterval(iv);return}if(!d||!d.classList.contains('on')){if(++n>4){clearInterval(iv);fmlSolta()}}else n=0},400)}
+function fmlSolta(){FMLC=null;if(FMLW){FMLW.mo='';FMLW.fala=3}}
+function fmlChega2(){var c=fmlFilho();if(!c){fmlSolta();return}setTimeout(function(){if(FMLW){fmlAmor(FMLW);FMLW.pula=1}dlg(FMLAP,vNome(FMLAP),'Que alegria ver isso! '+c.n+' já sabe onde fica a cama. Passem um tempinho juntos todo dia, sem pressa.',[['Obrigado por tudo!',function(){fmlSolta();toast(c.n+' agora mora com você! Toque para conversar, brincar e comer junto.',5200)}]])},150)}
+var _ovFml=ovOn;ovOn=function(){return!!FMLC||_ovFml.apply(this,arguments)};
+var _tpFml=tap;tap=function(){if(FMLC)return;return _tpFml.apply(this,arguments)};
+/* ---------- montar do zero ---------- */
+var FMLNO=['Lia','Davi','Noah','Bia','Téo','Luna','Ravi','Nina','Cauã','Maya','Gael','Íris'];
+function fmlSorte(){var p=function(o,q){var k=Object.keys(o).filter(function(n){return!q||q.test(n)});return k[Math.floor(Math.random()*k.length)]};return{eyes:Math.random()<.5?'m':'f',skin:p(AVSK),hair:Math.floor(Math.random()*AVD.hairn.length),hc:p(AVD.hairs,/^(Castanho|Preto|Loiro|Ruivo)/)||'Castanho',beard:0,ec:p(AVD.eyes),cm:p(AVCL,/^(?!Branco|Preto)/),cd:p(AVCL)}}
+function fmlEditor(){if(VISIT)return;avLoad(function(){var s=fmlSt(),c=s.f[0]||s.r;FMLED={n:c?fmlTxt(c.n):'',av:fmlAv(c?c.av:fmlSorte()),d:0};var o=$('fzFmlEd');if(!o){o=document.createElement('div');o.id='fzFmlEd';o.className='fz-ov';root.appendChild(o);o.addEventListener('click',fmlEdClick);o.addEventListener('input',function(e){if(e.target.id==='fzFmlN'&&FMLED)FMLED.n=e.target.value})}closePanel();o.classList.add('on');fmlEdPinta();fmlEdAnima()})}
+function fmlEdPinta(){var a=FMLED.av,o=$('fzFmlEd'),nv=!fmlFilho(),v=o.querySelector('.fz-avo'),st=v?v.scrollTop:0,b=function(g,val,t,on){return sw(g,val,t,0,on)},cor=function(g,O,i){return Object.keys(O).filter(function(k){return k.charAt(0)!=='_'}).map(function(k){return sw(g,k,k,O[k][i],a[g]===k)}).join('')};
+ o.innerHTML='<div class="fz-card wide fz-ave fz-fmle"><h2>'+(nv?'Quem vai chegar?':'Visual de '+esc(FMLED.n))+'</h2><div class="fz-avg"><div class="fz-avp"><canvas id="fzFmlC" width="24" height="24"></canvas><div><button class="fz-btn sm ghost" data-g="rot">Girar</button><button class="fz-btn sm ghost" data-g="sorte">Sortear</button></div></div><div class="fz-avo"><p>Nome</p><div class="fz-fmln"><input id="fzFmlN" maxlength="10" autocomplete="off" aria-label="Nome da criança" placeholder="Escolha um nome" value="'+esc(FMLED.n)+'"><button class="fz-btn sm ghost" data-g="nome">Sugerir</button></div>'
+ +'<p>Cor da pele</p><div class="fz-sws">'+cor('skin',AVSK,0)+'</div><p>Cabelo</p><div class="fz-sws">'+AVD.hairn.map(function(n,i){return b('hair',i,'Estilo '+(i+1),+a.hair===i)}).join('')+'</div><p>Cor do cabelo</p><div class="fz-sws">'+cor('hc',AVD.hairs,3)+'</div><p>Olhos</p><div class="fz-sws">'+b('eyes','m','Olhos 1',a.eyes==='m')+b('eyes','f','Olhos 2',a.eyes==='f')+cor('ec',AVD.eyes,1)+'</div><p>Roupa</p><div class="fz-sws">'+cor('cm',AVCL,0)+'</div><p>Detalhe da roupa</p><div class="fz-sws">'+cor('cd',AVCL,1)+'</div></div></div><button class="fz-btn" data-g="ok">Pronto</button> <button class="fz-btn ghost" data-g="sai">Cancelar</button></div>';v=o.querySelector('.fz-avo');if(v)v.scrollTop=st}
+function fmlEdAnima(){var c=$('fzFmlC'),o=$('fzFmlEd');if(!FMLED||!o||!o.classList.contains('on'))return;if(c){var L=fmlCorpo(FMLED.av),k=['s','e','n','e'][FMLED.d%4],x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,24,24);if(L){var im=L['fw_'+k+Math.floor(performance.now()/120)%6];if(im){x.save();if(FMLED.d%4===3){x.translate(24,0);x.scale(-1,1)}x.drawImage(im,-4,-7);x.restore()}}}requestAnimationFrame(fmlEdAnima)}
+function fmlEdClick(e){var b=e.target.closest('[data-g]');if(!b||!FMLED)return;var g=b.dataset.g,v=b.dataset.v,a=FMLED.av;if(g==='rot'){FMLED.d++;return}if(g==='sai'){fmlEdFecha();return}if(g==='sorte')FMLED.av=fmlSorte();else if(g==='nome'){var L=FMLNO.filter(function(n){return n!==FMLED.n});FMLED.n=L[Math.floor(Math.random()*L.length)]}
+ else if(g==='ok'){var n=fmlTxt(FMLED.n),s=fmlSt();if(!n){toast('Falta escolher um nome.',2200);var i=$('fzFmlN');if(i)i.focus();return}var d={n:n,av:fmlAv(a)};if(s.f[0]){s.f[0].n=d.n;s.f[0].av=d.av;fmlGuarda()}else{s.r=d;save()}fmlEdFecha();return}
+ else if(g==='hair')a.hair=+v;else a[g]=v;fmlEdPinta()}
+function fmlEdFecha(){FMLED=null;var o=$('fzFmlEd');if(o)o.classList.remove('on');openPanel('familia')}
+/* ---------- a janela ---------- */
+var FMLK={};function fmlChk(ok){var k=ok?1:0;return FMLK[k]||(FMLK[k]=mk(12,12,function(x){x.fillStyle='#4a2c14';x.fillRect(0,0,12,12);x.fillStyle=ok?'#6cc04a':'#fffaf0';x.fillRect(1,1,10,10);x.fillStyle=ok?'#3f8a35':'#e6d3b0';x.fillRect(1,10,10,1);x.fillRect(10,1,1,10);if(ok){x.fillStyle='#ffffff';[[2,5],[3,6],[4,7],[5,6],[6,5],[7,4],[8,3]].forEach(function(q){x.fillRect(q[0],q[1],1,2)})}}).toDataURL())}
+function fmlOk(ok,n,t,b){return'<div class="fz-fmll'+(ok?' ok':'')+'"><i><img alt="'+(ok?'Pronto':'Falta')+'" src="'+fmlChk(ok)+'"></i><span><b>'+n+'</b><small>'+t+'</small></span>'+(b||'')+'</div>'}
+function fmlFicha(c,t){return'<div class="fz-hc ok fz-fmlf"><img alt="" src="'+fmlRostoU(c.av)+'"><div><b>'+esc(fmlTxt(c.n))+'</b><p>'+t+'</p></div></div>'}
+function fmlPainel(){var s=fmlSt(),c=fmlFilho(),h='',B=$('fzBody');$('fzPTitle').textContent='Família';$('fzPCoins').textContent=fmtMoeda(S.coins);
+ if(!fmlAberto()){B.innerHTML='<div class="fz-hc"><b>Mais para a frente</b><p>Quando a fazenda chegar à etapa '+ETN[FMLE]+', você vai poder receber uma criança em casa.</p></div>';return}
+ if((c||s.r)&&!fmlCorpo((c||s.r).av))setTimeout(function(){if(panel==='familia')renderPanel()},400);
+ if(c){var m=fmlHoje(c),n=fmlN(c),L=[['c','Conversar','A qualquer hora'],['b','Brincar de pega-pega','De dia, na fazenda'],['k','Comer junto','Com algo do Armazém'],['l','Ler uma história','Em casa, a partir das 17h']];
+  h=fmlFicha(c,'Mora com você desde '+romData(c.d)+'. Vocês já viveram <b>'+fmtN(+c.p||0)+'</b> '+((+c.p||0)===1?'momento':'momentos')+' juntos.')+'<h4 class="fz-h">Hoje: '+n+' de '+FMLD+' momentos</h4><div class="fz-hc">'+L.map(function(q){return fmlOk(!!m[q[0]],q[1],m[q[0]]?'Feito hoje':n>=FMLD?'Fica para amanhã':q[2])}).join('')+'</div><p class="fz-p fz-fmlp">São até '+FMLD+' momentos por dia. Se você ficar uns dias fora, nada se perde.</p><div class="fz-fmlb"><button class="fz-btn" data-fml="ir">Ir até '+esc(fmlTxt(c.n))+'</button><button class="fz-btn ghost" data-fml="ed">Mudar o visual</button></div>'}
+ else{var q=fmlFalta(),pq=fmlPorque();h='<p class="fz-p fz-fmlp">Uma criança pode vir morar com você. Primeiro arrume o quarto, conte como ela é e receba <b>três visitas em dias diferentes</b>. Não custa nada.</p>';
+  if(s.r)h+=fmlFicha(s.r,s.v>=FMLX?'Já conhece a fazenda toda e está de mala pronta!':'Fez '+s.v+' de '+FMLX+' visitas.');
+  h+='<h4 class="fz-h">1. O quarto</h4><div class="fz-hc">'+fmlOk(q.cama,'Cama só dela','Uma cama de solteiro, além da sua',q.cama?'':'<button class="fz-btn sm" data-fml="lj">Loja</button>')+fmlOk(q.mesa,'Uma mesa','Mesa, mesinha ou escrivaninha em casa',q.mesa?'':'<button class="fz-btn sm" data-fml="lj">Loja</button>')+fmlOk(q.brinq,'Um brinquedo','Escolha aqui embaixo e coloque em casa')+'</div>';
+  if(!q.brinq)h+='<div class="fz-fmlq">'+Object.keys(FMLQ).map(function(k){var n=(S.dinv||{})[k]||0;return'<button data-fml="cp" data-k="'+k+'"'+(!n&&S.coins<FMLQ[k][1]?' disabled':'')+'><img alt="" src="'+ic(k)+'"><b>'+FMLQ[k][0]+'</b><span>'+(n?'Guardado: '+n:moeH(FMLQ[k][1]))+'</span></button>'}).join('')+'</div>';
+  h+='<h4 class="fz-h">2. Quem vai chegar</h4><button class="fz-btn '+(s.r?'ghost ':'')+'wide" data-fml="ed">'+(s.r?'Mudar o nome ou o visual':'Montar do zero e dar um nome')+'</button><h4 class="fz-h">3. '+(s.v>=FMLX?'O grande dia':'As visitas')+'</h4><div class="fz-hc">'+[0,1,2].map(function(i){return fmlOk(s.v>i,['Conhecer a horta','Conhecer os bichos','Conhecer a casa'][i],s.v>i?'Feita':s.v===i?'É a próxima':'Depois')}).join('')+'</div>'+(pq?'<p class="fz-p fz-fmlp">'+pq+'</p>':'')+'<button class="fz-btn wide" data-fml="vis"'+(pq?' disabled':'')+'>'+(s.v>=FMLX?'Receber '+(s.r?esc(s.r.n):'')+' em casa':'Chamar para a visita '+(s.v+1))+'</button>'}
+ B.innerHTML=h;B.querySelectorAll('[data-fml]').forEach(function(b){b.onclick=function(){fmlAcao(b.dataset.fml,b.dataset.k)}})}
+function fmlAcao(a,k){if(a==='ed')fmlEditor();else if(a==='lj'){CATF='casa';openPanel('loja','deco')}else if(a==='vis')fmlChama();
+ else if(a==='cp'&&FMLQ[k]){S.dinv=S.dinv||{};if(!S.dinv[k]){if(S.coins<FMLQ[k][1])return;S.coins-=FMLQ[k][1];S.dinv[k]=1;SFX.coin();hud();save()}toast(FMLQ[k][0]+': está em Decorar, Minhas decorações. Entre em casa e escolha o lugar.',4600);renderPanel()}
+ else if(a==='ir'){closePanel();var V=FMLW,c=fmlFilho(),o=fmlOnde();if(!c)return;if(!V){toast(fmlTxt(c.n)+(o==='cama'?' está dormindo em casa.':o==='casa'?' está dentro de casa.':' está na fazenda.'),2800);return}if(V.cama){toast(fmlTxt(c.n)+' está dormindo.',2200);return}V.P=[];V.fala=8;FOLLOW=true;var n=nearFree(Math.floor(V.x/TS)+(F.x<V.x?-1:1),Math.floor((V.y-4)/TS));enqueue(n[0],n[1],function(){if(FMLW===V){V.fala=4;fmlFala()}},8,10)}}
+var _rpFml=renderPanel;renderPanel=function(){if(panel!=='familia')return _rpFml.apply(this,arguments);var c=$('fzClChip');if(c)c.style.display='none';fmlPainel();if(typeof dgVeste==='function')dgVeste()};DGT.familia={t:'potes',c:'perfil'};
+/* ---------- botão do Menu ---------- */
+(function(){var mn=document.querySelector('.fz-menu');if(!mn||$('fzFamMb'))return;var b=document.createElement('button');b.className='fz-mb';b.id='fzFamMb';b.title='Família';b.dataset.fora='1';b.innerHTML='<img alt="" id="fzFamIc"><span>Família</span><em style="display:none"></em>';mn.appendChild(b);b.onclick=function(){openPanel('familia')}})();
+setInterval(function(){try{var b=$('fzFamMb');if(!b||!S||!AUTH)return;if(VISIT)return;var on=fmlAberto(),i=$('fzFamIc'),em=b.querySelector('em'),s=fmlS(),c=fmlFilho(),n=on&&s&&!c&&s.r&&!FMLM&&!fmlPorque()?1:0;if(on)delete b.dataset.fora;else b.dataset.fora='1';if(i&&!i.getAttribute('src')){var u=ic('x_fm_urso');if(u)i.src=u}em.textContent=n||'';em.style.display=n?'':'none';if(c&&S.av&&!S.av.fm)fmlGuarda()}catch(e){console.warn('família',e)}},1500);
+/* ---------- etapas, Guia e Novidades ---------- */
+ETK.fam=FMLE;ETGU.fam='familia';ETNO.fam='Família';
+ETNV[FMLE].push(['fam',FMLAP,'Sua casa está tão bonita! Conheço uma criança que ia adorar morar numa fazenda assim. Quando o quarto estiver pronto, trago para uma visita.',{m:40}]);
+guiaMais({id:'familia',cap:'vila',ic:'x_fm_urso',n:'Ter uma família',r:'Receba uma criança em casa',p:['Na etapa Chácara, abra <b>Menu, Família</b>. Arrume o quarto: uma cama de solteiro além da sua, uma mesa e um brinquedo.','Monte a criança do zero, com o nome que quiser. '+vNome(FMLAP)+' traz a visita: são <b>três, em dias diferentes</b>. Depois ela vem morar com você.','Todo dia dá para viver até <b>três momentos juntos</b>: conversar, brincar, comer e ler uma história à noite. Se você sumir uns dias, nada se perde.','De dia ela fica na fazenda e à noite dorme na cama dela. Uma vez por dia faz um <b>agradinho</b>, como molhar umas plantinhas.'],ir:['Abrir a Família',function(){openPanel('familia')}],fez:function(){return!!fmlFilho()}});
+NOVS.unshift(['familia','x_fm_urso','Uma criança na família','Arrume um quarto, receba três visitas e adote uma criança. Ela mora na fazenda, conversa, brinca e ajuda um pouquinho.','Menu → Família']);NOVV='2026-12-29familia';GUNOV.familia='familia';
+/* fim da família com filhos, parte 1 */
 requestAnimationFrame(loop);
 })();
