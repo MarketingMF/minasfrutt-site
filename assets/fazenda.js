@@ -13856,7 +13856,7 @@ CBIM.onload=function(){function R(x,y,w,h){return mk(w,h,function(c){c.drawImage
  CBS.ra=R(0,112,96,40);for(i=0;i<3;i++)A['x_est'+i]=R(100+i*12,112,12,10);A.x_esterco=SP.x_esterco=mk(16,16,function(c){c.drawImage(CBIM,100,112,12,10,2,3,12,10)});A.x_berrante=SP.x_berrante=R(136,112,16,16);A.x_pzp0=R(156,112,20,28);A.x_pzp1=R(176,112,20,28);cbPronto()};
 BOIM.onload=function(){var M={0xffffff:0xdc9850,0xdfe8f4:0xc07c3c,0xbccae2:0x9a5c2c,0x93a2c4:0x7a4220,0x5f6a8c:0x4a2614};for(var d=0;d<3;d++)for(var f=0;f<6;f++){var im=mk(32,28,function(c){c.drawImage(BOIM,-f*32,-d*28)});CBI['0'+'sdu'[d]+f]=im;CBI['1'+'sdu'[d]+f]=cbCor(im,function(c){return M[c]})}cbPronto()};
 function cbPronto(){if(!CBS.ra||!CBI['0s5'])return;for(var n=1;n<4;n++)CBS['h'+n]=(function(n){return mk(96,40,function(x){x.drawImage(CBS.ra,0,0);x.drawImage(CBS[(n>2?'P':'')+'s00'],0,3);if(n>1)x.drawImage(CBI['1s4'],37,7);x.drawImage(CBI['0s5'],41,11)})})(n);SP.x_cbo=CBS.h1;['x_cbo','x_berrante','x_esterco'].forEach(function(k){delete ICON[k]})}
-CBIM.src=asrc('/assets/img/fz/ui/carro_boi.png?v=1');BOIM.src=asrc('/assets/img/fz/ui/boi.png?v=2');
+CBIM.src=asrc('/assets/img/fz/ui/carro_boi.png?v=1');BOIM.src=asrc('/assets/img/fz/ui/boi.png?v=3');
 function cbS(){var s=S.cbo;if(!s||typeof s!=='object')return null;s.n=Math.max(1,Math.min(3,Math.floor(+s.n)||1));if(s.t&&(typeof s.t!=='object'||!(s.t.e>0)))s.t=null;if(s.t&&s.t.i>now()+6e4){var o=s.t.i-now();s.t.i-=o;s.t.m-=o;s.t.e-=o}if(s.r>now()+CBDES)s.r=now()+CBDES;return s}
 function cbObj(){var L=S.place||[];for(var i=0;i<L.length;i++)if(L[i].k==='x_cbo')return L[i];return null}
 function cbNv(){if(VISIT){var p=cbObj();return p?Math.max(1,Math.min(3,p.cb&&+p.cb.n||1)):0}var s=cbS();return s?s.n:0}
@@ -19987,7 +19987,7 @@ function hbKey(h){return'fazenda_'+h+'_'+hbEp()}
 function hbCarrega(h,f){var k=hbKey(h),c=HBX.at[k];if(c&&c.ok){f(true);return}if(c){c.f.push(f);return}c=HBX.at[k]={f:[f],n:8,ok:false};var err=false;
  function fim(ruim){if(err)return;if(ruim){err=true;delete HBX.at[k];delete AZI[k];delete HTIM[k];delete FZARV[k];c.f.forEach(function(g){g(false)});return}if(--c.n)return;c.ok=true;hbFolha(h,c.im);c.f.forEach(function(g){g(true)});c.f=[]}
  function im(u){var i=new Image();i.onload=function(){fim(0)};i.onerror=function(){fim(1)};i.src=asrc(u);return i}
- var b='/assets/img/fz/cena/'+k,o=AZI[k]={};['chao','borda','copas','sombra'].forEach(function(p){o[p]=im(b+'_'+p+'.png?v=1')});HTIM[k]=im(b+'_campo.png?v=1');FZARV[k]=im(b+'_arvore.png?v=1');c.im=im('/assets/img/fz/hab/'+h+'.png?v=1');
+ var b='/assets/img/fz/cena/'+k,o=AZI[k]={};['chao','borda','copas','sombra'].forEach(function(p){o[p]=im(b+'_'+p+'.png?v=1')});HTIM[k]=im(b+'_campo.png?v=1');FZARV[k]=im(b+'_arvore.png?v=1');c.im=im('/assets/img/fz/hab/'+h+'.png?v=2');
  fetch(asrc(b+'.json?v=1')).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){AZD[k]=j;(j.solo||[]).forEach(function(q){if(AZTE.indexOf(q)<0)AZTE.push(q)});fim(0)}).catch(function(){fim(1)})}
 /* folha do habitat: 5 árvores x 2 épocas, 14 plantas x 2 e os bichos */
 function hbFolha(h,im){function C(x,y,w,a){return function(){return mk(w,a,function(c){c.drawImage(im,-x,-y)})}}
@@ -20039,7 +20039,7 @@ function hbPasso(dt){if(!HBX.h||SCENE!=='fora')return;if(!HBX.L.length)hbNasce()
  var s=I[2]*(o.st==='foge'?2.3:1),dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d<1.5||o.t>9){o.st='fica';o.t=0;o.d=1.2+Math.random()*(o.i===14?14:5);return}if(Math.abs(dx)>1)o.fl=dx>0;var nx=o.x+dx/d*s*dt,ny=o.y+dy/d*s*dt;if(!hbChao(nx,ny)){o.st='fica';o.t=0;o.d=1;return}o.x=nx;o.y=ny});
  HBX.vez=HBX.k}
 var _vsHb=vidaStep;vidaStep=function(dt){var r=_vsHb.apply(this,arguments);try{hbPasso(dt)}catch(e){HBX.L=[]}return r};
-function hbQuadro(o,t){if(o.st==='voo')return 4+(Math.floor(t/110+o.s)&1);if(o.m==='bor')return Math.floor(t/95+o.s)%4;if(o.st==='anda'||o.st==='foge')return 2+(Math.floor(t/(o.st==='foge'?80:170)+o.s)&1);if(o.i===5)return Math.floor(t/420+o.s)%3===0?1:0;return o.jeito&&(o.m!=='ave'||Math.floor(t/600+o.s)%3)?1:0}
+function hbQuadro(o,t){if(o.st==='voo')return 4+(Math.floor(t/110+o.s)&1);if(o.m==='bor')return Math.floor(t/95+o.s)%4;if(o.st==='anda'&&(o.i===15||o.i===6))return 2+(Math.floor(t/(o.i===6?150:170)+o.s)&3);if(o.st==='anda'||o.st==='foge')return 2+(Math.floor(t/(o.st==='foge'?80:170)+o.s)&1);if(o.i===5)return Math.floor(t/420+o.s)%3===0?1:0;return o.jeito&&(o.m!=='ave'||Math.floor(t/600+o.s)%3)?1:0}
 var _voHb=vidaObjs;vidaObjs=function(objs){var r=_voHb.apply(this,arguments);if(SCENE!=='fora'||!HBX.h)return r;
  HBX.L.forEach(function(o,n){if(o.st==='fora'||!azVe(o.x,o.y-o.z,30))return;var y=Math.round(o.y);objs.push({b:o.st==='voo'?y+60:o.m==='copa'||o.m==='tronco'?o.g[1]+.5:y,vida:function(t,at){var im=A['hbb'+o.i+'_'+hbQuadro(o,t)];if(!im)return;var x=Math.round(o.x),Z=Math.round(o.z);if(o.m!=='copa'&&o.m!=='tronco'){var w=o.m==='bor'?2:o.i===6||o.i===14||o.i===1||o.i===15?9:o.i===5?5:4;fxPx('rgba(16,32,28,'+(o.z>2?.14:.24)+')',x-w,y-1,w*2,2);fxPx('rgba(16,32,28,'+(o.z>2?.1:.16)+')',x-w-1,y,w*2+2,1)}
   at(im,x,y-Z+(o.m==='bor'?6:3),o.fl);if(MODE!=='edit'&&MODE!=='place')CLICK.push({r:{x:x-8,y:y-Z-16,w:16,h:17},o:{st:'hbb'+o.i}})}})});
@@ -21522,7 +21522,7 @@ var _cxHbd=cxStTap;cxStTap=function(st){if(typeof st==='string'&&st.indexOf('hbb
 var _vtHbd=vidaTap;vidaTap=function(w){if(_vtHbd.apply(this,arguments))return true;if(SCENE!=='fora'||VISIT||MODE||!HBX.h||!natAt(Math.floor(w.x/TS),Math.floor(w.y/TS),'t')||petHit(w))return false;var h=hit(w);return!!(h.st&&typeof h.st==='string'&&h.st.indexOf('hbb')===0&&cxStTap(h.st))};
 /* ---------- desenhos: baixa as folhas que faltam e remonta a página ---------- */
 function hbdTem(h){return HBN[h].v.every(function(v){return('hbb'+v[0]+'_0')in A})}
-function hbdBaixa(){HBK.forEach(function(h){if(HBDL[h]||hbdTem(h))return;var im=new Image();HBDL[h]=im;im.onload=function(){if(!hbdTem(h))hbFolha(h,im);if(panel==='campo'&&DGAB.campo===HBDC){var R=$('fzBody').closest('.fz-card')||$('fzBody'),t=R.scrollTop;renderPanel();R.scrollTop=t}};im.onerror=function(){delete HBDL[h]};im.src=asrc('/assets/img/fz/hab/'+h+'.png?v=1')})}
+function hbdBaixa(){HBK.forEach(function(h){if(HBDL[h]||hbdTem(h))return;var im=new Image();HBDL[h]=im;im.onload=function(){if(!hbdTem(h))hbFolha(h,im);if(panel==='campo'&&DGAB.campo===HBDC){var R=$('fzBody').closest('.fz-card')||$('fzBody'),t=R.scrollTop;renderPanel();R.scrollTop=t}};im.onerror=function(){delete HBDL[h]};im.src=asrc('/assets/img/fz/hab/'+h+'.png?v=2')})}
 /* fundo da foto: um pedacinho de cada habitat, em 44x30 */
 function hbdFundo(h){return HBDF[h]||(HBDF[h]=mk(44,30,function(x){function R(c,L){x.fillStyle=c;L.forEach(function(r){x.fillRect(r[0],r[1],r[2],r[3])})}
  function ceu(a,b){R(a,[[0,0,44,7]]);R(b,[[0,7,44,9]]);for(var i=0;i<44;i+=2)R(b,[[i,6,1,1]])}

@@ -2538,7 +2538,7 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-hbc{display:flex;flex-direction:column;gap:6px;background:#fdf1d8;border:3px solid #8a5a2b;padding:8px;min-width:0;color:#3b2412}
 #fzRoot .fz-hbc.on{background:#e6f5c4;border-color:#3f8a2a}
 #fzRoot .fz-hbc .im{height:160px;width:100%;max-width:288px;align-self:center;overflow:hidden;display:flex;justify-content:center;background:#3b2412;box-shadow:0 0 0 2px #3b2412}
-#fzRoot .fz-hbc .im i{flex:none;width:288px;height:160px;background:url(/assets/img/fz/hab/cartoes.png?v=1) 0 0/2016px 320px no-repeat;image-rendering:pixelated}
+#fzRoot .fz-hbc .im i{flex:none;width:288px;height:160px;background:url(/assets/img/fz/hab/cartoes.png?v=2) 0 0/2016px 320px no-repeat;image-rendering:pixelated}
 #fzRoot .fz-hbc>b{font-size:16px;font-weight:400;margin-top:2px}
 #fzRoot .fz-hbc p{margin:0;font-size:12px;line-height:16px;color:#6a4a2a}
 #fzRoot .fz-hbc u{text-decoration:none;color:#2f6b1c}
