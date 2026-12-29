@@ -67,3 +67,5 @@ dialog{color:var(--pre)}.ct-dlg{border:0;padding:26px 22px;border-radius:28px;wi
 .ce-tx h2{font:800 clamp(34px,9vw,56px)/.98 Alegreya,"Trebuchet MS",sans-serif;letter-spacing:-.012em;text-wrap:balance}.ce-tx h2:focus{outline:0}.ce-tx p{font-size:19px;line-height:1.4;margin:12px auto 0;max-width:24em;text-wrap:pretty}
 .ce-bt{display:grid;gap:10px;width:min(400px,100%)}.ce-bt .btn{min-height:54px;white-space:normal}.ce-bt .ct-link{justify-content:center;color:inherit;font-size:18px}
 @media(max-height:480px){.ct-env[open]{display:grid;grid-template-columns:auto minmax(0,400px);justify-content:center;align-content:center;gap:12px 34px}.ce-cx{grid-row:span 2;width:min(300px,38vw,86dvh)}.ce-tx h2{font-size:32px}.ce-tx p{font-size:17px;margin-top:6px}}
+/* loja sem pedido pelo site */
+.ct-para{background:#ffc526;color:#5a2200;border-radius:14px;padding:18px 20px;font-size:17px;line-height:1.4}.ct-para[hidden],#ctForm[hidden]{display:none}.ct-para p{margin:0 0 14px}.ct-para .ct-add{background:#5a2200;color:#fff}.ct-corpo>.ct-para{margin:16px max(18px,4vw,(100vw - 1240px)/2 + 4vw)}.ct-panel .ct-para{margin-block:20px}

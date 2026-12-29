@@ -9,6 +9,10 @@ M.fonte='https://script.google.com/macros/s/AKfycbzSZsWPFuo4hlWmSHAdlY61sbSFkjT_
    A loja escolhida fica presa ao aparelho em M.fixa, sem botão de trocar no catálogo.
    Só um link com ?loja=barreiro troca: o "Pedir aqui" das lojas, o QR ou um link de fora. M.trocou guarda a loja anterior e M.antes a lista dela, para o aviso. */
 var LJ=['rosario','barreiro','betania','grajau','centro','sagrado-coracao','ribeirao-das-neves'],KL='mf-cat-v1';
+/* lojas que não recebem pedido pelo site: os preços continuam à vista, a loja some das escolhas e o carrinho pede outra loja.
+   Para pausar ou religar, usar o aplica.py da pasta pausa-pedidos, que também acerta os botões das páginas. */
+M.semPedido=['barreiro'];
+M.parada=function(l){return M.semPedido.indexOf(l)>=0};
 M.fixa='';M.trocou='';
 function guardado(){try{return JSON.parse(localStorage.getItem(KL)||'{}')||{}}catch(e){return{}}}
 M.escolhe=function(l){if(LJ.indexOf(l)<0)return;M.fixa=l;var o=guardado();o.loja=l;try{localStorage.setItem(KL,JSON.stringify(o))}catch(e){}};

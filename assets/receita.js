@@ -39,9 +39,11 @@ function linhas(){I.forEach(function(li){var p=item(li),v=p&&C.preco(p),h=$('.in
 /* o quadro muda com a situação: sem loja, faltando itens ou tudo no carrinho */
 function quadro(){var tem=I.filter(function(li){var p=item(li);return p&&C.preco(p)}),fal=tem.filter(function(li){return!C.st.cart[li.dataset.p]}),s=0;F.hidden=false;
  fal.forEach(function(li){s+=C.preco(item(li))*li.dataset.q});
- var sel='<select id="qual"><option value="">Escolha sua loja</option>'+LJ.map(function(l){return '<option value="'+l[0]+'"'+(l[0]===C.st.loja?' selected':'')+'>'+l[1]+'</option>'}).join('')+'</select>';
+ var sel='<select id="qual"><option value="">Escolha sua loja</option>'+LJ.filter(function(l){return !MFP.parada(l[0])}).map(function(l){return '<option value="'+l[0]+'"'+(l[0]===C.st.loja?' selected':'')+'>'+l[1]+'</option>'}).join('')+'</select>';
  /* quem só quer a receita não precisa escolher loja: a compra fica recolhida até a pessoa pedir */
  if(!C.st.loja&&!quer1){F.classList.add('leve');F.innerHTML='<button type="button" id="verPreco">Ver o preço dos ingredientes nas nossas lojas</button>';return}F.classList.remove('leve');
+ var par=!!MFP.fixa&&MFP.parada(MFP.fixa);
+ if(par){F.innerHTML='<label for="qual">Pedimos desculpas! Sua loja fez uma pausa nos pedidos pelo site. Para receber os ingredientes, conte com outra loja nossa:</label>'+sel;return}
  F.innerHTML=(MFP.fixa?'<h3>Comprar os ingredientes</h3>':'<label for="qual">'+(C.st.loja?'Comprar na loja':'Escolha a loja para ver o preço dos ingredientes')+'</label>'+sel)+
   (!C.st.loja?'':!tem.length?'<p>Essa loja não tem os ingredientes desta receita no catálogo agora.</p>':!fal.length?'<p id="pronto" tabindex="-1"><b>Já está tudo no carrinho.</b></p>':
   '<button type="button" class="btn" id="todos">'+(fal.length>1?'Colocar os '+fal.length+' no carrinho':'Colocar no carrinho')+'<span>'+brl(Math.round(s*100)/100)+'</span></button><p class="nota">Quantidade aproximada. Você ajusta no carrinho e a loja confere o peso.</p>')}
@@ -49,7 +51,7 @@ var quer1=false;
 var LJ=[['rosario','Carinho da Terra - Arcos'],['barreiro','Carinho da Terra - Barreiro'],['betania','Carinho da Terra - Betânia'],['grajau','Carinho da Terra - Grajaú'],['centro','Minas Frutt - Centro'],['sagrado-coracao','Minas Frutt - Sagrado Coração'],['ribeirao-das-neves','ABC San Marino - Ribeirão das Neves']];
 function pinta(){linhas();quadro();C.barra(bar,P)}
 function voa(li){MFA.voa($('.ing-c img',li),bar.firstChild,li.dataset.p)}
-F.addEventListener('change',function(e){if(e.target.id!=='qual')return;C.st.loja=e.target.value||null;C.save();if(window.MF_EV)MF_EV('loja_cat',e.target.value);if(C.st.loja&&MFP.escolhe)MFP.escolhe(C.st.loja);pinta();busca();var q=$('#qual');if(q)q.focus()});
+F.addEventListener('change',function(e){if(e.target.id!=='qual')return;if(MFP.fixa&&MFP.parada(MFP.fixa)){if(!e.target.value)return;try{sessionStorage.setItem('mf-veio',MFP.fixa)}catch(x){}}C.st.loja=e.target.value||null;C.save();if(window.MF_EV)MF_EV('loja_cat',e.target.value);if(C.st.loja&&MFP.escolhe)MFP.escolhe(C.st.loja);pinta();busca();var q=$('#qual');if(q)q.focus()});
 F.addEventListener('click',function(e){if(e.target.id==='verPreco'){quer1=true;quadro();$('#qual').focus();return}if(!e.target.closest('#todos'))return;var n=0;I.forEach(function(li){var p=item(li);if(p&&C.preco(p)&&!C.st.cart[p.id]){C.poe(p,+li.dataset.q);setTimeout(voa,n++*110,li)}});pinta();var b=$('#pronto');if(b)b.focus({preventScroll:true})});
 $('.ing').addEventListener('click',function(e){var b=e.target.closest('[data-a]'),li=b&&b.closest('li[data-p]');if(!li)return;var p=item(li),m=b.dataset.a==='+',tinha=C.st.cart[p.id];C.poe(p,m?(tinha?C.passo(p):+li.dataset.q):-C.passo(p));pinta();if(m)voa(li);var f=$('[data-a="'+b.dataset.a+'"]',li)||$('[data-a]',li);if(f)f.focus({preventScroll:true})});
 function busca(){var l=C.st.loja;MFP.carrega().then(function(T){if(l!==C.st.loja)return;poe(T)}).catch(function(){})}

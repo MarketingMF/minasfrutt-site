@@ -48,8 +48,10 @@ $('#parede').addEventListener('click',function(e){var b=e.target.closest('[data-
 
 /* ---------- carrinho e loja ---------- */
 function barra(){C.barra($('#hbar'),P);if(window.MF_topo)MF_topo()}
-var S=$('#qual');if(MFP.fixa)$('.qual').hidden=true;if(st.loja)S.value=st.loja;if(S.value!==(st.loja||''))S.value='';
-S.addEventListener('change',function(){st.loja=S.value||null;save();if(window.MF_EV)MF_EV('loja_cat',S.value);if(st.loja&&MFP.escolhe)MFP.escolhe(st.loja);$('.qual').hidden=!!MFP.fixa;chegou=1;monta(true);busca()});
+var S=$('#qual');var PR=!!MFP.fixa&&MFP.parada(MFP.fixa);if(MFP.fixa&&!PR)$('.qual').hidden=true;
+if(PR){$('.qual .wrap').style.flexWrap='wrap';$('.qual label').style.flex='0 1 auto';$('.qual label').textContent='Pedimos desculpas! Sua loja fez uma pausa nos pedidos pelo site. Outra loja nossa pode cuidar da sua feira com o mesmo carinho:'}
+if(st.loja)S.value=st.loja;if(S.value!==(st.loja||''))S.value='';
+S.addEventListener('change',function(){if(PR){if(S.value)location.href='/catalogo/?loja='+encodeURIComponent(S.value);return}st.loja=S.value||null;save();if(window.MF_EV)MF_EV('loja_cat',S.value);if(st.loja&&MFP.escolhe)MFP.escolhe(st.loja);$('.qual').hidden=!!MFP.fixa;chegou=1;monta(true);busca()});
 function monta(fica){if(!TODOS.length)return;P={};TODOS.forEach(function(p){if(!st.loja||preco(p))P[p.id]=p});var at=A[k]&&A[k].id,L=Object.keys(P).map(function(i){return P[i]}).filter(MFP.recortada);
  var of=L.filter(function(p){return p.d}),pega=function(c){return P[c]};
  function junta(a,b,n){var v={};return a.concat(b).filter(function(p){return p&&!v[p.id]&&(v[p.id]=1)}).slice(0,n)}
