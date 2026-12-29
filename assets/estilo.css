@@ -2819,3 +2819,16 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot #fzPanel .fz-fmlf p{font-size:16px;line-height:18px}
 /* família com filhos, parte 2 */
 #fzRoot #fzPanel .fz-hc>p.fz-fmlp{font-size:16px;line-height:18px;color:#5e2c0b;margin:4px 0 0}
+/* família com filhos, parte 3 */
+#fzRoot .fz-fm3t{display:flex;gap:6px;margin:0 0 8px}
+#fzRoot .fz-fm3t button{flex:1 1 0;min-width:0;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:2px;min-height:68px;padding:0;border-style:solid;border-width:8px;border-image:url(/assets/img/fz/ui/fr_bar.png?v=2) 4 fill/8px round;background:none;image-rendering:pixelated;color:#3d1a05;font:inherit;font-size:16px;line-height:1.05;cursor:pointer;filter:brightness(.82)}
+#fzRoot .fz-fm3t button.on{filter:none;color:#8a1d10}
+#fzRoot .fz-fm3t img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated;flex:none}
+#fzRoot .fz-fm3t span{max-width:100%;overflow-wrap:anywhere}
+#fzRoot .fz-fm3f{display:flex;gap:6px;margin:6px 0}
+#fzRoot .fz-fm3f span{flex:1 1 0;min-width:0;text-align:center;font-size:16px;line-height:18px;color:#6b3410}
+#fzRoot .fz-fm3f i{display:flex;align-items:flex-end;justify-content:center;height:78px;margin:0 0 2px;background:#c9a877}
+#fzRoot .fz-fm3f img{width:54px;height:78px;image-rendering:pixelated;filter:brightness(0) opacity(.35)}
+#fzRoot .fz-fm3f .foi img,#fzRoot .fz-fm3f .on img{filter:none}
+#fzRoot .fz-fm3f .on i{background:#8fc862}
+#fzRoot .fz-fm3f .on{color:#8a1d10}
