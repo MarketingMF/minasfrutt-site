@@ -21500,5 +21500,56 @@ var _rpSfz=renderPanel;renderPanel=function(){var r=_rpSfz.apply(this,arguments)
 guiaMais({id:'sofaz',cap:'faz',ic:'i_suco',n:'Ver só o que dá para fazer',r:'Receitas com tudo na mão',p:['Nas máquinas e no fogão da casa, ligue <b>Só o que dá para fazer</b>: a lista mostra só as receitas para as quais você já tem todos os ingredientes.','A chave vale para todas as máquinas e continua ligada até você desligar.'],lv:4,fez:function(){return SFZ}});
 NOVS.unshift(['sofaz','i_suco','Só o que dá para fazer','As máquinas e o fogão ganharam uma chave que mostra só as receitas que você consegue fazer com o que tem agora.','Toque numa máquina da fazenda']);NOVV='2026-12-29sofaz';
 /* fim do só o que dá para fazer */
+/* ================= BICHOS DOS HABITATS NO DIÁRIO DE CAMPO =================
+   Os 19 bichos de HBI viram registros do Diário, num capítulo só deles. Tocar no bicho na fazenda registra e paga, como nos outros.
+   Save: só entram chaves novas em S.dia ('hb_...'); nada muda no que já estava lá.
+   O desenho é o do mapa: as folhas dos habitats (hbFolha). Só baixam as que faltam, quando o capítulo é aberto.
+   Bicho novo num habitat: linha em HBI e linha aqui. Linha: índice em HBI, chave, prêmio, habitat da foto, onde achar, nome (se não for o de HBI). */
+var HBD=[[0,'carcara',25,'cerrado','No chão do Cerrado e da Caatinga, de dia'],[3,'seriema',25,'cerrado','No chão do Cerrado, de dia'],[1,'ema',25,'cerrado','No Cerrado e no Pampa, de dia'],[2,'buraqueira',30,'cerrado','No chão do Cerrado, de dia e de noite'],
+[4,'asabranca',20,'caatinga','No chão da Caatinga, de dia'],[5,'calango',30,'caatinga','Na Caatinga, de dia e sem chuva'],[6,'jegue',20,'caatinga','Na Caatinga, a qualquer hora'],
+[7,'araravermelha',30,'amazonia','Nas copas da Amazônia, de dia'],[8,'preguica',40,'amazonia','No tronco da embaúba, na Amazônia'],[9,'borboletazul',25,'amazonia','Na Amazônia, de dia e sem chuva'],[15,'capivara',30,'pantanal','Na beira da água, no Pantanal e na Amazônia','Capivara silvestre'],
+[10,'tucano',30,'atlantica','Nas copas da Mata Atlântica, de dia'],[11,'tiesangue',35,'atlantica','Nas copas da Mata Atlântica, de dia'],[12,'micoleao',40,'atlantica','No chão da Mata Atlântica, de dia'],
+[13,'tuiuiu',35,'pantanal','Na beira da água, no Pantanal, de dia'],[14,'jacare',35,'pantanal','Na beira da água, no Pantanal'],[18,'araraazul',40,'pantanal','Nas copas do Pantanal, de dia'],
+[16,'queroquero',20,'pampa','No Pampa, de dia e de noite'],[17,'graxaim',30,'pampa','No Pampa, de dia e de noite']],HBDI={},HBDC=DGCAP.length,HBDL={},HBDF={};
+HBD.forEach(function(q){var e={k:'hb_'+q[1],n:q[5]||HBI[q[0]][0],d:q[4],r:q[2],ic:'hbb'+q[0]+'_0',hb:q[0]};HBDI[q[0]]=q;if(!DIAK[e.k]){DIA.push(e);DIAK[e.k]=e}});
+DGCAP.push(['Habitat','hb_','x_hbmenu']);
+var _dcHbd=dgCapDe;dgCapDe=function(k){return/^hb_/.test(k)?HBDC:_dcHbd.apply(this,arguments)};
+/* tocar no bicho: registra na primeira vez; a curiosidade continua aparecendo sempre */
+function hbdQual(st){var t=TAPFX,g=S.dia||{},f=function(k){var q=HBDI[+k.slice(3)];return q&&!g['hb_'+q[1]]};if(VISIT||f(st)||!t||Date.now()-t.t>400)return st;/* dois bichos no mesmo galho: vale o que ainda falta */
+ var c=CLICK.filter(function(c){var r=c.r,k=c.o.st;return typeof k==='string'&&k.indexOf('hbb')===0&&t.x>=r.x&&t.x<r.x+r.w&&t.y>=r.y&&t.y<r.y+r.h&&f(k)})[0];return c?c.o.st:st}
+var _cxHbd=cxStTap;cxStTap=function(st){if(typeof st==='string'&&st.indexOf('hbb')===0){st=hbdQual(st);var q=HBDI[+st.slice(3)];if(q)diaReg('hb_'+q[1]);return _cxHbd.call(this,st)}return _cxHbd.apply(this,arguments)};
+/* bicho no galho ou no tronco: o toque caía sempre na árvore ("Cortar") e nunca chegava nele */
+var _vtHbd=vidaTap;vidaTap=function(w){if(_vtHbd.apply(this,arguments))return true;if(SCENE!=='fora'||VISIT||MODE||!HBX.h||!natAt(Math.floor(w.x/TS),Math.floor(w.y/TS),'t')||petHit(w))return false;var h=hit(w);return!!(h.st&&typeof h.st==='string'&&h.st.indexOf('hbb')===0&&cxStTap(h.st))};
+/* ---------- desenhos: baixa as folhas que faltam e remonta a página ---------- */
+function hbdTem(h){return HBN[h].v.every(function(v){return('hbb'+v[0]+'_0')in A})}
+function hbdBaixa(){HBK.forEach(function(h){if(HBDL[h]||hbdTem(h))return;var im=new Image();HBDL[h]=im;im.onload=function(){if(!hbdTem(h))hbFolha(h,im);if(panel==='campo'&&DGAB.campo===HBDC){var R=$('fzBody').closest('.fz-card')||$('fzBody'),t=R.scrollTop;renderPanel();R.scrollTop=t}};im.onerror=function(){delete HBDL[h]};im.src=asrc('/assets/img/fz/hab/'+h+'.png?v=1')})}
+/* fundo da foto: um pedacinho de cada habitat, em 44x30 */
+function hbdFundo(h){return HBDF[h]||(HBDF[h]=mk(44,30,function(x){function R(c,L){x.fillStyle=c;L.forEach(function(r){x.fillRect(r[0],r[1],r[2],r[3])})}
+ function ceu(a,b){R(a,[[0,0,44,7]]);R(b,[[0,7,44,9]]);for(var i=0;i<44;i+=2)R(b,[[i,6,1,1]])}
+ function chao(y,a,b,c){R(a,[[0,y,44,30-y]]);R(b,[[0,y,44,1]]);for(var i=0;i<44;i+=3)R(b,[[i,y-(i%4?1:2),1,2]]);for(i=1;i<44;i+=7)R(c,[[i,y+4+i*5%(24-y),2,1]])}
+ function mata(cs,y){for(var i=-2;i<44;i+=6){var k=(i+2)/6|0;R(cs[k%2],[[i,y+k*5%4,8,14],[i+1,y-1+k*5%4,6,1]])}}
+ if(h==='cerrado'){ceu('#58a8f0','#9fd0f8');R('#7c8c34',[[0,14,44,3]]);R('#5c3a22',[[6,8,1,8],[7,10,2,1],[36,9,1,7],[34,11,2,1]]);R('#6c8a2c',[[2,5,8,3],[7,8,4,2],[32,6,9,3],[31,9,4,2]]);R('#94ac3c',[[3,5,5,1],[33,6,6,1]]);chao(17,'#b85a30','#e0a83c','#d47c48')}
+ else if(h==='caatinga'){ceu('#7cbcf4','#e4eef0');R('#c4a884',[[0,13,14,4],[10,14,20,3],[28,12,16,5]]);R('#4a8a3c',[[5,5,3,12],[2,8,2,4],[3,11,2,2],[9,7,2,4],[8,10,2,2],[37,8,3,9],[34,10,2,3],[35,12,2,2]]);R('#8cc45c',[[5,5,1,12],[37,8,1,9]]);chao(17,'#dcb888','#a8b060','#b08c60')}
+ else if(h==='amazonia'){R('#1c4a34',[[0,0,44,30]]);mata(['#2a6a3c','#235a38'],3);R('#3f8a44',[[3,2,4,2],[20,3,5,2],[34,1,5,2]]);R('#5c4028',[[9,6,2,12],[29,5,2,13]]);chao(18,'#6a4428','#3a7c34','#8a5c34')}
+ else if(h==='atlantica'){R('#8cc4c4',[[0,0,44,30]]);R('#6aa8a4',[[0,6,44,12]]);mata(['#4a8a5c','#3a7850'],7);R('#2f6a3c',[[4,4,1,14],[38,3,1,15],[1,3,7,1],[0,4,3,1],[6,4,3,1],[35,2,7,1],[34,3,3,1],[40,3,4,1]]);R('#a878d8',[[14,9,3,2],[25,10,3,2]]);chao(18,'#5c4034','#5a9c3c','#7c5c48')}
+ else if(h==='pantanal'){ceu('#58a8f0','#c4e6fc');R('#4a8a3c',[[0,12,44,2],[4,10,8,2],[28,9,10,3]]);R('#5cb0e0',[[0,14,44,6]]);R('#c4ecfc',[[6,16,7,1],[24,15,9,1],[33,18,6,1]]);R('#3f8a44',[[15,17,5,2],[2,18,4,1]]);R('#e8a8c8',[[17,16,1,1]]);chao(20,'#a89880','#7cac3c','#c4b49c')}
+ else{ceu('#7cbcf4','#d4ecfa');R('#8cb45c',[[0,13,18,4],[4,12,10,1],[14,14,30,3],[24,12,16,2]]);R('#8c94a0',[[33,13,6,3],[34,12,4,1]]);R('#b8c0c8',[[34,12,3,1]]);chao(16,'#7cb048','#b8d060','#5c8c34')}}))}
+/* foto do bicho: quieto, com o gesto dele de vez em quando; quem vive em árvore ganha galho ou tronco */
+var _dfHbd=dgFoto;dgFoto=function(k,f,ok){var m=/^hbb(\d+)_0$/.exec(k),q=m&&HBDI[+m[1]];if(!q||!ok)return _dfHbd.apply(this,arguments);var i=q[0],c=dgTela(44,30,'dg-foto'),md=0;HBK.forEach(function(h){HBN[h].v.forEach(function(v){if(v[0]===i)md=v[1]})});
+ return{c:c,des:function(x,W,H,t){var a=dgQ('hbb'+i+'_0');x.clearRect(0,0,W,H);x.drawImage(hbdFundo(q[3]),0,0);if(!a)return;var T=(t+i*11)%44,s=FXCALMO?a:md==='bor'?dgQ('hbb'+i+'_'+(t>>1)%4)||a:T>30?dgQ('hbb'+i+'_1')||a:a,g=dgFolga(a),y=md==='bor'?Math.round(9+(FXCALMO?0:Math.sin(t/5)*2))-g[1]:md==='copa'?22-g[1]-g[3]:md==='tronco'?25-g[1]-g[3]:26-g[1]-g[3];
+  if(md==='copa'){x.fillStyle='#3a2210';x.fillRect(0,21,44,4);x.fillStyle='#7a5030';x.fillRect(0,22,44,2);x.fillStyle='#a8744a';x.fillRect(0,22,44,1);x.fillStyle='#4a9a3c';[[4,19],[37,25],[33,19],[9,25]].forEach(function(p){x.fillRect(p[0],p[1],4,2);x.fillRect(p[0]+1,p[1]-1,2,1)})}
+  else if(md==='tronco'){x.fillStyle='#5c5c54';x.fillRect(18,0,8,28);x.fillStyle='#c8ccc0';x.fillRect(19,0,6,28);x.fillStyle='#98a094';for(var j=3;j<28;j+=6)x.fillRect(19,j,4,1);x.fillRect(24,0,1,28)}
+  else dgSombra(x,22,md==='bor'?26:27,Math.min(30,Math.max(6,g[2]-(md==='bor'?2:0))));
+  x.drawImage(s,22-g[0]-(g[2]>>1),y)}}};
+/* ---------- a página do capítulo ---------- */
+var _rdHbd=renderDiario;renderDiario=function(){if(DGAB.campo===HBDC)hbdBaixa();var r=_rdHbd.apply(this,arguments),got=S.dia||{},L=$('fzBody').querySelectorAll('.fz-diai');
+ DIA.forEach(function(e,i){var el=L[i];if(e.hb===undefined||!el)return;if(!got[e.k]){el.querySelector('b').textContent=e.n;return}el.onclick=function(){zoomVer({campo:1,src:ic(e.ic),t:e.n,s:'📷 Registrado em '+got[e.k],d:HBI[e.hb][1]+' Esse registro valeu +'+e.r+' moedas.'})}});return r};
+var _dfcHbd=DGF.campo;DGF.campo=function(B){var r=_dfcHbd.apply(this,arguments),T=B.querySelector('.dg-caps');if(T)T.style.gridTemplateColumns='repeat('+(DGCAP.length-1)+',minmax(0,1fr)) minmax(0,1.25fr)';if(DGAB.campo!==HBDC||!T)return r;
+ var h=S.cut&&HBN[S.cut.hab],D=document.createElement('div');D.className='hbd-pe';D.innerHTML='<p class="fz-p small">'+(HBD.every(function(q){return(S.dia||{})['hb_'+q[1]]})?'Você já registrou os '+HBD.length+' bichos dos habitats!':h?'Sua fazenda está no habitat <b>'+h.n+'</b>. Toque nos bichos soltos para registrar.':'Escolha um habitat e toque nos bichos que aparecem na fazenda para registrar.')+'</p><button type="button" class="fz-btn wide">'+(h?'Trocar de habitat':'Escolher o habitat')+'</button>';D.querySelector('button').onclick=function(){openPanel('habitat')};B.appendChild(D);return r};
+/* na janela de habitats: quantos bichos de cada um já estão no Diário */
+var _hpHbd=hbPainel;hbPainel=function(){var r=_hpHbd.apply(this,arguments),got=S.dia||{};$('fzBody').querySelectorAll('.fz-hbc').forEach(function(c,i){var q=HBN[HBK[i]],p=q&&c.querySelectorAll('p')[2];if(!p)return;var n=q.v.filter(function(v){return got['hb_'+HBDI[v[0]][1]]}).length;p.insertAdjacentHTML('beforeend',' '+(n===q.v.length?'Todos já estão no Diário.':'No Diário: '+n+' de '+q.v.length+'.'))});return r};
+(function(){var g=typeof guDe==='function'&&guDe('habitat');if(g&&g.p)g.p.push('Toque nos bichos de cada habitat para registrar no <b>Diário de campo</b>. São '+HBD.length+', e cada um paga moedas.')})();
+NOVS.unshift(['diariohab','x_hbmenu','Bichos dos habitats no Diário','Os '+HBD.length+' bichos do Cerrado, da Caatinga, da Amazônia, da Mata Atlântica, do Pantanal e do Pampa ganharam um capítulo no Diário de campo. Toque neles na fazenda para registrar e ganhar moedas.','Menu → Diário → Habitat']);NOVV='2026-12-29diariohab';GUNOV.diariohab='habitat';
+/* fim dos bichos dos habitats no diário */
 requestAnimationFrame(loop);
 })();
