@@ -4429,8 +4429,8 @@ function camPrevia(img,mini){var o=$('fzCamP');if(!o){o=document.createElement('
 function murHoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 /* denúncia: esconde a foto neste aparelho e abre o e-mail pronto para a equipe */
 function denL(){try{return JSON.parse(lsGet('fz-den')||'[]')}catch(e){return[]}}
-function murDen(f){ajPop('Denunciar esta foto?',[{t:'Ofensa'},{t:'Dado pessoal'},{t:'Conteúdo impróprio'},{t:'Imagem copiada'},{t:'Cancelar'}],function(it){if(!it||it.t==='Cancelar')return;var L=denL();L.push(f.id);lsSet('fz-den',JSON.stringify(L.slice(-200)));if(panel==='mural')renderMural();toast('Foto escondida. Envie o e-mail que abrimos para a equipe conferir. Se não abriu, escreva para contato@minasfrutt.com.br.',7000);
- location.href='mailto:contato@minasfrutt.com.br?subject='+encodeURIComponent('Denúncia de foto da Fazendinha')+'&body='+encodeURIComponent('Foto: '+f.id+'\nJogador: '+f.u+'\nMotivo: '+it.t+'\n\nConte mais, se quiser:\n')})}
+function murDen(f){ajPop('Denunciar esta foto?',[{t:'Ofensa'},{t:'Dado pessoal'},{t:'Conteúdo impróprio'},{t:'Imagem copiada'},{t:'Cancelar'}],function(it){if(!it||it.t==='Cancelar')return;var L=denL();L.push(f.id);lsSet('fz-den',JSON.stringify(L.slice(-200)));if(panel==='mural')renderMural();toast('Foto escondida. Envie o e-mail que abrimos para a equipe conferir. Se não abriu, escreva para marketing@minasfrutt.com.br.',7000);
+ location.href='mailto:marketing@minasfrutt.com.br?subject='+encodeURIComponent('Denúncia de foto da Fazendinha')+'&body='+encodeURIComponent('Foto: '+f.id+'\nJogador: '+f.u+'\nMotivo: '+it.t+'\n\nConte mais, se quiser:\n')})}
 /* painel do mural */
 function murCarrega(cb){murApi({act:'foto_lista'},function(j){if(j.ok){MUR.lista=j.lista||[];MUR.venc=j.vencedor||null;MUR.hoje=j.hoje||murHoje();MUR.publicou=!!j.publicou;MUR.ok=true}cb&&cb(j)})}
 function murDia(d){var p=String(d).split('-');return p.length===3?p[2]+'/'+p[1]:d}

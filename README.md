@@ -10,4 +10,4 @@ O que é de outros autores segue a licença de cada obra, listada em https://min
 
 Arte da Fazendinha: Farm RPG Tiny Asset Pack, por Maeve Devs (https://maevedevs.itch.io/farm-rpg). Uso conforme a licença do pacote: não copiar, vender nem redistribuir os arquivos de arte, nem modificados, e não usar para NFT ou treino de IA.
 
-Encontrou algo seu? contato@minasfrutt.com.br, assunto "Direitos autorais".
+Encontrou algo seu? marketing@minasfrutt.com.br, assunto "Direitos autorais".
