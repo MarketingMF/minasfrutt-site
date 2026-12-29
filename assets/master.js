@@ -25,8 +25,22 @@ $$('.ms-tab').forEach(function(t){t.onclick=function(){aba(t.dataset.t)}});
 
 /* ---------- métricas ---------- */
 $$('#msDias button').forEach(function(b){b.onclick=function(){dias=+b.dataset.d;$$('#msDias button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});metricas()}});
-function metricas(){var M=$('#msMetBody');M.innerHTML='<p class="ms-load">Carregando…</p>';
- api({acao:'metricas',sessao:SES,dias:dias}).then(function(j){M.innerHTML=painel(j);dicas(M)}).catch(function(x){M.innerHTML='<p class="ms-load">'+esc(x.message)+'</p>'})}
+var MET=null,metVez=0,metErro='';
+function metricas(){var M=$('#msMetBody'),vez=++metVez;MET=null;metErro='';relEstado();M.innerHTML='<p class="ms-load">Carregando…</p>';
+ api({acao:'metricas',sessao:SES,dias:dias}).then(function(j){if(vez!==metVez)return;MET={j:j,em:new Date()};M.innerHTML=painel(j);dicas(M);relEstado()}).catch(function(x){if(vez!==metVez)return;M.innerHTML='<p class="ms-load">'+esc(x.message)+'</p>';metErro=x.message;relEstado()})}
+
+/* relatório em PDF: montado no próprio aparelho pelo assets/relatorio.js com os números que já estão na tela */
+var REL=$('#relDlg'),relLetras=false;
+function relEstado(t,er){if(!t&&metErro){t=metErro;er=1}if(!t&&!MET)t='Buscando os números do período…';var ok=!t&&!!MET&&relLetras;$('#relErro').textContent=er?t:'';$('#relEsp').textContent=ok||er?'':(t||'Preparando o relatório…');$('#relBaixar').disabled=$('#relEnviar').disabled=!ok}
+function relArq(){var d=MET.em,p=function(v){return ('0'+v).slice(-2)},k=MET.j.dias;return new File([MF_REL.pdf(MET.j,{lojas:LJ,em:d,resumo:$('#relTipo [aria-pressed=true]').dataset.r==='1'})],
+ 'relatorio-site-'+({1:'24-horas',365:'1-ano'}[k]||k+'-dias')+'-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.pdf',{type:'application/pdf'})}
+$('#relAbre').onclick=function(){$('#relDias').value=String(dias);if(metErro)metricas();else relEstado();REL.showModal();
+ MF_REL.carrega().then(function(){relLetras=true;relEstado()}).catch(function(){relEstado('Não deu para preparar o relatório. Confira a internet e abra de novo.',1)})};
+$('#relDias').onchange=function(){$('#msDias [data-d="'+this.value+'"]').click()};
+$$('#relTipo button').forEach(function(b){b.onclick=function(){$$('#relTipo button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});$('#relExp').textContent=b.dataset.x}});
+$('#relDica').hidden=$('#relEnviar').hidden=!(function(){try{return navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]})}catch(e){return false}})();
+$('#relBaixar').onclick=function(){try{var f=relArq(),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);REL.close();aviso('Relatório pronto: '+f.name,1)}catch(e){relEstado(e.message,1)}};
+$('#relEnviar').onclick=function(){try{navigator.share({files:[relArq()],title:'Relatório do site'}).then(function(){REL.close()}).catch(function(e){if(e.name!=='AbortError')$('#relErro').textContent='Não deu para compartilhar. Use o botão Baixar PDF.'})}catch(e){relEstado(e.message,1)}};
 function tile(n,v,s){return '<div class="ms-tile"><span>'+n+'</span><b>'+v+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'}
 function nomeLoja(s){return LJ[s]||s}
 function lista(t,arr,opt){opt=opt||{};if(!arr||!arr.length)return '<section class="ms-card"><h3>'+t+'</h3><p class="ms-vazio">'+(opt.vazio||'Sem dados no período.')+'</p></section>';
