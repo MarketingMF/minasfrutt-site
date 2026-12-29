@@ -2767,3 +2767,6 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 @media(min-height:481px){#fzRoot #fzCamP .fz-camimg{display:block;width:auto;max-width:100%;height:auto;max-height:max(150px,calc(100vh - 460px));max-height:max(150px,calc(100dvh - 460px));margin:0 auto 8px}}
 @media(max-height:480px){#fzRoot .fz-camc{align-content:start}}
 /* fim do aceite no cadastro */
+/* ajudante que trabalha */
+#fzRoot #fzPanel .fz-eqjv{display:block;width:100%;margin:0 0 10px}#fzRoot .fz-eqjg button.sem{opacity:.62}#fzRoot .fz-eqjg button.sem.on{opacity:1}
+/* fim ajudante que trabalha */

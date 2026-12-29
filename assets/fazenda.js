@@ -5282,39 +5282,20 @@ function obvHTML(){var h='<p class="fz-p">Ajude a vila com <b>produtos e moedas<
   h+='</li>'});return h+'</ul>'}
 
 /* ---------- equipe da roça: ajudante contratado por dia, trabalha enquanto o jogo está aberto ---------- */
-var EQP=null;
 function eqOn(){return!!(S&&S.eqp&&S.eqp.e>now())}
 function eqDiaria(){var z=fieldSize();return z[0]*z[1]*EQT.plot}
-function eqContrata(g){if(VISIT||eqOn()||S.lv<EQT.lv)return;var c=eqDiaria();if(S.coins<c)return;S.coins-=c;S.eqp=S.eqp||{lv:1,n:0,auto:0};if(EQG[g])S.eqp.g=g;S.eqp.g=S.eqp.g||'nair';S.eqp.e=now()+864e5;EQP=null;SFX.coin();toast(EQG[S.eqp.g].n+' começou a trabalhar na sua horta por 1 dia!',3500);save();hud();renderPanel()}
+function eqContrata(g){if(VISIT||eqOn()||S.lv<EQT.lv)return;var c=eqDiaria();if(S.coins<c)return;S.coins-=c;S.eqp=S.eqp||{lv:1,n:0,auto:0};if(EQG[g])S.eqp.g=g;S.eqp.g=S.eqp.g||'nair';S.eqp.e=now()+864e5;SFX.coin();toast(EQG[S.eqp.g].n+' começou a trabalhar na sua horta por 1 dia!',3500);save();hud();renderPanel()}
 function eqTreina(){var q=S.eqp,nx=q&&q.lv+1,c=EQT.up[nx];if(VISIT||!q||!c||S.coins<c)return;S.coins-=c;q.lv=nx;SFX.up();toast(EQG[q.g].n+' aprendeu: '+EQNV[nx].toLowerCase()+'.',4200);save();hud();renderPanel()}
 /* a diária só é cobrada de novo com o jogo aberto: dias fora não custam nada */
-function eqVence(){var q=S&&S.eqp;if(!q||VISIT||!q.e||now()<q.e)return;var nm=EQG[q.g].n,c=eqDiaria();if(q.auto&&S.coins>=c){S.coins-=c;q.e=now()+864e5;toast(nm+' continua por mais 1 dia: -'+ngFmt(c)+' moedas.',3500);hud()}else{q.e=0;EQP=null;toast('O dia de '+nm+' acabou. Contrate de novo em Negócios, na aba Equipe.',4500)}save()}
+function eqVence(){var q=S&&S.eqp;if(!q||VISIT||!q.e||now()<q.e)return;var nm=EQG[q.g].n,c=eqDiaria();if(q.auto&&S.coins>=c){S.coins-=c;q.e=now()+864e5;toast(nm+' continua por mais 1 dia: -'+ngFmt(c)+' moedas.',3500);hud()}else{q.e=0;toast('O dia de '+nm+' acabou. Contrate de novo em Negócios, na aba Equipe.',4500)}save()}
 setInterval(function(){try{eqVence()}catch(e){}},3000);
-/* o ajudante deixa para o jogador as colheitas douradas e as gigantes */
-function eqAlvo(){var q=S.eqp,best=null,bd=1e9;for(var k in S.crops){var c=S.crops[k],p=k.split(','),x=p[0]*TS+8,y=p[1]*TS+12,ok=q.lv>=3&&c.e&&!c.p||cropState(c).ready&&!c.p&&!c.e&&!c.gi&&!c.au&&(c.giR||S.lv<3);if(!ok)continue;var d=Math.abs(x-EQP.x)+Math.abs(y-EQP.y)-(c.p?999:0);if(d<bd){bd=d;best={k:k,x:x,y:y}}}return best}
 function eqFaz(k){var c=S.crops[k],q=S.eqp;if(!c)return;var p=k.split(','),wx=p[0]*TS+8,wy=p[1]*TS,ve=SCENE==='fora';
- if(c.p){if(q.lv<3)return;c.p=0;c.pt=0;if(ve)SHOO.push({x:wx,y:wy,vx:70,vy:-60,t:2})}
- else if(c.e){if(q.lv<3)return;c.e=0;if(ve)particles(wx,wy+6,'#4f8f2b',7)}
- else if(cropState(c).ready&&!c.gi&&!c.au){var cr=CROPS[c.c],n=Math.max(1,stars(c)-1);delete S.crops[k];S.till[k]=1;cxAdd(c.c,n);q.n=(q.n||0)+1;if(ve){popItem(ITEMS[c.c].ic,wx,wy);particles(wx,wy+6,'#7fc04a',5);float(wx,wy-8,null,'+'+n)}gain(Math.ceil(cr.xp/2),0);
-  if(q.lv>=2&&S.seeds[c.c]>0){S.seeds[c.c]--;S.crops[k]={c:c.c,g:0,w:chvCai(now())?nextW({c:c.c,g:0}):0,p:0};renderSeeds()}}
+ if(c.p){c.p=0;c.pt=0;if(ve)SHOO.push({x:wx,y:wy,vx:70,vy:-60,t:2})}
+ else if(c.e){c.e=0;if(ve)particles(wx,wy+6,'#4f8f2b',7)}
+ else if(cropState(c).ready&&!c.gi&&!c.au){var cr=CROPS[c.c],n=Math.max(1,stars(c)-1);delete S.crops[k];S.till[k]=1;cxAdd(c.c,n);q.n=(q.n||0)+1;if(ve){popItem(ITEMS[c.c].ic,wx,wy);particles(wx,wy+6,'#7fc04a',5);float(wx,wy-8,null,'+'+n)}gain(Math.ceil(cr.xp/2),0)}
  save()}
-function eqStep(dt){if(VISIT||!eqOn()){EQP=null;return}var cx=(FIELD.x+2)*TS,cy=(FIELD.y-1)*TS+8;if(!EQP)EQP={x:cx,y:cy,w:0,d:'s',mv:false,a:null};var E=EQP;E.w-=dt;
- if(E.w>0){E.mv=false;return}
- if(E.a&&E.faz){eqFaz(E.a.k);E.a=null;E.faz=0;E.w=.15;return}
- if(!E.a||!S.crops[E.a.k])E.a=eqAlvo();var g=E.a||{x:cx,y:cy},dx=g.x-E.x,dy=g.y-E.y,s=48*dt;
- if(Math.abs(dx)<1&&Math.abs(dy)<1){E.mv=false;if(E.a){E.faz=1;E.w=.45}else{E.d='s';E.w=1}return}
- E.mv=true;if(Math.abs(dx)>=1){E.x+=Math.sign(dx)*Math.min(Math.abs(dx),s);E.d='e';E.fl=dx<0}else{E.y+=Math.sign(dy)*Math.min(Math.abs(dy),s);E.d=dy<0?'n':'w'}}
-var _twEq=tickWorld;tickWorld=function(dt){_twEq(dt);if(dt<=1)try{eqStep(dt)}catch(e){}};
-var _voEq=vidaObjs;vidaObjs=function(objs){_voEq(objs);if(SCENE!=='fora'||VISIT||!EQP||!eqOn())return;objs.push({b:EQP.y+4,vida:function(t,at){var E=EQP;if(!E)return;var G=EQG[S.eqp.g],pre='n_'+G.s+'_',im=E.mv?xaf(pre+E.d,Math.floor(t/110)%6):xaf(pre+'i',Math.floor(t/260)%4);if(!im)return;var x=Math.round(E.x),y=Math.round(E.y);X.fillStyle='rgba(0,0,0,.18)';X.fillRect(x-5,y+3,10,2);var r=at(im,x,y+6+(E.faz?1:0),E.d==='e'&&E.fl);if(Math.hypot(F.x-E.x,F.y-E.y)<70)xNome(G.n,x,r.y+6);CLICK.push({r:{x:x-9,y:y-20,w:18,h:26},o:{st:'eqp'}})}})};
-var _cxEq=cxStTap;cxStTap=function(st){if(st==='eqp'&&eqOn()){var q=S.eqp,G=EQG[q.g];dlg(G.s,G.n+' · ajudante da roça','Já colhi '+ngFmt(q.n||0)+(q.n===1?' planta':' plantas')+' para você. Fico até daqui a '+fmt((q.e-now())/1000)+'. As douradas e as gigantes eu deixo para você colher!',[['Ver a equipe',function(){NGSUB='equipe';openPanel('negocios')}],['Bom trabalho!',null]]);return true}return _cxEq(st)};
 function eqRosto(g){var im=xa('pt_'+EQG[g].s+'0')||xaf('n_'+EQG[g].s+'_i',0);return im?im.toDataURL():''}
-function eqHTML(){var q=S.eqp,c=eqDiaria(),on=eqOn(),z=fieldSize(),h='<p class="fz-p">Contrate um ajudante por <b>1 dia</b>. Ele trabalha na horta enquanto o jogo está aberto e põe a colheita nos caixotes. Colhe com <b>uma estrela a menos</b> que você, com metade da experiência, e não conta para missões nem maestria.</p>';
- if(S.lv<EQT.lv)return h+'<p class="fz-empty">Libera no nível '+EQT.lv+'.</p>';h+='<ul class="fz-list">';
- if(on){var G=EQG[q.g];h+=line(eqRosto(q.g),G.n+' está trabalhando','Fica por mais '+fmt((q.e-now())/1000)+' · já colheu '+ngFmt(q.n||0)+'.<br>'+mxEqTx(q.g)+'.',chvB(q.auto,'Renovar','data-a="eqauto"',{cls:'pe'}))}
- else for(var g in EQG)h+=line(eqRosto(g),EQG[g].n,mxEqTx(g)+'.<br>Diária para '+z[0]+'×'+z[1]+' canteiros','<button class="fz-btn sm" data-a="eqhire" data-g="'+g+'" '+(S.coins<c?'disabled':'')+'>'+ngFmt(c)+' moedas</button>');
- h+='</ul>';if(on)h+='<p class="fz-p small">Com Renovar ligado, a diária de '+ngFmt(c)+' moedas é cobrada quando o dia acabar, só com o jogo aberto.</p>';
- h+='<p class="fz-p"><b>Treino da equipe</b></p><ul class="fz-list">';var lv=q?q.lv:1;for(var i=1;i<=3;i++)h+=line(ngIc(i<=lv?42:38),'Nível '+i,EQNV[i],i<=lv?'<em>Aprendido</em>':!q?'<em>Contrate primeiro</em>':i===lv+1?'<button class="fz-btn sm" data-a="eqtrein" '+(S.coins<EQT.up[i]?'disabled':'')+'>'+ngFmt(EQT.up[i])+' moedas</button>':'<em>Depois do nível '+(i-1)+'</em>');
- return h+'</ul><p class="fz-p small">O treino vale para os dois ajudantes e não se perde.</p>'}
+function eqHTML(){return''}
 
 /* ---------- abas novas em Negócios ---------- */
 var _ntMec=ngTabs;ngTabs=function(){return _ntMec().concat([['obras','Obras',ngIc(73)],['equipe','Equipe',ngIc(83)]])};
@@ -5346,7 +5327,6 @@ var _riAlta=roofIm;roofIm=function(im,i){if(!im||!im._b||!i||!ROOFS[i])return _r
 /* ---- caixotes e silo cheios: a planta madura fica na horta, para o jogador e para o ajudante ---- */
 function semLugarColheita(){if(VISIT||!S)return false;return!cxList().some(function(c,i){return i!==S.carry&&cxTot(c)<cxCap()})}
 var CHEIOAV=0,_hvCheio=harvest;harvest=function(k,c,wx,wy){if(c&&!c.gi&&semLugarColheita()){F.q=[];if(now()-CHEIOAV>4000){CHEIOAV=now();SFX.bad();toast('Caixotes cheios! A planta espera na horta. Leve os caixotes ou guarde tudo no Armazém.',3600)}return}return _hvCheio.apply(this,arguments)};
-if(typeof eqAlvo==='function'){var _eaCheio=eqAlvo;eqAlvo=function(){return semLugarColheita()?null:_eaCheio.apply(this,arguments)}}
 /* ================= VIAGENS DE CINEMA: camadas iluminadas (assets/img/fz/viagem/c/), sem pular ================= */
 var VC_M={'ceu':[[0,62,-62,0.012,'',[]],[62,79,-79,0.028,'',[]]],'montanha':[[0,190,-190,0.05,'',[]],[190,137,-137,0.13,'',[]],[327,195,-85,0.36,'',[595,104,214,88,610,106,258,97,329,-1,315,-2,230,100,338,18,512,42,303,-31,80,84,187,91,45,70,96,103,60,100,254,-43,81,91,23,63,256,1,626,44,611,45,30,31,461,15,494,36,31,52,212,-46,329,89,291,68,267,70,442,28,477,20,216,103,25,29,437,96,102,107,40,45,209,73,20,55,172,94,213,60,268,62,216,93,5,42,630,32,290,62,278,-40,181,82,428,29,347,103,8,35,503,27,122,109,217,74,61,55,625,26,437,87,232,85,605,37,210,68,473,45,221,90,55,99,97,70,222,67,225,64,297,84,335,59,317,108,429,93,181,74]],[522,144,-14,1,'',[]]],'vila':[[0,124,-124,0.05,'',[]],[124,95,-95,0.13,'',[]],[219,170,-150,0.34,'',[]],[389,109,-89,0.66,'',[]],[498,127,-7,1,'',[]],[625,100,42,1.6,'',[]]],'floresta':[[0,186,-186,0.05,'',[]],[186,121,-121,0.13,'',[]],[307,148,-138,0.32,'',[]],[455,250,-236,0.68,'sobe',[]],[705,70,0,0.68,'topo',[]],[775,127,-7,1,'',[]],[902,96,44,1.6,'',[]]],'praia':[[0,158,-133,0.035,'',[459,15,557,-59,595,20,287,-42,396,-9,427,3,139,-53,214,8,38,-64,88,-11,610,22,463,19,363,12,293,-42,192,-26,258,15,131,-32,329,-61,315,-62,541,-60,230,17,104,-57,364,-37,569,14,338,-47,630,13,17,-62,315,-31,72,-65,512,-28,113,-14,509,18,80,5,336,-20,187,10,208,-54,45,-6,96,20,401,-61,60,17,543,8,2,-8,576,3,81,10,23,-12,155,-40,256,-59,626,-26,218,-56,611,-26,30,-36,351,-61,345,-38,461,-49,370,-41,547,-64,494,-32,483,-63,339,-60,369,-44,2,13,353,-45,331,-28,390,-17,11,-59,31,-20,329,9,291,-7,267,-6,442,-38]],[158,107,-113,0.1,'',[]],[265,136,-86,0.36,'',[]],[401,150,-136,0.7,'',[]],[551,134,-14,1,'',[]],[685,99,41,1.6,'',[]]],'serra':[[0,200,-200,0.05,'',[]],[200,131,-131,0.13,'',[]],[331,111,-91,0.34,'',[459,12,557,-44,595,16,287,-32,396,-6,427,3,139,-40,214,7,38,-48,568,-55,610,17,463,15,363,10,293,-31,258,12,541,-45,230,14,104,-43,364,-27,338,-35,17,-47,315,-23,72,-49,512,-20,509,15,21,-61,336,-14,187,8,208,-41,96,16,61,-55,401,-46,543,7,90,-59,114,-60,218,-42,30,-27,345,-28,461,-37,370,-30,547,-48,483,-47,369,-33,353,-34,331,-20,390,-12,11,-44,31,-14,329,7,291,-5,267,-4,442,-28,444,-45,248,-39,477,-33,554,-42,407,-29,413,-47,216,16,383,-2,25,-28,156,-41,471,-2,102,18,209,-2,475,-60,213,-10,268,-9,216,10,5,-20]],[442,146,-132,0.68,'',[]],[588,134,-14,1,'',[]],[722,122,20,1.6,'',[]]],'campo':[[0,123,-123,0.05,'',[]],[123,108,-98,0.14,'',[]],[231,105,-85,0.4,'',[]],[336,114,-98,0.72,'',[]],[450,127,-7,1,'',[]],[577,121,23,1.6,'',[]]]},VC_V=1,VCI={},VCB={};
 function vcImg(c,p){var k=c+'_'+p,o=VCI[k];if(!o||(o.er&&now()-o.er>4000)){o=VCI[k]={im:new Image(),er:0};o.im.onerror=function(){o.er=now()};o.im.src=asrc('/assets/img/fz/viagem/c/'+k+'.png?v='+VC_V)}return o.im.complete&&o.im.naturalWidth?o.im:null}
@@ -8829,7 +8809,7 @@ F('faz','maquinas','i_geleia','Fazer produtos','Suco, queijo, geleia, tecido, p�
 F('faz','mel','i_mel','Criar abelhas','Mel da sua colmeia',['Coloque a <b>Colmeia</b> na fazenda e ponha uma rainha. As abelhas fazem mel e ajudam a horta. De tempos em tempos, toque para pegar o mel.','Com duas colmeias, dá para cruzar rainhas e criar espécies novas.'],{lv:guCat('x_api'),ir:guDeco('_animal'),fez:function(){return guTem(/^x_api/)}});
 F('faz','alquimia',51,'Preparar poções','A Mesa de alquimia',['Na <b>Mesa de alquimia</b> você mistura ingredientes da horta, da mata e da mina e cria poções com efeitos para o dia a dia.'],{lv:function(){return MACH.alquimia.lv},tut:'alquimia',ir:['Ver máquinas',guP('loja','maquinas')],fez:function(){return(S.mach||[]).some(function(m){return m.k==='alquimia'})}});
 F('faz','ferramentas',74,'Melhorar ferramentas','Enxada e regador que alcançam mais',['A <b>Ferraria do Severino</b>, na vila, melhora a enxada e o regador. Com ferramenta melhor, um toque cuida de mais canteiros.','Lá também ficam a espada, a lanterna e a picareta da mina.'],{lv:function(){return DADOS.ferr[1].lv},fez:function(){return!!(S.tl&&(S.tl.enxada||S.tl.regador))}});
-F('faz','equipe',83,'Contratar um ajudante','Colhe a horta com você',['Contrate alguém por dia para colher a horta enquanto o jogo está aberto. O treino faz a pessoa trabalhar melhor.'],{lv:6,tut:'equipe',ir:guNeg('equipe'),fez:function(){return!!S.eqp}});
+F('faz','equipe',83,'Contratar um ajudante','Colhe, rega e planta com você',['Contrate alguém por dia para trabalhar na horta enquanto o jogo está aberto.'],{lv:6,tut:'equipe',ir:guNeg('equipe'),fez:function(){return!!S.eqp}});
 /* ---------- moedas ---------- */
 F('moeda','pedidos',53,'Entregar pedidos','As lojas pagam mais que o Armazém',['O quadro mostra o que as lojas estão pedindo. Junte os produtos e entregue.','Pedido difícil demais? Troque por outro. Em dia de festa, os pedidos pagam ainda melhor.'],{ir:['Ver pedidos',guP('pedidos')],fez:function(){return guCq('pedido')},ag:function(){var n=S.orders.filter(canFill).length;return n?(n>1?n+' pedidos prontos para entregar':'1 pedido pronto para entregar'):''}});
 F('moeda','armazem',34,'Vender no Armazém','Rápido e sem sair de casa',['Tudo que você colhe e produz fica no Armazém. Toque em <b>Vender</b> e escolha quantos, ou venda tudo de uma vez pelo preço normal.','Se faltar espaço, o Armazém pode ser ampliado.'],{ir:['Abrir o Armazém',guP('armazem')]});
@@ -17670,7 +17650,7 @@ setTimeout(function(){if(typeof DGT==='undefined')return;DGT.mxd={t:'mural',c:'s
  G('adubo',{n:'Cuidar melhor da terra',r:'Adubo, húmus, água da nascente e treliça',p:['O <b>adubo</b> dá mais uma estrela e faz a planta crescer mais rápido. Vem do mato arrancado ou do Hortifruti.','O <b>húmus</b> sai do <b>Minhocário</b>: o canteiro fica '+MXH+' colheitas sem mato e às vezes rende 1 produto a mais.','A <b>treliça</b> sai da <b>Bancada</b> e só entra em tomate, pepino e uva plantados: 1 a mais por colheita, e o vento não tomba. Depois de colher ela volta para você, até completar '+MXT+' colheitas.','Para usar, abra o <b>Caderno da Horta</b>, no botão Horta.'],ir:['Abrir o Caderno',function(){openPanel('caderno')}],fez:function(){return!!(S.hum||S.tre||S.mx&&S.mx.na!=null)}});
  G('cozinha',{p:['O <b>Fogão</b> da fazenda faz 1, 3 ou 5 porções de uma vez, e no lote cada prato sai mais rápido.','O <b>fogão de cozinha</b>, dentro de casa, faz um prato por vez, em segundos. Prato feito na hora tem o efeito em dobro.','A <b>Panela</b> inventa sopas: misture 3 ingredientes da horta e descubra '+MXSK.length+' receitas. Cada tentativa mostra se 2 combinam.']});
  G('alquimia',{p:['Na <b>Mesa de alquimia</b> você mistura ingredientes da horta, da mata e da mina.','Cada poção tem uma magia só dela: adiantar as máquinas, dobrar o fôlego ou o baú da mina, ver o peixe antes de morder, fazer chover estrelas, criar uma planta gigante ou quebrar várias pedras de uma vez.']});
- G('equipe',{p:['Contrate alguém por dia para colher a horta enquanto o jogo está aberto. O treino faz a pessoa trabalhar melhor.','A <b>Nair</b> separa sementes boas, que rendem mais. O <b>Beto</b> leva para o Armazém o que os pedidos precisam, e os pedidos pagam mais.']});
+ G('equipe',{p:['Contrate alguém por dia para trabalhar na horta enquanto o jogo está aberto.','<b>Você escolhe</b> se a pessoa colhe, rega, planta ou cuida da horta, e qual planta vai para a terra. O treino ensina mais tarefas.','A <b>Nair</b> separa sementes boas, que rendem mais. O <b>Beto</b> leva para o Armazém o que os pedidos precisam, e os pedidos pagam mais.']});
  G('barraca',{r:'Cestas da semana para assinantes',p:['Monte <b>cestas</b> com até 5 produtos da horta e do pomar. Quanto mais variada, mais pagam.','Os moradores assinantes passam e levam uma cada um, mesmo com o jogo fechado. Volte depois para recolher as moedas.','Cada assinante tem um preferido, que muda toda semana e paga 10% a mais.']});
  G('ervas',{r:'Chá, sachê e mudas que ajudam a horta',p:['Compre na Loja, em <b>Construções</b>, e coloque onde quiser. As seis ervas crescem sozinhas e ficam prontas a cada 3 horas.','Com '+MXCQ+' ervas iguais você faz uma <b>muda companheira</b>. Plantada na horta, ela ajuda quem está ao lado: manjericão com tomate, alecrim com cenoura, hortelã com repolho, camomila com cebola, lavanda com morango e capim-cidreira com milho.','O chá dá energia e o sachê vende bem. Para mudar de lugar, use <b>Decorar</b>.']});
  G('aves',{p:['Faça um <b>comedouro</b> com madeira e ponha fruta ou grão. As aves chegam voando, comem, pousam e cantam. Toque nelas para completar o álbum.','Com uma <b>casinha</b>, elas passam a morar na fazenda e trazem sementes de presente, até 5 por dia.']});
@@ -21551,5 +21531,116 @@ var _hpHbd=hbPainel;hbPainel=function(){var r=_hpHbd.apply(this,arguments),got=S
 (function(){var g=typeof guDe==='function'&&guDe('habitat');if(g&&g.p)g.p.push('Toque nos bichos de cada habitat para registrar no <b>Diário de campo</b>. São '+HBD.length+', e cada um paga moedas.')})();
 NOVS.unshift(['diariohab','x_hbmenu','Bichos dos habitats no Diário','Os '+HBD.length+' bichos do Cerrado, da Caatinga, da Amazônia, da Mata Atlântica, do Pantanal e do Pampa ganharam um capítulo no Diário de campo. Toque neles na fazenda para registrar e ganhar moedas.','Menu → Diário → Habitat']);NOVV='2026-12-29diariohab';GUNOV.diariohab='habitat';
 /* fim dos bichos dos habitats no diário */
+/* ================= AJUDANTE QUE TRABALHA: tarefas à escolha, planta à escolha e o corpo dele na horta =================
+   S.eqp.of = tarefas desligadas {c,r,p,m}; S.eqp.pl = cultura escolhida ('' = a mesma que estava); S.eqp.rp = {canteiro:cultura} para replantar.
+   Save antigo não tem esses campos: tudo ligado e planta '' (como era antes, mais a rega). */
+var EQJT={c:{n:'Colher',ic:'cenoura',lv:1,t:'Põe tudo nos caixotes'},r:{n:'Regar',ic:'regador',lv:1,t:'Molha as plantas com sede'},p:{n:'Plantar',ic:'x_eqj_sem',lv:2,t:'Usa as suas sementes'},m:{n:'Cuidar da horta',ic:'enxada',lv:3,t:'Tira mato e espanta pássaro'}},
+ EQJN={c:'colhendo',a:'preparando a terra',r:'regando',p:'plantando',m:'tirando o mato',b:'espantando o pássaro'},
+ EQJD={c:620,a:640,r:700,p:520,m:560,b:480},EQJ=null,EQJC=0,EQJAV={},EQJV={};
+/* a cara de cada um no corpo que já sabe usar enxada, regador e foice; as cores deles não aparecem no editor do jogador */
+Object.defineProperty(AVD.hairs,'_nair',{value:['#2b2b30','#6f6f74','#8f8f94','#b4b4b8','#d6d6da']});
+Object.defineProperty(AVCL,'_nair',{value:['#4ca32b','#ffffff']});
+var EQJB={nair:[{eyes:'f',skin:'Morena',hair:6,hc:'_nair',ec:'Preto',cm:'_nair',cd:'_nair'},'Farm'],beto:[{eyes:'m',skin:'Clara',hair:1,hc:'Castanho',ec:'Verde',cm:'Verde',cd:'Branco',ro:{c:'colete|Laranja|Branco',b:'jeans|Preto'}},'']};
+function eqjArt(g){return(g==='nair'?'a ':'o ')+EQG[g].n}
+function eqjPre(g){return'vqe'+g+'_'}
+function eqjCorpo(g){if(!EQJV[g]){EQJV[g]=1;avBuild(EQJB[g][0],EQJB[g][1],eqjPre(g),function(){EQJV[g]=2})}return EQJV[g]===2}
+function eqjTem(j){var q=S.eqp;return!!q&&(q.lv||1)>=EQJT[j].lv&&!(q.of&&q.of[j])}
+function eqjPl(){var p=S.eqp&&S.eqp.pl;return p&&CROPS[p]&&CROPS[p].lv<=S.lv?p:''}
+function eqjAvisa(id,t){if(EQJAV[id])return;EQJAV[id]=1;toast(t,4200)}
+function eqjSem(c){eqjAvisa('s'+c,EQG[S.eqp.g].n+' ficou sem sementes de '+CROPS[c].n.toLowerCase()+'. Compre mais na vila ou escolha outra planta na Equipe.')}
+/* a planta ainda precisa deste serviço? */
+function eqjVale(a){var q=S.eqp,c=S.crops[a.k],p=kxy(a.k);if(a.j==='b')return eqjTem('m')&&!!(c&&c.p);if(a.j==='m')return eqjTem('m')&&!!(c&&c.e&&!c.p);
+ if(a.j==='c')return eqjTem('c')&&!!c&&!c.p&&!c.e&&!c.gi&&!c.au&&!!(c.giR||S.lv<3)&&cropState(c).ready&&!semLugarColheita();
+ if(a.j==='r')return eqjTem('r')&&!!c&&!c.p&&!c.e&&!c.gi&&cropState(c).thirsty;
+ return eqjTem('p')&&trTem('s',p[0],p[1])&&!mxCpEm(a.k)&&(a.j==='a'?!S.till[a.k]:!!S.till[a.k])&&S.seeds[a.c]>0}
+/* com muito serviço (mais de 12 canteiros esperando) ele pega embalo */
+function eqjAcha(E){var q=S.eqp,nf=0,best=null,bd=1e9,ex=E.F.x,ey=E.F.y,m=eqjTem('m'),col=eqjTem('c')&&!semLugarColheita(),reg=eqjTem('r'),pla=eqjTem('p'),pl=eqjPl();
+ function ve(k,j,mais,c){nf++;var p=kxy(k),d=Math.abs(p[0]*TS+8-ex)+Math.abs(p[1]*TS+12-ey)+mais;if(d<bd){bd=d;best={k:k,j:j,c:c}}}
+ if(pla&&!pl&&q.rp)for(var r in q.rp){var cr=q.rp[r];if(!CROPS[cr]||S.crops[r]||!trTem('s',kxy(r)[0],kxy(r)[1])||mxCpEm(r)||!(S.seeds[cr]>0)){delete q.rp[r];continue}ve(r,S.till[r]?'p':'a',-200,cr)}
+ for(var k in S.crops){var c=S.crops[k];if(c.p){if(m)ve(k,'b',-400);continue}if(c.e){if(m)ve(k,'m',0);continue}if(c.gi)continue;var st=cropState(c);
+  if(st.ready){if(col&&!c.au&&(c.giR||S.lv<3))ve(k,'c',0)}else if(reg&&st.thirsty)ve(k,'r',0)}
+ if(pla&&pl){var tem=S.seeds[pl]>0,z=fieldSize(),x,y;if(tem)delete EQJAV['s'+pl];for(y=FIELD.y;y<FIELD.y+z[1];y++)for(x=FIELD.x;x<FIELD.x+z[0];x++){var kk=key(x,y);if(S.crops[kk]||!trTem('s',x,y)||mxCpEm(kk))continue;if(!tem){eqjSem(pl);y=1e4;break}ve(kk,S.till[kk]?'p':'a',kk===E.ult?-60:24,pl)}}
+ E.emb=nf>12;if(!semLugarColheita())delete EQJAV.cx;else if(eqjTem('c'))for(k in S.crops)if(cropState(S.crops[k]).ready){eqjAvisa('cx','Caixotes cheios! '+EQG[q.g].n+' só volta a colher quando tiver lugar.');break}
+ return best}
+/* fica ao lado do canteiro, virado para ele */
+function eqjLugar(E,k){var p=kxy(k),tx=Math.floor(E.F.x/TS),ty=Math.floor((E.F.y-4)/TS),best=null,bd=1e9;[[-1,0],[1,0],[0,1],[0,-1]].forEach(function(o,i){var x=p[0]+o[0],y=p[1]+o[1];if(blocked(x,y)||S.spr&&S.spr[key(x,y)])return;var d=Math.abs(x-tx)+Math.abs(y-ty)+(i>1?.6:0);if(d<bd){bd=d;best=[x,y]}});return best||p}
+function eqjVai(E,x,y){var tx=Math.floor(E.F.x/TS),ty=Math.floor((E.F.y-4)/TS);if(x===tx&&y===ty){E.path=[[x,y]];return}
+ var livre=true,i,a=Math.min(tx,x),b=Math.max(tx,x);if(ty===y){for(i=a;i<=b;i++)if(blocked(i,y)){livre=false;break}}else livre=Math.abs(tx-x)+Math.abs(ty-y)===1;
+ E.path=livre?[[x,y]]:findPath(tx,ty,x,y,true)||[[tx,y],[x,y]];E.path=E.path.slice()}
+function eqjVira(E,x,y){var G=E.F,dx=x-G.x,dy=y-G.y;if(Math.abs(dx)>=Math.abs(dy)){G.dir='side';G.flip=dx<0}else G.dir=dy<0?'up':'down'}
+function eqjSom(E,d,f,v){if(SCENE!=='fora'||panel||!azVe(E.F.x,E.F.y,8))return;sndNoise(d,f,v)}
+function eqjComeca(E){var a=E.a,p=kxy(a.k),G=E.F,c=S.crops[a.k],d=EQJD[a.j]*(E.emb?.55:1);eqjVira(E,p[0]*TS+8,p[1]*TS+12);G.pick=null;G.anim=null;G.moving=false;E.ac={t:0,d:d,ok:0};
+ if(a.j==='c'){var m=COLHE_TIPO[c.c]||'colhe';if(m==='foice')G.anim={k:'fs',t:0,d:d};else G.pick={t:now(),k:c.c,m:'colhe'}}
+ else G.anim={k:a.j==='a'||a.j==='m'?'fh':a.j==='r'?'fa':a.j==='b'?'gj':'gp',t:0,d:d};
+ if(a.j==='r')eqjSom(E,.34,1700,.035)}
+function eqjFaz(E){var a=E.a,k=a.k,c=S.crops[k],q=S.eqp,p=kxy(k),x=p[0]*TS+8,y=p[1]*TS,ve=SCENE==='fora';if(!eqjVale(a))return;
+ if(a.j==='c'){var cu=c.c;eqFaz(k);eqjSom(E,.07,800,.05);if(eqjTem('p')&&!eqjPl()&&!S.crops[k]){if(S.seeds[cu]>0){(q.rp=q.rp||{})[k]=cu;delete EQJAV['s'+cu]}else eqjSem(cu)}return}
+ if(a.j==='m'||a.j==='b'){eqFaz(k);eqjSom(E,.08,a.j==='m'?320:1200,.05);return}
+ if(a.j==='r'){c.w=nextW(c);c.d=0;c.wet=1;if(ve){sq(c,.8);particles(x,y+2,C.waterL,9);particles(x,y+6,'#ffffff',3)}}
+ else if(a.j==='a'){S.till[k]=1;if(ve){particles(x,y+10,C.soilD,9);particles(x,y+8,'#a0784a',4)}eqjSom(E,.09,260,.07)}
+ else{S.seeds[a.c]--;S.crops[k]={c:a.c,g:0,w:chvCai(now())?nextW({c:a.c,g:0}):0,p:0};mxPlantou(S.crops[k]);if(q.rp)delete q.rp[k];if(ve){sq(S.crops[k],1.6);particles(x,y+10,C.soilD,5)}eqjSom(E,.05,480,.05);renderSeeds()}
+ save()}
+function eqjPasseia(E){var z=fieldSize(),tx=Math.floor(E.F.x/TS),ty=Math.floor((E.F.y-4)/TS),i,x,y;for(i=0;i<8;i++){x=tx+Math.floor(Math.random()*9)-4;y=ty+Math.floor(Math.random()*7)-3;x=Math.max(FIELD.x-1,Math.min(FIELD.x+z[0],x));y=Math.max(FIELD.y-1,Math.min(FIELD.y+z[1],y));if((x!==tx||y!==ty)&&!blocked(x,y)&&!(S.spr&&S.spr[key(x,y)])){eqjVai(E,x,y);return}}}
+function eqjPasso(dt){if(VISIT||!eqOn()){EQJ=null;return}var g=S.eqp.g,E=EQJ;
+ if(!E||E.g!==g){var ini=nearFree(FIELD.x+2,FIELD.y-1);E=EQJ={g:g,F:{x:ini[0]*TS+8,y:ini[1]*TS+12,dir:'down',flip:false,moving:false,run:false,anim:null,pick:null},c:'fora',mont:null,path:null,a:null,ac:null,w:.4,oc:0,ult:''}}
+ var G=E.F;if(G.anim){G.anim.t+=dt*1000;if(G.anim.t>=G.anim.d)G.anim=null}
+ if(E.fala){E.fala-=dt;if(E.fala>0){G.moving=false;return}E.fala=0}
+ if(E.ac){E.ac.t+=dt*1000;if(!E.ac.ok&&E.ac.t>=E.ac.d*.6){E.ac.ok=1;eqjFaz(E);E.ult=E.a.k;E.uj=E.a.j}if(E.ac.t<E.ac.d)return;E.ac=null;E.a=null;E.path=null;E.w=E.emb?0:.08;E.busca=0}
+ E.w-=dt;if(E.w>0){G.moving=false;return}
+ if(E.a&&!eqjVale(E.a)){E.a=null;E.path=null}
+ if(!E.a){E.busca=(E.busca||0)-dt;if(!E.path||E.busca<=0){E.busca=.7;var a=eqjAcha(E);if(a){E.a=a;E.oc=0;var l=eqjLugar(E,a.k);eqjVai(E,l[0],l[1])}}}
+ if(!E.path||!E.path.length){G.moving=false;if(E.a){eqjComeca(E);return}
+  E.path=null;E.oc++;if(E.oc>1&&!FXCALMO){if(E.oc%3===2){G.anim={k:'gp',t:0,d:900};E.w=1.6}else{eqjPasseia(E);E.w=1.2+Math.random()*2.2}}else E.w=1.2;return}
+ var longe=E.a?E.path.length+(E.path.length===1?Math.abs(E.path[0][0]*TS+8-G.x)/TS:0):0,s=(longe>4||E.a&&E.emb?96:E.a?64:38)*dt;G.run=longe>4;
+ while(s>0&&E.path.length){var n=E.path[0],X_=n[0]*TS+8,Y_=n[1]*TS+12,dx=X_-G.x,dy=Y_-G.y,d=Math.hypot(dx,dy);if(d<=s){G.x=X_;G.y=Y_;s-=d;E.path.shift()}else{G.x+=dx/d*s;G.y+=dy/d*s;s=0}if(d>.5){if(Math.abs(dx)>=Math.abs(dy)){G.dir='side';G.flip=dx<0}else G.dir=dy<0?'up':'down'}}
+ G.moving=true}
+var _twEqj=tickWorld;tickWorld=function(dt){_twEqj.apply(this,arguments);if(dt<=1&&S)grdP('ajudante',eqjPasso,dt)};
+var _voEqj=vidaObjs;vidaObjs=function(objs){_voEqj.apply(this,arguments);if(SCENE!=='fora'||VISIT||!EQJ||!eqOn())return;/* no canteiro ele fica na frente da planta daquele canteiro */
+ objs.push({b:Math.floor((EQJ.F.y-4)/TS)*TS+TS+.4,vida:function(t,at){var E=EQJ;if(!E)return;var G=E.F,x=Math.round(G.x),y=Math.round(G.y),nm=EQG[E.g].n+(E.a?' · '+EQJN[E.a.j]:'');
+ if(eqjCorpo(E.g)){gsMonta(eqjPre(E.g));E.u=nm;vvPinta(E,eqjPre(E.g),t,at)}else{var im=xaf('n_'+EQG[E.g].s+'_i',Math.floor(t/260)%4);if(im)at(im,x,y+6,false);xNome(nm,x,y-26)}
+ CLICK.push({r:{x:x-9,y:y-24,w:18,h:28},o:{st:'eqj'}})}})};
+/* o ícone de planta pronta não tapa o ajudante */
+var _ttEqj=trTapa;trTapa=function(p){if(_ttEqj.apply(this,arguments))return true;if(!EQJ||VISIT)return false;var x=p[0]*TS+8-EQJ.F.x,y=p[1]*TS+8-EQJ.F.y;return Math.abs(x)<15&&y>-26&&y<14};
+var _fpEqj=fpsAlvo;fpsAlvo=function(){var f=_fpEqj.apply(this,arguments);return f>8&&f<30&&EQJ&&SCENE==='fora'&&(EQJ.F.moving||EQJ.ac)&&azVe(EQJ.F.x,EQJ.F.y,16)?30:f};
+/* câmera acompanha o ajudante até a pessoa andar, arrastar ou passar 20 segundos */
+function eqjVer(){if(!EQJ||VISIT||!eqOn())return;if(SCENE!=='fora'||VIAG){toast(EQG[S.eqp.g].n+' está na horta da fazenda. Volte para lá para ver.',3200);return}closePanel();irFecha();F.q=[];F.t=null;QEND=null;FOLLOW=true;EQJC=now()+20000}
+var _cfEqj=camFollow;camFollow=function(dt){if(!EQJC)return _cfEqj.apply(this,arguments);var mexeu=pinch||(drag&&drag.moved);if(mexeu||now()>EQJC||F.moving||SCENE!=='fora'||VISIT||!EQJ||MODE==='place'){EQJC=0;if(!mexeu)FOLLOW=true;return _cfEqj.apply(this,arguments)}
+ var k=Math.min(1,dt*4),tx=EQJ.F.x-VW/cam.z/2,ty=EQJ.F.y-10-VH/cam.z/2;cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;clampCam()};
+var _ilEqj=irLugares;irLugares=function(){var L=_ilEqj.apply(this,arguments);if(SCENE==='fora'&&!VISIT&&EQJ&&eqOn()){var r=eqRosto(S.eqp.g),p=nearFree(Math.floor(EQJ.F.x/TS),Math.floor((EQJ.F.y-4)/TS)+1);L.push([r?'<img class="fz-irm" alt="" src="'+r+'">':irIm(83),EQG[S.eqp.g].n+', ajudante',p[0],p[1],eqjFala])}return L};
+function eqjFala(){if(!eqOn()||!EQJ)return;var q=S.eqp,G=EQG[q.g];EQJ.fala=3;eqjVira(EQJ,F.x,F.y);EQJ.F.moving=false;dlg(G.s,G.n+' · ajudante da roça',eqjTx(1)+' Já colhi '+ngFmt(q.n||0)+(q.n===1?' planta':' plantas')+' para você e fico até daqui a '+fmt((q.e-now())/1000)+'.',[['Escolher o trabalho',function(){NGSUB='equipe';openPanel('negocios')}],['Bom trabalho!',null]])}
+var _cxEqj=cxStTap;cxStTap=function(st){if(st==='eqj'){eqjFala();return true}return _cxEqj.apply(this,arguments)};
+/* f=1: a própria pessoa falando; sem f: a tela contando */
+function eqjTx(f){if(!Object.keys(EQJT).some(eqjTem))return f?'Estou sem tarefa. Escolha o que eu faço.':'Sem tarefa. Ligue uma delas aqui embaixo.';var j=EQJ&&(EQJ.a?EQJ.a.j:EQJ.oc<2?EQJ.uj:'');if(j)return'Agora '+(f?'estou ':'está ')+EQJN[j]+'.';var p=eqjPl();if(eqjTem('p')&&p&&!(S.seeds[p]>0))return'Acabaram as sementes de '+CROPS[p].n.toLowerCase()+'.';if(eqjTem('c')&&semLugarColheita())return'Os caixotes estão cheios.';return f?'A horta está em dia. Fico de olho nela.':'A horta está em dia.'}
+setInterval(function(){var e=$('fzEqjA');if(e&&S&&eqOn()){var t=eqjTx();if(e.textContent!==t)e.textContent=t}},700);
+/* ---------- a tela da Equipe ---------- */
+function eqjIc(k){var i=document.querySelector('.fz-tool[data-t='+k+'] img');return i?i.src:ic(k)}
+function eqjIcones(){if(A.x_eqj_reg)return;function d(k,L){A['x_eqj_'+k]=mk(16,16,function(x){L.forEach(function(r){x.fillStyle=r[0];x.fillRect(r[1],r[2],r[3],r[4])})})}
+ var o='#2e1a10';
+ d('reg',[[o,4,5,8,9],[o,5,2,6,1],[o,4,3,1,2],[o,11,3,1,2],[o,1,5,2,2],[o,2,7,2,2],[o,12,7,2,1],[o,13,8,1,3],[o,12,11,2,1],['#6f9fd0',5,6,6,7],['#a8cdee',5,6,2,6],['#46709f',10,7,1,6],['#46709f',6,12,5,1],['#6f9fd0',3,8,1,1],['#7fd0ff',0,8,1,2],['#7fd0ff',1,11,1,2],['#7fd0ff',0,14,1,1]]);
+ d('sem',[[o,3,4,10,11],[o,4,2,8,2],['#d8a860',4,5,8,9],['#f0cc88',4,5,2,8],['#b07c3c',11,6,1,8],['#b07c3c',5,13,7,1],['#e05a3a',5,3,6,1],['#fff3d6',6,7,4,5],['#4f8f2b',7,8,2,3],['#8fd14f',6,8,1,1],['#8fd14f',9,8,1,1]]);
+ ICON={}}
+function eqjTreino(q,lv){var h='<h4 class="fz-h">Treino da equipe</h4><ul class="fz-list">';for(var i=1;i<=3;i++)h+=line(ngIc(i<=lv?42:38),'Nível '+i,EQNV[i],i<=lv?'<em>Aprendido</em>':!q?'<em>Contrate primeiro</em>':i===lv+1?'<button class="fz-btn sm" data-a="eqtrein" '+(S.coins<EQT.up[i]?'disabled':'')+'>'+ngFmt(EQT.up[i])+' moedas</button>':'<em>Depois do nível '+(i-1)+'</em>');return h+'</ul>'}
+eqHTML=function(){eqjIcones();var q=S.eqp,c=eqDiaria(),on=eqOn(),z=fieldSize(),lv=q?q.lv||1:1,h='';
+ if(S.lv<EQT.lv||!on)h='<p class="fz-p">Contrate um ajudante por <b>1 dia</b>, escolha o que ele faz e o que ele planta. Ele trabalha na horta enquanto o jogo está aberto. Colhe com <b>uma estrela a menos</b> que você, com metade da experiência, e não conta para missões nem maestria.</p>';
+ if(S.lv<EQT.lv)return h+'<p class="fz-empty">Libera no nível '+EQT.lv+'.</p>';h+='<ul class="fz-list">';
+ if(on){var G=EQG[q.g];h+=line(eqRosto(q.g),G.n+' está trabalhando','<span id="fzEqjA">'+eqjTx()+'</span><br>Fica por mais '+fmt((q.e-now())/1000)+' · já colheu '+ngFmt(q.n||0)+'.<br>'+mxEqTx(q.g)+'.','')+line(ngIc(83),'Renovar sozinho','A diária de '+ngFmt(c)+' moedas é cobrada quando o dia acabar, só com o jogo aberto.',chvB(q.auto,'Renovar','data-a="eqauto"',{so:1}))+'</ul><button class="fz-btn fz-eqjv" data-a="eqjv">Ver '+eqjArt(q.g)+' na horta</button>';
+  h+='<h4 class="fz-h">O que '+eqjArt(q.g)+' faz</h4><ul class="fz-list">';for(var j in EQJT){var T=EQJT[j],ap=lv>=T.lv,li=eqjTem(j);h+=line(eqjIc(T.ic),T.n,T.t,ap?chvB(li,T.n,'data-a="eqjt" data-j="'+j+'"',{so:1}):'<em>Aprende no nível '+T.lv+'</em>')}h+='</ul>';if(lv<3)h+=eqjTreino(q,lv);
+  h+='<h4 class="fz-h">O que '+eqjArt(q.g)+' planta</h4>';if(lv<EQJT.p.lv)h+='<p class="fz-p small">Para plantar, '+G.n+' precisa do treino de nível '+EQJT.p.lv+', aqui em cima.</p>';
+  else if(!eqjTem('p'))h+='<p class="fz-p small">Ligue Plantar para escolher a planta.</p>';
+  else{var pl=eqjPl(),K=Object.keys(CROPS).filter(function(k){return CROPS[k].lv<=S.lv});K=K.filter(function(k){return S.seeds[k]>0}).concat(K.filter(function(k){return!(S.seeds[k]>0)}));
+   h+='<p class="fz-p small">'+(pl?'Põe <b>'+CROPS[pl].n.toLowerCase()+'</b> em todo canteiro vazio e prepara a terra se precisar.':'Onde ele colhe, planta de novo a mesma coisa.')+' O número é quantas sementes você tem.</p><div class="fz-mxg fz-eqjg"><button data-a="eqjp" data-k="" aria-pressed="'+!pl+'" class="'+(pl?'':'on')+'"><img alt="" src="'+ic('x_eqj_sem')+'"><small>A mesma que estava</small></button>'+K.map(function(k){var n=S.seeds[k]||0;return'<button data-a="eqjp" data-k="'+k+'" aria-pressed="'+(pl===k)+'" class="'+(pl===k?'on':'')+(n?'':' sem')+'"><img alt="" src="'+(ic('r_'+k)||ic(ITEMS[k].ic))+'"><small>'+CROPS[k].n+'</small><b>'+htNum(n)+'</b></button>'}).join('')+'</div>'}
+ }
+ else{for(var g in EQG)h+=line(eqRosto(g),EQG[g].n,mxEqTx(g)+'.<br>Diária para '+z[0]+'×'+z[1]+' canteiros','<button class="fz-btn sm" data-a="eqhire" data-g="'+g+'" '+(S.coins<c?'disabled':'')+'>'+ngFmt(c)+' moedas</button>');h+='</ul>'}
+ if(!on||lv>2)h+=eqjTreino(q,lv);
+ return h+'<p class="fz-p small">O treino vale para os dois ajudantes e não se perde. As plantas douradas e as gigantes ficam para você colher.</p>'};
+var _daEqj=doAction;doAction=function(d){var q=S&&S.eqp,a=d.a;if(a==='eqjv'){eqjVer();return}
+ if(a==='eqjt'){if(!VISIT&&q&&EQJT[d.j]&&(q.lv||1)>=EQJT[d.j].lv){q.of=q.of||{};if(q.of[d.j])delete q.of[d.j];else q.of[d.j]=1;beep(q.of[d.j]?420:640,.04);save();renderPanel()}return}
+ if(a==='eqjp'){if(!VISIT&&q){q.pl=CROPS[d.k]&&CROPS[d.k].lv<=S.lv?d.k:'';q.rp={};EQJAV={};SFX.plant();save();renderPanel()}return}
+ return _daEqj.apply(this,arguments)};
+EQNV=['','Colhe as plantas prontas e rega as que têm sede','Planta: a mesma que estava ou a que você escolher','Tira o mato e espanta os pássaros-pretos'];
+TUTS.equipe.p=[['','Contrate por dia','O ajudante trabalha na horta enquanto o jogo está aberto. A diária depende do tamanho da horta.'],['','Nair ou Beto','A Nair separa sementes boas. O Beto leva a colheita para os pedidos, e eles pagam mais.'],['','Você escolhe o trabalho','Ligue ou desligue colher, regar, plantar e cuidar da horta, e escolha a planta. Com treino, ele aprende mais tarefas.']];
+NOVS.unshift(['eqjob','x_eqj_reg','O ajudante faz o que você escolher','Escolha se a Nair ou o Beto colhe, rega, planta ou cuida da horta, e qual planta vai para a terra. Agora dá para ver os dois trabalhando.','Menu → Negócios → Equipe']);NOVV='2026-12-29eqjob';
+eqjIcones();
+/* fim do ajudante que trabalha */
 requestAnimationFrame(loop);
 })();
