@@ -2770,3 +2770,10 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 /* ajudante que trabalha */
 #fzRoot #fzPanel .fz-eqjv{display:block;width:100%;margin:0 0 10px}#fzRoot .fz-eqjg button.sem{opacity:.62}#fzRoot .fz-eqjg button.sem.on{opacity:1}
 /* fim ajudante que trabalha */
+/* balcão de entregas */
+#fzRoot #fzPanel .bq-ab,#fzRoot #fzPanel .bq-ng{grid-template-columns:repeat(3,minmax(0,1fr))}
+#fzRoot #fzPanel .bq-ab{padding-top:6px}
+#fzRoot #fzPanel .bq-ab .fz-lt{position:relative}
+#fzRoot #fzPanel .bq-ab .fz-lt em{position:absolute;top:-12px;right:-8px;min-width:20px;height:20px;box-sizing:border-box;display:grid;place-items:center;padding:0 3px;border:2px solid #fff3d6;background:#285f3a;color:#fff;font:12px/1 FzPixel,monospace;font-style:normal;text-shadow:none}
+#fzRoot #fzPanel .bq-vai{margin-top:12px}
+/* fim balcão de entregas */

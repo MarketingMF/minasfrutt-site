@@ -532,14 +532,14 @@ function alertBubble(wx,wy,kind,t){wx=Math.round(wx);wy=Math.round(wy);var x0=wx
  if(kind==='passaro'){X.fillStyle='#c0261c';X.fillRect(wx-1,y0+2,3,7);X.fillRect(wx-1,y0+10,3,2)}
  else if(kind==='gaf'){var gi=xa('gaf0');if(gi)X.drawImage(gi,x0-1,y0-1,16,16)}else{var w=weedSp();X.drawImage(w,2,5,13,11,x0+1,y0+2,12,10)}}
 /* aviso na beirada da tela quando o mato ou o passarinho está fora da vista */
-function alertEdges(t){if(VISIT||SCENE!=='fora')return;X.setTransform(DPR,0,0,DPR,0,0);var L=[];for(var k in S.crops){var c=S.crops[k];if(!c.e&&!c.p)continue;var p=kxy(k);L.push({x:p[0]*TS+8,y:p[1]*TS+8,b:!!c.p})}if(VISITA&&!VISITA.leave)L.push({x:VISITA.x,y:VISITA.y-8,v:1});if(typeof GAFA!=='undefined')GAFA.forEach(function(g){if(g.st==='eat'||g.st==='go')L.push({x:g.x,y:g.y-8,b:true,g:1})});if(!L.length)return;
+function alertEdges(t){if(VISIT||SCENE!=='fora')return;X.setTransform(DPR,0,0,DPR,0,0);var L=[];for(var k in S.crops){var c=S.crops[k];if(!c.e&&!c.p)continue;var p=kxy(k);L.push({x:p[0]*TS+8,y:p[1]*TS+8,b:!!c.p})}if(VISITA&&!VISITA.leave)L.push({x:VISITA.x,y:VISITA.y-8,v:1});if(typeof GAFA!=='undefined')GAFA.forEach(function(g){if(g.st==='eat'||g.st==='go')L.push({x:g.x,y:g.y-8,b:true,g:1})});if(typeof bqSeta==='function')bqSeta(L);if(!L.length)return;
  var top=70,bot=VH-100,lf=26,rt=VW-26,cx=VW/2,cy=(top+bot)/2,seen={};
  L.forEach(function(a){var sx=(a.x-cam.x)*cam.z,sy=(a.y-cam.y)*cam.z;if(sx>0&&sx<VW&&sy>40&&sy<VH-80)return;
-  var dx=sx-cx,dy=sy-cy,k_=Math.min(Math.abs((dx>0?rt-cx:lf-cx)/(dx||1e-6)),Math.abs((dy>0?bot-cy:top-cy)/(dy||1e-6))),ex=cx+dx*k_,ey=cy+dy*k_,key=Math.round(ex/40)+','+Math.round(ey/40)+a.b+(a.g||'');if(seen[key])return;seen[key]=1;var vert=ex<=lf+1||ex>=rt-1;(seen._p=seen._p||[]).forEach(function(q){if(Math.hypot(q[0]-ex,q[1]-ey)<34){if(vert)ey+=36;else ex+=36}});seen._p.push([ex,ey]);
-  var ang=Math.atan2(dy,dx),pul=1+.12*Math.sin(t/160),col=a.v?'#2f86d6':a.b?'#c0261c':'#d9651a';
+  var dx=sx-cx,dy=sy-cy,k_=Math.min(Math.abs((dx>0?rt-cx:lf-cx)/(dx||1e-6)),Math.abs((dy>0?bot-cy:top-cy)/(dy||1e-6))),ex=cx+dx*k_,ey=cy+dy*k_,key=Math.round(ex/40)+','+Math.round(ey/40)+a.b+(a.g||'')+(a.e||'');if(seen[key])return;seen[key]=1;var vert=ex<=lf+1||ex>=rt-1;(seen._p=seen._p||[]).forEach(function(q){if(Math.hypot(q[0]-ex,q[1]-ey)<34){if(vert)ey+=36;else ex+=36}});if(typeof bqDesvia==='function'){var bq_=bqDesvia(ex,ey,top,bot);ex=bq_[0];ey=bq_[1]}seen._p.push([ex,ey]);if(a.e)BQP=[ex,ey];
+  var ang=Math.atan2(dy,dx),pul=1+.12*Math.sin(t/160),col=a.e?'#3f8a2a':a.v?'#2f86d6':a.b?'#c0261c':'#d9651a';
   X.save();X.translate(ex,ey);X.scale(pul,pul);X.rotate(ang);X.fillStyle=col;X.beginPath();X.moveTo(24,0);X.lineTo(12,-8);X.lineTo(12,8);X.closePath();X.fill();X.restore();
   X.save();X.translate(ex,ey);X.scale(pul,pul);X.fillStyle='#3b2412';X.beginPath();X.arc(0,0,15,0,7);X.fill();X.fillStyle=col;X.beginPath();X.arc(0,0,13,0,7);X.fill();X.fillStyle='#fffaf0';X.beginPath();X.arc(0,0,10,0,7);X.fill();
-  X.imageSmoothingEnabled=false;if(a.v){visitaIcone(0,1,VISITA.req)}else if(a.g&&xa('gaf0')){X.drawImage(xa('gaf0'),-12,-13,24,24)}else if(a.b){var ci=A.crow;if(ci)X.drawImage(ci,-12,-15,24,24);else{X.fillStyle=col;X.fillRect(-2,-7,4,9);X.fillRect(-2,4,4,3)}}else X.drawImage(weedSp(),-8,-9,16,16);X.restore()})}
+  X.imageSmoothingEnabled=false;if(a.e)bqSetaIc(a.e);else if(a.v){visitaIcone(0,1,VISITA.req)}else if(a.g&&xa('gaf0')){X.drawImage(xa('gaf0'),-12,-13,24,24)}else if(a.b){var ci=A.crow;if(ci)X.drawImage(ci,-12,-15,24,24);else{X.fillStyle=col;X.fillRect(-2,-7,4,9);X.fillRect(-2,4,4,3)}}else X.drawImage(weedSp(),-8,-9,16,16);X.restore()})}
 var OTI={z:0,n:0,c:{},q:0,id:0};
 function otInclina(im,x,y,k,z,bx,by){var I=OTI,dx=Math.round((x-cam.x)*z),dy=Math.round((y-cam.y)*z);if(I.z!==z){I.z=z;I.n=0;I.q=0;I.c={}}
  var h=Math.ceil(im.height*z),p=Math.round(k*h);if(I.n<400||z>5||!im.width){I.n++;X.setTransform(z,0,k*z,z,dx,dy);X.drawImage(im,-im.width/2,-im.height);X.setTransform(z,0,0,z,bx,by);return}
@@ -827,7 +827,7 @@ function hudNow(){if(MST.inf)S.coins=Math.max(S.coins,999999);var hrs=gHr();if($
  if($('fzSea')){var chuva=S.rain>now(),noite=hrs>=19||hrs<5.5,SN={primavera:'Primavera',verao:'Verão',outono:'Outono'}[ASEA];var seaH_='<img src="'+(chuva?'/assets/img/fz/w_chuva.png':noite?'/assets/img/fz/w_lua.png':{primavera:'/assets/img/fz/s_primavera.png',verao:'/assets/img/fz/s_verao.png',outono:'/assets/img/fz/s_outono.png'}[ASEA])+'" alt="">'+(chuva?(climaHoje()==='tempestade'?'Temporal':'Chuva'):climaHoje()==='neblina'?'Neblina':noite?'Noite':(festaHoje()?festaHoje().cur:SN));if($('fzSea')._h!==seaH_){$('fzSea').innerHTML=seaH_;$('fzSea')._h=seaH_};$('fzSea').title='Hoje: '+CLN[climaHoje()]+' · '+SN+(festaHoje()?' · '+festaHoje().n:'')}
  if($('fzLvBar'))$('fzLvBar').style.width=Math.min(100,S.xp/xpNeed(S.lv)*100)+'%';if($('fzMisN')){var mb=msBadge();$('fzMisN').textContent=mb;$('fzMisN').style.display=mb?'':'none'}$('fzLv').textContent=S.lv;enHud();adHud();$('fzXp').style.height=Math.min(96,S.xp/xpNeed(S.lv)*96)+'px';$('fzXpT').textContent=S.xp+'/'+xpNeed(S.lv);$('fzCoins').textContent=MST.inf?'∞':fmtMoeda(S.coins);fzCabeTudo();acctUI();tipCheck();
  var n=Object.keys(S.inv).reduce(function(a,k){return a+S.inv[k]},0);$('fzInvN').textContent=n;$('fzInvN').style.display=n?'':'none';$('fzSnd').setAttribute('aria-pressed',S.sound);
- var ready=S.orders.filter(function(o){return canFill(o)}).length;$('fzOrdN').textContent=ready;$('fzOrdN').style.display=ready?'':'none';
+ var ready=S.orders.filter(function(o){return canFill(o)}).length+bqMais();$('fzOrdN').textContent=ready;$('fzOrdN').style.display=ready?'':'none';
  $('fzGame').disabled=S.lv<2;tutUI()}
 function setTool(t){tool=t;if(t==='vara'&&AUTH)tip('pesca2','Toque na água perto da margem. Quando fisgar, segure o dedo para puxar o peixe.',{w:[(FZ_MAP.pier.x+FZ_MAP.pier.w)*TS,(FZ_MAP.pier.y+1)*TS]});document.querySelectorAll('.fz-tool').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t)});renderSeeds()}
 (function(){var tb=document.querySelector('.fz-tools');if(tb&&!tb.querySelector('[data-t=adubo]')){var b=document.createElement('button');b.className='fz-tool';b.dataset.t='adubo';b.setAttribute('aria-pressed','false');b.title='Adubo: +1 estrela e cresce 15% mais rápido';b.innerHTML='<img src="'+adSp().toDataURL()+'" alt=""><span>Adubo</span><b class="fz-adn" id="fzAdN" style="display:none">0</b>';tb.insertBefore(b,tb.querySelector('[data-t=vara]'))}
@@ -4366,7 +4366,7 @@ setTimeout(function(){try{clChip()}catch(e){}},1500);
  mn.addEventListener('click',function(e){var t=e.target.closest('.fz-mb');if(t&&t!==b)setTimeout(function(){menuAbre(false)},60)});
  cv.addEventListener('pointerdown',function(){if(mn.classList.contains('ab')&&!MENUAUTO)menuAbre(false)})})();
 var MENUAUTO=false;function menuAbre(on){var mn=document.querySelector('.fz-menu');if(!mn)return;mn.classList.toggle('ab',!!on);if(!on)MENUAUTO=false;try{beep(on?660:520,.03,'triangle',.03)}catch(e){}}
-setInterval(function(){var n=0;['fzOrdN','fzMisN','fzPfN','fzCqN'].forEach(function(id){var e=$(id);if(e&&e.style.display!=='none'&&!e.parentNode.dataset.fora){var v=parseInt(e.textContent,10);if(v>0)n+=v}});var m=$('fzMenuN');if(m){txw(m,String(n));m.style.display=n?'':'none'}
+setInterval(function(){var n=0;['fzOrdN','fzNegN','fzMisN','fzPfN','fzCqN'].forEach(function(id){var e=$(id);if(e&&e.style.display!=='none'&&!e.parentNode.dataset.fora){var v=parseInt(e.textContent,10);if(v>0)n+=v}});var m=$('fzMenuN');if(m){txw(m,String(n));m.style.display=n?'':'none'}
  /* dica apontando para um botão do menu: abre o menu sozinho enquanto ela está na tela */
  var mn=document.querySelector('.fz-menu');if(!mn)return;var alvo=null;try{if(TIPC&&TIPC.tg&&TIPC.tg.el)alvo=document.querySelector(TIPC.tg.el)}catch(e){}
  if(alvo&&alvo.closest('.fz-menu')&&alvo.id!=='fzMenuMain'){if(!mn.classList.contains('ab')){mn.classList.add('ab');MENUAUTO=true}}else if(MENUAUTO){mn.classList.remove('ab');MENUAUTO=false}},600);
@@ -4841,7 +4841,7 @@ function barTick(){var B=S&&S.bar;if(!B||VISIT)return;var L=BARL[B.lv],t=now(),n
  B.t=n>0?t:B.t+Math.floor((t-B.t)/(L.iv*1000))*L.iv*1000;if(vend)save()}
 function barPoe(k,q){var B=S.bar,L=BARL[B.lv],liv=L.cap-barEst();q=Math.min(q,S.inv[k]||0,liv);if(q<=0){if(liv<=0)toast('A barraca está cheia.');return}if(!barEst())B.t=now();S.inv[k]-=q;B.e[k]=(B.e[k]||0)+q;SFX.plant();save();renderPanel()}
 function barRecolhe(){var B=S.bar;if(!B||!B.cx)return;var v=B.cx;B.cx=0;S.coins+=v;SFX.coin();toast('Você recolheu '+ngFmt(v)+' moedas da barraca!',3200);save();hud();renderPanel()}
-function barCompra(){var nx=S.bar?S.bar.lv+1:1,L=BARL[nx];if(!L||S.coins<L.c||S.lv<L.lv)return;S.coins-=L.c;if(!S.bar)S.bar={lv:1,e:{},cx:0,t:now(),vd:0};else S.bar.lv=nx;SFX.up();toast(nx===1?'Barraca comprada! Ela fica na vila, no bairro novo, perto dos trilhos. Monte cestas com a sua colheita.':'Agora você tem: '+L.n+'!',5000);save();hud();renderPanel()}
+function barCompra(){var nx=S.bar?S.bar.lv+1:1,L=BARL[nx];if(!L||S.coins<L.c||S.lv<L.lv)return;S.coins-=L.c;if(!S.bar)S.bar={lv:1,e:{},cx:0,t:now(),vd:0};else S.bar.lv=nx;SFX.up();toast(nx===1?'Barraca comprada! Ela fica na vila, no bairro novo, perto dos trilhos. Monte as cestas em Pedidos.':'Agora você tem: '+L.n+'!',5000);save();hud();renderPanel()}
 
 /* ---------- bens caros ---------- */
 var BENS=[{k:'carro',n:'Caminhão-feira Minas Frutt',c:35000,lv:8,ic:90,d:'Toque nele para viajar e levar a colheita ao Atacadão. Anda com gasolina.'},{k:'pura',n:'Cavalo puro-sangue',c:22000,lv:7,ic:68,d:'Cavalo preto 30% mais rápido.',req:function(){return S.mont&&S.mont.cavalo},rq:'Precisa ter cavalo'}];
@@ -4870,7 +4870,7 @@ try{mktCalc()}catch(e){}
 /* ---------- botão Negócios no menu ---------- */
 (function(){var mn=document.querySelector('.fz-menu');if(!mn||$('fzNeg'))return;var b=document.createElement('button');b.className='fz-mb';b.id='fzNeg';b.title='Negócios';b.innerHTML='<img alt="" id="fzNegIc"><span>Negócios</span><em id="fzNegN" style="display:none"></em>';var ref=$('fzInv');if(ref&&ref.nextSibling)mn.insertBefore(b,ref.nextSibling);else mn.appendChild(b);
  b.onclick=function(){openPanel('negocios')};function ic_(){var s=ngIc(32);if(s)$('fzNegIc').src=s;else setTimeout(ic_,500)}ic_()})();
-setInterval(function(){var e=$('fzNegN');if(!e||!S)return;var n=(S.bar&&S.bar.cx>0?1:0)+(S.enc&&(S.inv[S.enc.k]||0)>=S.enc.n?1:0)+(bcoValor().v&&bcoDias()>=BCO.max?1:0);txw(e,String(n));e.style.display=n?'':'none'},2000);
+setInterval(function(){var e=$('fzNegN');if(!e||!S)return;var n=(bcoValor().v&&bcoDias()>=BCO.max?1:0);txw(e,String(n));e.style.display=n?'':'none'},2000);
 
 /* ---------- painel Negócios ---------- */
 function ngTabs(){return[['banco','Banco',ngIc(88)],['barraca','Barraca',ngIc(89)],['mercado','Mercado',ngIc(91)],['encomendas','Encomendas',ngIc(15)],['bens','Bens',ngIc(90)],['riqueza','Riqueza',ngIc(43)]]}
@@ -4915,7 +4915,7 @@ var _cmBar=cidMonta;cidMonta=function(){var r=_cmBar.apply(this,arguments);try{i
 var _cdBar=cidDraw;cidDraw=function(objs,t,at){_cdBar.apply(this,arguments);if(MOR||!S||VISIT)return;var x=(BARX+1.5)*TS,y=(BARY+1)*TS,B=S.bar;
  objs.push({b:y,f:function(){var im=xa('banca');if(B&&im){at(im,x,y);xNome(BARL[B.lv].n+(B.cx?' · '+ngFmt(B.cx)+' no caixa':''),x,y-im.height-2)}else{X.fillStyle='#2e1a10';X.fillRect(x-1,y-14,3,14);X.fillRect(x-12,y-26,24,13);X.fillStyle='#e8b878';X.fillRect(x-11,y-25,22,11);X.fillStyle='#8a4f24';X.fillRect(x-11,y-15,22,1);xNome('Ponto à venda',x,y-30)}}})};
 var _ctBar=cidTap;cidTap=function(w){if(!MOR&&S&&!VISIT){var tx=Math.floor(w.x/TS),ty=Math.floor(w.y/TS);
-  if(tx>=BARX&&tx<=BARX+2&&(ty===BARY||ty===BARY-1||ty===BARY-2)){enqueue(BARX+1,BARY+1,function(){if(S.bar){NGSUB='barraca';openPanel('negocios')}else{var L=BARL[1];dlg('luis','Ponto à venda','Este ponto é perfeito para uma barraca! Você monta cestas com a sua colheita e os moradores assinantes passam para buscar, pagando a partir de 20% a mais. Custa '+ngFmt(L.c)+' moedas'+(S.lv<L.lv?' e libera no nível '+L.lv:'')+'.',[['Ver em Negócios',function(){NGSUB='barraca';openPanel('negocios')}],['Agora não',null]])}},8,10);return true}
+  if(tx>=BARX&&tx<=BARX+2&&(ty===BARY||ty===BARY-1||ty===BARY-2)){enqueue(BARX+1,BARY+1,function(){if(S.bar){NGSUB='barraca';openPanel('negocios')}else{var L=BARL[1];dlg('luis','Ponto à venda','Este ponto é perfeito para uma barraca! Você monta cestas com a sua colheita e os moradores assinantes passam para buscar, pagando a partir de 20% a mais. Custa '+ngFmt(L.c)+' moedas'+(S.lv<L.lv?' e libera no nível '+L.lv:'')+'.',[['Ver a barraca',function(){NGSUB='barraca';openPanel('negocios')}],['Agora não',null]])}},8,10);return true}
   if(CID.mural&&tx===CID.mural[0]&&ty===CID.mural[1]){dlg('elder','Mural da vila','Aqui ficam a história da Minas Frutt e o ranking da semana: quem mais ganhou moedas leva prêmio toda segunda-feira!',[['Ranking da semana',function(){NGSUB='riqueza';openPanel('negocios')}],['História da Minas Frutt',function(){historia()}],['Fechar',null]]);return true}}
  return _ctBar(w)};
 /* ================= ENTRADA DA MINA ILUMINADA À NOITE: tochas nos pilares e brilho saindo do túnel ================= */
@@ -11071,7 +11071,7 @@ var _rpAmi=renderPanel;renderPanel=function(){if(panel==='amigos'){amiTela();ret
 (function(){var mn=document.querySelector('.fz-menu');if(!mn||$('fzAmi'))return;var b=document.createElement('button');b.className='fz-mb';b.id='fzAmi';b.title='Amigos';b.dataset.fora=1;b.style.display='none';b.innerHTML='<img alt="" id="fzAmiIc"'+(AMIU.abraco?' src="'+AMIU.abraco+'"':'')+'><span>Amigos</span><em id="fzAmiN" style="display:none"></em>';var pf=$('fzPf');if(pf&&pf.nextSibling)mn.insertBefore(b,pf.nextSibling);else mn.appendChild(b);
  b.onclick=function(){openPanel('amigos');amiAtualiza();setTimeout(function(){tutAbrir('amigos')},300)}})();
 /* o número vermelho do botão Menu soma os pedidos e as caixas */
-setInterval(function(){var e=$('fzAmiN'),m=$('fzMenuN');if(!e||!m||e.style.display==='none')return;var n=0;['fzOrdN','fzMisN','fzPfN','fzCqN','fzAmiN'].forEach(function(id){var x=$(id);if(x&&x.style.display!=='none'&&!x.parentNode.dataset.fora){var v=parseInt(x.textContent,10);if(v>0)n+=v}});if(m.textContent!==String(n))m.textContent=n;m.style.display=''},500);
+setInterval(function(){var e=$('fzAmiN'),m=$('fzMenuN');if(!e||!m||e.style.display==='none')return;var n=0;['fzOrdN','fzNegN','fzMisN','fzPfN','fzCqN','fzAmiN'].forEach(function(id){var x=$(id);if(x&&x.style.display!=='none'&&!x.parentNode.dataset.fora){var v=parseInt(x.textContent,10);if(v>0)n+=v}});if(m.textContent!==String(n))m.textContent=n;m.style.display=''},500);
 
 /* ---------- na visita e na lista de vizinhos ---------- */
 /* botão pronto para qualquer lista de jogadores (vizinhos, online): basta colocar amiBotao(nome) no HTML */
@@ -21642,5 +21642,83 @@ TUTS.equipe.p=[['','Contrate por dia','O ajudante trabalha na horta enquanto o j
 NOVS.unshift(['eqjob','x_eqj_reg','O ajudante faz o que você escolher','Escolha se a Nair ou o Beto colhe, rega, planta ou cuida da horta, e qual planta vai para a terra. Agora dá para ver os dois trabalhando.','Menu → Negócios → Equipe']);NOVV='2026-12-29eqjob';
 eqjIcones();
 /* fim do ajudante que trabalha */
+/* ================= BALCÃO DE ENTREGAS =================
+   Encomendas e cestas moravam em Negócios, dentro do Menu, e nada avisava na fazenda. Agora:
+   1. o Balcão de entregas (peça x_entregas, 3 por 1) fica na fazenda e mostra a encomenda, as cestas prontas e as vagas; muda de lugar pelo Decorar;
+   2. balão em cima dele e seta na beira da tela (alertEdges) quando há o que fazer;
+   3. a janela Pedidos junta lojas, encomenda e cestas em três abas, e o número do Menu conta tudo.
+   Preço, prazo e prêmio não mudam. Save: S.bent=1 (o balcão já foi entregue uma vez) e a peça em S.place. */
+var BQK='x_entregas',BQI={},BQC={k:'',im:null},BQP=null,BQT=0,BQNOVA=null,BQF={0:'75557',1:'26227',2:'71747',3:'71717',4:'55711',5:'74717',6:'74757',7:'71122',8:'75757',9:'75717','/':'11244'};
+CATK[BQK]={k:BQK,n:'Balcão de entregas',g:'lazer',c:0,c0:0,lv:1,fw:3,fh:1,_px:1};
+(function(){var im=new Image();im.onload=function(){function R(x,y,w,h){return mk(w,h,function(c){c.drawImage(im,-x,-y)})}BQI={b:R(0,0,48,40),c:[R(50,0,10,8),R(62,0,10,8)],v:R(74,0,10,8),m:R(51,12,8,9)};A.x_bq_ic=SP.x_bq_ic=R(66,12,16,16);delete ICON.x_bq_ic;SP[BQK]=bqArte(null);delete ICON[BQK]};im.src=asrc('/assets/img/fz/ui/entregas.png?v=1')})();
+/* ---------- o que há para fazer ---------- */
+function bqAberto(){return!!S&&!VISIT&&(!!S.enc||!!S.bar||S.lv>=3&&etAberta('enc'))}
+function bqEnc(){var E=S.enc;return!!E&&!!ITEMS[E.k]&&(S.inv[E.k]||0)>=E.n}
+function bqVagas(){var B=mxBar3();return B&&MXBL[B.lv]?Math.max(0,MXBL[B.lv].m-B.ce.length):0}
+/* dá para montar uma cesta sem mexer no que a encomenda precisa */
+function bqCesta(){var B=mxBar3(),E=S.enc,u;if(!bqVagas())return false;u=MXBL[B.lv].u;return Object.keys(S.inv).some(function(k){return mxPode(k)&&S.inv[k]-(E&&E.k===k?E.n:0)>=u})}
+function bqCaixa(){return!!S.bar&&S.bar.cx>0}
+function bqConta(){return(bqEnc()?1:0)+(bqCesta()?1:0)+(bqCaixa()?1:0)}
+/* somado ao número de pedidos prontos dentro do próprio hud(), que também é chamado por um relógio que não passa por quem o embrulha */
+function bqMais(){try{return VISIT?0:bqConta()}catch(e){return 0}}
+/* ---------- a peça na fazenda ---------- */
+function bqPeca(){return(S.place||[]).filter(function(p){return p.k===BQK})[0]||null}
+function bqPorque(x,y){for(var i=0;i<3;i++){if(htReserva(x+i,y))return'Aqui é o terreno da horta. Escolha um lugar ao lado.';if(terr(x+i,y)==='w')return'Na água não dá.';var m=mqReserva(x+i,y);if(m)return m.replace('a máquina','o balcão')}return blocked(x+1,y+1)?'Deixe a frente livre para chegar.':''}
+var _cpBq=canPlace;canPlace=function(k,x,y){var r=_cpBq.apply(this,arguments);return r&&k===BQK?SCENE==='fora'&&!bqPorque(x,y):r};
+var _dbBq=decoBar;decoBar=function(){_dbBq.apply(this,arguments);var e=MODE==='edit'&&SEL!=null&&PL()[SEL]&&PL()[SEL].k===BQK,g=MODE==='place'&&GHOST&&GHOST.k===BQK,D=$('fzDeco');if(!D||!e&&!g)return;var f=D.querySelector('[data-d=flip],[data-d=rot]');if(f)f.style.display='none';if(!g)return;var w=bqPorque(GHOST.x,GHOST.y),o=D.querySelector('[data-d="ok"]');if(w&&o)o.insertAdjacentHTML('beforebegin','<span class="fz-small">'+w+'</span>')};
+/* primeira vez: perto da casa, na grama e com folga em volta, para não ficar no caminho */
+function bqLugar(){var h=FZ_MAP.home,x0=h[0]-2,y0=h[1]+2,folga=function(x,y){for(var j=-2;j<=1;j++)for(var i=-1;i<=3;i++)if(blocked(x+i,y+j)||OCC[(x+i)+','+(y+j)])return false;return true},grama=function(x,y){for(var j=-2;j<=0;j++)for(var i=0;i<3;i++)if(terr(x+i,y+j)!=='g')return false;return true},pode=function(x,y){return canPlace(BQK,x,y)};
+ return mjPerto('',x0,y0,function(x,y){return pode(x,y)&&grama(x,y)&&folga(x,y)})||mjPerto('',x0,y0,function(x,y){return pode(x,y)&&folga(x,y)})||mjPerto('',x0,y0,pode)}
+function bqEntrega(){if(S.bent||!BQI.b||!bqAberto()||SCENE!=='fora'||MODE||!etLivreUi())return;S.place=S.place||[];if(!bqPeca()&&!(S.dinv&&S.dinv[BQK]>0)){var q=bqLugar();if(q){S.place.push({k:BQK,x:q[0],y:q[1]});rebuildOcc()}else{S.dinv=S.dinv||{};S.dinv[BQK]=1}}
+ S.bent=1;BQNOVA=now();save();SFX.up();toast(bqPeca()?'Chegou o Balcão de entregas! Ele fica perto da casa e avisa quando há encomenda ou cesta para entregar.':'Você ganhou o Balcão de entregas. Ele está em Decorar, Minhas decorações.',6500)}
+function bqNumero(g,t,x,y,c){g.fillStyle=c;t.split('').forEach(function(d){var L=BQF[d]||'';for(var j=0;j<5;j++)for(var i=0;i<3;i++)if(+L.charAt(j)>>(2-i)&1)g.fillRect(x+i,y+j,1,1);x+=4})}
+function bqArte(s){return mk(48,40,function(g){g.drawImage(BQI.b,0,0);var i,n=s?s.m:4,q=s?s.n:4,P=[];
+ if(s&&s.k){var im=itIm(s.k);if(im&&im.width){var f=dgFolga(im),z=Math.min(1,14/f[2],12/f[3]),w=Math.max(1,Math.round(f[2]*z)),h=Math.max(1,Math.round(f[3]*z));g.drawImage(im,f[0],f[1],f[2],f[3],5+Math.floor((16-w)/2),2+Math.floor((12-h)/2),w,h)}
+  g.fillStyle='#4a2c14';g.fillRect(6,14,14,3);g.fillStyle='#e8dcc4';g.fillRect(7,15,12,1);g.fillStyle=s.p>=12?'#3f9a34':'#e0902a';g.fillRect(7,15,s.p,1);
+  if(s.p>=12){[[14,9],[15,10],[16,11],[17,10],[18,9],[19,8]].forEach(function(v){g.fillStyle='#1f5a1c';g.fillRect(v[0]-1,v[1],3,2)});[[14,9],[15,10],[16,11],[17,10],[18,9],[19,8]].forEach(function(v){g.fillStyle='#6cd04a';g.fillRect(v[0],v[1],1,1)})}}
+ if(s&&s.m)bqNumero(g,s.n+'/'+s.m,28,7,s.n?'#ffe9a8':'#f0a060');
+ for(i=0;i<n;i++){P=[4+(i%4)*10-1,i<4?18:28];g.drawImage(i<q?BQI.c[i%2]:BQI.v,P[0],P[1])}
+ if(s&&s.c)g.drawImage(BQI.m,s.m>4?38:20,s.m>4?17:28)})}
+function bqEstado(){var E=S.enc,B=mxBar3(),Q=B&&MXBL[B.lv];return{k:E&&ITEMS[E.k]?E.k:'',p:E?Math.floor(12*Math.min(1,(S.inv[E.k]||0)/Math.max(1,E.n))):0,m:Q?Q.m:0,n:B?Math.min(B.ce.length,8):0,c:bqCaixa()?1:0}}
+var _dsBq=decoSprite;decoSprite=function(p){if(!p||p.k!==BQK)return _dsBq.apply(this,arguments);if(!BQI.b)return null;if(p.x==null||VISIT)return SP[BQK];var s=bqEstado(),k=s.k+s.p+'_'+s.m+s.n+s.c+(s.k&&itIm(s.k)?1:0);if(BQC.k!==k){BQC.k=k;BQC.im=bqArte(s)}return BQC.im};
+/* ---------- balão ---------- */
+function bqPede(){return bqEnc()?S.enc.k:bqCaixa()?'i_coin':bqCesta()?'x_et_cesta':''}
+var _voBq=vidaObjs;vidaObjs=function(objs){var r=_voBq.apply(this,arguments);if(SCENE!=='fora'||VISIT||MODE||RLX||!S||!BQI.b)return r;var p=bqPeca(),k=p&&bqPede();if(k)objs.push({b:(p.y+1)*TS+40,vida:function(){bubble((p.x+1.5)*TS,(p.y+1)*TS-42+(FXCALMO?0:Math.round(Math.sin(performance.now()/420))),k)}});return r};
+/* ---------- seta na beira da tela ----------
+   Encomenda pronta: fica até entregar. Cestas e caixa: lembrete curto, 15 segundos a cada 2 minutos. */
+function bqSeta(L){BQP=null;if(!S||VISIT||MODE||RLX||panel||!BQI.b)return;var p=bqPeca();if(!p)return;var e=bqEnc(),t=now(),B=mxBar3(),v=BQNOVA&&t-BQNOVA<12e3,c=!e&&t%12e4<15e3&&(bqCaixa()||bqCesta()&&bqVagas()*2>=MXBL[B.lv].m);if(e||c||v)L.push({x:(p.x+1.5)*TS,y:(p.y+1)*TS-16,e:e?S.enc.k:c?bqPede():'x_bq_ic'})}
+/* toda seta sai de baixo do relógio, dos avisos e dos botões: vai para o ponto livre mais perto, na mesma beira */
+var BQR=[],BQRT=0;
+function bqDesvia(x,y,top,bot){var t=performance.now();if(t-BQRT>700){BQRT=t;BQR=[];var c=cv.getBoundingClientRect();document.querySelectorAll('#fzRoot .fz-hud,#fzAvisos>*,#fzGoB,#fzRoot .fz-mini-ctl,#fzRoot .fz-hot,#fzRoot .fz-menu').forEach(function(e){var r=e.getBoundingClientRect();if(r.width&&r.height)BQR.push([r.left-c.left-20,r.top-c.top-20,r.right-c.left+20,r.bottom-c.top+20])})}
+ function livre(a,b){return!BQR.some(function(r){return a>r[0]&&a<r[2]&&b>r[1]&&b<r[3]})}if(livre(x,y))return[x,y];for(var d=6;d<VW;d+=6){if(y+d<=bot&&livre(x,y+d))return[x,y+d];if(y-d>=top&&livre(x,y-d))return[x,y-d];if(x-d>=26&&livre(x-d,y))return[x-d,y];if(x+d<=VW-26&&livre(x+d,y))return[x+d,y]}return[x,y]}
+function bqSetaIc(k){var im=k==='x_bq_ic'?SP[k]:itIm(k)||SP[k]||null,f;if(!im||!im.width){var u=ic(k);im=BUBIC[k];if(!im){im=BUBIC[k]=new Image();if(u)im.src=u}if(!im.complete||!im.width)return;X.drawImage(im,-8,-8,16,16);return}f=dgFolga(im);var z=Math.min(1,16/f[2],16/f[3]),w=Math.round(f[2]*z),h=Math.round(f[3]*z);X.drawImage(im,f[0],f[1],f[2],f[3],-Math.floor(w/2),-Math.floor(h/2),w,h)}
+/* ---------- tocar ---------- */
+function bqAba(a){if(a==='lojas'){openPanel('pedidos');return}NGSUB=a==='enc'?'encomendas':'barraca';openPanel('negocios')}
+function bqVai(){var p=bqPeca();if(!p){bqAba(bqEnc()?'enc':'ces');return}var n=nearFree(p.x+1,p.y+1);enqueue(n[0],n[1],function(){var o=bqPeca();if(!o||panel||MODE||VISIT||SCENE!=='fora')return;gsVira((o.x+1.5)*TS,o.y*TS);BQNOVA=null;if(bqEnc())bqAba('enc');else if(bqCaixa()){var v=S.bar.cx;gsGesto('gc',.45);popItem('i_coin',(o.x+1.5)*TS,o.y*TS);barRecolhe();if(v&&bqCesta())setTimeout(function(){if(!panel&&!MODE&&SCENE==='fora'&&!VISIT)bqAba('ces')},900)}else bqAba(S.bar&&(bqCesta()||!S.enc)?'ces':'enc')},8,6)}
+function bqToque(w){var i=placedHit(w);return i>=0&&S.place[i]&&S.place[i].k===BQK}
+var _vtBq=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!VISIT&&!MODE&&S&&bqToque(w)){bqVai();return true}return _vtBq.apply(this,arguments)};
+var _tpBq=tap;tap=function(cx,cy){if(SCENE==='fora'&&!MODE&&S){if(VISIT&&bqToque(toWorld(cx,cy))){popClose();toast('O Balcão de entregas desta fazenda. Daqui saem as cestas e as encomendas.',2800);return}
+ if(BQP&&!VISIT&&!panel){var r=cv.getBoundingClientRect();if(Math.hypot(cx-r.left-BQP[0],cy-r.top-BQP[1])<24){FOLLOW=true;bqVai();return}}}return _tpBq.apply(this,arguments)};
+var _ilBq=irLugares;irLugares=function(){var L=_ilBq.apply(this,arguments),p=SCENE==='fora'&&!VISIT&&S&&bqPeca(),n;if(p){n=nearFree(p.x+1,p.y+1);L.push([irIm('x_bq_ic'),'Balcão de entregas',n[0],n[1]])}return L};
+/* ---------- a janela Pedidos com três abas ---------- */
+function bqEhPed(){return panel==='pedidos'||panel==='negocios'&&(NGSUB==='encomendas'||NGSUB==='barraca')}
+function bqAbas(){var B=$('fzBody'),N=panel==='negocios',a,h,v,o;if(!B||VISIT||!S)return;
+ if(!bqEhPed()){if(!N)return;v=B.querySelector(':scope>.fz-ltabs');if(v){h=document.createElement('div');h.className='fz-ljt bq-ng';v.querySelectorAll('.fz-lt').forEach(function(b){h.appendChild(b)});v.replaceWith(h)}
+  if(bqAberto()&&!B.querySelector('.bq-vai')){B.insertAdjacentHTML('beforeend','<button class="fz-btn ghost wide bq-vai">Encomendas e cestas ficam em Pedidos</button>');B.querySelector('.bq-vai').onclick=function(){bqAba(bqEnc()?'enc':'ces')}}return}
+ if(!N&&!bqAberto()||B.querySelector(':scope>.bq-ab'))return;
+ a=N?NGSUB==='barraca'?'ces':'enc':'lojas';o=S.orders.filter(function(q){return canFill(q)}).length;
+ v=[['lojas','Lojas',ic('x_bq_ic'),o],['enc','Encomenda',ngIc(15),bqEnc()?1:0],['ces','Cestas',ic('x_et_cesta')||ngIc(89),(bqCesta()?1:0)+(bqCaixa()?1:0)]];
+ h='<div class="fz-ljt bq-ab">'+v.map(function(q){return'<button class="fz-lt" data-bq="'+q[0]+'" aria-selected="'+(q[0]===a)+'">'+(q[2]?'<img alt="" src="'+q[2]+'">':'')+'<span>'+q[1]+'</span>'+(q[3]?'<em>'+q[3]+'</em>':'')+'</button>'}).join('')+'</div>';
+ B.querySelectorAll(':scope>.fz-ltabs,:scope>.fz-ngtop').forEach(function(q){q.remove()});B.insertAdjacentHTML('afterbegin',h);$('fzPTitle').textContent='Pedidos';
+ B.querySelectorAll('[data-bq]').forEach(function(b){b.onclick=function(){if(b.dataset.bq===a)return;bqAba(b.dataset.bq);var K=$('fzBody').closest('.fz-card');$('fzBody').scrollTop=0;if(K)K.scrollTop=0}})}
+var _rpBq=renderPanel;renderPanel=function(){var r=_rpBq.apply(this,arguments);try{bqAbas()}catch(e){console.warn('pedidos',e)}return r};
+var _ntBq=ngTabs;ngTabs=function(){return _ntBq.apply(this,arguments).filter(function(t){return t[0]!=='barraca'&&t[0]!=='encomendas'})};
+$('fzNeg').addEventListener('click',function(){if(NGSUB==='encomendas'||NGSUB==='barraca')NGSUB='banco'},true);
+/* ---------- encomenda nova avisa ---------- */
+var _enBq=encNova;encNova=function(){var a=S.enc,r=_enBq.apply(this,arguments),E=S.enc;if(E&&E!==a&&ITEMS[E.k]&&S.bent)setTimeout(function(){if(S.enc===E&&etLivreUi())toast('Encomenda nova: '+E.n+' '+ITEMS[E.k].n.toLowerCase()+' para a '+E.de+'. Veja no Balcão de entregas ou em Pedidos.',5000)},1200);return r};
+setInterval(function(){try{if(S&&!VISIT)bqEntrega()}catch(e){console.warn('balcão',e)}},2000);
+if(typeof guiaMais==='function')guiaMais({id:'balcao',cap:'faz',ic:'x_bq_ic',n:'Usar o Balcão de entregas',r:'Encomenda e cestas à vista na fazenda',p:['O papel mostra o produto da <b>encomenda</b> e quanto falta. As prateleiras mostram as <b>cestas</b> prontas e as vagas.','Um <b>balão</b> aparece quando há o que entregar, montar ou receber. Se o balcão estiver fora da tela, uma <b>seta</b> na beira mostra o lado. Toque em qualquer um dos dois.','Tudo fica também em <b>Pedidos</b>, nas abas Lojas, Encomenda e Cestas. Para mudar o balcão de lugar, use <b>Decorar</b>.']});
+NOVS.unshift(['balcao','x_bq_ic','Balcão de entregas','A encomenda e as cestas da barraca ganharam um balcão na fazenda, que avisa quando há o que entregar. Em Pedidos, tudo fica junto.','Toque no balcão, perto da casa']);NOVV='2026-12-29balcao';
+/* fim do balcão de entregas */
 requestAnimationFrame(loop);
 })();
