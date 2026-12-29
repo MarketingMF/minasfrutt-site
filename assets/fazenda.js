@@ -22979,5 +22979,69 @@ var _riRmc=romHtml;romHtml=function(){var h=_riRmc.apply(this,arguments),L=Objec
 guiaMais({id:'romcap',cap:'vila',ic:'x_i_coracao',n:'Conquistar um solteiro',r:'Capítulos, escolhas e pazes',p:['Cada solteiro da vila tem <b>seis capítulos</b>: com 1, 3, 5, 7, 9 e 10 corações. O coração seguinte só abre depois do capítulo.','Nos capítulos você escolhe o que dizer. Uma resposta aproxima, outra não muda nada e outra <b>machuca</b>. A pessoa lembra do que você fez.','Se o capítulo for mal, a pessoa se fecha por <b>3 dias</b>. Depois, converse para fazer as pazes.','São só <b>2 presentes por semana</b>: o que ama vale 4 pontos, o que gosta vale 2 e coisa que não quer tira pontos. Conversar vale 1 ponto por dia.','No último capítulo, a pessoa pode dizer "ainda não". Dê um tempo e tente outra vez.'],lv:1,ir:['Ver as histórias',function(){openPanel('historias')}],fez:function(){return Object.keys(ROMS).some(function(k){return hisViu(k,1)||hisViu(k,5)})}});
 NOVS.unshift(['romances14','i_coracao','Catorze romances para viver','Cada solteiro da vila ganhou uma história em seis capítulos, com escolhas que aproximam ou machucam. Eles ficaram difíceis de conquistar.','Vila → converse com um solteiro']);NOVV='2026-12-29romances14';GUNOV.romances14='romcap';
 /* fim dos romances com escolhas */
+/* ================= GESTOS DOS SOLTEIROS: cada gesto é uma grade de letras posta por cima do boneco parado =================
+   a contorno, s manga, h pele, u pele na sombra (as cores vêm de cada morador); maiúsculas e números, a paleta RMGC. '_' apaga. */
+var RMGC={A:'#1b1411',P:'#8a4f24',O:'#c98a4a',Q:'#5a6470',R:'#9aa6b2',W:'#eef3f8',Y:'#f5cf3a',T:'#fff3b0',L:'#f2953a',D:'#c8641c',G:'#4fae3a',V:'#2f7a34',E:'#c8323c',F:'#fbf1d8',M:'#d8c49a',B:'#3f78c8',K:'#2b3042',C:'#6b3a1c',Z:'#7fd8f0',X:'#b8c4d0',1:'#ff8a3a'},
+/* quem: [manga, pele, sombra da pele, coluna da borda do corpo, linha da mão parada, linha da boca] */
+RMGQ={gabriel:['#40565a','#fcba92','#c37060',19,18,12],iago:['#646a7a','#fcba92','#e39a7b',19,18,12],daniel:['#7ea6de','#fcba92','#f49d68',20,18,13],jhonathan:['#ffc68b','#ffc68b','#e39a7b',19,18,12],luis:['#e6d9cb','#ffc68b','#e39a7b',19,18,14],thiago:['#34333f','#e39a7b','#c37060',20,18,14],damiao:['#4a6c70','#f49d68','#e68e5b',19,18,14],lourenco:['#565a6a','#f49d68','#e68e5b',19,18,14],brenda:['#5c5878','#e68e5b','#c37060',19,19,15],karla:['#fbd5a7','#fbd5a7','#e39a7b',19,19,15],ingrid:['#fcba92','#fcba92','#e39a7b',19,19,15],isabela:['#ffffff','#fcba92','#e39a7b',19,19,15],jordania:['#ffd59a','#ffd59a','#e39a7b',19,19,15],sonia:['#3a7070','#b3583e','#8c3424',19,19,15]},
+/* braços: contados do ombro direito; o esquerdo é o mesmo, espelhado */
+RMGB={alto:[0,-6,['  ahha','  ahha','  assa',' assa','assa','ssa','sa']],meio:[0,-4,['   ahha','  ashha',' assaa','sssa','ssa']],
+fora:[0,-2,['aaaaaa','sssshha','sssshua','aaaaaa']],sobe:[0,-4,['     aaa','  aaashha','aassssaa','ssssaa','saa']],desce:[0,-1,['saa','ssssaa','aassssaa','  aaashha','     aaa']],
+boca:[-4,-4,['ahha','ahhsa','  assa','    sa','    a']],segura:[-4,-1,['   ass','ahhssa','ahhaa']],peito:[-2,-1,[' ass','ahssa','ahaa']]},
+/* gestos: quadros [duração, braço direito, braço esquerdo, peças]; peça [de onde: o ombro, c centro do peito, b boca, x, y, linhas] */
+RMGG={
+martela:[[.42,'alto',0,[['o',2,-12,['aaaaaa','aQRRRa','aaaaaa','   Pa','   Pa','   Pa']]]],[.08,'meio',0,[['o',5,-8,['  aaa',' aQRRa',' PaRRa','P aaQa','    a']]]],[.3,'fora',0,[['o',6,-3,['  aaaa','aaQRRa','PPQRRa','aaQQQa','  aaaa']],['o',6,-7,['  Y   T','Y   T   Y','  T  Y']]]]],
+escova:[[.3,'meio',0,[['o',6,-6,['aaa','aPOa','aPOa','aPOa','aaa']]]],[.3,'fora',0,[['o',7,-3,['aaa','aPOa','aPOa','aPOa','aaa']]]],[.3,'desce',0,[['o',8,-1,['aaa','aPOa','aPOa','aPOa','aaa']]]],[.3,'fora',0,[['o',7,-3,['aaa','aPOa','aPOa','aPOa','aaa']]]]],
+limpa:[[.3,'meio',0,[['o',6,-6,['aaaa','aFMa','aFFa','aMFa','aaaa']]]],[.3,'fora',0,[['o',7,-3,['aaaa','aFMa','aFFa','aMFa','aaaa']]]]],
+corda:[[.5,'sobe','desce',[]],[.25,'fora','fora',[]],[.5,'desce','sobe',[]],[.25,'fora','fora',[]]],
+abraco:[[.5,'sobe','sobe',[]],[.5,'fora','fora',[]]],
+escreve:[[.25,'peito','peito',[['c',-4,-1,['aaaaaaaa','CFFFFFFC','CFKKFFFC','CFFFFFFC','CFKFFFFC','aaaaaaaa']],['c',1,-3,['  Ya',' Ya','Ya','A']]]],[.25,'peito','peito',[['c',-4,-1,['aaaaaaaa','CFFFFFFC','CFKKKFFC','CFFFFFFC','CFKKFFFC','aaaaaaaa']],['c',2,-2,['  Ya',' Ya','Ya','A']]]],[.3,'peito','peito',[['c',-4,-1,['aaaaaaaa','CFFFFFFC','CFKKKKFC','CFFFFFFC','CFKKKFFC','aaaaaaaa']],['c',0,-1,['  Ya',' Ya','Ya','A']]]]],
+le:[[1.4,'peito','peito',[['c',-4,-3,['aaaaaaaa','aFFFFFFa','aFQQQQFa','aFFFFFFa','aFQQQFFa','aFFFFFFa','aaaaaaaa']]]],[.4,'peito','peito',[['c',-4,-4,['aaaaaaaa','aFFFFFFa','aFQQQQFa','aFFFFFFa','aFQQQFFa','aFFFFFFa','aaaaaaaa']]]]],
+cheira:[[.7,'boca',0,[['b',0,0,[' aGa','aLLDa','aLLDa',' aaa']],['b',1,-4,['F',' F','F']]]],[.3,'boca',0,[['b',0,-1,[' aGa','aLLDa','aLLDa',' aaa']]]],[.5,'segura',0,[['c',-2,-2,['  aGa',' aLLDa',' aLLDa','  aaa']]]]],
+bebe:[[.9,'peito','peito',[['c',-3,-1,['aaaaaa','aWCCWaa','aWWWWWa',' aWWaa','  aa']],['c',-1,-5,['F','  F','F']]]],[.9,'peito','peito',[['c',-3,-1,['aaaaaa','aWCCWaa','aWWWWWa',' aWWaa','  aa']],['c',-1,-5,['  F','F','  F']]]],[.7,'boca',0,[['b',-2,0,['aaaaa','aWWWa','aWWWa',' aaa']]]]],
+canta:[[.5,'meio','segura',[['b',0,0,['aa','EE']]]],[.5,'sobe','segura',[['b',0,0,['aa']]]],[.5,'alto','segura',[['b',0,0,['aa','EE']]]],[.5,'sobe','segura',[['b',0,0,['aa']]]]],
+navalha:[[.3,'meio',0,[['o',6,-6,['   aa',' aWWa','aWXa','Pa']]]],[.3,'fora',0,[['o',7,-4,['   aa',' aWWa','aWXa','Pa']]]]],
+afia:[[.25,'segura','segura',[['c',-5,0,['aaaaaaaaaa','aCCCCCCCCa','aaaaaaaaaa']],['c',-3,-2,['aaaaa','aWWXPP']]]],[.25,'segura','segura',[['c',-5,0,['aaaaaaaaaa','aCCCCCCCCa','aaaaaaaaaa']],['c',0,-2,['aaaaa','aWWXPP']]]]],
+esteto:[[.7,'fora',0,[['c',-3,-3,['K     K',' K   K','  KKK','   K']],['c',1,0,['KK','  K']],['o',7,-2,['aaa','aXWa','aXQa','aaa']]]],[.3,'fora',0,[['c',-3,-3,['K     K',' K   K','  KKK','   K']],['c',1,0,['KK','  K']],['o',8,-2,['aaa','aXWa','aXQa','aaa']]]]],
+folha:[[.4,'fora',0,[['o',6,-6,['   aa','  aGGa',' aGVGa',' aVGa','aVaa','Va']]]],[.4,'fora',0,[['o',6,-6,[' aa','aGGa T','aGVGa','aGVa',' aVa','Va']],['o',3,-7,['T']]]],[.4,'fora',0,[['o',6,-6,['   aa','T aGGa',' aGVGa',' aVGa','aVaa','Va']],['o',12,-3,['T']]]]],
+chave:[[.35,'alto',0,[['o',2,-13,['aa  aa','aRaaRa','aRRRRa',' aRRa','  aRa','  aQa','  aQa']]]],[.2,'meio',0,[['o',6,-9,['  aa aa',' aRaaRa',' aRRRRa',' aRRaa','aRa','Qa']]]],[.35,'fora',0,[['o',7,-3,['    aaa','aaaaRRa','RRRRRaa','QQQQRaa','aaaaRRa','    aaa']]]]],
+varre:[[.35,'segura','segura',[['c',-1,-3,['aPa','aPa','aPa',' aPa',' aPa',' aPa']],['c',0,3,['aEEa','aYYYa','aYOYYa']]]],[.35,'segura','segura',[['c',0,-3,['aPa','aPa',' aPa',' aPa','  aPa','  aPa']],['c',2,3,[' aEEa',' aYYYa',' aYOYYa']]]],[.35,'segura','segura',[['c',-1,-3,['aPa','aPa','aPa','aPa','aPa','aPa']],['c',-2,3,['aEEa','aYYYa','aYOYYa']],['c',-7,4,['M','  M']]]]],
+descasca:[[.5,'segura','segura',[['c',-3,-2,[' aaa','aLLDa','aLLDa','aLDDa',' aaa']],['c',1,-2,['   XX',' XX','X']]]],[.5,'segura','segura',[['c',-3,-2,[' aaa','aFLDa','aFLDa','aLDDa',' aaa']],['c',2,-1,['  XX','XX']],['c',-4,2,['L','LL']]]],[.5,'segura','segura',[['c',-3,-2,[' aaa','aFFDa','aFFLa','aLDDa',' aaa']],['c',1,0,['  XX','XX']],['c',-4,2,['L','LL',' L','LL']]]],[.7,'segura','segura',[['c',-3,-2,[' aaa','aFFFa','aFMFa','aFFFa',' aaa']],['c',1,-1,['   XX',' XX','X']],['c',-4,2,['L','LL',' L','LL','L','LL']]]]],
+lampiao:[[.5,'alto',0,[['o',2,-12,['  aa',' aaaa',' aYTa',' aTYa',' aYTa',' aaaa']],['o',0,-11,['T       T']],['o',0,-8,['T       T']]]],[.5,'alto',0,[['o',2,-12,['  aa',' aaaa',' aTYa',' aYTa',' aTYa',' aaaa']],['o',1,-13,['T     T']],['o',0,-9,['T       T']]]]],
+chaveiro:[[.4,'meio',0,[['o',5,-7,['aYYa','YaaY','aYYa',' Ya',' YY']]]],[.4,'meio',0,[['o',6,-7,['aYYa','YaaY','aYYa','  Ya',' YYa']]]]],
+mexe:[[.3,'fora',0,[['o',6,-1,['a','Pa',' Pa',' Pa',' Pa']]]],[.3,'fora',0,[['o',6,-1,[' a',' Pa',' Pa','Pa','Pa']]]]],
+radio:[[.5,'boca',0,[['b',0,-1,['aaaa','aRQa','aQRa',' aa']],['b',4,2,['A','A',' A',' A','A','A']]]],[.5,'boca',0,[['b',0,0,['aaaa','aRQa','aQRa',' aa']],['b',4,3,['A',' A',' A','A','A']]]]]
+},RMGI={},RMGAL={corda:8};
+/* junta o boneco parado e as letras; lado -1 põe o braço do outro lado; vira desfaz o espelho que a cena faz */
+function rmgImg(k,g,f,lado,vira){var n=[k,g,f,lado,vira].join();if(RMGI[n])return RMGI[n];var b=xaf('p_'+k+'_i',0),q=RMGQ[k],F=RMGG[g]&&RMGG[g][f];if(!b||!q||!F)return null;
+ var c=mk(80,56,function(x){var ox=24,oy=24,e=q[3],h=q[4],px=function(X,Y,cor){if(lado<0)X=32-X;if(X<-24||X>55||Y<-24||Y>31)return;if(cor){x.fillStyle=cor;x.fillRect(ox+X,oy+Y,1,1)}else x.clearRect(ox+X,oy+Y,1,1)},
+  poe=function(X,Y,R,m){R.forEach(function(r,j){for(var i=0;i<r.length;i++){var ch=r.charAt(i),cor=ch==='a'?RMGC.A:ch==='s'?q[0]:ch==='h'?q[1]:ch==='u'?q[2]:RMGC[ch];if(ch===' ')continue;px(m?32-(X+i):X+i,Y+j,ch==='_'?null:cor)}})};
+  x.drawImage(b,ox,oy);
+  [F[1],F[2]].forEach(function(p,m){if(!p)return;/* tira a mão que estava parada */for(var y=h;y<h+4;y++){for(var X=e+1;X<e+4;X++)px(m?32-X:X,y,null);if(y<h+3)px(m?32-e:e,y,RMGC.A)}});
+  [F[2],F[1]].forEach(function(p,m){if(!p||p==='peito'||p==='segura')return;var B=RMGB[p];poe(e+1+B[0],h-2+B[1],B[2],m===0)});
+  F[3].forEach(function(p){if(p[0]==='o')poe(e+1+p[1],h-2+p[2],p[3]);else if(p[0]==='c')poe(16+p[1],h+p[2],p[3]);else poe(16+p[1],q[5]+p[2],p[3])});
+  [F[2],F[1]].forEach(function(p,m){if(p!=='peito'&&p!=='segura')return;var B=RMGB[p];poe(e+1+B[0],h+B[1],B[2],m===0)})});
+ if(vira){var o=c;c=mk(80,56,function(x){x.translate(80,0);x.scale(-1,1);x.drawImage(o,0,0)})}c._b=50+(RMGAL[g]||0);return RMGI[n]=c}
+function rmgQual(C){var G=C.ges,t,i,s=0,F=RMGG[G.g];if(FXCALMO)return F.length>>1;t=(C.T-G.t)%F.reduce(function(a,q){return a+q[0]},0);for(i=0;i<F.length;i++){s+=F[i][0];if(t<s)return i}return 0}
+var _rmgQd=hisQuadro;hisQuadro=function(a,d,mv,f,C){var G=C&&C.ges;if(G&&C.A&&a===C.A.k&&C.B===G.B){if(mv||a.off)C.ges=null;else{var im=rmgImg(C.k,G.g,rmgQual(C),G.l?(G.l==='e'?1:-1):a.fl?-1:1,a.fl?1:0);if(im){G.n=1;return im}}}return _rmgQd.apply(this,arguments)};
+Object.keys(RMGG).forEach(function(g){['','e','w'].forEach(function(l){HISF['g_'+g+(l?'_'+l:'')]=function(C){C.ges={g:g,l:l,t:C.T||0,B:C.B}}})});HISF.g0=function(C){C.ges=null};
+/* onde: morador, capítulo, cena, fala onde começa (com o começo dela, para conferir), fala onde acaba, gesto */
+var RMGT=[
+['gabriel',3,0,5,'$martela',11,'martela'],['gabriel',7,0,7,'$martela',11,'martela'],['gabriel',10,1,0,'$martela',99,'martela'],
+['iago',1,0,9,'*: Ele tira um martelo',19,'martela_e'],['iago',5,0,13,'*: Ele alinha',20,'varre'],['iago',7,0,9,'*: O café',14,'bebe'],
+['daniel',1,0,3,'*: Um homem',11,'escova_e'],['daniel',3,0,3,'*: {daniel} esticou',10,'corda'],['daniel',9,1,3,'*: Meia-noite',6,'escova_e'],
+['jhonathan',1,0,3,'*: Um homem',7,'abraco'],['jhonathan',7,0,2,'*: Três lápis',8,'escreve'],
+['luis',5,0,6,'*: Ele cheira',17,'cheira'],['luis',7,0,3,'*: {luis} pôs',8,'mexe'],
+['thiago',1,0,8,'*: Os grilos',15,'escreve'],['thiago',10,0,18,'$quadradinho',23,'escreve'],
+['damiao',1,0,9,'*: Em cima',12,'afia'],['damiao',3,0,3,'*: A praça',10,'varre'],['damiao',10,1,6,'$raspa',14,'navalha_w'],
+['lourenco',1,0,8,'*: Ele descasca',14,'descasca'],['lourenco',3,0,3,'*: Quatro dias',5,'limpa_w'],['lourenco',5,0,1,'*: Meia-noite',8,'radio'],
+['brenda',5,0,2,'$canta',11,'canta_w'],['brenda',5,0,29,'$canta',99,'canta_w'],['brenda',10,0,19,'$canta',29,'canta_w'],
+['karla',1,0,3,'*: Em dez',7,'escreve'],['karla',3,0,4,'*: Ela distribui',8,'escreve'],['karla',7,0,8,'*: O café',10,'bebe'],
+['ingrid',1,0,7,'*: Ela sai',11,'chave_e'],['ingrid',5,0,0,'#',5,'chave_e'],['ingrid',7,0,2,'*: A bicicleta',4,'chave_e'],
+['isabela',7,0,5,'*: Ela põe',10,'esteto'],['isabela',9,0,2,'*: É um convite',4,'le'],
+['jordania',1,0,9,'*: Ela tira',12,'folha'],['jordania',10,0,31,'*: Ela planta',34,'folha_w'],
+['sonia',1,0,3,'*: A guia',6,'chaveiro'],['sonia',7,0,4,'*: Vocês sentam',9,'bebe'],['sonia',10,1,15,'$luzes',27,'lampiao_e']],RMGF=[];
+RMGT.slice().sort(function(a,b){return b[3]-a[3]}).forEach(function(q){var H=HIS[q[0]]&&HIS[q[0]][q[1]],r=H&&H.b[q[2]]&&H.b[q[2]].r;if(!r||String(r[q[3]]).indexOf(q[4])!==0){RMGF.push(q.slice(0,5).join(' ')+' ['+(r&&r[q[3]])+']');return}if(q[5]<r.length)r.splice(q[5],0,'$g0');r.splice(q[3],0,'$g_'+q[6])});
+/* fim dos gestos dos solteiros */
 requestAnimationFrame(loop);
 })();
