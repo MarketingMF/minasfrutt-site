@@ -3921,7 +3921,7 @@ var PTK={'amarildo':1,'ana':1,'brenda':1,'cida':1,'daniel':1,'elder':1,'gabriel'
    Enquanto não chega, o quadro mostra o rosto do boneco do mapa, nunca vazio. Retrato novo na tela usa rmHTML(). */
 var RMI={},RMFILA=0;
 function rmPoe(e){var o=RMI[e.dataset.pt];if(!o||!o.u)return;e.style.backgroundImage='url('+o.u+')';e.textContent=''}
-function rmPega(k,cb){var o=RMI[k]||(RMI[k]={n:0});if(o.u||o.on){if(cb)cb();return}o.on=1;var im=new Image(),url='/assets/img/fz/pt/'+k+'.png?v='+(/^(thiago|ze|gus)$/.test(k)?6:5)+(o.n?'&r='+o.n:''),foi=0,tm;
+function rmPega(k,cb){var o=RMI[k]||(RMI[k]={n:0});if(o.u||o.on){if(cb)cb();return}o.on=1;var im=new Image(),url='/assets/img/fz/pt/'+k+'.png?v='+(k==='thiago'?7:/^(ze|gus)$/.test(k)?6:5)+(o.n?'&r='+o.n:''),foi=0,tm;
  function fim(){if(foi)return;foi=1;clearTimeout(tm);o.on=0;if(cb)cb();
   if(!o.u){o.n++;setTimeout(function(){var e=root.querySelector('[data-pt="'+k+'"]');if(e&&e.getClientRects().length)rmPega(k)},Math.min(10000,700*o.n))}}
  im.onload=function(){if(!o.u){try{o.u=mk(im.width,im.height,function(x){x.drawImage(im,0,0)}).toDataURL()}catch(e){o.u=url}root.querySelectorAll('[data-pt="'+k+'"]').forEach(rmPoe)}fim()};
@@ -20982,7 +20982,7 @@ function romCena(k,tipo,rever){var cas=tipo==='casamento',av=csAv(),nm=esc(vNome
 
 /* ---------- bonecos dos moradores nas cenas ---------- */
 /* roupa de casamento por cima do corpo: a pele e o cabelo ficam, o resto vira tecido */
-var ROMPL={},ROMCB={};'e68e5b bb5138 b3583e 8c3424 ffc68b ef7b55 f9e6cf fcba92 ffd59a f49d68'.split(' ').forEach(function(c){ROMPL[c]=1});'0e0e0e 1d1d1d 2f2f2f 4e4e4e 7b7b7b b2b2b2'.split(' ').forEach(function(c){ROMCB[c]=1});
+var ROMPL={},ROMCB={};'e68e5b bb5138 b3583e 8c3424 ffc68b ef7b55 f9e6cf fcba92 ffd59a f49d68 fbd5a7 e39a7b c37060'.split(' ').forEach(function(c){ROMPL[c]=1});'0e0e0e 1d1d1d 2f2f2f 4e4e4e 7b7b7b b2b2b2'.split(' ').forEach(function(c){ROMCB[c]=1});
 function romVeste(im,r,d){var C=CSC,ve=r==='vestido',D=im.getContext('2d').getImageData(0,0,im.width,im.height).data,W=im.width,H=im.height,bot=0,top=H,x,y,i,cx=16;
  function hx(x,y){var i=(y*W+x)*4;return x<0||y<0||x>=W||y>=H||D[i+3]<40?'':((1<<24)+(D[i]<<16)+(D[i+1]<<8)+D[i+2]).toString(16).slice(1)}function lum(h){return h?parseInt(h.substr(0,2),16)+parseInt(h.substr(2,2),16)+parseInt(h.substr(4,2),16):-1}
  for(y=0;y<H;y++)for(x=0;x<W;x++)if(hx(x,y)){if(y>bot)bot=y;if(y<top)top=y}
