@@ -2817,3 +2817,5 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot #fzPanel[data-dg] .fz-body>.fz-p.fz-fmlp{font-size:16px;line-height:20px;color:#3d1a05}
 #fzRoot .fz-fmlp b{font-size:inherit;font-weight:400;color:#8a1d10}
 #fzRoot #fzPanel .fz-fmlf p{font-size:16px;line-height:18px}
+/* família com filhos, parte 2 */
+#fzRoot #fzPanel .fz-hc>p.fz-fmlp{font-size:16px;line-height:18px;color:#5e2c0b;margin:4px 0 0}
