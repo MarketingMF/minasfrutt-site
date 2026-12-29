@@ -21483,5 +21483,22 @@ var _lgCr=rlxLugar;rlxLugar=function(){var r=_lgCr.apply(this,arguments);rlxGrad
 SP.x_lg_carro=rlxDes(['................','................','...wwwwwww......','..oooooooooo....','...orrorrrrro...','...o3ro333ro....','...o3ro334roooo.','boo.orrorrrrrrgg','boorrrrrrrrRRrgy','boorgggggggRRrgg','.oorooorrrooorgo','..ooosoooooosoo.','...osgsooosgso..','....oso...oso...','................','................'],{o:'#2e1a10',w:'#fff3d6',r:'#c8323c',R:'#f0645a','3':'#3e5aa0','4':'#58a8f0',b:'#8a4f24',g:'#d49a1c',y:'#fff2a0',s:'#a5afbe'});
 NOVS.unshift(['carrorelax','x_lg_carro','Relaxar dirigindo','No Relaxar dá para pegar o carro e dirigir bem devagar pela roça, pela vila, pela ponte, pela mata, pela praia e pela serra. Sem música: só o som da estrada e, com chuva, os pingos no carro. É de graça.','Menu → Relaxar']);NOVV='2026-12-28carrorelax';GUNOV.carrorelax='relaxar';
 /* fim do relaxar dirigindo */
+/* ================= SÓ O QUE DÁ PARA FAZER =================
+   Chave nas máquinas e no fogão da casa: mostra só as receitas com todos os ingredientes em quantidade agora (conta os equivalentes de RSUB e as porções ou levas escolhidas).
+   Vale para todas as máquinas e fica lembrada neste aparelho (fz-sofaz). Não entra no save. Este embrulho de renderPanel fica por fora: lê as listas já prontas. */
+var SFZ=lsGet('fz-sofaz')==='1';
+function sfzDa(b){if(b.dataset.a!=='make')return!b.disabled;var r=MACH[curMach.k].r[+b.dataset.i],n=curMach.k==='fogao'?MXPO:curMach.k==='minhocario'?MXPL:1;return!!r&&Object.keys(r.in).every(function(k){return rTem(k)>=r.in[k]*n})}
+function sfzPoe(){var B=$('fzBody'),M=panel==='maquina'&&!!curMach,L,T,F,n=0,d,q;if(!B||VISIT||!M&&panel!=='cozinha'||B.querySelector('.fz-sfz'))return;
+ L=[].slice.call(B.querySelectorAll('[data-a="make"],[data-a="cozinhar"]'));if(!L.length)return;F=B.querySelector('[data-bg="forja"]');F=F&&F.closest('ul');
+ T=L.concat(F?[].slice.call(F.querySelectorAll('[data-bg="forja"]')):[]);if(T.length<2)return;
+ T.forEach(function(b){var ok=sfzDa(b);if(ok)n++;else if(SFZ)b.closest('li').style.display='none'});
+ if(F&&SFZ){[].forEach.call(F.children,function(l){if(!l.querySelector('[data-bg]'))l.style.display='none'});if([].every.call(F.children,function(l){return l.style.display==='none'}))F.insertAdjacentHTML('beforebegin','<p class="fz-p small">Nenhuma para forjar agora.</p>')}
+ d=document.createElement('div');d.className='fz-sfz fz-chvs';d.style.cssText='grid-template-columns:1fr;margin-bottom:8px';
+ d.innerHTML=chvB(SFZ,'Só o que dá para fazer','data-sfz="1"')+'<p class="fz-p small" style="margin:0">'+(n?'Com o que você tem agora, dá para fazer <b>'+n+(n>1?' receitas':' receita')+'</b>.':'Com o que você tem agora, ainda não dá para fazer nada aqui.'+(SFZ?' Desligue a chave para ver o que cada receita pede.':''))+'</p>';
+ L[0].closest('ul').before(d);q=d.querySelector('button');q.onclick=function(){SFZ=!SFZ;lsSet('fz-sofaz',SFZ?'1':null);beep(SFZ?560:420,.05,'triangle',.04);var K=B.closest('.fz-card'),y=B.scrollTop,z=K?K.scrollTop:0,e;renderPanel();B.scrollTop=y;if(K)K.scrollTop=z;e=B.querySelector('[data-sfz]');if(e)e.focus({preventScroll:true})}}
+var _rpSfz=renderPanel;renderPanel=function(){var r=_rpSfz.apply(this,arguments);sfzPoe();return r};
+guiaMais({id:'sofaz',cap:'faz',ic:'i_suco',n:'Ver só o que dá para fazer',r:'Receitas com tudo na mão',p:['Nas máquinas e no fogão da casa, ligue <b>Só o que dá para fazer</b>: a lista mostra só as receitas para as quais você já tem todos os ingredientes.','A chave vale para todas as máquinas e continua ligada até você desligar.'],lv:4,fez:function(){return SFZ}});
+NOVS.unshift(['sofaz','i_suco','Só o que dá para fazer','As máquinas e o fogão ganharam uma chave que mostra só as receitas que você consegue fazer com o que tem agora.','Toque numa máquina da fazenda']);NOVV='2026-12-29sofaz';
+/* fim do só o que dá para fazer */
 requestAnimationFrame(loop);
 })();
