@@ -2834,3 +2834,13 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-fm3f .on{color:#8a1d10}
 /* esterqueira */
 .fz-mji.fz-etqi img{width:192px;height:auto;max-width:100%}
+/* denúncia de foto */
+#fzRoot .fz-denc{width:min(340px,92vw);max-height:92%;overflow:auto;box-sizing:border-box}
+#fzRoot .fz-denc p{margin:4px 0;width:100%;text-align:left;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;line-height:1.25}
+@media(max-height:480px){#fzRoot .fz-camc.fz-denc{display:flex;width:min(560px,92vw);max-width:560px}}
+#fzRoot .fz-denc a.fz-btn{text-decoration:none}
+/* aviso de pausa */
+#fzRoot .fz-dsc{text-align:center}#fzRoot .fz-dsc h2{margin:0 0 8px;font:24px/28px FzPixel,monospace}#fzRoot .fz-dsc .fz-p{margin:0 0 10px;font:16px/22px FzPixel,monospace}
+#fzRoot .fz-dscv{margin:0 0 12px;overflow:hidden;border:2px solid #4a2e14}#fzRoot .fz-dscv canvas{display:block;image-rendering:pixelated;max-width:none}
+#fzRoot .fz-dsc .fz-btn{min-height:44px;margin:0}#fzRoot .fz-dscb{display:grid;gap:8px}#fzRoot .fz-dsc:focus{outline:0}
+@media(max-height:500px){#fzRoot .fz-dsc.fz-card{max-width:520px}#fzRoot .fz-dsc .fz-p{margin-bottom:6px}#fzRoot .fz-dscv{margin-bottom:8px}#fzRoot .fz-dscb{grid-auto-flow:column;grid-auto-columns:1fr}}

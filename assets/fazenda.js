@@ -4440,10 +4440,16 @@ function camPrevia(img,mini){var o=$('fzCamP');if(!o){o=document.createElement('
  $('fzCamAlb').onclick=function(){if(camGuarda(img,mini,$('fzCamLeg').value))toast('💾 Foto guardada no seu álbum (Mural → Meu álbum).');else toast('Sem espaço no aparelho para guardar a foto.');fecha()};
  var bp=$('fzCamPub');if(bp)bp.onclick=function(){if(!ehMenor()&&txtRuim($('fzCamLeg').value))return;bp.disabled=true;bp.textContent='Publicando...';murApi({act:'foto_publicar',img:img,mini:mini,legenda:ehMenor()?'':$('fzCamLeg').value},function(j){if(!j.ok){bp.disabled=false;bp.textContent='📌 Publicar no mural';toast(j.erro||'Não deu para publicar.',3500);if(/já publicou/.test(j.erro||'')){MUR.publicou=true;MUR.hoje=murHoje();bp.remove();var sm=o.querySelector('small');if(sm)sm.textContent='Você já publicou a foto de hoje no mural. Guarde esta no álbum!'}return}MUR.publicou=true;MUR.hoje=murHoje();camGuarda(img,mini,$('fzCamLeg').value);fecha();SFX.up();toast('📌 Foto publicada no mural! Agora é torcer pelas curtidas.',4000);if(panel==='mural')renderPanel()})}}
 function murHoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-/* denúncia: esconde a foto neste aparelho e abre o e-mail pronto para a equipe */
+/* denúncia: esconde a foto neste aparelho e leva ao contato do site */
 function denL(){try{return JSON.parse(lsGet('fz-den')||'[]')}catch(e){return[]}}
-function murDen(f){ajPop('Denunciar esta foto?',[{t:'Ofensa'},{t:'Dado pessoal'},{t:'Conteúdo impróprio'},{t:'Imagem copiada'},{t:'Cancelar'}],function(it){if(!it||it.t==='Cancelar')return;var L=denL();L.push(f.id);lsSet('fz-den',JSON.stringify(L.slice(-200)));if(panel==='mural')renderMural();toast('Foto escondida. Envie o e-mail que abrimos para a equipe conferir. Se não abriu, escreva para marketing@minasfrutt.com.br.',7000);
- location.href='mailto:marketing@minasfrutt.com.br?subject='+encodeURIComponent('Denúncia de foto da Fazendinha')+'&body='+encodeURIComponent('Foto: '+f.id+'\nJogador: '+f.u+'\nMotivo: '+it.t+'\n\nConte mais, se quiser:\n')})}
+function murDen(f){ajPop('Denunciar esta foto?',[{t:'Ofensa'},{t:'Dado pessoal'},{t:'Conteúdo impróprio'},{t:'Imagem copiada'},{t:'Cancelar'}],function(it){if(!it||it.t==='Cancelar')return;var L=denL();L.push(f.id);lsSet('fz-den',JSON.stringify(L.slice(-200)));if(panel==='mural')renderMural();murDenC(f,it.t)})}
+/* a foto já sumiu deste aparelho; mostra os dados para copiar e leva ao contato do site */
+function murDenC(f,mot){var o=$('fzMurD');if(!o){o=document.createElement('div');o.id='fzMurD';o.className='fz-vcarr';root.appendChild(o)}
+ var tx='Foto: '+f.id+'\nJogador: '+f.u+'\nMotivo: '+mot;
+ o.innerHTML='<div class="fz-vcarrc fz-camc fz-denc"><b>Foto escondida</b><small>Você não vai mais ver esta foto. Para a equipe conferir, copie os dados e mande pelo contato do site.</small><p id="fzDenT">'+esc(tx).replace(/\n/g,'<br>')+'</p><div class="fz-nuvb"><button class="fz-btn" id="fzDenC">Copiar dados</button><a class="fz-btn" id="fzDenA" href="/termos/#denuncia" target="_blank" rel="noopener">Abrir contato</a><button class="fz-btn ghost" id="fzDenX">Fechar</button></div></div>';
+ var fecha=function(){o.classList.remove('on')},ok=function(){$('fzDenC').textContent='Copiado'},nao=function(){try{var r=document.createRange();r.selectNodeContents($('fzDenT'));var g=getSelection();g.removeAllRanges();g.addRange(r);if(document.execCommand('copy'))return ok()}catch(e){}toast('Não deu para copiar. Anote os dados da foto.',4000)};
+ $('fzDenC').onclick=function(){try{navigator.clipboard.writeText(tx).then(ok,nao)}catch(e){nao()}};
+ $('fzDenX').onclick=fecha;o.onclick=function(e){if(e.target===o)fecha()};o.classList.add('on')}
 /* painel do mural */
 function murCarrega(cb){murApi({act:'foto_lista'},function(j){if(j.ok){MUR.lista=j.lista||[];MUR.venc=j.vencedor||null;MUR.hoje=j.hoje||murHoje();MUR.publicou=!!j.publicou;MUR.ok=true}cb&&cb(j)})}
 function murDia(d){var p=String(d).split('-');return p.length===3?p[2]+'/'+p[1]:d}
@@ -16427,7 +16433,7 @@ var _raRf=revelaAnim;revelaAnim=function(o){var r=_raRf.apply(this,arguments);tr
    Botão novo do jogo: basta criar um .fz-mb em .fz-menu (com img, span e, se quiser, em de contagem). Ele entra sozinho no menu, em "Vila e amigos". */
 (function(){var mn=document.querySelector('.fz-menu'),mb=$('fzMenuMain');if(!mn||!mb)return;var P=document.createElement('div');P.id='fzMn';P.className='fz-mn';root.appendChild(P);
 var SEC=[['Na fazenda',['fzShop','fzInv','fzCad','fzDecor','fzHab']],['Animais',['fzBichos','fzAves','fzBorb','fzMata']],['Tarefas e ganhos',['fzOrders','fzMis','fzNeg','fzCq']],['Vila e amigos',['fzVis','fzMural','fzHist']],['Você',['fzPf','fzFamMb','fzRoupaMb','fzFotoMb','fzDia']],['Descanso e ajuda',['fzRelax','fzGame','fzAbtMb','fzHelp','fzAcct']]],
- NOME={fzHelp:'Guia',fzAcct:'Conta',fzMaster:'Master',fzGoField:'Ir à horta'},IC={fzVolta:64,fzHelp:87,fzAcct:83},AJ=['fzSnd','__eco','__shk'].concat(FZSH?[]:['fzFull'],COARSE?['fzVira']:[],'fzSeason'),AJIC={__eco:61,fzSnd:80,__shk:84,fzSeason:86,fzFull:82},DENTRO=['fzDecor','fzShop','fzInv'];
+ NOME={fzHelp:'Guia',fzAcct:'Conta',fzMaster:'Master',fzGoField:'Ir à horta'},IC={fzVolta:64,fzHelp:87,fzAcct:83},AJ=['fzSnd','__eco','__shk','__dsc'].concat(FZSH?[]:['fzFull'],COARSE?['fzVira']:[],'fzSeason'),AJIC={__eco:61,fzSnd:80,__shk:84,fzSeason:86,fzFull:82},DENTRO=['fzDecor','fzShop','fzInv'];
 function lista(){var usados={fzVolta:1},r=SEC.map(function(s){return[s[0],s[1].slice()]});r.forEach(function(s){s[1].forEach(function(k){usados[k]=1})});
  mn.querySelectorAll('.fz-mb').forEach(function(b){if(b!==mb&&b.id&&!usados[b.id])r[3][1].push(b.id)});if(AUTH&&AUTH.master)r[5][1].push('fzMaster');
  if(root.classList.contains('fz-inside'))r=[['Na fazenda',DENTRO],r[4],[r[5][0],r[5][1].filter(function(k){return k!=='fzRelax'})]];else if(root.classList.contains('fz-mundo')){r[0][1]=r[0][1].filter(function(k){return k!=='fzDecor'});if(voltaPode())r.unshift(['Passeio',['fzVolta']])}return r}
@@ -16435,11 +16441,11 @@ function item(k){var e=$(k);if(!e||e.dataset.fora)return'';var im=e.querySelecto
  return'<button type="button" data-p="'+k+'"'+(e.disabled?' disabled':'')+'><i>'+(IC[k]?pxiHTML(IC[k]):im&&im.src?'<img alt="" src="'+im.src+'">':'')+'</i><span>'+esc(NOME[k]||(sp?sp.textContent:e.title||''))+'</span>'+(n?'<em>'+(n>99?'99+':n)+'</em>':'')+'</button>'}
 function ajuste(k){var ic=k==='fzVira'?'<img alt="" src="/assets/img/fz/ui/virar.png?v=1">':pxiHTML(k==='fzSnd'&&!S.sound?81:AJIC[k]),at='data-p="'+k+'"',o={ic:'<i>'+ic+'</i>'};
  if(k==='fzSeason')return'<button type="button" class="fz-chvb" '+at+'>'+o.ic+'<span>Estação</span><span class="st">Ver</span></button>';
- return k==='fzSnd'?chvB(S.sound,'Som',at,o):k==='__eco'?chvB(OTECO,'Poupar bateria',at,o):k==='__shk'?chvB(!S.noShake,'Tremor da tela',at,o):k==='fzVira'?chvB(virDeitado(),'Deitar a tela',at,o):chvB(chvTela(),'Tela cheia',at,{ic:o.ic,p:['Ligada','Desligada']})}
+ return k==='fzSnd'?chvB(S.sound,'Som',at,o):k==='__eco'?chvB(OTECO,'Poupar bateria',at,o):k==='__shk'?chvB(!S.noShake,'Tremor da tela',at,o):k==='__dsc'?chvB(DSCON,'Aviso de pausa',at,{ic:'<i><img alt="" src="'+(guIc('i_xicara')||ngIc(48))+'"></i>'}):k==='fzVira'?chvB(virDeitado(),'Deitar a tela',at,o):chvB(chvTela(),'Tela cheia',at,{ic:o.ic,p:['Ligada','Desligada']})}
 function pinta(){var bd=P.querySelector('.fz-mnb'),st=bd?bd.scrollTop:0;P.innerHTML='<div class="fz-mnc" role="dialog" aria-label="Menu"><div class="fz-mnh"><b>Menu</b><button type="button" class="fz-x" data-x aria-label="Fechar">×</button></div><div class="fz-mnb">'+lucMenu()+lista().map(function(s){var h=s[1].map(item).join('');return h?'<div class="fz-mnsec"><h4>'+s[0]+'</h4><div class="fz-mng">'+h+'</div></div>':''}).join('')+'<div class="fz-mnsec aj"><h4>Ajustes</h4><div class="fz-chvs">'+AJ.map(ajuste).join('')+'</div></div><div class="fz-mnsec sons"><h4>Volume dos sons</h4>'+volHTML()+'</div></div></div>';if(st)P.querySelector('.fz-mnb').scrollTop=st}
 menuAbre=function(on){on=!!on;if(on===P.classList.contains('on'))return;if(on){if(typeof irFecha==='function'&&$('fzGoP'))irFecha();var sb=$('fzSeedBar');if(sb)sb.classList.remove('aberto');pinta()}P.classList.toggle('on',on);mb.setAttribute('aria-expanded',on);try{beep(on?660:520,.03,'triangle',.03)}catch(e){}};
 mb.onclick=function(e){e.stopPropagation();menuAbre(!P.classList.contains('on'))};mb.insertAdjacentHTML('afterbegin','<img class="fz-mbic" alt="" src="/assets/img/fz/m_book.png?v=2">');
-P.addEventListener('click',function(e){var x=e.target.closest('[data-p]'),k=x&&x.dataset.p;if(k==='__eco'||k==='__shk'||k==='fzSnd'||k==='fzFull'&&!(IOS&&!isStandalone())){if(k==='__eco')otEco();else if(k==='__shk'){S.noShake=!S.noShake;save()}else $(k).click();pinta();try{beep(x.getAttribute('aria-checked')==='true'?440:700,.04,'triangle',.03)}catch(e){}var nx=P.querySelector('[data-p="'+k+'"]');if(nx)nx.focus({preventScroll:true});return}if(x||e.target===P||e.target.closest('[data-x]'))menuAbre(false);if(x&&$(k))$(k).click()});
+P.addEventListener('click',function(e){var x=e.target.closest('[data-p]'),k=x&&x.dataset.p;if(k==='__eco'||k==='__shk'||k==='__dsc'||k==='fzSnd'||k==='fzFull'&&!(IOS&&!isStandalone())){if(k==='__eco')otEco();else if(k==='__dsc')dscMuda();else if(k==='__shk'){S.noShake=!S.noShake;save()}else $(k).click();pinta();try{beep(x.getAttribute('aria-checked')==='true'?440:700,.04,'triangle',.03)}catch(e){}var nx=P.querySelector('[data-p="'+k+'"]');if(nx)nx.focus({preventScroll:true});return}if(x||e.target===P||e.target.closest('[data-x]'))menuAbre(false);if(x&&$(k))$(k).click()});
 addEventListener('keydown',function(e){if(e.key==='Escape'&&P.classList.contains('on'))menuAbre(false)});
 /* a tela cheia e a tela deitada também mudam por fora do menu */
 function repinta(){if(P.classList.contains('on'))pinta()}['fullscreenchange','webkitfullscreenchange'].forEach(function(v){fsDoc().addEventListener(v,repinta)});var virM=virDeitado();addEventListener('resize',function(){if(virM!==virDeitado()){virM=!virM;repinta()}});
@@ -23152,5 +23158,45 @@ NOVS.unshift(['esterq','x_esterq','Esterqueira','Besouros recolhem o esterco dos
 tutMais('esterq',{t:'Esterqueira',q:'cida',n:'Dona Cida',p:[[function(){return ETQI.bicho&&ETQI.bicho[0]},'Ajudantes pequeninos','Eles rolam o esterco do pasto até aqui. Você não precisa mais juntar um por um.'],[function(){return A.x_pzp0},'Solte os bichos','O esterco só cai no pasto. Toque no berrante ao lado da porteira.'],[function(){return A.x_est0},'Vira adubo','Quando o balão aparecer, toque no monte e use na horta.']],cx:function(){return SCENE==='fora'&&!panel&&!MODE&&esTem('etq')&&!!esObj('etq')},onde:'Volte para a fazenda e eu mostro.',faz:function(){var p=esObj('etq');if(!p)return null;return{t:'Toque na esterqueira.',w:[(p.x+1.5)*TS,(p.y+1)*TS-16],ok:function(){return panel==='etq'||S.etq.v>0||!esObj('etq')}}},pr:['3 adubos para a horta',function(){S.adubo=(S.adubo||0)+3;adHud()}]});
 setTimeout(function(){if(typeof DGT==='undefined')return;var q={etq:{t:'horta',c:'horta'},etqc:{t:'loja',c:'loja'}};for(var k in q)if(!DGT[k])DGT[k]=q[k]});
 /* fim da esterqueira */
+/* ================= AVISO DE PAUSA: depois de 1 hora jogando seguido, sugere descansar ou o modo Relaxar =================
+   Conta só o tempo de jogo de verdade: tela aberta e toque há menos de 3 minutos. 5 minutos sem jogar (fora do jogo, parado ou no Relaxar) valem como pausa e zeram a conta.
+   Fica no aparelho (fz-dsc: conta de agora; fz-dscoff: aviso desligado no Menu), fora do save. */
+var DSCN={av:3600,pausa:300,quieto:180,espera:180},DSCON=lsGet('fz-dscoff')!=='1',DSC=null,DSCP=0;
+function dscZera(){DSC={w:AUTH?AUTH.u:'',t:0,par:0,av:DSCN.av,n:Date.now(),q:0}}
+function dscGuarda(){try{if(DSC&&DSC.w)lsSet('fz-dsc',JSON.stringify({w:DSC.w,t:Math.round(DSC.t),par:Math.round(DSC.par),av:DSC.av,n:DSC.n}))}catch(e){}}
+/* recarregar a página não zera a conta; o tempo fora entra como descanso */
+function dscLe(){dscZera();try{var o=JSON.parse(lsGet('fz-dsc')||'null');if(o&&o.w===DSC.w&&o.t>=0&&o.t<864e3&&o.av>=DSCN.av&&o.av<9e5&&o.par>=0&&o.n<=DSC.n){DSC.t=+o.t;DSC.av=+o.av;DSC.par=+o.par+(DSC.n-o.n)/1000}}catch(e){}}
+function dscPode(){return!TIPC&&!TUTF&&!tutVivo()&&Date.now()-DSCP>1500&&chLivre()}
+function dscConta(){if(!S||!AUTH)return;if(!DSC||DSC.w!==AUTH.u)dscLe();var n=Date.now(),d=(n-DSC.n)/1000;DSC.n=n;if(!(d>0))return;
+ /* parou de tocar: os 3 minutos de espera também eram descanso */
+ if(!DSC.par&&!RLX&&!document.hidden&&d<20&&n-DSCP>=DSCN.quieto*1000){DSC.par=DSCN.quieto;DSC.t=Math.max(0,DSC.t-DSCN.quieto)}
+ if(d<20&&!document.hidden&&!RLX&&n-DSCP<DSCN.quieto*1000&&DSC.par<DSCN.pausa){DSC.t+=d;DSC.par=0}else DSC.par+=d;
+ if(DSC.par>=DSCN.pausa&&DSC.t){DSC.t=0;DSC.av=DSCN.av;DSC.q=0;dscGuarda()}
+ if(DSC.par>=DSCN.pausa&&n-DSCP<DSCN.quieto*1000&&!RLX&&!document.hidden)DSC.par=0;
+ if(Math.floor(n/1e4)!==DSC.g){DSC.g=Math.floor(n/1e4);if(DSC.t)dscGuarda()}
+ if(DSC.t<DSC.av)return;if(!DSCON){DSC.av=DSC.t+DSCN.av;return}
+ /* onde o Relaxar não abre (mina, visita...), espera um pouco por um lugar bom; depois avisa sem o botão */
+ if(!dscPode())return;var r=rlxNao();if(r&&(/^Termine/.test(r)||(DSC.q+=d)<DSCN.espera))return;dscAbre(!r)}
+/* banco da fazenda, o jogador sentado, café quente e o gato dormindo, na hora do dia em que ele está */
+function dscCena(x,w,h,t){var g=DGC.des;DGC.des=60;try{DGC.campo(x,w,h,t)}finally{DGC.des=g}var X=w>>1,B=h-5,b=decoSprite({k:'dc253'},0,false),s=A[SKP+'fst_s0'],i,k,q=X+13;
+ dgSombra(x,X,B,54);if(b)x.drawImage(b,X-(b.width>>1),B-b.height);if(s)x.drawImage(s,X-10-(s.width>>1),B-s.height+3);
+ var z=dgQ('cat0z'+((t>>3)%4))||dgQ('cat0z0');if(z){var f=dgFolga(z);dgSombra(x,X+42,B,14);x.drawImage(z,f[0],f[1],f[2],f[3],X+42-(f[2]>>1),B-f[3],f[2],f[3])}
+ /* xícara do tamanho do boneco, no assento, com a fumaça subindo */
+ var y=B-(b?b.height>>1:12)+1;[['#4a2e14',-1,-1,7,6],['#fff6e0',0,0,5,4],['#6b3a08',0,0,5,1],['#4a2e14',6,0,2,3],['#fff6e0',6,1,1,1],['#d8c49a',0,3,5,1]].forEach(function(r){x.fillStyle=r[0];x.fillRect(q+r[1],y+r[2],r[3],r[4])});
+ for(i=0;i<2;i++){k=(t+i*9)%18;x.fillStyle=k<10?'#ffffff':'#d8ecfa';x.fillRect(q+1+i*2+Math.round(Math.sin(k/3+i)),y-3-(k>>1),1,k<10?2:1)}}
+function dscAbre(rx){var h=Math.max(1,Math.floor(DSC.t/3600)),o=$('fzDsc');DSC.av=DSC.t+DSCN.av;DSC.q=0;dscGuarda();
+ if(!o){o=document.createElement('div');o.id='fzDsc';o.className='fz-ov';root.appendChild(o);o.addEventListener('click',function(e){e.stopPropagation();if(performance.now()-(o._t||0)<700)return;var b=e.target.closest('button');if(!b&&e.target!==o)return;dscFecha();if(b&&b.dataset.r)rlxCard()})}
+ o.innerHTML='<div class="fz-card mini fz-dsc" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="fzDscT"><div class="fz-dscv"></div><h2 id="fzDscT">Hora de uma pausa</h2><p class="fz-p">Você está jogando há '+(h>1?h+' horas':'1 hora')+'. Levante um pouco, beba água e descanse os olhos.</p><p class="fz-p">'+(rx?'Se preferir ficar na fazenda, o <b>modo Relaxar</b> é só para olhar e escutar.':'Quando sair daqui, experimente o <b>modo Relaxar</b>, no Menu: é só olhar e escutar.')+'</p><div class="fz-dscb">'+(rx?'<button type="button" class="fz-btn wide" data-r="1">Abrir o modo Relaxar</button>':'')+'<button type="button" class="fz-btn wide'+(rx?' ghost':'')+'" data-c>Continuar jogando</button></div></div>';
+ o._t=performance.now();o.classList.add('on');var v=o.querySelector('.fz-dscv'),c=dgTela(Math.max(120,Math.ceil(v.clientWidth/2)),innerHeight<=500?36:66,'');v.appendChild(c);dgLiga(c,dscCena,o);
+ try{o.querySelector('.fz-card').focus({preventScroll:true})}catch(e){}if(!FXCALMO)[523,659].forEach(function(f,i){setTimeout(function(){beep(f,.9,'sine',.02)},i*320)})}
+function dscFecha(){var o=$('fzDsc');if(!o)return;o.classList.remove('on');o.innerHTML=''}
+function dscMuda(){DSCON=!DSCON;lsSet('fz-dscoff',DSCON?'0':'1');if(DSCON&&DSC)DSC.av=Math.max(DSC.av,DSC.t+60)}
+['pointerdown','keydown','wheel','touchmove'].forEach(function(v){addEventListener(v,function(){DSCP=Date.now()},{capture:true,passive:true})});
+addEventListener('keydown',function(e){var o=$('fzDsc');if(e.key==='Escape'&&o&&o.classList.contains('on')){e.stopPropagation();dscFecha()}},true);
+addEventListener('pagehide',dscGuarda);
+setInterval(function(){grdP('pausa',dscConta)},1000);
+(function(){var g=(guiaMais.L||[]).filter(function(q){return q.id==='relaxar'})[0];if(g)g.p.push('Depois de <b>1 hora</b> jogando seguido, o jogo lembra você de fazer uma pausa. Dá para desligar em <b>Menu → Ajustes → Aviso de pausa</b>.')})();
+NOVS.unshift(['avisopausa','i_xicara','Hora de uma pausa','Depois de 1 hora jogando seguido, o jogo lembra você de descansar e oferece o modo Relaxar. Dá para desligar em Ajustes.','Menu → Ajustes']);NOVV='2026-12-30avisopausa';GUNOV.avisopausa='relaxar';
+/* fim do aviso de pausa */
 requestAnimationFrame(loop);
 })();
