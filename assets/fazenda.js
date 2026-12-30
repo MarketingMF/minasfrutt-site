@@ -206,7 +206,7 @@ function aget(n){return A[n.replace('{s}',ASEA)]}
 function itIm(k){var i=ITEMS[k];return i?aget(i.ic)||SP[i.ic]||null:null}
 (function(){
  var img=new Image();img.onload=function(){
-  for(var k in FZ_POS){(function(k){var p=FZ_POS[k];mkPreg(A,k,function(){return mk(p[2],p[3],function(x){x.drawImage(img,p[0],p[1],p[2],p[3],0,0,p[2],p[3])})})})(k)}A.floor_0=fxPiso();
+  for(var k in FZ_POS){(function(k){var p=FZ_POS[k];mkPreg(A,k,function(){return mk(p[2],p[3],function(x){x.drawImage(img,p[0],p[1],p[2],p[3],0,0,p[2],p[3]);if(k==='house_l4'){var v=FZ_POS.house_l3;x.drawImage(img,v[0]+19,v[1]+69,10,14,20,69,10,14);x.drawImage(img,v[0]+19,v[1]+72,10,2,20,83,10,2)}/* porta fechada */})})})(k)}A.floor_0=fxPiso();
   for(var c in CROPS){SP['r_'+c]=A['r_'+c]}
   ['ovo','leite','laranja','maca','banana','suco','vitamina','doce','geleia','bolo','torta'].forEach(function(k){var a=A['i_'+k];if(a)SP['i_'+k]=mk(16,16,function(x){x.drawImage(a,(16-a.width)>>1,(16-a.height)>>1)})});
   /* quartos do solo arado: seco (bloco 0) e molhado (bloco 12) */
@@ -4755,7 +4755,7 @@ function cidExtende(src){if(!src||src._bairro)return src;var W=CID.W*TS,H=(src.n
  g.fillStyle='#542a12';g.fillRect(451,496,15,20);g.fillStyle='#8a4f24';g.fillRect(452,497,13,19);g.fillStyle='#6b3a1c';g.fillRect(454,499,4,6);g.fillRect(459,499,4,6);g.fillRect(454,507,4,7);g.fillRect(459,507,4,7);g.fillStyle='#a8673a';g.fillRect(452,497,13,1);g.fillStyle='#e8c060';g.fillRect(462,506,2,2);
  c.complete=true;c._bairro=1;BAIRRO_OK=true;return c}
 var BAIRROT=0;function bairroMonta(){if(BAIRRO_OK)return;if(!(AOK&&XOK)&&BAIRROT<60){BAIRROT++;setTimeout(bairroMonta,300);return}var bg=XBG.cidade;if(!bg||!BAIRROIMG.complete||!BAIRROIMG.naturalWidth)return;if(bg.tagName==='IMG'&&!(bg.complete&&bg.naturalWidth))return;XBG.cidade=cidExtende(bg)}
-BAIRROIMG.onload=function(){bairroMonta()};BAIRROIMG.src=asrc('/assets/img/fz/ui/bairro.png?v=2');
+BAIRROIMG.onload=function(){bairroMonta()};BAIRROIMG.src=asrc('/assets/img/fz/ui/bairro.png?v=3');
 var _cmBair=cidMonta;cidMonta=function(){bairroMonta();return _cmBair.apply(this,arguments)};
 /* à noite o bairro novo escurece junto com a vila em cidLuz, que cobre a tela toda: outra camada aqui deixava uma emenda */
 
@@ -9175,7 +9175,7 @@ var _cdFc=cidDraw;cidDraw=function(objs,t,at){_cdFc.apply(this,arguments);if(MOR
  function ve(x,y,r){return x>X0-r&&x<X1+r&&y>Y0-8&&y<Y1+r+30}
  function som(im,x,y){fxPx('rgba(6,42,52,.22)',Math.round(x-im.width*.42),y-2,Math.round(im.width*.84),3)}
  FCL.L.forEach(function(o){if(!ve(o.x,o.y,50))return;var im=fcIm(o.k,t);if(im)objs.push({b:o.y,f:function(){som(im,o.x,o.y);at(im,o.x,o.y,o.v)}})});
- if((FCE[f.k]||{}).g)FCP.forEach(function(q){if(ve(q[0],q[1],20))objs.push({b:q[1]+1,f:function(){fcGuirl(q[0],q[1]-24)}})});
+ if((FCE[f.k]||{}).g)FCP.forEach(function(q){if(ve(q[0],q[1],20))objs.push({b:q[1]+1,f:function(){fcGuirl(q[0],q[1]-(q[0]===1098?34:24))}})});
  CID.postes.forEach(function(p,i){var x=p[0]*TS+8,y=p[1]*TS+15;if(ve(x,y,30))objs.push({b:y+1,f:function(){fcLaco(x,y-20,f.cor[i%f.cor.length])}})});
  ((FCE[f.k]||{}).b||[]).forEach(function(q){if(ve(q[0],q[1],80))objs.push({b:q[1]-9,f:function(){X.drawImage(fesBand(),q[0]-76,q[1]-52)}})});
  if(ve(mx,my,90)){
@@ -10269,7 +10269,7 @@ var _inCol=insStep;insStep=function(){var r=_inCol.apply(this,arguments);if(SCEN
 /* ---------- vila: telhado passa na frente de quem anda atrás, e só o que é parede ou telhado de verdade segura ---------- */
 var COLV={"p":[[0,0,187,90,233,22,176],[188,0,106,74,242,342,512],[295,0,81,40,188,216,320],[377,0,46,39,695,361,496],[0,91,122,38,613,90,176],[123,91,78,35,433,397,528],[202,91,76,34,626,174,320],[279,91,74,33,50,207,320],[354,91,90,33,562,399,512],[445,91,14,30,554,82,176],[460,91,30,29,1080,83,176],[0,130,48,29,1080,227,320],[49,130,48,29,1224,435,528],[98,130,4,27,138,53,176],[103,130,40,25,1083,407,528],[144,130,38,24,29,376,496],[183,130,56,24,92,376,496],[240,130,56,24,172,360,496],[297,130,36,23,942,73,176],[334,130,54,23,942,217,320],[389,130,100,23,1230,217,320],[0,160,54,23,798,425,528],[55,160,58,22,517,266,320],[114,160,118,19,792,77,176],[233,160,118,19,1224,77,176],[352,160,118,19,792,221,320],[0,184,118,19,936,429,528]],"l":[[23,1,2,3,4,5,6,7,8,9,10,14,15,16,20,21,43,45,46],[12,3,4,5,6,7,33,34,35,39,43],[13,3,4,11,12,13,14,15,16,33,35,49,50,51,52,53,54,55,56,58,59,60,61,62,76,77,78,79,80,81,82,83],[14,3,4,14,15,16,33,34,35,49,52,53,54,55,56,58,62,67,68,70,71,72,73,74,76],[24,4,5,9,15,16,20,21,27,28,29,30,31,32,33,34,35,36,37,38,39,40,43,46],[3,9,10,11,12,26],[4,9,10,11,12,26,49,51,52,53,55,56,58,59,60,61,76,77,78,80,81,83],[22,10,11,12,13,14,15,16,17,19,20,21,43,44,45,46],[10,11,12,13,17,21,25,26,35,43,49,50,51,52,53,54,55,56,58,59,60,61,62,67,71,72,73,74,76,77,78,79,80,81,82,83],[1,13,14,15,16,17,18,19,20,21,22,23,24,25,26],[15,14,15,16,67],[21,15,16,17,18,19,20,21],[25,15,21,27,28,31,32,33,34,35,40,67,68,70,71,73,74],[9,25,26,56,58,62,67,83],[2,26],[5,26,35,37,38,39,40,41,42,43,44,45,49,52,53,55,56,58,67,68,71,72,73,76,80,81,83],[6,26,35,37,42,43,44,45,67],[7,26,35,43,44,45],[8,26],[26,27,28,32,33,34,35,40,49,51,52,53,58,60,61,62,63,65,67],[16,32,33,34,35,36],[32,32,33,49,50,51,52,53,58,59,60,61,62,63,64,65,67,68,69,70,71,72,73,74,76,80,81,82,83],[17,36],[11,39,40,41,42,43],[30,43,46],[27,46,49,53,58,61,62,63,64,65,76,77,79,80,81,82,83],[28,46,76],[29,46],[19,49,50,51,52,53,54,55,56,58,59,60,61,62,67,71,72,73,74,76,77,78,79,80,81,82,83],[31,49,53,65,76],[18,56,58,62,67,76,80,81,82,83]]},COLVI=new Image();
 /* desenho novo do chão da vila: não usar o que o aparelho guardou */
-var _asCol=asrc;asrc=function(p){return _asCol(typeof p==='string'&&p.indexOf('/cena/obras/vila_')>0?p.replace('.png?v=1','.png?v=4'):p)};
+var _asCol=asrc;asrc=function(p){return _asCol(typeof p==='string'&&p.indexOf('/cena/obras/vila_')>0?p.replace('.png?v=1','.png?v=5'):p)};
 /* casa2, casa3 e casa4 um quadro para a esquerda (a capela tapava a casa4) e três árvores que a estação e o parquinho cortavam */
 (CID.luzes||[]).forEach(function(l){if(l[2]===15&&l[0]<240&&l[1]>=440&&l[1]<495)l[0]-=16});/* janelas acesas das casas que andaram */CID.bld.forEach(function(b){var d={casa2:3,casa3:6,casa4:11}[b.id];if(d){b.r[0]--;b.px[0]-=16;b.porta=[d,31]}/* a porta de verdade, no meio do degrau */d={casa7:52,casa8:61,casa10:79,casa11:52,casa12:61,casa15:52,casa16:61}[b.id];if(d)b.porta=[d,b.porta[1]]});
 CID.arv=CID.arv.filter(function(a){var k=a[0]+','+a[1];return k!=='33,35'&&k!=='42,35'&&k!=='0,35'});CID.arv.push([34,33],[0,33]);
