@@ -2261,7 +2261,7 @@ function praiaMonta(){var P=FZ_M.praia,W=P[0],SY=P[2],td=today();XS={conchas:[],
  for(var i=0;i<12;i++){var x=1+Math.floor(rr()*(W-2)),y=SY-4+Math.floor(rr()*4),k=CK[Math.floor(rr()*(i<8?6:CK.length))];if(i===11&&rr()<.5)k='c_garrafa';if(!S.praia.col[i])XS.conchas.push({i:i,x:x,y:y,k:k})}
  var dec=[['b_coqueiro',4,5,5],['b_coqueiro',27,5,5],['casapescador',13,8,5],['b_bancapeixe',19,9,3],['b_cadeiraguarda',7,12,3],['b_guardasol1',31,12,2],['b_espreguicadeira',29,13,2],['b_toalha0',11,13,2],['b_toalha2',33,14,2],['b_castelo',24,14,1],['b_castelo2',25,14,1],['b_balde',26,14,1],['b_bola',21,13,1],['b_canoa',33,19,2],['b_boia',37,11,2],['b_moai',37,6,2],['b_churrasco',2,10,2]];
  dec.forEach(function(d){XS.deco.push({sp:d[0],x:d[1],y:d[2],w:d[3]});if(/toalha|bola/.test(d[0]))return;for(var j=0;j<d[3];j++)XB[(d[1]+j)+','+d[2]]=1});
- XS.gus={x:15*TS+8,y:9*TS+10};XB['15,9']=1;
+ XS.gus={x:16*TS+8,y:9*TS+4};/* luz da porta da peixaria */
  for(i=0;i<5;i++)XS.gaivotas.push({x:(4+Math.random()*32)*TS,y:(SY-6+Math.random()*5)*TS,st:'w',t:Math.random()*3,vx:0,fl:Math.random()<.5});
  XS.sereia={x:24*TS,y:(SY+4)*TS,on:Math.random()<.12,av:false}}
 function praiaStep(dt){var t=now(),P=FZ_M.praia;XS.t+=dt;
@@ -2283,7 +2283,7 @@ function xDraw(dt){var t=now();if(XSC[SCENE]&&XS){if(SCENE==='mina')minaStep(dt)
   var pl=SP.pv_madeira;for(var py=P[2];py<=P[2]+5;py++){X.drawImage(pl,31*TS,py*TS);X.drawImage(pl,32*TS,py*TS)}X.fillStyle='#4a2c14';X.fillRect(31*TS,(P[2]+6)*TS,32,2);
   XS.conchas.forEach(function(c){var im=xa(c.k);if(im){var b=Math.sin(t/500+c.i)*.5;X.drawImage(im,c.x*TS,c.y*TS+b)}});
   XS.deco.forEach(function(d){objs.push({b:/toalha/.test(d.sp)?d.y*TS-10:(d.y+1)*TS,f:function(){at(xa(d.sp),(d.x+d.w/2)*TS,(d.y+1)*TS+(d.sp==='b_canoa'?Math.round(Math.sin(performance.now()/600)):0))}})});
-  objs.push({b:XS.gus.y,f:function(){var im=xa('n_gus_i'+(Math.floor(t/260)%4));XS.gus._r=at(im,XS.gus.x,XS.gus.y+6);xNome('Seu Juvenal · peixaria',XS.gus.x,XS.gus._r.y-3)}});
+  objs.push({b:-1e4,f:function(){xNome('Peixaria do Seu Juvenal · aberto',15*TS+8,9*TS+9)}});
   XS.gaivotas.forEach(function(g){objs.push({b:g.y,f:function(){var im=g.st==='f'?gvVoa(t,g.vx,false):xa('gaivota_w'+(g.mv?Math.floor(t/150)%4:0));g._r=at(im,g.x,g.y,g.fl)}})});
   if(XS.tart)objs.push({b:XS.tart.y,f:function(){var g=XS.tart;g._r=at(xa('tartaruga'+(Math.floor(t/200)%4)),g.x,g.y+6,false)}});
   if(XS.golf){var g=XS.golf,gf=Math.min(7,Math.floor(g.t/1.2*8));g._r=at(xa('golfinho'+gf),g.x,g.y,false)}
@@ -2325,7 +2325,7 @@ function xTap(w){var tx=Math.floor(w.x/TS),ty=Math.floor(w.y/TS);
  if(SCENE==='cidade'){if(!cidTap(w))enqueue(tx,ty,null,8,12);return}
  /* praia */
  var C=XS.conchas;for(var j=0;j<C.length;j++){var c=C[j];if(Math.abs(w.x-(c.x*TS+8))<10&&Math.abs(w.y-(c.y*TS+8))<10){(function(c){enqueue(c.x,c.y,function(){var k=XS.conchas.indexOf(c);if(k<0)return;XS.conchas.splice(k,1);S.praia.col[c.i]=1;add(c.k,1);popItem(ITEMS[c.k].ic,c.x*TS+8,c.y*TS);SFX.harvest();gain(1,0,c.x*TS+8,c.y*TS,ITEMS[c.k].ic);if(c.k==='c_garrafa')garrafa();diaReg(c.k.indexOf('estrela')>0?'estrela':c.k==='c_garrafa'?'garrafa':'concha');save()},8,10)})(c);return}}
- if(xHit(XS.gus._r,w,3)){enqueue(15,10,function(){gusLoja()},8,10);diaReg('gus');return}
+ if(w.x>=208&&w.x<288&&w.y>=36&&w.y<156){enqueue(16,9,function(){mEnter('peixaria')},8,10);return}
  if(isNight()&&XS.sereia.on&&xHit(XS.sereia._r,w,4)){diaReg('sereia');sereiaFala();return}
  if(XS.golf&&xHit(XS.golf._r,w,6)){diaReg('golfinho');return}
  if(XS.tart&&xHit(XS.tart._r,w,4)){diaReg('tartaruga');toast('Uma tartaruga marinha passeando pela praia!');return}
@@ -2550,7 +2550,7 @@ var _vaG=vidaAct;vidaAct=function(d){
 /* primeira visita a cada lugar */
 var INTRO={
  cidade:['elder','Bem-vindo à vila!','Eu sou o Raimundo, motorista da Viação Minas Frutt. Toque nas portas para entrar e nas pessoas para conversar. Hortifruti (sementes e adubo), Ferraria e Minas Frutt Atacado abrem das 6h às 20h; o Atacado compra sua colheita com 25% a mais; a Cozinha ABC compra seus pratos, sucos, bolos e doces; e o Mercadinho 24h, ao lado do Estábulo, nunca fecha. Para voltar à fazenda, toque no ônibus vermelho, parado aqui na entrada.'],
- praia:['waiton','Praia','Aqui a pesca é no mar, com peixes que não tem no lago. Procure conchas e garrafas na areia e venda peixes e conchas na barraca. Nadar só nos lagos da fazenda: o mar é bravo! O trem de volta sai da plataforma.'],
+ praia:['waiton','Praia','Aqui a pesca é no mar, com peixes que não tem no lago. Procure conchas e garrafas na areia e venda peixes e conchas na peixaria. Nadar só nos lagos da fazenda: o mar é bravo! O trem de volta sai da plataforma.'],
  mina:['gabriel','Mina','Toque nas pedras para quebrar e achar minérios e pedras preciosas. Cada golpe gasta energia. Bichos aparecem: toque neles para atacar, e melhore a espada na minha Ferraria. Ache a escada para descer: cada andar novo fica liberado no elevador. Quanto mais fundo, mais raros os minérios e os baús. A fogueira deixa descansar. O goblin compra pedras brilhantes.']};
 function introLugar(k){S.tips=S.tips||{};if(!INTRO[k]||S.tips['x_'+k]||SCENE!==k)return;S.tips['x_'+k]=1;save();var I=INTRO[k];dlg(I[0],I[1],I[2],[['Entendi!',null]])}
 /* dicas de contexto */
@@ -6930,21 +6930,21 @@ var _meLj=mEnter;mEnter=function(id){if(!LJL[id])return _meLj.apply(this,argumen
  toast=function(){};try{_meLj.call(this,id)}finally{toast=tq;delete MLAY[id]}if(!MOR)return;ljChao(id);ljMonta(id);
  /* no celular a loja abre um pouco mais de longe, para caber mais banca na tela */
  cam.z=Math.max(cam.minZ,VW<700?2:3);centerOn(F.x,F.y-(VW<700?96:70));
- toast(id==='horti'?'Bem-vindo ao Hortifruti Carinho da Terra!':'Bem-vindo à matriz da Minas Frutt!',2400)};
+ toast(PXFN[id][1],2400)};
 /* faixas do chão e cortina da câmara fria */
 function ljChao(id){var g=MOR.B.c.getContext('2d'),ox=MOR.B.mx*TS,oy=MOR.B.my*TS;function r(c,x,y,w,h){g.fillStyle=c;g.fillRect(ox+x,oy+y,w,h)}
  if(id==='horti'){/* passarela de ladrilho verde da porta ao balcão e bandeirinhas na parede */
   [206,306].forEach(function(x){r('#5c7a36',x,112,16,194);r('#eed4a0',x+3,115,10,188);for(var i=0;i<12;i++){r('#a8cd38',x+4,116+i*16,8,8);r('#d6ec7a',x+4,116+i*16,8,1);r('#5c7a36',x+7,119+i*16,2,2);r('#de5c01',x+7,126+i*16,2,2)}});
   var C=['#c8323c','#f5cf3a','#6cc04a','#58a8f0','#f9c719','#ff9ac6'];[[4,196],[326,522]].forEach(function(v){for(var x=v[0];x<v[1];x++){var y=5+Math.round(Math.sin((x-v[0])%49/49*Math.PI)*3);r('#542a12',x,y,1,1);if((x-v[0])%7===3){var c=C[((x-v[0])/7|0)%6];r(c,x-2,y+1,5,2);r(c,x-1,y+3,3,2);r(c,x,y+5,1,1);r('rgba(255,255,255,.45)',x-2,y+1,1,2)}}})}
- else{var Y='#f5cf3a',E='#d49a1c';
+ else if(id==='minas'){var Y='#f5cf3a',E='#d49a1c';
   [[20,118,196,74],[380,118,196,74],[20,206,196,74],[380,206,196,74]].forEach(function(b){r(Y,b[0],b[1],b[2],2);r(Y,b[0],b[1]+b[3]-2,b[2],2);r(Y,b[0],b[1],2,b[3]);r(Y,b[0]+b[2]-2,b[1],2,b[3]);r(E,b[0],b[1]+b[3]-1,b[2],1)});
   [[22,54],[368,54]].forEach(function(b){for(var i=0;i<80;i+=8){r(Y,b[0]+i,b[1],4,3);r('#363b48',b[0]+i+4,b[1],4,3)}});
   for(var y=104;y<312;y+=12){r('#eef3f8',234,y,3,7);r('#eef3f8',358,y,3,7)}}
  g.fillStyle='rgba(46,26,16,.22)';MOR.objs.forEach(function(o){if(o.im.width>12)g.fillRect(Math.round(o.x)+2,o.b-1,o.im.width-1,3)})}
-var _clLj=cidLoja;cidLoja=function(id){if(!LJL[id])return _clLj.apply(this,arguments);if(MOR){if(MOR.id===id)_clDentro(id);return}if(!cidAberta(id))return _clDentro(id);mEnter(id)};
+var _clLj=cidLoja;cidLoja=function(id){if(!LJL[id])return _clLj.apply(this,arguments);if(MOR){if(MOR.id===id)pxfAtende(id);return}if(!cidAberta(id))return _clDentro(id);mEnter(id)};
 /* toque: balcão e o rótulo dele primeiro, depois gente, porta e chão */
 var _xtLj=xTap;xTap=function(w){if(!MOR||!MOR.lj)return _xtLj.apply(this,arguments);var id=MOR.id,B=MOR.B,b=LJT[id].balcao,bx=b[0]+B.mx*TS,by=b[1]+B.my*TS;
- function balc(){enqueue(Math.floor(bx/TS),Math.floor((by+28)/TS)+1,function(){F.dir='up';_clDentro(id)},8,8);return true}
+ function balc(){enqueue(Math.floor(bx/TS),Math.floor((by+28)/TS)+1,function(){F.dir='up';pxfAtende(id)},8,8);return true}
  if(w.x>=bx-44&&w.x<=bx+44&&w.y>=by-26&&w.y<=by+42)return balc();
  for(var i=0;i<XS.npc.length;i++){var n=XS.npc[i];if(n.papel==='balcao'||!n._r)continue;if(xHit(n._r,w,5)){(function(n){var fn=function(){if(!MOR)return;n.mv=false;n.path=null;n.wt=6;cidConversa({k:n.k,alvo:n.papel==='f'?'loja':id})};
   if(n.papel==='caixa'){enqueue(Math.floor(n.x/TS),Math.floor((n.y+30)/TS)+1,fn,8,8);return}if(Math.hypot(F.x-n.x,F.y-n.y)<40){F.q=[];F.t=null;fn()}else enqueue(Math.floor(n.x/TS),Math.floor((n.y-4)/TS)+1,fn,8,10)})(n);return true}}
@@ -6958,12 +6958,12 @@ function ljDraw(objs,t,at){var J=MOR.lj,ox=MOR.B.mx*TS,oy=MOR.B.my*TS,tq=FXCALMO
   else if(n.lado==='n')im=xaf('p_'+n.k+'_n',0);else im=xaf('p_'+n.k+'_i',Math.floor(t/260)%4);
   var cost=n.mv?n.dir==='n':n.lado==='n',cx=n.papel==='equipe'&&n.cx!=null;if(cx&&cost)ljCx(n.cx,n.x,n.y-3);
   n._r=at(im,n.x,n.y+6,fl);if(cx&&!cost)ljCx(n.cx,n.x+(n.mv&&n.dir==='e'?(fl?-5:5):0),n.y+3);
-  if(n.papel==='f'){/* cestinha de compras */var s=n.mv&&n.dir==='e'&&fl?-1:1,X0=Math.round(n.x+(s>0?3:-11)),Y0=Math.round(n.y-5);X.fillStyle='#2e1a10';X.fillRect(X0,Y0,8,5);X.fillStyle='#3f8a35';X.fillRect(X0+1,Y0+1,6,3);X.fillStyle='#6cc04a';X.fillRect(X0+1,Y0+1,6,1);var q=Math.min(3,n.voltas||0);['#f0645a','#f5cf3a','#de5c01'].slice(0,q).forEach(function(c,i){X.fillStyle=c;X.fillRect(X0+1+i*2,Y0-1,2,2)})}
+  if(n.papel==='f'&&(MOR.id==='horti'||MOR.id==='minas')){/* cestinha de compras */var s=n.mv&&n.dir==='e'&&fl?-1:1,X0=Math.round(n.x+(s>0?3:-11)),Y0=Math.round(n.y-5);X.fillStyle='#2e1a10';X.fillRect(X0,Y0,8,5);X.fillStyle='#3f8a35';X.fillRect(X0+1,Y0+1,6,3);X.fillStyle='#6cc04a';X.fillRect(X0+1,Y0+1,6,1);var q=Math.min(3,n.voltas||0);['#f0645a','#f5cf3a','#de5c01'].slice(0,q).forEach(function(c,i){X.fillStyle=c;X.fillRect(X0+1+i*2,Y0-1,2,2)})}
   if(Math.hypot(n.x-F.x,n.y-F.y)<44)xNome(CNPC[n.k].n,n.x,n._r.y+2)}})});
- var b=LJT[MOR.id].balcao;objs.push({b:1e6,f:function(){xNome(MOR.id==='horti'?'Comprar sementes':'Vender colheita',b[0]+ox,b[1]+oy+34)}});
+ var b=LJT[MOR.id].balcao;objs.push({b:1e6,f:function(){xNome(PXFN[MOR.id][0],b[0]+ox,b[1]+oy+34)}});
  objs.push({b:-1e4,f:function(){xNome('Sair',MOR.door[0]*TS+8,MOR.door[1]*TS+26)}});
  if(MOR.id==='horti')objs.push({b:256+oy+.2,f:function(){/* leitor do caixa piscando */if(Math.floor(tq*2)%3===0){X.fillStyle='#6cc04a';[352,436].forEach(function(x){X.fillRect(ox+x+44,oy+256-31,4,1)})}}});
- else{objs.push({b:196+oy+.2,f:function(){/* caixas passando na esteira */X.save();X.beginPath();X.rect(ox+243,oy+150,110,40);X.clip();for(var i=0;i<4;i++){var u=((tq*11+i*32)%128)-9;ljCx([0,3,2,5][i],ox+242+u,oy+181)}X.restore()}});
+ else if(MOR.id==='minas'){objs.push({b:196+oy+.2,f:function(){/* caixas passando na esteira */X.save();X.beginPath();X.rect(ox+243,oy+150,110,40);X.clip();for(var i=0;i<4;i++){var u=((tq*11+i*32)%128)-9;ljCx([0,3,2,5][i],ox+242+u,oy+181)}X.restore()}});
   objs.push({b:-9e3,f:function(){/* ventilador e ar gelado */X.fillStyle='#bfe6ff';for(var j=0;j<3;j++){var a=Math.floor(tq*8+j)%4,cx=ox+688+12+j*20,cy=oy+12;if(a%2){X.fillRect(cx-5,cy-5,2,2);X.fillRect(cx+3,cy+3,2,2)}else{X.fillRect(cx+3,cy-5,2,2);X.fillRect(cx-5,cy+3,2,2)}}
    for(var i=0;i<12;i++){var f=(tq*.16+i*.083)%1;X.globalAlpha=f>.7?.25:.55;X.fillStyle='#ffffff';var w=f<.3?2:f<.6?4:6;X.fillRect(Math.round(ox+694+(i*37)%52+Math.sin(tq+i)*4),Math.round(oy+26+f*46),w,1)}X.globalAlpha=1}});
   objs.push({b:oy+8*TS+2,f:function(){/* cortina de tiras da câmara fria */for(var i=0;i<4;i++){X.fillStyle='rgba(191,230,255,.42)';X.fillRect(ox+37*TS+6+i*5,oy+5*TS+6,4,2*TS+4);X.fillStyle='rgba(255,255,255,.6)';X.fillRect(ox+37*TS+6+i*5,oy+5*TS+6,1,2*TS+4)}X.fillStyle='#687284';X.fillRect(ox+37*TS+4,oy+5*TS+4,24,3)}})}}
@@ -16771,6 +16771,7 @@ function jtVai(k,D){var m=k.split('/'),b=m[0],sub=m[1]||'',eu=vvLug().split('/')
  if(ms.indexOf('mrg-')===0&&sub.indexOf('mrg-')!==0){mrgFecha('');return 0}
  if(sub.indexOf('mrg-')===0){var w=sub.slice(4);if(MRGD[w])jtMergulha(w);JT.prox=Date.now()+1500;return 0}
  if(b==='*:cidade'){if(MOR)mExit();if(sub&&(MLAY[sub]||LJL[sub]))mEnter(sub);JT.prox=Date.now()+1500;return 0}
+ if(b==='*:praia'){if(MOR)mExit();if(sub&&LJL[sub])mEnter(sub);JT.prox=Date.now()+1500;return 0}
  if(b==='*:mina'){jtEntra('mina',sub);return 0}
  if(b==='*:ilha'){if(ILC)exitHouse();if(sub.indexOf('casa-')===0){var d=sub.slice(5);if(d===me){if(ilTemCasa())ilEntra()}else if(D.casa&&d===JT.u)jtCasaIlha(d,D.casa);else return 2}return 0}
  if(sub==='casa'){if(SCENE!=='casa')enterHouse()}else if(SCENE==='casa')exitHouse();return 0}
@@ -23257,5 +23258,107 @@ setInterval(function(){grdP('pausa',dscConta)},1000);
 NOVS.unshift(['avisopausa','i_xicara','Hora de uma pausa','Depois de 1 hora jogando seguido, o jogo lembra você de descansar e oferece o modo Relaxar. Dá para desligar em Ajustes.','Menu → Ajustes']);NOVV='2026-12-30avisopausa';GUNOV.avisopausa='relaxar';
 /* fim do aviso de pausa */
 NOVS.unshift(['agua30','x_agc',"Aspersor só bebe da caixa d'água","O Regador e a chuva molham as plantas, mas não enchem mais o tanque dos aspersores. Quem enche é a caixa d'água da fazenda, sozinha, pelos canos.","Toque num aspersor"]);NOVV='2026-12-30agua';GUNOV.agua30='agc1';
+/* ================= PEIXARIA E FERRARIA POR DENTRO: as duas lojas seguem o Hortifruti e a matriz =================
+   Entrar, andar e comprar no balcão. Preços, horários e conversas são os de sempre. Nada disto entra no save.
+   Desenhos em lojas2.png, feitos no Pixelwright ("Lojas 2: ..."). A peixaria fica na praia: a cena continua sendo a praia
+   (música, viagem, trem) e só o desenho e o toque usam o interior da vila. Prefixo pxf. */
+var PXFI=new Image(),PXFOK=false,PXFPED=0,PXFC={},PXFB=[],PXFN={
+ horti:['Comprar sementes','Bem-vindo ao Hortifruti Carinho da Terra!'],minas:['Vender colheita','Bem-vindo à matriz da Minas Frutt!'],
+ peixaria:['Comprar e vender','Bem-vindo à Peixaria do Seu Juvenal!'],ferraria:['Comprar e melhorar','Bem-vindo à Ferraria do Severino!']};
+var PXFP=(function(){var P={pxbal:[0,0,96,44],pxg1:[96,0,64,44],pxg2:[160,0,64,44],pxtq:[224,0,56,46],pxis:[280,0,48,46],pxcx:[328,0,38,33],pxrede:[0,48,72,32],pxvara:[74,48,44,40],pxmar:[120,50,46,22],pxleme:[174,47,33,33],pxlou:[208,48,60,34],pxj0:[270,48,42,34],pxj1:[314,48,42,34],pxmerg:[0,94,48,40],pxcor:[50,130,16,10],pxrem:[50,84,16,30],pxmesa:[78,108,66,30],pxtap:[146,96,48,24],pxanc:[148,126,24,23],pxboi:[176,122,16,17],pxcapa:[206,92,15,28]},
+ F_={frbal:[0,0,96,44],forja:[98,0,60,74],big:[184,0,18,14],fole:[226,0,25,20],tina:[272,0,18,14],reb:[304,0,20,18],bar:[346,0,16,23],ferr:[0,76,60,28],esp:[78,76,46,25],fera:[144,76,46,16],roca:[192,76,66,50],barr:[260,76,50,50],min0:[0,128,28,26],min1:[30,128,28,26],min2:[60,128,28,26],min3:[90,128,28,26],carv:[122,128,28,17],lenha:[168,128,28,17],port:[216,128,30,32],pano:[262,130,20,22],frj0:[298,130,38,32],frj1:[338,130,38,32]};
+ for(var k in F_){F_[k][1]+=152;P[k]=F_[k]}return P})();
+PXFI.onload=function(){PXFOK=true;[['floor_lj3',0,96],['floor_lj4',96,96],['wall_lj3',192,48],['wall_lj4',240,48]].forEach(function(q){A[q[0]]=mk(q[2],q[2],function(x){x.drawImage(PXFI,q[1],328,q[2],q[2],0,0,q[2],q[2])})})};
+function pxfPede(){if(PXFPED&&Date.now()-PXFPED<8000||PXFOK)return;PXFPED=Date.now();PXFI.src=asrc('/assets/img/fz/ui/lojas2.png?v=2')}
+var _ljpPxf=ljPeca;ljPeca=function(n){var r=PXFP[n];if(!r)return _ljpPxf.apply(this,arguments);if(!PXFOK)return null;return PXFC[n]||(PXFC[n]=mk(r[2],r[3],function(x){x.drawImage(PXFI,r[0],r[1],r[2],r[3],0,0,r[2],r[3])}))};
+LJL.peixaria=function(){var h=gHr(),j='lj:pxj'+(h<6||h>=18?1:0);return{W:22,H:15,fl:'lj3',wl:'lj3',door:[10,14],rooms:[[0,0,22,15]],
+ f:[[j,14,42,'w'],['lj:pxrede',66,40,'w'],['lj:pxlou',146,42,'w'],['lj:pxmar',216,34,'w'],[j,270,42,'w'],['lj:pxtap',144,220,'r'],
+  ['lj:pxis',6,64],['lj:pxvara',58,64],['lj:pxcapa',108,64],['lj:pxbal',128,106],['lj:pxtq',236,64],['lj:pxmerg',298,64],
+  ['lj:pxg1',56,176],['lj:pxg2',232,176],['lj:pxcx',8,128],['lj:pxboi',328,128],
+  ['lj:pxanc',8,170],['lj:pxrem',328,190],['A:x_b_barrilpeixe',8,232],['lj:pxcor',34,232],['1007',132,232],['1007',204,232],['lj:pxmesa',250,232],['A:x_b_barrilpeixe',326,232]]}};
+LJL.ferraria=function(){var h=gHr(),j='lj:frj'+(h<6||h>=18?1:0);return{W:30,H:16,fl:'lj4',wl:'lj4',door:[14,15],rooms:[[0,0,30,16]],
+ f:[[j,112,34,'w'],['lj:ferr',166,38,'w'],['lj:fera',240,22,'w'],[j,300,34,'w'],['lj:esp',408,38,'w'],
+  ['lj:forja',16,74],['lj:fole',80,72],['lj:frbal',176,106],['lj:barr',282,64],['lj:roca',340,64],['lj:bar',430,64],['lj:bar',452,64],
+  ['lj:big',70,106],['lj:tina',98,110],['lj:carv',8,108],['lj:lenha',8,144],['lj:reb',12,186],['lj:pano',10,244],
+  ['lj:min0',298,152],['lj:min1',330,152],['lj:min2',298,184],['lj:min3',330,184],['lj:port',436,150],
+  ['94',60,246],['A:x_mcart_ferro0',92,244],['1007',196,246],['1007',260,246],['lj:bar',376,246],['94',444,246]]}};
+LJT.peixaria={balcao:[176,76],caixas:[],fila:[],arruma:[],olha:[[1,4],[2,4],[4,4],[5,4],[15,4],[16,4],[19,4],[20,4],[4,11],[5,11],[6,11],[15,11],[17,11]]};
+LJT.ferraria={balcao:[224,80],caixas:[],fila:[],arruma:[],olha:[[18,4],[19,4],[22,4],[24,4],[28,4],[19,12],[21,12],[27,10],[28,10],[1,12]]};
+/* onde o Severino martela e por onde olha a bigorna quem vem falar com ele */
+var PXFB0=[64,95];
+/* a peixaria não fecha: o Seu Juvenal sempre atendeu a qualquer hora */
+var _caPxf=cidAberta;cidAberta=function(id){return id==='peixaria'?true:_caPxf.apply(this,arguments)};
+var _lqPxf=ljQuantos;ljQuantos=function(){var h=gHr();return MOR.id==='peixaria'?(h>=6&&h<20?2:0):MOR.id==='ferraria'?2:_lqPxf.apply(this,arguments)};
+var _lmPxf=ljMonta;ljMonta=function(id){if(!PXFN[id]||id==='horti'||id==='minas')return _lmPxf.apply(this,arguments);var T=LJT[id];XS.npc=[];MOR.lj={t:0,ch:3,ab:0};
+ function fre(k){var t=ljPonto(T.olha);if(!k||!t)return;var n=ljGente(k,'f',ljPx(t));n.pt=t;n.lado='n';n.voltas=Math.floor(Math.random()*3);XS.npc.push(n)}
+ if(id==='ferraria'){var g=ljGente('gabriel','ferreiro',[PXFB0[0]+MOR.B.mx*TS,PXFB0[1]+MOR.B.my*TS]);g.st='bate';g.tb=0;XS.npc.push(g);MOR.save.npc.forEach(function(n){if(n.alvo===id&&n.k!=='gabriel')fre(n.k)})}
+ for(var i=0,q=ljQuantos()-XS.npc.filter(function(n){return n.papel==='f'}).length;i<q;i++)fre(ljFreg())};
+/* chama o que já existe sem o ferreiro, que tem passo e desenho próprios */
+function pxfSem(f,a,m){var L=XS.npc,g=L.filter(function(n){return n.papel==='ferreiro'})[0];if(g)XS.npc=L.filter(function(n){return n!==g});try{return f.apply(m,a)}finally{if(g&&MOR)XS.npc.push(g)}}
+function pxfPerto(){var b=LJT.ferraria.balcao,x=b[0]+MOR.B.mx*TS,y=b[1]+MOR.B.my*TS;return Math.abs(F.x-x)<62&&F.y>y-10&&F.y<y+78}
+var _lsPxf=ljStep;ljStep=function(dt){var r=pxfSem(_lsPxf,arguments,this);if(MOR.id!=='ferraria')return r;var n=XS.npc.filter(function(q){return q.papel==='ferreiro'})[0];if(!n)return r;
+ var b=LJT.ferraria.balcao,ox=MOR.B.mx*TS,oy=MOR.B.my*TS,dl=$('fzDlg'),fala=!!panel||!!(dl&&dl.classList.contains('on')),vem=pxfPerto();
+ if(vem)n.esp=3;else if(!fala)n.esp=Math.max(0,(n.esp||0)-dt);
+ var q=n.esp>0&&(vem||n.st!=='bate')?[b[0]+ox,b[1]+oy]:[PXFB0[0]+ox,PXFB0[1]+oy],dx=q[0]-n.x,dy=q[1]-n.y,d=Math.hypot(dx,dy);
+ if(fala&&n.st==='bate')return r;
+ if(d>1){var v=Math.min(d,58*dt);n.x+=dx/d*v;n.y+=dy/d*v;n.mv=true;n.fl=dx<0;n.st='anda'}
+ else{n.x=q[0];n.y=q[1];n.mv=false;if(q[0]===PXFB0[0]+ox){if(n.st!=='bate'){n.st='bate';n.tb=0}var u=n.tb%.8;n.tb+=dt;if(u<.5&&n.tb%.8>=.5&&!FXCALMO&&Math.hypot(F.x-n.x,F.y-n.y)<150&&Math.floor(n.tb/.8)%2===0)beep(1240,.05,'triangle',.012)}else n.st='balcao'}
+ return r};
+function pxfSev(n,t,at){var im,fl=false;if(n.mv){im=xaf('p_gabriel_e',Math.floor(t/110)%6);fl=n.fl}
+ else if(n.st==='bate'){var u=n.tb%.8,f=FXCALMO?1:u<.42?0:u<.5?1:2;im=rmgImg('gabriel','martela',f,1,0);if(im){/* o quadro do gesto tem 80x56 com o pé na linha im._b */X.drawImage(im,Math.round(n.x)-40,Math.round(n.y)+6-im._b);n._r={x:n.x-12,y:n.y-26,w:24,h:32};
+   if(f===2&&!FXCALMO){var a=(u-.5)/.3;for(var i=0;i<7;i++){var g=i*2.4+Math.floor(n.tb/.8),s=4+a*(7+i%3*3);X.fillStyle=i%3?'#f5cf3a':'#fff3b0';if(a<.35+i%4*.2)X.fillRect(Math.round(n.x+15+Math.cos(g)*s),Math.round(n.y-2-Math.abs(Math.sin(g))*s+a*a*6),i%2+1,1)}}}}
+ if(!im)im=xaf('p_gabriel_i',Math.floor(t/260)%4);
+ if(n.mv||n.st!=='bate'||!n._r)n._r=at(im,n.x,n.y+6,fl);
+ xNome(CNPC.gabriel.n,n.x,n._r.y+2)}
+var _ldPxf=ljDraw;ljDraw=function(objs,t,at){var id=MOR.id,r=pxfSem(_ldPxf,arguments,this),ox=MOR.B.mx*TS,oy=MOR.B.my*TS,T=FXCALMO?0:Math.floor(t/125);
+ function R(c,x,y,w,h){X.fillStyle=c;X.fillRect(ox+x,oy+y,w,h)}
+ if(id==='peixaria'){var b=LJT.peixaria.balcao;
+  objs.push({b:b[1]+oy,f:function(){var g=at(xa('n_gus_i'+(FXCALMO?0:Math.floor(t/260)%4)),b[0]+ox,b[1]+oy+6);xNome('Seu Juvenal',b[0]+ox,g.y+2)}});
+  objs.push({b:64+oy+.2,f:function(){/* bolhas do aquário */for(var i=0;i<6;i++){var u=((T*.7+i*7)%26),x=242+(i*17)%44;if(u<22)R(i%2?'#bfe6ff':'#ffffff',x+(Math.floor(u/4)%2),45-Math.floor(u),i%3?1:2,i%3?1:2)}}});
+  objs.push({b:176+oy+.2,f:function(){/* gelo brilhando nas bancas */for(var i=0;i<4;i++){var k=(T+i*9)%36;if(k<4){var x=(i<2?62:238)+(i*23+Math.floor((T+i*9)/36)*13)%50,y=142+(i*5)%10,c=k===1||k===2;R('#ffffff',x,y,1,1);if(c){R('#ffffff',x-1,y,3,1);R('#ffffff',x,y-1,1,3)}}}}})}
+ else if(id==='ferraria'){var n=XS.npc.filter(function(q){return q.papel==='ferreiro'})[0];if(n)objs.push({b:n.y,f:function(){pxfSev(n,t,at)}});
+  objs.push({b:74+oy+.2,f:function(){/* fogo da forja */for(var i=0;i<16;i++){var s=Math.sin(T*.9+i*1.7)+Math.sin(T*.47+i*2.9),h=3+Math.round((s+2)*1.7),x=30+i*2;R('#c8323c',x,60-h,2,h);if(h>4)R('#de5c01',x,60-h+2,2,h-2);if(h>6)R('#f5cf3a',x,60-h+4,2,h-4);if(h>9)R('#fff3b0',x,60-h+7,2,h-8)}
+    for(i=0;i<5;i++){var u=(T+i*5)%25;if(u<14)R(u<7?'#f5cf3a':'#de5c01',33+(i*19)%25+Math.round(Math.sin(u*.6+i)),54-u,1,1)}
+    for(i=0;i<7;i++)R((T+i*3)%7<3?'#f5cf3a':'#de5c01',39+i*2,70+(i%2),1,1)}});
+  objs.push({b:9e5,f:function(){/* calor da forja, em degraus */X.save();X.globalCompositeOperation='lighter';var p=T%6<3?2:0;[[92,.05],[66,.06],[42,.07]].forEach(function(c){X.fillStyle='rgba(255,120,40,'+c[1]+')';var a=c[0]+p,k=Math.floor(a*.6/4)*4;for(var y=-k;y<k;y+=4){var v=(y+2)/(a*.6),w=Math.floor(Math.sqrt(Math.max(0,1-v*v))*a/4)*4,x0=Math.max(3,46-w);if(66+y>=4&&w>0)X.fillRect(ox+x0,oy+66+y,46+w-x0,4)}});X.restore()}})}
+ return r};
+/* fuligem em volta da forja */
+var _lcPxf=ljChao;ljChao=function(id){var r=_lcPxf.apply(this,arguments);if(id!=='ferraria')return r;var g=MOR.B.c.getContext('2d'),ox=MOR.B.mx*TS,oy=MOR.B.my*TS;for(var i=0;i<90;i++){var h=hshS('fu'+i),x=4+h%140,y=76+(h>>>9)%56;g.fillStyle='rgba(20,12,8,'+(.1+(h>>>20)%4*.05)+')';g.fillRect(ox+x,oy+y,2+(h>>>5)%4,1+(h>>>7)%2)}return r};
+/* entrar: espera os desenhos. Na praia, o mapa de fora fica guardado como na vila */
+var _mePxf=mEnter;mEnter=function(id,n){if(id!=='peixaria'&&id!=='ferraria')return _mePxf.apply(this,arguments);if(MOR)return;var c=id==='peixaria'?'praia':'cidade';if(SCENE!==c||!XS)return;
+ pxfPede();mPreload();if(!PXFOK||!LJOK||!MOIMG.complete||!MOIMG.naturalWidth){n=n||0;if(!n)toast('Abrindo a porta...',900);var X0=XS;if(n<60)setTimeout(function(){if(XS===X0&&!MOR&&!VIAG)mEnter(id,n+1)},150);else toast('A porta não abriu. Confira a internet e tente de novo.');return}
+ if(c==='cidade')return _mePxf.call(this,id);
+ var h=gHr();XS.npc=Object.keys(CNPC).map(function(k,i){return{k:k,i:i,alvo:cidRotina(k,h)}});try{_mePxf.call(this,id)}finally{if(MOR)MOR.praia=1;else delete XS.npc}};
+var _mxPxf=mExit;mExit=function(){var p=MOR&&MOR.praia,r=_mxPxf.apply(this,arguments);if(p&&!MOR&&XS)delete XS.npc;return r};
+/* dentro da peixaria, desenho e toque são os do interior */
+function pxfCena(f,m,a){if(SCENE!=='praia'||!MOR||!XS)return f.apply(m,a);SCENE='cidade';try{return f.apply(m,a)}finally{if(SCENE==='cidade')SCENE='praia'}}
+var _xdPxf=xDraw;xDraw=function(){return pxfCena(_xdPxf,this,arguments)};
+var _xtPxf=xTap;xTap=function(w){if(MOR&&MOR.id==='ferraria'&&MOR.lj){var n=XS.npc.filter(function(q){return q.papel==='ferreiro'})[0];if(n&&n.st==='bate'&&xHit(n._r,w,5)){enqueue(4+MOR.B.mx,7+MOR.B.my,function(){if(!MOR)return;F.dir='up';cidConversa({k:'gabriel',alvo:'ferraria'})},8,10);return true}}
+ return pxfCena(_xtPxf,this,arguments)};
+var _tePxf=terr;terr=function(){return MOR&&SCENE==='praia'?'d':_tePxf.apply(this,arguments)};
+var _rcPxf=rfxChao;rfxChao=function(){return MOR&&MOR.praia?'':_rcPxf.apply(this,arguments)};
+var _vlPxf=vvLug;vvLug=function(){return MOR&&MOR.praia&&!VIAG&&!MARV()?'*:praia/'+MOR.id:_vlPxf.apply(this,arguments)};
+var _xePxf=xEnter;xEnter=function(k){if(k==='praia'||k==='cidade')pxfPede();return _xePxf.apply(this,arguments)};
+/* balcão */
+function pxfAtende(id){if(id!=='peixaria')return _clDentro(id);diaReg('gus');LOJA='peixaria';openPanel('cidloja')}
+/* as opções vêm da conversa do Seu Juvenal, com tudo que as outras partes do jogo penduraram nela */
+function pxfOps(){var r=[],d=dlg;dlg=function(k,n,t,b){r=b.slice()};try{gusLoja()}finally{dlg=d}return r}
+var PXFL=[[/^Vender peixes/,'x_b_caixapeixe','Ele paga 20% a mais pelo pescado do mar.','Vender','Sem peixe'],[/^Vender conchas/,'x_c_concha_r','Conchas e estrelas que você achou na areia.','Vender','Sem conchas'],
+ [/iscas/,'x_i_isca','','Comprar'],[/^Passeio de barco/,'x_b_canoa','Pesca no mar aberto, ilha e o seu próprio barco.','Ver'],[/^Mergulho/,'x_mg_mascara','Para ver o fundo do lago e do mar.','Ver'],[/^Decoração/,'x_b_guardasol1','Coqueiro, guarda-sol e mais para a sua fazenda.','Ver'],[/história/,'x_i_coracao','Ele conta um pouco mais a cada dia.','Ouvir']];
+var _rlPxf=renderCidLoja;renderCidLoja=function(){if(LOJA!=='peixaria')return _rlPxf.apply(this,arguments);$('fzPTitle').textContent='Peixaria do Seu Juvenal';PXFB=pxfOps();
+ var ord=function(b){for(var i=0;i<PXFL.length;i++)if(PXFL[i][0].test(b[0]))return i;return 50},L=PXFB.map(function(b,i){return[ord(b),i,b]}).filter(function(q){return typeof q[2][1]==='function'}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});
+ $('fzBody').innerHTML='<p class="fz-p">Peixe fresco toda hora! Compro o seu pescado e tenho isca boa. <b>Aberto a qualquer hora.</b></p><ul class="fz-list">'+L.map(function(q){var D=PXFL[q[0]]||[0,'x_b_caixapeixe','','Ver'],p=q[2][0].split(' · '),n=p[0],v=p[1]||'',s=D[2],b='<button class="fz-btn sm" data-a="pxf" data-i="'+q[1]+'"';
+  if(D[4]){if(!v)return line(pxfIc(D[1]),n,s,'<em>'+D[4]+'</em>');s='Os seus valem '+v+' moedas.';b+='>'+D[3]+'</button>'}
+  else if(D[1]==='x_i_isca'){n='5 iscas'+(S.isca>0?' · tem '+fmtN(S.isca):'');s='Com isca o peixe morde mais rápido.';b+=(S.coins<parseInt(v,10)?' disabled':'')+'>'+v+'</button>'}
+  else{if(v)s=v.charAt(0).toUpperCase()+v.slice(1)+'. '+s;b+='>'+D[3]+'</button>'}
+  return line(pxfIc(D[1]),n,s,b)}).join('')+'</ul>'};
+function pxfIc(k){if(k==='x_i_isca'){if(!PXFOK)return ic('x_b_caixapeixe');if(!PXFC._is)PXFC._is=mk(16,16,function(x){x.drawImage(PXFI,284,16,10,12,3,2,10,12)}).toDataURL();return PXFC._is}return ic(k)}
+var _daPxf=doAction;doAction=function(d){if(d.a!=='pxf')return _daPxf.apply(this,arguments);var b=PXFB[+d.i];if(!b)return;if(/iscas/.test(b[0])){b[1]();if(panel==='cidloja'&&LOJA==='peixaria')renderPanel();return}closePanel();b[1]()};
+/* caminhos: bússola e visita junto */
+(function(){var f=IRM.praia;IRM.praia=function(){var L=f.apply(this,arguments);L.forEach(function(l){if(l[1]==='Barraca de peixe'){l[1]='Peixaria';l[2]=16;l[3]=9;l[4]=function(){mEnter('peixaria')}}});return L};
+ var g=(guiaMais.L||[]).filter(function(e){return e.id==='vila'})[0],t='Dá para entrar no Hortifruti, na Minas Frutt, na capela';if(g)g.p=g.p.map(function(p){return p.replace(t,'Dá para entrar no Hortifruti, na Minas Frutt, na Ferraria, na capela')})})();
+guiaMais({id:'peixaria',cap:'vila',ic:'x_b_caixapeixe',n:'Peixaria do Seu Juvenal',r:'Vender peixe, comprar isca e máscara',p:['A peixaria é a <b>casa da praia</b>, com o peixe na placa. Toque na porta para entrar.','No <b>balcão</b>, o Seu Juvenal compra peixe do mar com 20% a mais, conchas e estrelas. Ele vende isca, máscara de mergulho e enfeite de praia, e leva você de barco.','Ela fica aberta a qualquer hora. A do <b>Severino</b>, na vila, também dá para entrar, das 6h às 20h.'],ir:['Ir até a estação','@🚌']});
+NOVS.unshift(['pxferr','x_b_caixapeixe','Entre na peixaria e na ferraria','Agora você entra na loja do Seu Juvenal, na praia, e na Ferraria do Severino, na vila. Ande pela loja e compre no balcão, como no Hortifruti.','Praia → Peixaria']);NOVV='2026-12-30pxferr';GUNOV.pxferr='peixaria';
+/* fim da peixaria e ferraria por dentro */
 requestAnimationFrame(loop);
 })();
