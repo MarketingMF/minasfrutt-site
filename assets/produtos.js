@@ -112,14 +112,25 @@ M.img=function(p,cls,ansiosa,grande){var n=nomeF(p.f),c=REC[n],a=' alt="" decodi
  if(FEITO[p.f])return '<span class="fru'+(FEITO[p.f]===1?' int':'')+k+'"><img src="'+(FEITO[p.f]===1?M.esc(p.f):FEITO[p.f])+'"'+a+'</span>';
  return '<span class="fru nova'+k+'"><img data-f="'+M.esc(p.f)+'" src="'+M.esc(p.f)+'"'+a+'</span>'};
 /* tira o branco ligado à borda da foto; se a foto não tem fundo branco, devolve 1 (aparece inteira) */
-function recorta(im){var w=Math.min(960,im.naturalWidth),h=Math.round(w*im.naturalHeight/im.naturalWidth),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),n=w*h,i,q=[],V=new Uint8Array(n),tot=0;
+function recorta(im){var w=Math.min(960,im.naturalWidth),h=Math.round(w*im.naturalHeight/im.naturalWidth),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),n=w*h,i,q=[],V=new Uint8Array(n),tot=0,lim=230;
  c.width=w;c.height=h;x.drawImage(im,0,0,w,h);var D=x.getImageData(0,0,w,h),d=D.data;
- function claro(i){var r=d[i*4],g=d[i*4+1],b=d[i*4+2],m=Math.min(r,g,b);return m>230&&Math.max(r,g,b)-m<18}
+ function claro(i){var r=d[i*4],g=d[i*4+1],b=d[i*4+2],m=Math.min(r,g,b);return m>lim&&Math.max(r,g,b)-m<18}
  function poe(i){if(!V[i]&&claro(i)){V[i]=1;tot++;q.push(i)}}
  for(i=0;i<w;i++){poe(i);poe(n-w+i)}for(i=0;i<h;i++){poe(i*w);poe(i*w+w-1)}
  if(tot<(w+h)*1.2)return 1;
- while(q.length){i=q.pop();var X=i%w;if(X)poe(i-1);if(X<w-1)poe(i+1);if(i>=w)poe(i-w);if(i<n-w)poe(i+w)}
- if(tot<n*.12||tot>n*.98)return 1;
+ function anda(){while(q.length){i=q.pop();var X=i%w;if(X)poe(i-1);if(X<w-1)poe(i+1);if(i>=w)poe(i-w);if(i<n-w)poe(i+w)}}
+ anda();if(tot<n*.12||tot>n*.98)return 1;
+ /* polpa branca (achachairu, ovo, cogumelo) é quase da cor do fundo e saía junto. Refaz o corte só com o branco puro e compara: mancha grande
+    que saiu a mais e não escurece para dentro é parte da fruta e volta; a que escurece é sombra e continua fora */
+ var V1=V,t1=tot,Z,k,g,v,s4,n4,s12,n12;V=new Uint8Array(n);tot=0;lim=249;for(i=0;i<w;i++){poe(i);poe(n-w+i)}for(i=0;i<h;i++){poe(i*w);poe(i*w+w-1)}anda();
+ if(tot>n*.12&&t1-tot>n*.004){Z=new Uint8Array(n);g=[];for(i=0;i<n;i++)if(V[i]){Z[i]=1;g.push(i)}
+  for(k=2;g.length&&k<14;k++){v=[];g.forEach(function(i){var X=i%w;[X?i-1:i,X<w-1?i+1:i,i>=w?i-w:i,i<n-w?i+w:i].forEach(function(o){if(!Z[o]){Z[o]=k;v.push(o)}})});g=v}
+  /* Z: distância até o branco puro, mais 1; 0 é longe. Os 3 primeiros pixels são só a borda clara da foto */
+  for(i=0;i<n;i++)if(V1[i]===1&&(!Z[i]||Z[i]>4)){g=[i];V1[i]=2;s4=n4=s12=n12=0;
+   for(k=0;k<g.length;k++){v=g[k];var X=v%w,m=Math.min(d[v*4],d[v*4+1],d[v*4+2]);if(Z[v]===5){s4+=m;n4++}if(Z[v]===13){s12+=m;n12++}
+    [X?v-1:v,X<w-1?v+1:v,v>=w?v-w:v,v<n-w?v+w:v].forEach(function(o){if(V1[o]===1&&(!Z[o]||Z[o]>4)){V1[o]=2;g.push(o)}})}
+   if(g.length>n*.004&&g.length<n*.2&&n12&&s4/n4-s12/n12<2)g.forEach(function(o){V1[o]=0})}}
+ V=V1;for(i=0;i<n;i++)if(V[i])V[i]=1;
  var x0=w,x1=0,y0=h,y1=0;for(i=0;i<n;i++){if(V[i]){d[i*4+3]=0;continue}var cx=i%w,cy=(i/w)|0,viz=(cx&&V[i-1]||0)+(cx<w-1&&V[i+1]||0)+(cy&&V[i-w]||0)+(cy<h-1&&V[i+w]||0);
   if(viz)d[i*4+3]=viz>1?40:120;if(cx<x0)x0=cx;if(cx>x1)x1=cx;if(cy<y0)y0=cy;if(cy>y1)y1=cy}
  x.putImageData(D,0,0);var o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return o.toDataURL('image/webp',.86)}

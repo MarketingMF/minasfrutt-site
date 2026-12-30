@@ -208,4 +208,5 @@ window.MFR={"u-994-20261218142743":3,
 "d-damasco-bandeja":6,
 "d-tomate-cereja-amarelo-bandeja":3,
 "d-mandioca":11,
-"d-ovo-com-10":3};
+"d-ovo-com-10":3,
+"u-301052-20261228164521":3};
