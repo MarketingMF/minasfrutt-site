@@ -8910,7 +8910,7 @@ F('colecao','conquistas',42,'Ganhar conquistas','Medalhas e títulos',['Quase tu
 F('colecao','receitas','i_torta','Completar as receitas','Veja o que falta cozinhar',['O Perfil guarda as receitas do fogão e mostra os ingredientes de cada uma.'],{lv:function(){return MACH.fogao.lv},ir:guPf('rec')});
 /* ---------- do seu jeito ---------- */
 F('jeito','casa',11,'Reformar a casa','Da Casinha à Sede mineira',['Entre em casa, coloque móveis e aumente aos poucos. São 6 tamanhos, cada um com mais cômodos e mais lugar para pets.','Deitar na cama, tomar banho e usar a lareira recuperam energia.'],{tut:'casa56',ir:['Ver a casa',guP('casa')],fez:function(){return S.house&&S.house.lv>1}});
-F('jeito','decorar',52,'Decorar a fazenda','Flores, cercas, luzes e caminhos',['Compre na Loja e coloque onde quiser. No botão <b>Decorar</b> você move, guarda, muda a casa de lugar e pinta o telhado.'],{ir:['Abrir a Loja',guP('loja','deco')],fez:function(){return(S.place||[]).length>0}});
+F('jeito','decorar',52,'Decorar a fazenda','Flores, cercas, luzes e caminhos',['Compre na Loja e coloque onde quiser. <b>Escolher outra</b> volta para a lista, no mesmo lugar. No botão <b>Decorar</b> você move, guarda, muda a casa de lugar e pinta o telhado.'],{ir:['Abrir a Loja',guP('loja','deco')],fez:function(){return(S.place||[]).length>0}});
 F('jeito','roupas',3,'Mudar o visual','Roupa, cabelo, chapéu e guarda-chuva',['Monte o seu personagem do jeito que quiser. O <b>guarda-chuva</b> também tem cor, estampa e cabo para escolher.'],{tut:'visual',ir:['Abrir a Loja',guP('loja','visual')],fez:function(){return(S.skins||[]).some(function(k){return k&&k!=='Farm'})||capVestiu()>0||!!(S.cap&&!S.cap.old&&S.cap.n>6)}});
 F('jeito','pets',57,'Adotar um pet','Cachorro, gato e até husky',['O pet anda pela fazenda com você. Toque nele para fazer carinho de perto: na cabeça ele fecha os olhos, na barriga ele deita.','Dá para mudar pelo, orelha e manchas e escolher roupas. O husky mora na Serra.'],{lv:2,ir:['Ver pets',guP('loja','pets')],fez:function(){return(S.pets||[]).length>0}});
 F('jeito','cidade',21,'Usar o céu da sua cidade','Sol e chuva como na sua janela',['Diga no Perfil onde você mora e o céu da fazenda fica igual ao de lá. A horta continua com o clima do jogo.'],{tut:'cidade',ir:guPf('cq'),fez:function(){return!!(S.cid&&AUTH&&S.cid[AUTH.u])}});
@@ -24299,5 +24299,30 @@ var _daVc=decoAct;decoAct=function(d){var g=GHOST;
  return _daVc.apply(this,arguments)};
 var _dbVc=decoBar;decoBar=function(){var r=_dbVc.apply(this,arguments),b=$('fzDeco'),e;if(b&&MODE==='edit'&&typeof SEL==='number'&&PL()[SEL]&&fenE(PL()[SEL].k)&&(e=b.querySelector('[data-d="rot"]')))e.textContent='Virar';return r};
 /* fim de virar a cerca */
+/* ================= VOLTAR ÀS DECORAÇÕES =================
+   Quem começou a colocar pela Loja ou por Minhas decorações volta para a mesma página, no mesmo ponto da lista, sem abrir o Menu de novo:
+   o botão "Escolher outra" aparece depois de colocar; "Cancelar" antes de colocar também volta; e enfeite que não repete (placa, enfeite de gelo) volta sozinho.
+   "Pronto" continua ficando no mapa. A origem vai junto do fantasma (GHOST.vtd). Nada novo no save. */
+var VTDT=null;
+function vtdOnde(){return panel==='decos'||panel==='loja'?{p:panel,s:sub,c:CATF,r:($('fzBody').closest('.fz-card')||$('fzBody')).scrollTop}:null}
+function vtdAbre(o,k){if(!o||VISIT||panel||MODE||SCENE!=='fora'&&SCENE!=='casa')return;var p=o.p,s=o.s,c=o.c,r=o.r,g=CATK[k]&&CATK[k].g;
+ /* guardados acabaram: mostra a Loja, no tipo do que acabou de colocar */
+ if(p==='decos'&&!Object.keys(S.dinv||{}).some(function(q){return S.dinv[q]>0&&CATK[q]})&&!pgLinhas()){p='loja';s='deco';c=CATG.some(function(q){return q[0]===g})?g:'';r=0}
+ if(p==='loja'){sub=s;CATF=c;LJK=''}openPanel(p);
+ var vai=function(){if(panel===p&&(p!=='loja'||sub===s&&CATF===c))($('fzBody').closest('.fz-card')||$('fzBody')).scrollTop=r};vai();if(p==='loja'&&s!=='deco')setTimeout(vai,70)}
+/* volta sozinha só para enfeite; construção grande fica à vista no mapa. Espera um instante, para ver o enfeite no lugar */
+function vtdLogo(o,k,t){if(o.p==='loja'&&(o.s!=='deco'||!CATG.some(function(q){return q[0]===o.c})))return;var s=SCENE;setTimeout(function(){if(SCENE===s&&!ovOn())vtdAbre(o,k)},t)}
+var _spVtd=startPlace;startPlace=function(k,mv){var o=mv?null:vtdOnde(),g=GHOST,r=_spVtd.apply(this,arguments);if(o&&MODE==='place'&&GHOST&&GHOST!==g&&GHOST.k===k){GHOST.vtd=o;decoBar()}return r};
+var _daVtd=decoAct;decoAct=function(d){var g=GHOST,o=g&&g.vtd,t=VTDT,r;
+ if(d==='vtd'){MODE=null;SEL=null;GHOST=null;decoBar();vtdAbre(o,g&&g.k);return}
+ if(d==='write')VTDT=null;
+ r=_daVtd.apply(this,arguments);
+ if(t&&(d==='txtok'||d==='txtno')&&MODE!=='text'){VTDT=null;vtdLogo(t.o,t.k,700)}
+ if(!o||GHOST===g)return r;
+ if(d==='ok'){if(MODE==='place'&&GHOST&&GHOST.k===g.k){GHOST.vtd=o;decoBar()}else if(MODE==='text')VTDT={o:o,k:g.k};else if(!MODE)vtdLogo(o,g.k,900)}
+ else if(d==='cancel'&&!g.multi)vtdAbre(o,g.k);
+ return r};
+var _dbVtd=decoBar;decoBar=function(){var r=_dbVtd.apply(this,arguments),b=$('fzDeco'),c;/* barra larga no celular, para não cobrir o lugar */if(b)b.style.width=MODE==='place'&&GHOST&&GHOST.vtd?'max-content':'';if(b&&MODE==='place'&&GHOST&&GHOST.vtd&&GHOST.multi&&!b.querySelector('[data-d=vtd]')&&(c=b.querySelector('[data-d=cancel]')))c.insertAdjacentHTML('beforebegin','<button class="fz-btn sm" data-d="vtd">Escolher outra</button>');return r};
+/* fim de voltar às decorações */
 requestAnimationFrame(loop);
 })();
