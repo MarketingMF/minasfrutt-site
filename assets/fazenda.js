@@ -8910,7 +8910,7 @@ F('colecao','receitas','i_torta','Completar as receitas','Veja o que falta cozin
 /* ---------- do seu jeito ---------- */
 F('jeito','casa',11,'Reformar a casa','Da Casinha à Sede mineira',['Entre em casa, coloque móveis e aumente aos poucos. São 6 tamanhos, cada um com mais cômodos e mais lugar para pets.','Deitar na cama, tomar banho e usar a lareira recuperam energia.'],{tut:'casa56',ir:['Ver a casa',guP('casa')],fez:function(){return S.house&&S.house.lv>1}});
 F('jeito','decorar',52,'Decorar a fazenda','Flores, cercas, luzes e caminhos',['Compre na Loja e coloque onde quiser. No botão <b>Decorar</b> você move, guarda, muda a casa de lugar e pinta o telhado.'],{ir:['Abrir a Loja',guP('loja','deco')],fez:function(){return(S.place||[]).length>0}});
-F('jeito','roupas',3,'Mudar o visual','Roupa, cabelo, chapéu e guarda-chuva',['Monte o seu personagem do jeito que quiser. O <b>guarda-chuva</b> também tem cor, estampa e cabo para escolher.'],{tut:'visual',ir:['Abrir a Loja',guP('loja','visual')],fez:function(){return(S.skins||[]).some(function(k){return k&&k!=='Farm'})}});
+F('jeito','roupas',3,'Mudar o visual','Roupa, cabelo, chapéu e guarda-chuva',['Monte o seu personagem do jeito que quiser. O <b>guarda-chuva</b> também tem cor, estampa e cabo para escolher.'],{tut:'visual',ir:['Abrir a Loja',guP('loja','visual')],fez:function(){return(S.skins||[]).some(function(k){return k&&k!=='Farm'})||capVestiu()>0||!!(S.cap&&!S.cap.old&&S.cap.n>6)}});
 F('jeito','pets',57,'Adotar um pet','Cachorro, gato e até husky',['O pet anda pela fazenda com você. Toque nele para fazer carinho de perto: na cabeça ele fecha os olhos, na barriga ele deita.','Dá para mudar pelo, orelha e manchas e escolher roupas. O husky mora na Serra.'],{lv:2,ir:['Ver pets',guP('loja','pets')],fez:function(){return(S.pets||[]).length>0}});
 F('jeito','cidade',21,'Usar o céu da sua cidade','Sol e chuva como na sua janela',['Diga no Perfil onde você mora e o céu da fazenda fica igual ao de lá. A horta continua com o clima do jogo.'],{tut:'cidade',ir:guPf('cq'),fez:function(){return!!(S.cid&&AUTH&&S.cid[AUTH.u])}});
 /* ---------- outros jogadores ---------- */
@@ -17054,7 +17054,7 @@ var CAPTL='',CAPT=0,CAPMG=0,CAPLOOK='',CAPADD='',CAPRET=null,CAPFIM=null,CAPS=[
 {q:'olivia',n:'Mariazinha',t:'Bichos e aves',ic:'x_av_cas',f:'Os passarinhos vêm quando tem fruta! Coloque o comedouro, ponha comida e toque nas aves que pousarem.',m:300,p:[['x_av_cas',1]],ab:['fzVis','fzMural','fzAmi','fzCq'],ts:[
  {k:'comida',n:1,t:'Ponha comida no comedouro',v:function(){return(S.place||[]).some(function(p){return p.k==='x_av_com'&&p.cf&&p.cf.e>now()})?1:0},g:function(){var p=S.place.filter(function(q){return q.k==='x_av_com'})[0];return p?{t:'Toque no comedouro e escolha a fruta. São 3 de cada vez.',w:[p.x*TS+16,p.y*TS]}:capMenu('fzAves','Abra o Menu e toque em Aves para colocar o comedouro.','Em Aves, veja as Casinhas.')}},
  {k:'aves',n:2,t:'Registre 2 aves no álbum',v:function(){return avN()},g:function(){return{t:'Quando uma ave pousar no puleiro ou no comedouro, toque nela.',w:capAve}}},
- {k:'roupa',n:1,t:'Mude o seu visual',g:function(){return capMenu('fzRoupaMb','Abra o Menu e toque em Roupas.','Toque em Roupas.')}}]},
+ {k:'roupa',n:1,t:'Mude o seu visual',v:capVestiu,g:function(){return capMenu('fzRoupaMb','Abra o Menu e toque em Roupas.','Toque em Roupas.')}}]},
 {q:'thiago',n:'Thiago',t:'Vizinhos',ic:'x_i_camera',f:'Fazenda com vizinho é mais divertida. Visite alguém, curta uma foto e pegue a sua primeira medalha.',m:500,p:[['dc129',1]],ab:['fzRelax'],ts:[
  {k:'visita',n:1,t:'Visite a fazenda de alguém',g:function(){return capMenu('fzVis','Abra o Menu e toque em Visitar.','Toque em Visitar.')}},
  {k:'curtir',n:1,t:'Curta ou publique 1 foto no Mural',g:function(){return capMenu('fzMural','Abra o Menu e toque em Mural.','Toque em Mural.')}},
@@ -17165,11 +17165,15 @@ function capUI(){var c=capAgora(),d=$('fzDlg'),on=!!c&&AOK&&!!AUTH&&(!S.cap.h||S
  stw(CAPC,'display',on?'':'none');if(!on)return;var t=capTar(),g=S.cap.g&&Object.keys(S.cap.g)[0],q=CAPC.children;
  var ft=c.ts.filter(function(x){return capQ(x)>=x.n}).length,k=(t?t.k+capQ(t)+(g||''):'fim')+ft+(coachOn()?'c':'');if(CAPC._k===k&&CAPC._n===S.cap.n)return;CAPC._k=k;CAPC._n=S.cap.n;var im=ic(c.ic);if(!im)CAPC._k='';else if(q[0].src!==im)q[0].src=im;
  txw(q[1].children[0],'Capítulo '+(S.cap.n+1));txw(q[1].children[1],g?'Coloque o seu presente':t?t.t:'Tudo pronto!');txw(q[2],g||!t?'!':ft+'/'+c.ts.length);CAPC.classList.toggle('av',!!(g||!t));plaqDiz(CAPC,t||g?S.cap.n+(g||t.k):'',g?'Você tem um presente para colocar na fazenda. Toque na plaquinha embaixo do relógio.':t?'Sua tarefa: '+t.t+'.':'')}
+/* a tela do rosto só existe na página depois de aberta uma vez: quem reabre o jogo e vai direto em Roupas não tem #fzAvatar */
+function capEspelho(){var o=$('fzAvatar');return!!RPE||!!o&&o.classList.contains('on')}
+/* quem já se vestiu no guarda-roupa antes da tarefa (ou enquanto ela não contava) recebe na hora */
+function capVestiu(){if(capEspelho())return 0;var r=S.av&&S.av.ro,h=String(S.skin||'');return r&&Object.keys(r).length||h&&h!=='Farm'?1:0}
 /* aparência do personagem e do que não tem aviso próprio */
 function capOlha(){if(!S||!AUTH)return;if(VISIT){capEv('visita');return}var c=S.cap;if(!c)return;
  if(MG.on)CAPMG=1;else if(CAPMG){CAPMG=0;if(MG.t<=0)capEv('salada')}
  var am=$('fzAmiN');if(am&&am.style.display!=='none'&&+am.textContent>0){capAntes('fzVis');capAntes('fzAmi')}
- var C=CAPS[c.n];if(C&&C.q==='olivia'&&!$('fzAvatar').classList.contains('on')&&!RPE){var l=JSON.stringify(S.av||0)+(S.skin||'');if(!CAPLOOK)CAPLOOK=l;else if(l!==CAPLOOK){CAPLOOK=l;capEv('roupa')}}
+ var C=CAPS[c.n];if(C&&C.q==='olivia'&&!capEspelho()){var l=JSON.stringify(S.av||0)+(S.skin||'');if(!CAPLOOK)CAPLOOK=l;else if(l!==CAPLOOK){CAPLOOK=l;capEv('roupa')}}
  capVistos();
  if(CAPFIM){capFimAbre();return}
  var dg=$('fzDlg');if(CAPRET&&!panel&&!MODE&&!ovOn()&&!coachOn()&&!VIAG&&!BVS&&!RLX&&!FISHING&&!ELV&&!tutVivo()&&!(dg&&dg.classList.contains('on'))){openPanel('capret');return}
