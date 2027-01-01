@@ -13501,7 +13501,7 @@ function pomToque(w,n){var p=pomPos(hit(w).tr);return!!p&&(p[1]>n[3]||Math.abs(w
 /* quem estava em cima do lugar sai para o lado */
 function pomSai(){var x=Math.floor(F.x/TS),y=Math.floor((F.y-4)/TS);if(!TREEB[x+','+y])return;var n=nearFree(x,y);F.x=n[0]*TS+8;F.y=n[1]*TS+10;F.q=[];F.t=null}
 /* árvore ainda sem fruta: o toque mostra o tempo e a opção de mudar */
-var _ttPom=treeTap;treeTap=function(tr){var v=now()<tr.r,r=_ttPom.apply(this,arguments),p=pomPos(tr);if(v&&p&&!VISIT&&!MODE)popMenu(p[0]*TS+8,p[1]*TS-30,TREES[tr.k].n,[['Mudar de lugar',function(){pomComeca(tr.k,tr)}],['Deixar aqui',null]]);return r};
+var _ttPom=treeTap;treeTap=function(tr){var v=now()<tr.r,r=_ttPom.apply(this,arguments),p=pomPos(tr);if(v&&p&&!VISIT&&!MODE)popMenu(p[0]*TS+8,p[1]*TS-30,TREES[tr.k].n,[['Mudar de lugar',function(){pomComeca(tr.k,tr)}],['Guardar a árvore',function(){pomGuarda(tr)}],['Deixar aqui',null]]);return r};
 if(typeof guiaMais==='function')guiaMais({id:'arvlugar',cap:'faz',ic:'i_maca',n:'Arrumar o pomar',r:'Cada árvore no lugar que você quiser',p:['Toque numa árvore frutífera <b>sem fruta</b> e escolha <b>Mudar de lugar</b>, ou use o botão <b>Decorar</b> e toque em qualquer árvore do pomar.','É de graça e ela não perde nada: a fruta e o tempo que falta continuam iguais.'],lv:3,ir:['Ver mudas',function(){openPanel('loja','arvores')}],fez:function(){return(S.tsl||[]).length>0}});
 NOVS.unshift(['arvlugar','i_maca','Pomar do seu jeito','As árvores frutíferas agora mudam de lugar, de graça e sem perder a fruta. Ponha cada uma onde quiser na fazenda.','Decorar → toque na árvore']);NOVV='2026-12-24arv';
 /* ================= ÔNIBUS NA VILA: a jardineira fica parada na entrada, de frente, e o Menu leva até a volta =================
@@ -23378,5 +23378,45 @@ var _daPxf=doAction;doAction=function(d){if(d.a!=='pxf')return _daPxf.apply(this
 guiaMais({id:'peixaria',cap:'vila',ic:'x_b_caixapeixe',n:'Peixaria do Seu Juvenal',r:'Vender peixe, comprar isca e máscara',p:['A peixaria é a <b>casa da praia</b>, com o peixe na placa. Toque na porta para entrar.','No <b>balcão</b>, o Seu Juvenal compra peixe do mar com 20% a mais, conchas e estrelas. Ele vende isca, máscara de mergulho e enfeite de praia, e leva você de barco.','Ela fica aberta a qualquer hora. A do <b>Severino</b>, na vila, também dá para entrar, das 6h às 20h.'],ir:['Ir até a estação','@🚌']});
 NOVS.unshift(['pxferr','x_b_caixapeixe','Entre na peixaria e na ferraria','Agora você entra na loja do Seu Juvenal, na praia, e na Ferraria do Severino, na vila. Ande pela loja e compre no balcão, como no Hortifruti.','Praia → Peixaria']);NOVV='2026-12-30pxferr';GUNOV.pxferr='peixaria';
 /* fim da peixaria e ferraria por dentro */
+/* ================= GUARDAR A ÁRVORE DO POMAR =================
+   Abre espaço no limite (ARVMAX). A muda vai para S.pomG = [{k:tipo, f:ms que faltavam para a fruta}] e volta de graça por pomPlantaG.
+   O tempo fica parado enquanto ela está guardada: nada se perde e guardar não rende fruta a mais. Árvore com fruta é colhida antes. */
+function pgL(k){return(S.pomG||[]).filter(function(g){return g&&TREES[g.k]&&(!k||g.k===k)})}
+function pomGuarda(tr){var i=S.trees.indexOf(tr),p=pomPos(tr),n=TREES[tr.k].n,a,q;if(VISIT||SCENE!=='fora'||i<0)return false;
+ if(now()>=tr.r){treeTap(tr);if(now()>=tr.r)return false;/* silo cheio: o aviso já apareceu */}
+ i=S.trees.indexOf(tr);S.trees.splice(i,1);
+ /* tira a linha dela de S.tsl; quem vinha depois desce uma posição */
+ a=tr.s-TREE_SLOTS._b;if(a>=0&&S.tsl&&S.tsl[a]&&!S.trees.some(function(t){return t.s===tr.s})){S.tsl.splice(a,1);S.trees.forEach(function(t){if(t.s>tr.s)t.s--})}
+ S.pomG=S.pomG||[];S.pomG.push({k:tr.k,f:Math.max(0,Math.min(TREES[tr.k].t*1000,Math.round(tr.r-now())))});
+ SEL=null;SELPOM=null;POMALC=null;rebuildOcc();FESP.k='';MCAT=0;ORQA=null;if(p)particles(p[0]*TS+8,p[1]*TS+10,'#8a5a2a',12);SFX.plant();
+ toast(n+' guardada! Para plantar de novo, de graça: Loja, Árvores. Pomar: '+S.trees.length+' de '+ARVMAX+'.',4500);save();decoBar();return true}
+function pomPlantaG(k){if(!pgL(k).length)return;if(S.trees.length>=ARVMAX){toast('Seu pomar já tem '+ARVMAX+' árvores. Guarde uma para abrir espaço.',3500);return}if(SCENE!=='fora'){toast('Saia de casa para plantar a árvore.');return}
+ pomComeca(k);if(GHOST&&GHOST.k==='__arv'){GHOST.gu=1;decoBar();toast('Toque onde quer a árvore e aperte Plantar. Esta já é sua: é de graça.',3500)}}
+var _daPg=decoAct;decoAct=function(d){
+ if(MODE==='edit'&&SEL==='arv'&&SELPOM&&d==='store'){pomGuarda(SELPOM);return}
+ var g=GHOST;if(!g||g.k!=='__arv'||!g.gu||d!=='ok')return _daPg.apply(this,arguments);
+ var w=pomPorque(g.x,g.y),L=pgL(g.tk).sort(function(a,b){return a.f-b.f}),o=L[0],D=TREES[g.tk];if(w){toast(w,3000);return}if(!o||S.trees.length>=ARVMAX)return _daPg.call(this,'cancel');
+ S.pomG.splice(S.pomG.indexOf(o),1);if(!S.pomG.length)delete S.pomG;S.tsl=S.tsl||[];S.tsl.push([g.x,g.y]);arvSlots();var tr={k:g.tk,s:TREE_SLOTS.length-1,r:now()+(+o.f||0)};S.trees.push(tr);S.cut=S.cut||{};S.cut[g.x+','+g.y]=1;rebuildNat();
+ MODE=null;GHOST=null;SEL=null;FOLLOW=true;rebuildOcc();FESP.k='';MCAT=0;pomSai();particles(g.x*TS+8,g.y*TS+12,'#8a5a2a',10);sq(tr,1.2);SFX.plant();toast(D.n+' de volta ao pomar!',2600);decoBar();save()};
+var _dbPg=decoBar;decoBar=function(){var r=_dbPg.apply(this,arguments),b=$('fzDeco'),o;if(!b)return r;
+ if(MODE==='edit'&&SEL==='arv'&&SELPOM&&(o=b.querySelector('[data-d=move]')))o.insertAdjacentHTML('afterend','<button class="fz-btn sm ghost" data-d="store">Guardar</button>');
+ else if(MODE==='place'&&GHOST&&GHOST.k==='__arv'&&GHOST.gu&&(o=b.querySelector('[data-d=ok]')))o.textContent='Plantar · grátis';return r};
+/* Loja, Árvores: quantas cabem, como abrir espaço e as mudas guardadas. Minhas decorações mostra as mudas também */
+function pgBot(k){return'<button class="fz-btn sm" data-a="pgpoe" data-k="'+k+'"'+(S.trees.length>=ARVMAX?' disabled':'')+'>Plantar</button>'}
+function pgLinhas(){var c={};pgL().forEach(function(g){c[g.k]=(c[g.k]||0)+1});return Object.keys(c).map(function(k){return line(ic(TREES[k].out),TREES[k].n+' ×'+c[k],'Muda guardada, é de graça plantar',pgBot(k))}).join('')}
+var _rpPg=renderPanel;renderPanel=function(){var r=_rpPg.apply(this,arguments),B=$('fzBody'),h,g,n;if(!B||VISIT||!S||B.querySelector('.fz-pg'))return r;
+ if(panel==='loja'&&sub==='arvores'&&(g=B.querySelector('.fz-grid'))){n=S.trees.length;h=pgLinhas();
+  g.insertAdjacentHTML('beforebegin','<div class="fz-pg"><p class="fz-p small fz-lhint">'+(n>=ARVMAX?'<b>Pomar cheio: '+n+' de '+ARVMAX+' árvores.</b> Guarde uma para abrir espaço.':'Seu pomar tem <b>'+n+' de '+ARVMAX+'</b> árvores.')+(n?' A muda guardada continua sua e volta de graça.':'')+'</p>'+(n?'<button class="fz-btn ghost wide" data-a="pgtira">Guardar uma árvore</button>':'')+(h?'<ul class="fz-list">'+h+'</ul>':'')+'</div>');g=B.querySelector('.fz-pg');g.style.marginBottom='12px';if(h)g.querySelector('ul').style.marginTop='12px'}
+ else if(panel==='decos'&&(h=pgLinhas())){g=B.querySelector('.fz-empty');if(g)g.remove();B.insertAdjacentHTML('beforeend','<ul class="fz-list fz-pg">'+h+'</ul>')}
+ return r};
+var _doPg=doAction;doAction=function(d){if(d.a==='pgpoe'){pomPlantaG(d.k);return}
+ if(d.a==='pgtira'){if(SCENE!=='fora'){toast('Volte para a fazenda para guardar uma árvore.',3000);return}closePanel();popClose();MODE='edit';SEL=null;GHOST=null;decoBar();
+  /* leva a tela até a árvore mais perto do boneco */var b=null,m=1e9;S.trees.forEach(function(t){var p=pomPos(t),q=p&&Math.hypot(p[0]*TS-F.x,p[1]*TS-F.y);if(p&&q<m){m=q;b=p}});
+  /* no celular a barra do Decorar fica no meio da tela: a árvore aparece acima dela; com a tela deitada, do lado esquerdo */
+  if(b){var q=$('fzDeco').getBoundingClientRect(),v=cv.getBoundingClientRect(),y=Math.min(v.height/2,(q.top-v.top)*.8),x=0;if(y<110){y=v.height*.5;x=v.width/2-(q.left-v.left)/2}FOLLOW=false;centerOn(b[0]*TS+8+x/cam.z,b[1]*TS-4+(v.height/2-y)/cam.z)}toast('Toque na árvore que quer guardar.',3500);return}
+ return _doPg.apply(this,arguments)};
+(function(){var e=(guiaMais.L||[]).filter(function(q){return q.id==='arvlugar'})[0];if(e)e.p.push('O pomar aguenta <b>'+ARVMAX+' árvores</b>. Para abrir espaço, escolha <b>Guardar</b> no lugar de Mudar de lugar. A muda fica na Loja, em Árvores, e volta de graça.')})();
+NOVS.unshift(['pomguarda','i_maca','Tire árvores do pomar','O pomar aguenta '+ARVMAX+' árvores, e agora dá para guardar as que você não quer mais. A muda continua sua e volta de graça quando quiser.','Loja → Árvores']);NOVV='2027-01-01pomguarda';GUNOV.pomguarda='arvlugar';
+/* fim de guardar a árvore do pomar */
 requestAnimationFrame(loop);
 })();
