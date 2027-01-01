@@ -2250,12 +2250,12 @@ function minaQuebra(r){r.hp--;SFX.hoe();shake(.08);for(var i=0;i<6;i++)parts.pus
  if(!XS.buraco&&(i2===XS.escadaEm||XS.quebradas>=14||!XS.rocks.length)){XS.buraco={x:r.x,y:r.y};toast('Achou uma escada para descer!',2500);beep(660,.08);beep(880,.08)}
  if(XS.escadaEm>i2)XS.escadaEm--;mprog&&mprog('minerar');save()}
 function minaStep(dt){var t=now();XS.t+=dt;if(XS.inv>0)XS.inv-=dt;
- XS.en.forEach(function(e){if(e.st==='d'){e.t+=dt;return}if(e.hit>0)e.hit-=dt;var dx=F.x-e.x,dy=F.y-e.y,d=Math.hypot(dx,dy),sp=e.nv?MNB[e.k].v:e.k==='my'?20:e.big?16:24;
+ XS.en.forEach(function(e){if(!XS)return;if(e.st==='d'){e.t+=dt;return}if(e.hit>0)e.hit-=dt;var dx=F.x-e.x,dy=F.y-e.y,d=Math.hypot(dx,dy),sp=e.nv?MNB[e.k].v:e.k==='my'?20:e.big?16:24;
   if(d<80&&e.hit<=0){e.vx=dx/d*sp;e.vy=dy/d*sp}else{e.t-=dt;if(e.t<0){e.t=1+Math.random()*2;var a=Math.random()*7;e.vx=Math.cos(a)*sp*.5;e.vy=Math.sin(a)*sp*.5}}
   if(e.hit>0){e.vx*=.9;e.vy*=.9}var nx=e.x+e.vx*dt,ny=e.y+e.vy*dt;if(!blocked(Math.floor(nx/TS),Math.floor((ny-4)/TS))){e.x=nx;e.y=ny}else{e.vx=-e.vx;e.vy=-e.vy}e.fl=e.vx>0;
   if(d<10&&XS.inv<=0){var dmg=mnDano(e,XS.andar);S.en.v=Math.max(0,enNow()-dmg);XS.inv=1.1;SFX.bad();shake(.3);float(F.x,F.y-26,null,'-'+dmg+' energia');var kx=d?dx/d:0,ky=d?dy/d:1;var fx=F.x+kx*14,fy=F.y+ky*14;if(!blocked(Math.floor(fx/TS),Math.floor((fy-4)/TS))){F.x=fx;F.y=fy}F.q=[];F.t=null;
-   if(enNow()<=0){toast('Você desmaiou de cansaço na mina! Acordou em casa com um pouco de energia.',4500);S.en.v=20;xExit()}hud()}});
- XS.en=XS.en.filter(function(e){return!(e.st==='d'&&e.t>.8)});
+   if(enNow()<=0){toast('Você desmaiou de cansaço na mina! Acordou em casa com um pouco de energia.',4500);gpoDesmaia();S.en.v=20;xExit()}hud()}});
+ if(!XS)return;XS.en=XS.en.filter(function(e){return!(e.st==='d'&&e.t>.8)});
  if(XS.gob)XS.gob.f=(XS.gob.f||0)+dt}
 function minaAtaca(e){if(e.st==='d')return;var dano=1+(S.espada||0)+(buffOn('forca')?1:0);e.hp-=dano;e.hit=.35;var dx=e.x-F.x,dy=e.y-F.y,d=Math.hypot(dx,dy)||1;e.vx=dx/d*90;e.vy=dy/d*90;F.anim={k:A[SKP+'fsw_s0']?'fsw':'fs',t:0,d:420};if(Math.abs(dx)>Math.abs(dy)){F.dir='side';F.flip=dx<0}else F.dir=dy>0?'down':'up';beep(300,.04,'square',.05);float(e.x,e.y-20,null,'-'+dano);
  if(e.hp<=0){e.st='d';e.t=0;var it=e.nv?MNB[e.k].it:e.k==='my'?'esporo':'gosma';add(it,1);if(e.cor==='dourado'){add('ouro',2);S.coins+=40;diaReg('slime_dourado')}if(Math.random()<.2){var ms=['cobre','ferro','quartzo'];add(ms[Math.floor(Math.random()*3)],1)}gain(e.nv?8:e.big||e.k==='my'?6:3,e.nv||e.k==='my'?4:2,e.x,e.y-14,ITEMS[it].ic);SFX.harvest();diaReg(e.nv?MNB[e.k].n:e.k==='my'?'myconid':'slime');mprog&&mprog('monstros');save()}}
@@ -2322,7 +2322,7 @@ function xHit(r,w,pad){pad=pad||0;return r&&w.x>=r.x-pad&&w.x<r.x+r.w+pad&&w.y>=
 function xTap(w){var tx=Math.floor(w.x/TS),ty=Math.floor(w.y/TS);
  if(SCENE==='mina'){var M=XS;
   for(var i=0;i<M.en.length;i++){var e=M.en[i];if(e.st!=='d'&&Math.abs(w.x-e.x)<11&&Math.abs(w.y-(e.y-4))<12){(function(e){var gx=Math.floor(e.x/TS),gy=Math.floor(e.y/TS);enqueue(gx,gy,function(){if(Math.hypot(F.x-e.x,F.y-e.y)<26)minaAtaca(e)},8,10)})(e);return}}
-  for(i=0;i<M.rocks.length;i++){var r=M.rocks[i];if(r.x===tx&&(r.y===ty||r.y===ty+1)){(function(r){var st=pertoAlc(r.x,r.y);if(!st){toast('Não dá para chegar nessa pedra. Quebre as pedras do caminho primeiro.',2200);return}enqueue(st[0],st[1],function(){if(XS.rocks.indexOf(r)<0)return;var ftx=Math.floor(F.x/TS),fty=Math.floor((F.y-4)/TS);if(Math.abs(ftx-r.x)+Math.abs(fty-r.y)>1){toast('Chegue mais perto da pedra.',1500);return}if(!buffOn('mina')&&!useEn(1,'minerar'))return;F.dir=st[1]>r.y?'up':st[1]<r.y?'down':'side';F.flip=st[0]>r.x;F.anim={k:picAnim(),t:0,d:420};F.hold=.42;setTimeout(function(){if(XS&&XS.rocks.indexOf(r)>=0)minaQuebra(r)},280)},8,10)})(r);return}}
+  for(i=0;i<M.rocks.length;i++){var r=M.rocks[i];if(r.x===tx&&(r.y===ty||r.y===ty+1)){(function(r){var st=pertoAlc(r.x,r.y);if(!st){toast('Não dá para chegar nessa pedra. Quebre as pedras do caminho primeiro.',2200);return}enqueue(st[0],st[1],function(){if(XS.rocks.indexOf(r)<0)return;var ftx=Math.floor(F.x/TS),fty=Math.floor((F.y-4)/TS);if(Math.abs(ftx-r.x)+Math.abs(fty-r.y)>1){toast('Chegue mais perto da pedra.',1500);return}if(!r.sol&&!buffOn('mina')&&!useEn(1,'minerar'))return;F.dir=st[1]>r.y?'up':st[1]<r.y?'down':'side';F.flip=st[0]>r.x;F.anim={k:picAnim(),t:0,d:420};F.hold=.42;setTimeout(function(){if(XS&&XS.rocks.indexOf(r)>=0)minaQuebra(r)},280)},8,10)})(r);return}}
   if(M.buraco&&tx===M.buraco.x&&(ty===M.buraco.y||ty===M.buraco.y-1)){enqueue(M.buraco.x,M.buraco.y,function(){if(!XS||!XS.buraco)return;SFX.plant();minaAndar(XS.andar+1);centerOn(F.x,F.y);diaReg(XS.andar>=10?'mina10':'mina')},8,10);return}
   if(tx===M.saida.x&&(ty===M.saida.y||ty===M.saida.y-1)){enqueue(M.saida.x+1,M.saida.y+1,function(){xExit()},8,10);return}
   if(M.fogueira&&Math.abs(tx-M.fogueira.x)<=0&&Math.abs(ty-M.fogueira.y)<=1){enqueue(M.fogueira.x,M.fogueira.y+1,minaFogueira,8,10);return}
@@ -8887,7 +8887,7 @@ F('moeda','missoes',41,'Cumprir missões','Tarefas do dia e da semana',['Todo di
 /* ---------- passeios ---------- */
 F('passeio','pescar',72,'Pescar','No lago, no mar e no gelo',['Pegue a <b>Vara</b> e toque na água perto da margem. Quando fisgar, segure o dedo para puxar.','Cada lugar tem peixes diferentes, e quanto mais raro, mais ele vale.'],{ir:['Ir até o lago','@🎣'],fez:function(){return guCq('pescar')}});
 F('passeio','nadar',62,'Nadar no lago','Descansa e refresca',['Com qualquer ferramenta que não seja a vara, toque na água do lago. Nadar recupera energia, dentro do limite do dia.'],{ir:['Ir até o lago','@🎣'],fez:function(){return guDia('nadar')}});
-F('passeio','mina',73,'Explorar a mina','Minérios, bichos e baús',['A entrada fica no alto do barranco, subindo a escada de madeira perto da primeira ponte. Quebre pedras até achar a escada e desça.','O <b>elevador</b> leva de graça a qualquer andar que você já alcançou. A mina muda a cada 20 andares, e os minérios mais raros ficam no fundo.','Baús de ferro e dourados pedem chave. Leve comida: aqui se gasta energia. Toque nos bichos para atacar.'],{tut:'elevador',ir:['Ir até a mina','@⛏'],fez:function(){return guCq('minerar')||guDia('mina')}});
+F('passeio','mina',73,'Explorar a mina','Minérios, bichos e baús',['A entrada fica no alto do barranco, subindo a escada de madeira perto da primeira ponte. O andar fica no escuro: ande para abrir o caminho e ache a escada escondida numa pedra.','O <b>elevador</b> leva de graça a qualquer andar que você já alcançou. A mina muda a cada 20 andares, e os minérios mais raros ficam no fundo.','Baús de ferro e dourados pedem chave. Leve comida: aqui se gasta energia. Toque nos bichos para atacar.'],{tut:'elevador',ir:['Ir até a mina','@⛏'],fez:function(){return guCq('minerar')||guDia('mina')}});
 F('passeio','floresta',60,'Entrar na floresta','Madeira e bichos raros',['Corte árvores para ter madeira. Elas nascem de novo depois de um tempo.','Fique de olho em volta: há bichos que só vivem aqui, e cada um vale um registro no diário.'],{ir:['Ir até a estação','@🚌'],fez:function(){return guCq('cortar')||!!(S.tips&&S.tips.x_floresta)||guDia('cerva','corvo','sapo_floresta','hipopotamo')}});
 F('passeio','praia','x_golfinho0','Passar o dia na praia','Conchas, peixes e surpresas',['Pegue o <b>trem na estação da vila</b>. Pesque no mar, junte conchas e abra as garrafas com mensagens.','Fique de olho na água. À noite pode aparecer uma surpresa.'],{ir:['Ir até a estação','@🚌'],fez:function(){return!!(S.tips&&S.tips.x_praia)||guDia('concha','estrela','garrafa','gaivota')}});
 F('passeio','mar','i_p_dourado','Pescar em alto-mar','Marlim, lula-gigante e tubarão',['No fim do píer da praia, toque no <b>barco</b>: o Seu Juvenal leva você. São peixes que não existem na beira.','O barco balança conforme o tempo. Depois você pode comprar o seu.'],{lv:function(){return Math.min.apply(null,BARCO_DEST.map(function(d){return d.lv||8}))},tut:'mar',fez:function(){return guDia('alto_mar')}});
@@ -16086,6 +16086,250 @@ function rvartFaz(k,f){if(RVART[k])return true;var c=A[k]||SP[k];if(!c||!c.width
 function rvartAplica(){var ok=rvartFaz('x_i_estacas',rvartHalo);if(!A.x_bh0||!RVARTIM.naturalWidth)ok=false;else if(!RVART.bh){for(var i=0;i<7;i++)(function(i){A['x_bh'+i]=mk(16,32,function(x){x.drawImage(RVARTIM,-16*i,0)});delete ICON['x_bh'+i]})(i);RVART.bh=1}CGIC={};LTIC={};LJIC={};return ok}
 function rvartTenta(n){var ok=false;try{ok=rvartAplica()}catch(e){}if(!ok&&n<90)setTimeout(function(){rvartTenta(n+1)},n<20?200:1000)}
 RVARTIM.onload=function(){rvartTenta(0)};RVARTIM.onerror=function(){rvartTenta(60)};RVARTIM.src=asrc('/assets/img/fz/ui/colmeia_caixa.png?v=1');
+/* ================= MINA VIVA: galerias no escuro, garimpo na parede, golpe certeiro e surpresas =================
+   O andar continua sorteado pelo dia (XS.seed); aqui as pedras, baús e bichos que o resto do código criou ganham lugar dentro das galerias.
+   Save: minaLoot()['r'+andar] (pedras já quebradas hoje), ['e'+andar] (escada achada), ['g'+andar+':x,y'] (parede garimpada), ['n'+andar] (ninho).
+   S.minaS {a: andar, it: {}} = saco de quem desmaiou, fica até ser buscado. */
+var GPOW=24,GPOH=17,GPOI=new Image(),GPO=null,GPOCER=null,GPOMOT={},GPOF=null,GPOV=null;
+GPOI.onload=function(){A.x_gpo_veio=mk(16,12,function(x){x.drawImage(GPOI,0,-144)});A.x_gpo_mar=mk(16,16,function(x){x.drawImage(GPOI,-16,-144)});A.x_gpo_saco=mk(16,16,function(x){x.drawImage(GPOI,-224,-112)});delete ICON.x_gpo_mar;delete ICON.x_gpo_veio;delete ICON.x_gpo_saco};
+GPOI.src=asrc('/assets/img/fz/ui/garimpo.png?v=1');
+/* x, y na folha; largura e altura em quadradinhos de 16 */
+var GPOP={quartzo:[0,0,2,2],ametista:[32,0,2,2],citrino:[64,0,2,2],esmeralda:[96,0,2,2],safira:[128,0,2,2],rubi:[160,0,2,2],obsidiana:[192,0,2,2],topazio:[224,0,2,2],jade:[0,32,2,2],ambar:[32,32,2,2],alexandrita:[64,32,2,2],diamante:[96,32,3,2],turmalina:[144,32,3,2],opala:[192,32,3,2],aguamar:[0,64,2,3],imperial:[32,64,3,3],dnegro:[80,64,3,3],estelar:[128,64,3,3],cobre:[176,64,2,2],ferro:[208,64,2,2],prata:[0,112,2,2],ouro:[32,112,2,2],titanio:[64,112,2,2],_d0:[96,112,2,2],_d1:[128,112,2,1],_d2:[160,112,1,2],_chave:[176,112,2,1],_moe:[208,112,1,1]};
+var GPOGEMA={quartzo:1,ametista:1,citrino:1,esmeralda:1,safira:1,rubi:1,obsidiana:1,topazio:1,jade:1,ambar:1,alexandrita:1,diamante:1,turmalina:1,opala:1,aguamar:1,imperial:1,dnegro:1,estelar:1};
+/* cores de cada parte da mina: rocha, chão e enfeite (as mesmas do cenário) */
+var GPOR=[['120c16 1f1520 33212a 4c3033 6a443c 8c5f49 b0805c','2a1c24 40292c 5a3a34 77503f 96694c b5855d d0a274','14322e 1d4a38 2d6a40 4c8f48 7eb850'],['0c1218 14202a 1e3138 2c4646 406056 5c7e66 86a078','1a1e2a 262e38 364246 4a5a54 627464 829276 a8b48c','3a1c4a 5a2c6a 86409a b868b8 e89ad0'],['0c1428 16244a 243c6c 38588e 567cb0 82a8d0 b8d8ee','243456 344a72 4a668e 6886aa 8aa8c6 b0cade d8ecf6','7fa2c8 9dbcdc c2d8ee e2ecf8 ffffff'],['100a0c 1c1014 2c181a 402422 58342c 74483a 946050','1a1114 281a1c 3a2626 503430 6a463c 865c4a a4745a','7a1a26 c8323c de5c01 f9c719 fff2a0'],['100a24 1c1240 2c1e60 422e84 5e46a6 8468c6 b498e6','1a1436 281f50 3a2e6c 504288 6c5ca6 8e80c4 b8aee0','82520e d49a1c f5cf3a fff2a0 ffffff'],['04060e 080c1a 0e1628 162238 20324c 304862 48667e','0a0e1a 121a2a 1c283c 283850 384c66 4e667e 6c889c','123026 155a78 1f86a0 3cb4bc 8ee0d6']].map(function(z){return z.map(function(s){return s.split(' ').map(function(h){return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4),16)]})})});
+/* sorteio próprio (mnRR repete padrões quando é usado para espalhar coisas pelo mapa) */
+function gpoRR(a){return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function gpoOn(){return SCENE==='mina'&&!!XS&&!!XS.gpo}
+function gpoK(x,y){return y*GPOW+x}
+function gpoH(x,y,s){var h=(Math.imul(x+91,374761393)^Math.imul(y+17,668265263)^Math.imul(s+5,2246822519))>>>0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
+function gpoN(x,y,a,s){var u=x/a,v=y/a,i=Math.floor(u),j=Math.floor(v),p=u-i,q=v-j;p=p*p*(3-2*p);q=q*q*(3-2*q);return(gpoH(i,j,s)*(1-p)+gpoH(i+1,j,s)*p)*(1-q)+(gpoH(i,j+1,s)*(1-p)+gpoH(i+1,j+1,s)*p)*q}
+/* pedrinhas encaixadas: devolve [sorteio da pedra, distância até a fresta, altura do centro] */
+var GPOC=[0,0,0];function gpoCel(x,y,t,s){var i=Math.floor(x/t),j=Math.floor(y/t),a=1e9,b=1e9,id=0,cy=0;for(var v=j-1;v<=j+1;v++)for(var u=i-1;u<=i+1;u++){var px=(u+.15+gpoH(u,v,s)*.7)*t,py=(v+.15+gpoH(u,v,s+1)*.7)*t,d=Math.sqrt((px-x)*(px-x)+(py-y)*(py-y)*1.4);if(d<a){b=a;a=d;id=gpoH(u,v,s+2);cy=py}else if(d<b)b=d}GPOC[0]=id;GPOC[1]=b-a;GPOC[2]=cy;return GPOC}
+/* ---------- a planta do andar: 4x3 salas ligadas por passagens. 0 chão, 1 rocha, 2 parede de cima do cenário, 3 fora ---------- */
+function gpoPlanta(n,rr){var g=new Uint8Array(GPOW*GPOH),CX=[[1,5],[7,11],[13,17],[19,22]],CY=[[3,6],[8,10],[12,15]],R=[],x,y,i,j;
+ for(y=0;y<GPOH;y++)for(x=0;x<GPOW;x++)g[gpoK(x,y)]=x<1||x>22||y>15?3:y<3?2:1;
+ for(j=0;j<3;j++)for(i=0;i<4;i++){var a=CX[i].slice(),b=CY[j].slice(),c0=!i&&!j,gb=n%5===0&&i===3&&!j;if(!c0&&!gb){if(rr()<.35)a[0]++;if(rr()<.35&&a[1]-a[0]>2)a[1]--;if(rr()<.3)b[rr()<.5?0:1]+=0,(b[1]-b[0]>2||rr()<.5)&&(rr()<.5?b[0]++:b[1]--)}R.push({i:i,j:j,x0:a[0],x1:a[1],y0:b[0],y1:b[1],g:[],gb:gb,ini:c0})}
+ var dentro=[R[0]],E=[];R[0].d=1;while(dentro.length<12){var L=[];dentro.forEach(function(r){R.forEach(function(s){if(!s.d&&Math.abs(r.i-s.i)+Math.abs(r.j-s.j)===1)L.push([r,s])})});var e=L[Math.floor(rr()*L.length)];e[1].d=1;dentro.push(e[1]);E.push(e);e[0].g.push(e[1]);e[1].g.push(e[0])}
+ var folha=R.filter(function(r){return r.g.length===1&&!r.ini&&!r.gb}),seg=null,fe=null;if(folha.length&&rr()<.38)seg=folha.splice(Math.floor(rr()*folha.length),1)[0];if(folha.length&&rr()<.5){fe=folha[Math.floor(rr()*folha.length)];fe.fe=1;E=E.filter(function(q){return q[0]!==fe&&q[1]!==fe})}
+ /* ligações a mais, para o andar não virar um corredor só */
+ for(i=0;i<3;i++){var r=R[Math.floor(rr()*12)],viz=R.filter(function(s){return Math.abs(r.i-s.i)+Math.abs(r.j-s.j)===1&&r.g.indexOf(s)<0&&s!==seg&&!s.fe});if(r===seg||r.fe||!viz.length||rr()<.35)continue;var s=viz[Math.floor(rr()*viz.length)];E.push([r,s]);r.g.push(s);s.g.push(r)}
+ R.forEach(function(r){if(r.fe)return;for(y=r.y0;y<=r.y1;y++)for(x=r.x0;x<=r.x1;x++){var q=(x===r.x0||x===r.x1)&&(y===r.y0||y===r.y1);if(q&&!r.ini&&!r.gb&&rr()<.4)continue;g[gpoK(x,y)]=0}});
+ var cor={},racha=null;E.forEach(function(e){var a=e[0],b=e[1],S_=a===seg||b===seg,c,d,k,w=S_?1:rr()<.2?9:rr()<.45?2:1;if(a.i>b.i||a.j>b.j){c=a;a=b;b=c}
+  if(a.j===b.j){c=Math.max(a.y0,b.y0);d=Math.min(a.y1,b.y1);w=Math.min(w,d-c+1);k=c+Math.floor(rr()*(d-c+2-w));for(y=k;y<k+w;y++)for(x=a.x1;x<=b.x0;x++){if(g[gpoK(x,y)]){cor[x+','+y]=1;if(S_&&(!racha||b===seg?!racha:1))racha=[x,y]}g[gpoK(x,y)]=0}}
+  else{c=Math.max(a.x0,b.x0);d=Math.min(a.x1,b.x1);w=Math.min(w,d-c+1);k=c+Math.floor(rr()*(d-c+2-w));for(x=k;x<k+w;x++)for(y=a.y1;y<=b.y0;y++){if(g[gpoK(x,y)]){cor[x+','+y]=1;if(S_&&(!racha||b===seg?!racha:1))racha=[x,y]}g[gpoK(x,y)]=0}}});
+ for(y=3;y<6;y++)for(x=1;x<5;x++)g[gpoK(x,y)]=0;if(n%5===0)for(x=17;x<22;x++)g[gpoK(x,3)]=g[gpoK(x,4)]=0;
+ for(x=1;x<23;x++)if(g[gpoK(x,3)]===1)for(y=0;y<3;y++)g[gpoK(x,y)]=1;
+ return{g:g,R:R,seg:seg,cor:cor,racha:racha}}
+function gpoDist(g,ex,muda){var D=new Int16Array(GPOW*GPOH).fill(-1),q=[gpoK(2,4)],n=0;D[q[0]]=0;while(n<q.length){var c=q[n++];[1,-1,GPOW,-GPOW].forEach(function(d){var k=c+d;if(D[k]>=0||g[k]||muda===k||ex&&ex[k])return;D[k]=D[c]+1;q.push(k)})}D.n=n;return D}
+/* ---------- desenho das paredes do andar, pixel por pixel, uma vez só ---------- */
+function gpoPinta(g,z,sd){var W=GPOW*16,H=GPOH*16,P=new Uint8Array(W*H),x,y,i,RO=GPOR[z][0],LI=GPOR[z][2],t=z===4?6:z===2?9:7;
+ for(y=0;y<H;y++)for(x=0;x<W;x++){var ox=Math.round((gpoN(x,y,9,sd)-.5)*6),oy=Math.round((gpoN(x,y,9,sd+9)-.5)*5),cx=Math.max(0,Math.min(23,(x+ox)>>4)),cy=Math.max(0,Math.min(16,(y+oy)>>4)),v=g[cy*GPOW+cx],w=g[(y>>4)*GPOW+(x>>4)];P[y*W+x]=v===1&&w!==3?(w===2?0:1):w===1&&(v===3||v===2)?1:w===3?3:0}
+ var dE=new Uint8Array(W*H).fill(40),dS=new Uint8Array(W*H).fill(60);for(y=0;y<H;y++)for(x=0;x<W;x++){i=y*W+x;if(!P[i])dE[i]=0;else{if(x)dE[i]=Math.min(dE[i],dE[i-1]+1);if(y)dE[i]=Math.min(dE[i],dE[i-W]+1)}}
+ for(y=H-1;y>=0;y--)for(x=W-1;x>=0;x--){i=y*W+x;if(!P[i])dS[i]=0;else{if(x<W-1)dE[i]=Math.min(dE[i],dE[i+1]+1);if(y<H-1){dE[i]=Math.min(dE[i],dE[i+W]+1);dS[i]=Math.min(60,dS[i+W]+1)}}}
+ return mk(W,H,function(c){var m=c.createImageData(W,H),d=m.data;function poe(i,q,a){i*=4;d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2];d[i+3]=a||255}
+  for(y=0;y<H;y++)for(x=0;x<W;x++){i=y*W+x;if(P[i]===3)continue;if(!P[i]){if(y<48)continue;var s=0;for(var k=1;k<5;k++)if(y>=k&&P[i-k*W]===1){s=k<3?120:76;break}if(!s&&(x&&P[i-1]===1||x<W-1&&P[i+1]===1))s=70;if(s)poe(i,RO[0],s);continue}
+   var f=dS[i],e=dE[i],n,q;gpoCel(x,y,t,sd+20);var id=GPOC[0],fr=GPOC[1],rel=Math.max(-1,Math.min(1,(GPOC[2]-y)/(t*.6)));
+   if(f<=11){/* frente: a parte que pega a luz */n=3.5+rel*1.2+(id-.5)*1.3-(f<3?1.2:0)-(f>9?.4:0);q=Math.round(n);if(fr<1.1)q-=2;if(f===1)q=0;poe(i,RO[Math.max(0,Math.min(6,q))])}
+   else if(f===12)poe(i,RO[5+(id>.6?1:0)]);else if(f===13)poe(i,RO[4]);
+   else{n=(e<6?2.5:e<12?1.6:.8)+rel*.8+(id-.5)*.6;q=Math.round(n);if(fr<1.1)q--;if(e===1)q=0;poe(i,RO[Math.max(0,Math.min(6,q))])}
+   var lm=gpoN(x,y,10,sd+40)*.62+gpoN(x,y,4,sd+41)*.38;
+   if(z===2){if(f>11&&f<18+lm*6&&lm>.3||e<5&&f>11&&lm>.45){q=f<14?4:lm>.55?3:2;poe(i,LI[q])}else if(f<=11&&f>11-((x*7+sd)%5)-3&&gpoH(x>>1,7,sd)>.45)poe(i,LI[f>9?3:1])}
+   else if(z===3){if(f<=11&&f>1&&fr<1.1&&lm>.5)poe(i,LI[lm>.6?2:1])}
+   else if(z===4||z===5){if(f>1&&fr<1&&lm>.63)poe(i,LI[lm>.7?2:1])}
+   else if(lm>.62&&f>1)poe(i,LI[Math.max(0,Math.min(z?3:4,Math.round((f<12?1.4:1.8)+rel+(f===12?1:0))))])}
+  c.putImageData(m,0,0)})}
+/* pedra rachada da passagem secreta, com a cor da parte da mina */
+function gpoRac(z){var k='x_gpo_rac'+z;if(A[k])return k;A[k]=mk(16,18,function(c){var RO=GPOR[z][0],rgb=function(q){return'rgb('+q.join(',')+')'};for(var y=0;y<18;y++)for(var x=0;x<16;x++){if((x<2||x>13)&&(y<2||y>15)&&x+y!==2&&(x===0||x===15||y===0||y===17))continue;gpoCel(x+40,y+9,7,77);var b=!x||x===15||!y||y===17,q=y<6?2+(GPOC[0]>.5?1:0):3.6+(GPOC[0]-.5)*1.6;if(GPOC[1]<1)q-=1;if(y===6)q=5;if(b)q=0;c.fillStyle=rgb(RO[Math.max(0,Math.min(6,Math.round(q)))]);c.fillRect(x,y,1,1)}
+  c.fillStyle=rgb(RO[0]);[[8,3],[8,4],[7,5],[7,6],[8,7],[9,8],[8,9],[7,10],[7,11],[8,12],[8,13],[7,14],[10,9],[11,10],[12,10],[6,11],[5,12],[4,12],[6,5],[5,4]].forEach(function(p){c.fillRect(p[0],p[1],1,1)});c.fillStyle=rgb(RO[6]);[[9,4],[8,6],[10,8],[9,10],[8,11],[9,13]].forEach(function(p){c.fillRect(p[0],p[1],1,1)})});return k}
+/* ---------- arruma o andar ---------- */
+var _maGpo=minaAndar;minaAndar=function(n){if(GPO)gpoFecha();GPOCER=null;_maGpo.apply(this,arguments);if(XS)try{gpoArruma(XS.andar)}catch(e){XS.gpo=null;if(window.console)console.error(e)}};
+function gpoArruma(n){var sd=XS.seed>>>0,rr=gpoRR((sd^0x3c6ef372)>>>0),z=mnZona(n),L=minaLoot(),T=gpoPlanta(n,rr),g=T.g,x,y,i,XB2={},us={},res={};
+ function usa(x,y){us[gpoK(x,y)]=1}
+ for(y=3;y<6;y++)for(x=1;x<5;x++)res[gpoK(x,y)]=1;if(XS.fogueira){[[5,3],[5,4],[5,5]].forEach(function(p){res[gpoK(p[0],p[1])]=1;g[gpoK(p[0],p[1])]=0});if(!g[gpoK(6,4)])g[gpoK(6,5)]=0}if(XS.gob)for(x=17;x<22;x++)for(y=3;y<6;y++)if(!g[gpoK(x,y)])res[gpoK(x,y)]=1;
+ var fixo={};if(XS.fogueira)fixo[gpoK(5,4)]=1;if(XS.gob)for(x=18;x<21;x++)fixo[gpoK(x,3)]=1;
+ var rk=T.racha&&gpoK(T.racha[0],T.racha[1]),D0=gpoDist(g,fixo,rk),D=gpoDist(g,fixo),tot=D.n,S0=[],SG=[];
+ for(y=3;y<16;y++)for(x=1;x<23;x++){var k=gpoK(x,y);if(g[k]||res[k]||fixo[k]||k===rk||D[k]<0)continue;(D0[k]<0?SG:S0).push([x,y])}
+ function peso(p){var b=0;[1,-1,GPOW,-GPOW].forEach(function(d){if(g[gpoK(p[0],p[1])+d])b++});return rr()+(b?0:.35)+(T.cor[p[0]+','+p[1]]?.8:0)}
+ var ord=S0.map(function(p){return[peso(p),p]}).sort(function(a,b){return a[0]-b[0]}).map(function(q){return q[1]});
+ /* o que fica parado (lampião, carrinho, baú) não pode fechar passagem */
+ var par={};for(var q in fixo)par[q]=1;function parado(lista,min){for(var i=0;i<lista.length;i++){var p=lista[i],k=gpoK(p[0],p[1]);if(us[k]||D[k]<(min||0)||T.cor[p[0]+','+p[1]]||g[k+GPOW]===0&&us[k+GPOW])continue;par[k]=1;var d=gpoDist(g,par);if(d.n<tot-Object.keys(par).length+Object.keys(fixo).length||Object.keys(par).some(function(q){return!fixo[q]&&![1,-1,GPOW,-GPOW].some(function(e){var w=+q+e;return!g[w]&&!par[w]})})){delete par[k];continue}usa(p[0],p[1]);return p}return null}
+ /* pedras: primeiro as do andar (iguais para quem vem junto), depois veios */
+ var base=XS.rocks.filter(function(r){return!r.veio}),veio=XS.rocks.filter(function(r){return r.veio}),nr=Math.min(base.length,24+Math.min(4,n>>3)),rocks=[];
+ var deco=XS.deco.filter(function(d){return!d.carro}),car=XS.deco.filter(function(d){return d.carro});
+ deco=deco.filter(function(d){var p=parado(ord,4);if(!p)return false;d.x=p[0];d.y=p[1];return true});
+ var pool=minaPool(n,mnPoolZ1(n)).filter(function(p){return p[0]!=='pedra'&&!GPOGEMA[p[0]]}),pt=pool.reduce(function(a,p){return a+p[1]},0);
+ function metal(){var r=rr()*pt;for(var i=0;i<pool.length;i++){r-=pool[i][1];if(r<=0)return pool[i][0]}return pool[0][0]}
+ function vira(r,m){r.m=m;r.sp=m==='pedra'?'rk'+Math.floor(rr()*5):MNM[m]?'mn_'+m:(GPOGEMA[m]?'cr_':'or_')+m;r.hp=m==='pedra'?1+(rr()<.4?1:0):Math.max(2,minaHp(n)+picDif(n)+GPOHP)}
+ var ev=rr(),esc=n>=6&&ev<.13,nin=!esc&&n>=4&&ev<.25&&!L['n'+n],des=!esc&&!nin&&n>=3&&ev<.42;
+ for(i=0;i<base.length&&rocks.length<nr;i++){var p=null;for(var j=0;j<ord.length;j++)if(!us[gpoK(ord[j][0],ord[j][1])]){p=ord[j];break}if(!p)break;usa(p[0],p[1]);var r=base[i],m=r.m,u=rr();if(GPOGEMA[m]&&u>.22)m='pedra';else if(m!=='pedra'&&!GPOGEMA[m]&&u>.66)m='pedra';if(esc&&m==='pedra'&&rr()<.3)m=metal();vira(r,m);r.x=p[0];r.y=p[1];rocks.push(r)}
+ if(T.racha){us[rk]=1;var rc={x:T.racha[0],y:T.racha[1],m:'pedra',hp:4,sp:gpoRac(z).slice(2),rac:1};rocks.push(rc);var ss=SG.map(function(p){return[rr(),p]}).sort(function(a,b){return a[0]-b[0]}).map(function(q){return q[1]});for(i=0;i<Math.min(5,ss.length-3);i++){var s=ss[i];if(T.cor[s[0]+','+s[1]])continue;usa(s[0],s[1]);var b={x:s[0],y:s[1]};vira(b,i===0?gpoGema(n,rr):metal());rocks.push(b)}}
+ /* a escada fica longe do elevador, debaixo de uma pedra comum */
+ var ped=rocks.filter(function(r){return r.m==='pedra'&&!r.rac&&D0[gpoK(r.x,r.y)]>0}).sort(function(a,b){return D0[gpoK(b.x,b.y)]-D0[gpoK(a.x,a.y)]}),eR=ped.length?ped[Math.floor(rr()*Math.max(1,Math.ceil(ped.length*.35)))]:null;
+ XS.rocks=rocks;XS._jr=rocks.map(function(r){return r.x+','+r.y});
+ /* daqui para baixo pode mudar de jogador para jogador */
+ rr=gpoRR((sd^0x6a09e667)>>>0);function acha(min){for(var t=0;t<80;t++){var p=S0[Math.floor(rr()*S0.length)];if(p&&!us[gpoK(p[0],p[1])]&&D0[gpoK(p[0],p[1])]>=min)return p}return null}
+ var ja=L['r'+n]||'',foi=0;XS.rocks=rocks.filter(function(r){for(var i=0;i<ja.length;i+=2)if(parseInt(ja[i],36)===r.x&&parseInt(ja[i+1],36)===r.y){foi++;return false}return true});
+ veio.forEach(function(r){var p=acha(8)||acha(3);if(!p)return;usa(p[0],p[1]);r.x=p[0];r.y=p[1];XS.rocks.push(r)});
+ car=car.filter(function(d){var p=parado(ord,7);if(!p)return false;d.x=p[0];d.y=p[1];return true});
+ XS.baus=(XS.baus||[]).filter(function(b){var p=T.racha&&!b.fim&&SG.length>5?parado(SG,0):null;if(!p)p=parado(ord.slice().sort(function(a,c){return D0[gpoK(c[0],c[1])]-D0[gpoK(a[0],a[1])]}),8)||parado(ord,3);if(!p)return false;b.x=p[0];b.y=p[1];return true});
+ XS.deco=deco.concat(car);
+ XS.en=XS.en.filter(function(e){var p=acha(7)||acha(5);if(!p)return false;e.x=p[0]*TS+8;e.y=p[1]*TS+10;return true});
+ XB={};for(k=0;k<g.length;k++)if(g[k]===1)XB[k%GPOW+','+Math.floor(k/GPOW)]=1;[[1,3],[2,3],[3,3]].forEach(function(p){XB[p[0]+','+p[1]]=1});if(XS.fogueira)XB['5,4']=1;if(XS.gob)for(x=18;x<21;x++)XB[x+',3']=1;
+ XS.rocks.concat(XS.deco,XS.baus).forEach(function(r){XB[r.x+','+r.y]=1});
+ XS.quebradas=foi-6;XS.escadaEm=-1;XS.buraco=null;if(eR){if(L['e'+n]){var eb=L['e'+n];XS.buraco={x:parseInt(eb[0],36),y:parseInt(eb[1],36)}}else XS.escadaEm=XS.rocks.indexOf(eR)}else if(L['e'+n])XS.buraco={x:parseInt(L['e'+n][0],36),y:parseInt(L['e'+n][1],36)};
+ if(XS.buraco&&g[gpoK(XS.buraco.x,XS.buraco.y)])XS.buraco=null;if(!XS.buraco&&XS.escadaEm<0&&XS.rocks.length){eR=XS.rocks.filter(function(r){return!r.rac&&D0[gpoK(r.x,r.y)]>0})[0]||XS.rocks[0];XS.escadaEm=XS.rocks.indexOf(eR)}
+ /* paredes para garimpar: pedaço de rocha com chão livre na frente */
+ var C=[],br=(AZD['mina_'+(z+1)]||{}).brilho||[];rr=gpoRR((sd^0x1f83d9ab)>>>0);for(y=2;y<15;y++)for(x=1;x<23;x++){k=gpoK(x,y);if((g[k]===1||y===2&&g[k]===2)&&!g[k+GPOW]&&!res[k+GPOW]&&!us[k+GPOW]&&k+GPOW!==rk&&D[k+GPOW]>4&&!fixo[k+GPOW]&&!br.some(function(b){return Math.abs(b[0]-x*TS-8)<18&&Math.abs(b[1]-y*TS-8)<20}))C.push([x,y,D0[k+GPOW]<0?1:0])}
+ var ng=1+(rr()<.55?1:0)+(n>=10&&rr()<.35?1:0),gar=[];for(i=0;i<60&&gar.length<ng&&C.length;i++){var c=C[Math.floor(rr()*C.length)];if(gar.some(function(o){return Math.abs(o.x-c[0])+Math.abs(o.y-c[1])<5}))continue;gar.push({x:c[0],y:c[1],lk:'g'+n+':'+c[0]+','+c[1],s:Math.floor(rr()*1e9)})}
+ gar=gar.filter(function(o){return!L[o.lk]});
+ XS.gpo={g:g,z:z,T:T,vis:new Uint8Array(GPOW*GPOH),nev:new Float32Array(GPOW*GPOH).fill(1),gar:gar,im:null,ps:-1,sd:sd&0xffff,esc:esc,des:des?{q:6+Math.floor(rr()*4),t:-1,l:[]}:null,nin:null,av:{}};
+ if(nin&&XS.en.length>1)gpoNinho(n,T,us,rr);
+ if(S.minaS&&S.minaS.a===n){var sp=acha(6)||acha(2);if(sp)XS.gpo.saco={x:sp[0],y:sp[1]}}
+ F.x=XS.saida.x*TS+8;F.y=(XS.saida.y+1)*TS+10;GPOF=null;gpoVe(true);
+ setTimeout(function(){if(SCENE!=='mina'||!XS||XS.andar!==n||!XS.gpo)return;if(XS.gpo.saco)toast('O saco que você deixou cair está neste andar. Procure por ele!',3600);else if(esc)toast('Andar escuro: a luz alcança pouco, mas há mais minério.',3400);tip('gpo1','A mina fica no escuro até você chegar perto. Ande pelas galerias, procure a escada e as paredes que brilham.')},900)}
+var GPOHP=2;
+function gpoGema(n,rr){var P=minaPool(n,mnPoolZ1(n)).filter(function(p){return GPOGEMA[p[0]]});if(n>=12)P.push(['citrino',3]);if(n>=18&&!P.some(function(p){return p[0]==='topazio'}))P.push(['topazio',2.5]);if(!P.length)return'quartzo';var t=P.reduce(function(a,p){return a+p[1]},0),r=rr()*t;for(var i=0;i<P.length;i++){r-=P[i][1];if(r<=0)return P[i][0]}return P[0][0]}
+function gpoNinho(n,T,us,rr){var s=T.R.filter(function(r){return!r.ini&&!r.gb&&!r.fe&&r!==T.seg&&r.i+r.j>=2});if(!s.length)return;s=s[Math.floor(rr()*s.length)];var L=[];for(var y=s.y0;y<=s.y1;y++)for(var x=s.x0;x<=s.x1;x++)if(!T.g[gpoK(x,y)]&&!us[gpoK(x,y)])L.push([x,y]);if(L.length<3)return;
+ var M=XS.en.slice(0,3);while(M.length<5){var e=Object.assign({},XS.en[Math.floor(rr()*XS.en.length)]);XS.en.push(e);M.push(e)}M.forEach(function(e){var p=L[Math.floor(rr()*L.length)];e.x=p[0]*TS+8;e.y=p[1]*TS+10;e.nin=1});XS.gpo.nin={x:(s.x0+s.x1)/2,y:(s.y0+s.y1)/2,c:L[Math.floor(L.length/2)]}}
+/* ---------- o que já foi visto ---------- */
+function gpoVe(ja){var G=XS.gpo,fx=Math.floor(F.x/TS),fy=Math.floor((F.y-4)/TS),k0=gpoK(fx,fy),R=G.esc&&!(S.lanterna>1)?4:6,g=G.g,V=G.vis,rac={};if(G.ps===k0&&!G.re)return;G.ps=k0;G.re=0;XS.rocks.forEach(function(r){if(r.rac)rac[gpoK(r.x,r.y)]=1});
+ function abre(x,y){var k=gpoK(x,y);V[k]=1;for(var b=-1;b<2;b++)for(var a=-1;a<2;a++){var q=gpoK(x+a,y+b);if(x+a>=0&&x+a<GPOW&&y+b>=0&&y+b<GPOH&&(g[q]||rac[q])){V[q]=1;if(y+b===2)V[q-GPOW]=V[q-2*GPOW]=1}}}
+ for(var y=Math.max(3,fy-R);y<=Math.min(15,fy+R);y++)for(var x=Math.max(1,fx-R);x<=Math.min(22,fx+R);x++){if(g[gpoK(x,y)]||(x-fx)*(x-fx)+(y-fy)*(y-fy)>R*R+2)continue;var n=Math.max(Math.abs(x-fx),Math.abs(y-fy))*2,ok=true;for(var i=1;i<n;i++){var q=gpoK(Math.round(fx+(x-fx)*i/n),Math.round(fy+(y-fy)*i/n));if(g[q]||rac[q]){ok=false;break}}if(ok&&!rac[gpoK(x,y)])abre(x,y)}
+ if(ja)for(i=0;i<V.length;i++)if(V[i])G.nev[i]=0;G.sujo=1}
+function gpoViu(x,y){return!gpoOn()||x<0||y<0||x>=GPOW||y>=GPOH||!!XS.gpo.vis[gpoK(x,y)]}
+function gpoNevoa(dt){var G=XS.gpo,N=G.nev,V=G.vis,i,mx=false;for(i=0;i<N.length;i++)if(V[i]&&N[i]>0){var a=N[i];N[i]=Math.max(0,a-dt*3.6);if(Math.ceil(a*4)!==Math.ceil(N[i]*4))mx=true}
+ if(!GPOF){GPOF=mk(GPOW*16,GPOH*16,function(){});mx=true}if(mx||G.sujo){G.sujo=0;var c=GPOF.getContext('2d');c.clearRect(0,0,GPOF.width,GPOF.height);var cor=GPOR[G.z][0][0].map(function(v){return v>>1}).join(',');
+  for(i=0;i<N.length;i++){var x=i%GPOW,y=(i/GPOW)|0,q=Math.ceil(N[i]*4)/4;if(q>0){c.fillStyle='rgba('+cor+','+q+')';c.fillRect(x*16,y*16,16,16);continue}c.fillStyle='rgb('+cor+')';[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d,w){var a=x+d[0],b=y+d[1];if(a<0||b<0||a>=GPOW||b>=GPOH||N[gpoK(a,b)]<=.5)return;for(var j=0;j<16;j+=2){var h=1+Math.floor(gpoH(x*16+j,y*16,w+G.sd)*4);if(d[0])c.fillRect(d[0]>0?x*16+16-h:x*16,y*16+j,h,2);else c.fillRect(x*16+j,d[1]>0?y*16+16-h:y*16,2,h)}})}}}
+/* ---------- desenhos do mapa ---------- */
+/* só o pedaço que aparece na tela, como o cenário já faz */
+function gpoTela(im){var x=Math.max(0,Math.floor(cam.x)),y=Math.max(0,Math.floor(cam.y)),w=Math.min(im.width-x,Math.ceil(VW/cam.z)+2),h=Math.min(im.height-y,Math.ceil(VH/cam.z)+2);if(w>0&&h>0)X.drawImage(im,x,y,w,h,x,y,w,h)}
+var _xoGpo=xExtraObjs;xExtraObjs=function(objs,t,at){var r=_xoGpo.apply(this,arguments);if(!gpoOn())return r;var G=XS.gpo;if(!G.im)G.im=gpoPinta(G.g,G.z,G.sd);gpoTela(G.im);
+ G.gar.forEach(function(o){var im=xa('gpo_veio');if(!im)return;X.drawImage(mnTroca(im,'gpov'+G.z,gpoTom(G.z)),o.x*TS,o.y*TS+(o.y===2?2:4))});
+ if(G.saco)objs.push({b:(G.saco.y+1)*TS-1,f:function(){X.fillStyle='rgba(0,0,0,.3)';X.fillRect(G.saco.x*TS+2,(G.saco.y+1)*TS-3,12,2);at(xa('gpo_saco'),G.saco.x*TS+8,(G.saco.y+1)*TS-1)}});return r};
+/* cor do veio na parede: a pedra típica de cada parte */
+function gpoTom(z){var im=xa('gpo_veio'),k='_t'+z;if(im[k])return im[k];var T=[['8a5ac8','b48ae8'],['2f8a4a','5cc06a'],['3a8ac0','78c8e8'],['d06a1c','f0a83c'],['7a4ad0','b488f0'],['2a5ab8','5a90e8']][z],P={},d=im.getContext('2d').getImageData(0,0,16,12).data,L={};for(var i=0;i<d.length;i+=4)if(d[i+3]){var h=(d[i]<<16|d[i+1]<<8|d[i+2]).toString(16);L[h]=d[i]+d[i+1]+d[i+2]}var K=Object.keys(L).filter(function(h){return L[h]>300}).sort(function(a,b){return L[a]-L[b]});K.forEach(function(h,i){P[h]=i===K.length-1?'ffffff':T[Math.min(1,i)]});return im[k]=P}
+function gpoEst(x,y,f){if(f>2)return;fxPx('#ffffff',x,y,1,1);if(f){fxPx('#fff6b0',x-1,y,3,1);fxPx('#fff6b0',x,y-1,1,3);fxPx('#ffffff',x,y,1,1)}}
+var _mlGpo=minaLuz;minaLuz=function(t){if(!gpoOn())return _mlGpo.apply(this,arguments);var G=XS.gpo,la=S.lanterna,an=XS.andar;if(G.esc){S.lanterna=(la||0)-1.1;XS.andar=99}try{_mlGpo.apply(this,arguments)}finally{S.lanterna=la;XS.andar=an;if(la===undefined)delete S.lanterna}
+ var z=cam.z*DPR,ag=performance.now();gpoNevoa(Math.min(.05,(ag-(G.u||ag))/1000));G.u=ag;X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));X.imageSmoothingEnabled=false;gpoTela(GPOF);
+ var g8=Math.floor(t/125);
+ if(G.esc)XS.rocks.forEach(function(r){if(r.m==='pedra'||!gpoViu(r.x,r.y))return;var f=(g8+r.x*5+r.y*3)%18;if(f<4)gpoEst(r.x*TS+5+(r.x*3%7),r.y*TS+3+(r.y*5%6),f<3?1:0)});
+ G.gar.forEach(function(o){if(!G.vis[gpoK(o.x,o.y)])return;var f=(g8+o.x*3)%11,oy=o.y*TS+(o.y===2?2:4);if(f<3)gpoEst(o.x*TS+3+((g8/11|0)*5+o.x)%10,oy+2+(o.x*3+(g8/11|0))%6,f===1?1:0);var d=Math.hypot(F.x-o.x*TS-8,F.y-(o.y+1)*TS-10);if(d<60&&!GPO){var b=FXCALMO?0:Math.round(Math.sin(t/300)),x=o.x*TS-2,y=oy-22+b,im=xa('mn_pic'+picLv());fxPx('#2e1a10',x,y,20,18);fxPx('#2e1a10',x+8,y+18,4,2);fxPx('#fff3d6',x+1,y+1,18,16);fxPx('#fff3d6',x+9,y+17,2,1);if(im)X.drawImage(im,x+2,y+1)}});
+ /* ar que passa pela escada escondida */
+ if(!XS.buraco&&XS.rocks[XS.escadaEm]&&!FXCALMO){var e=XS.rocks[XS.escadaEm];if(gpoViu(e.x,e.y)&&Math.hypot(F.x-e.x*TS-8,F.y-e.y*TS-8)<72)for(var i=0;i<5;i++){var u=(t/1400+i/5)%1;X.globalAlpha=u<.2?u*4:(1-u)*.9;fxPx(i%2?'#ffffff':'#cfe0e8',Math.round(e.x*TS+2+i*3+Math.sin(t/260+i*2)*2),Math.round(e.y*TS+13-u*22),i%2?1:2,1)}X.globalAlpha=1}
+ /* sombra e pedra do desabamento */
+ if(G.des)G.des.l.forEach(function(p){var u=p.t/GPOQ,x=p.x*TS+8,y=p.y*TS+10,w=2+Math.round(Math.min(1,u)*5);X.globalAlpha=.55;fxPx('#000000',x-w,y-1,w*2,3);fxPx('#000000',x-w+2,y-2,w*2-4,5);X.globalAlpha=1;if(Math.floor(p.t*8)%2)fxAnel(x,y,w+3,'#f05a3c');if(u>.66){var im=xa('rk'+p.i);if(im)X.drawImage(im,x-8,Math.round(y+5-im.height-(1-(u-.66)/.34)*110))}});
+ if(GPOCER){var C=GPOCER,r=C.r,v=(ag-C.t)/GPOT;if(v>1||XS.rocks.indexOf(r)<0)GPOCER=null;else{var cx=r.x*TS+8,cy=r.y*TS+7,w2=Math.round(21-17*v),na=gpoNaHora();fxAnel(cx,cy,8,na?'#ffffff':'#f9c719');fxAnel(cx,cy,9,na?'#fff2a0':'#82520e');if(w2!==8&&w2!==9)fxAnel(cx,cy,w2,na?'#fff2a0':'#ffffff')}}
+ /* textos que sobem ficam por cima do escuro */
+ floats.forEach(function(f){if(!f.t)return;X.globalAlpha=Math.max(0,Math.min(1,f.a*1.5));X.font='bold 7px Montserrat,sans-serif';X.textAlign='center';X.lineWidth=2.4;X.strokeStyle='#3b2412';X.strokeText(f.t,Math.round(f.x),Math.round(f.y)+2);X.fillStyle='#fff';X.fillText(f.t,Math.round(f.x),Math.round(f.y)+2)});X.globalAlpha=1;X.setTransform(1,0,0,1,0,0)};
+var _lzGpo=mnLuz;mnLuz=function(L){_lzGpo.apply(this,arguments);if(!gpoOn())return;var G=XS.gpo;G.gar.forEach(function(o){L.push({x:o.x*TS+8,y:o.y*TS+10,r:24})});if(G.saco)L.push({x:G.saco.x*TS+8,y:G.saco.y*TS+6,r:26})};
+/* brilhos pintados no cenário que ficaram debaixo de rocha não aparecem */
+var _brGpo=azBrilho;azBrilho=function(D,k,t){if(gpoOn()&&D&&D.brilho){var G=XS.gpo;if(!G.br||G.bp!==G.ps){G.bp=G.ps;G.br=Object.assign({},D,{brilho:D.brilho.filter(function(b){var x=b[0]>>4,y=b[1]>>4;return x<0||y<0||x>=GPOW||y>=GPOH||G.g[gpoK(x,y)]!==1&&G.vis[gpoK(x,y)]===1})})}D=G.br}return _brGpo.call(this,D,k,t)};
+/* ---------- golpe certeiro: o anel fecha; tocar na hora vale dois golpes ---------- */
+var GPOT=950,GPOQ=1.15;
+function gpoNaHora(){if(!GPOCER)return false;var w=21-17*(performance.now()-GPOCER.t)/GPOT;return w>=5.2&&w<=11}
+var _mqGpo=minaQuebra;minaQuebra=function(r){if(!gpoOn()||!r)return _mqGpo.apply(this,arguments);var G=XS.gpo,n=XS.andar,k=XS.escadaEm>=0&&XS.rocks.indexOf(r)===XS.escadaEm;if(r._cer){r._cer=0;r.cmb=(r.cmb||0)+1;if(r.hp>1)r.hp--;float(r.x*TS+8,r.y*TS-12,null,r.cmb>1?'Certeiro x'+r.cmb+'!':'Certeiro!');beep(620+r.cmb*140,.07,'square',.045);setTimeout(function(){beep(930+r.cmb*140,.08,'square',.04)},60);if(!FXCALMO)for(var i=0;i<8;i++)parts.push({x:r.x*TS+8,y:r.y*TS+7,vx:Math.cos(i*.785)*60,vy:Math.sin(i*.785)*44-16,c:i%2?'#fff2a0':'#ffffff',a:.6})}else r.cmb=0;
+ var ult=r.hp<=1,L=minaLoot(),tinha=!!XS.buraco;if(ult&&!r.sol&&!r.veio)L['r'+n]=(L['r'+n]||'')+r.x.toString(36)+r.y.toString(36);var a=_mqGpo.apply(this,arguments);
+ if(!XS||XS.andar!==n)return a;if(!ult){if(r.m!=='pedra'||r.rac)GPOCER={r:r,t:performance.now()};return a}
+ GPOCER=null;if(XS.buraco&&!tinha){L['e'+n]=XS.buraco.x.toString(36)+XS.buraco.y.toString(36);save()}
+ if(r.rac){toast('Uma passagem secreta!',2800);SFX.up();shake(.35);G.re=1;gpoVe();diaReg('passagem')}
+ if(G.des&&G.des.t<0&&--G.des.q<=0){G.des.t=0;G.des.p=.8;toast('A mina está tremendo! Fuja das sombras no chão.',3200);shake(.7)}return a};
+/* ---------- passo do andar ---------- */
+var _msGpo=minaStep;minaStep=function(dt){if(GPO)return;var r=_msGpo.apply(this,arguments);if(gpoOn())gpoPasso(dt);return r};
+function gpoPasso(dt){var G=XS.gpo,n=XS.andar;gpoVe();
+ if(!G.av.g&&G.gar.length){var o=G.gar.filter(function(o){return G.vis[gpoK(o.x,o.y)]})[0];if(o){G.av.g=1;tip('gpo2','Essa parede tem pedra preciosa dentro! Toque nela para garimpar.')}}
+ if(G.des&&G.des.t>=0)gpoDesab(dt,G.des);if(!XS)return;
+ if(G.nin&&!G.nin.ok){var V=XS.en.filter(function(e){return e.nin&&e.st!=='d'});if(!G.nin.av&&Math.hypot(F.x/TS-G.nin.x,F.y/TS-G.nin.y)<4.5&&V.length){G.nin.av=1;toast('Ninho de bichos! Vença todos para ganhar o tesouro deles.',3200);beep(180,.16,'sawtooth',.05)}
+  if(!V.length){G.nin.ok=1;minaLoot()['n'+n]=1;diaReg('ninho');SFX.up();mnChave(F.x,F.y-20);var c=G.nin.c,p=null;if(!XB[c[0]+','+c[1]]&&Math.hypot(F.x/TS-c[0]-.5,F.y/TS-c[1]-.5)>.9)p=c;else for(var d=0;d<8&&!p;d++){var x=c[0]+[1,-1,0,0,1,-1,1,-1][d],y=c[1]+[0,0,1,-1,1,1,-1,-1][d];if(!blocked(x,y)&&Math.hypot(F.x/TS-x-.5,F.y/TS-y-.5)>.9)p=[x,y]}
+   if(p){XS.baus.push({x:p[0],y:p[1],t:1,lk:'n'+n,fim:0});XB[p[0]+','+p[1]]=1;for(d=0;d<10;d++)parts.push({x:p[0]*TS+8,y:p[1]*TS+8,vx:Math.cos(d)*50,vy:-20-d*4,c:d%2?'#f9c719':'#fff2a0',a:.9});toast('Ninho vencido! Apareceu um baú de ferro, e a chave é sua.',3600)}save()}}}
+function gpoDesab(dt,D){D.t+=dt;if(D.t<13){D.p-=dt;if(D.p<0&&D.l.length<4){D.p=.5+Math.random()*.35;var fx=Math.floor(F.x/TS),fy=Math.floor((F.y-4)/TS);for(var i=0;i<20;i++){var x=i||Math.random()<.5?fx+Math.floor(Math.random()*9)-4:fx,y=x===fx&&!i?fy:fy+Math.floor(Math.random()*7)-3;if(x<1||x>22||y<3||y>15||XS.gpo.g[gpoK(x,y)]||x<5&&y<6||D.l.some(function(p){return p.x===x&&p.y===y})||XB[x+','+y]||!gpoViu(x,y)||XS.buraco&&XS.buraco.x===x&&XS.buraco.y===y)continue;D.l.push({x:x,y:y,t:0,i:Math.floor(Math.random()*5)});break}if(!FXCALMO)shake(.08)}}
+ D.l=D.l.filter(function(p){if(!XS)return false;p.t+=dt;if(p.t<GPOQ)return true;var x=p.x*TS+8,y=p.y*TS+10,d=Math.hypot(F.x-x,F.y-y);shake(.22);beep(70,.12,'triangle',.07);beep(110,.06,'square',.03);for(var i=0;i<8;i++)parts.push({x:x,y:y,vx:(Math.random()-.5)*90,vy:-Math.random()*60,c:i%2?'#8a7a6a':'#c8b8a8',a:.7});
+  XS.en.forEach(function(e){if(e.st!=='d'&&Math.hypot(e.x-x,e.y-y)<13){e.hp-=3;e.hit=.35;if(e.hp<=0){e.hp=1}}});
+  if(d<12){if(XS.inv<=0){var dm=6+Math.min(8,Math.floor(XS.andar/8));S.en.v=Math.max(0,enNow()-dm);XS.inv=1.1;SFX.bad();float(F.x,F.y-26,null,'-'+dm+' energia');F.q=[];F.t=null;QEND=null;if(enNow()<=0){gpoDesmaia();toast('Uma pedra te acertou e você desmaiou! Acordou em casa com um pouco de energia.',4500);S.en.v=20;xExit()}hud()}return false}
+  /* metade das pedras que caem traz minério, e quebrar essas não gasta energia */if(XB[p.x+','+p.y]||(D.n=(D.n||0)+1)>12)return false;var r={x:p.x,y:p.y,sol:1},P=minaPool(XS.andar,mnPoolZ1(XS.andar)).filter(function(q){return q[0]!=='pedra'&&!GPOGEMA[q[0]]}),m=Math.random()<.45?P[Math.floor(Math.random()*P.length)][0]:'pedra';r.m=m;r.sp=m==='pedra'?'rk'+p.i:MNM[m]?'mn_'+m:'or_'+m;r.hp=m==='pedra'?1:2;XS.rocks.push(r);XB[p.x+','+p.y]=1;if(XS._jr)XS._jr=XS._jr.filter(function(k){return k!==p.x+','+p.y});return false});
+ if(D.t>13&&!D.l.length&&XS){XS.gpo.des=null;toast('O tremor passou. As pedras que caíram quebram de graça.',3200)}}
+/* ---------- desmaio: um terço do que foi achado nesta descida fica num saco, no andar ---------- */
+var _adGpo=add;add=function(k,q){if(SCENE==='mina'&&q>0&&MINS[k]&&!VISIT&&!GPOMOT._b)GPOMOT[k]=(GPOMOT[k]||0)+q;return _adGpo.apply(this,arguments)};
+var _xeGpo=xEnter;xEnter=function(k){if(k==='mina')GPOMOT={};return _xeGpo.apply(this,arguments)};
+function gpoDesmaia(){var it={},q=0,a=XS&&XS.andar;MALVO=null;if(GPO)gpoFecha();for(var k in GPOMOT){var v=Math.min(Math.floor(GPOMOT[k]/3),S.inv[k]||0);if(v>0){S.inv[k]-=v;it[k]=v;q+=v}}GPOMOT={};if(!q||!a)return;if(S.minaS)for(k in S.minaS.it)it[k]=(it[k]||0)+S.minaS.it[k];S.minaS={a:a,it:it};setTimeout(function(){toast('Parte dos minérios ficou num saco no andar '+a+' da mina. Dá para voltar e buscar.',4800)},1200)}
+function gpoSaco(){var B=S.minaS;if(!B||!XS.gpo||!XS.gpo.saco)return;var x=XS.gpo.saco.x*TS+8,y=XS.gpo.saco.y*TS,K=Object.keys(B.it),q=0;GPOMOT._b=1;K.forEach(function(k,i){var a=S.inv[k]||0;add(k,B.it[k]);var v=Math.min(B.it[k],(S.inv[k]||0)-a);B.it[k]-=v;q+=v;if(B.it[k]<=0)delete B.it[k];if(v&&i<6)setTimeout(function(){popItem(ITEMS[k].ic,x,y)},i*110)});delete GPOMOT._b;if(q)SFX.harvest();if(!Object.keys(B.it).length){delete S.minaS;XS.gpo.saco=null;toast('Você recuperou o seu saco de minérios!',3000)}save();hud()}
+/* ---------- toques ---------- */
+function gpoAnda(tx,ty){var v=colAlc(Math.floor(F.x/TS),Math.floor((F.y-4)/TS)),b=null,bd=1e9;if(tx>=0&&ty>=0&&tx<MW&&ty<MH&&v[ty*MW+tx]){enqueue(tx,ty,null,8,12);return}for(var y=0;y<MH;y++)for(var x=0;x<MW;x++){if(!v[y*MW+x]||!gpoViu(x,y))continue;var d=(x-tx)*(x-tx)+(y-ty)*(y-ty);if(d<bd){bd=d;b=[x,y]}}if(b)enqueue(b[0],b[1],null,8,12)}
+var _xtGpo=xTap;xTap=function(w){if(!gpoOn())return _xtGpo.apply(this,arguments);if(GPO)return true;var G=XS.gpo,tx=Math.floor(w.x/TS),ty=Math.floor(w.y/TS),i;
+ if(!gpoViu(tx,ty)){gpoAnda(tx,ty);return true}
+ var bicho=XS.en.some(function(e){return e.st!=='d'&&Math.abs(w.x-e.x)<13&&Math.abs(w.y-e.y+4)<14});
+ if(!bicho){for(i=0;i<G.gar.length;i++){var o=G.gar[i];if(tx===o.x&&(ty===o.y||ty===o.y-1)){(function(o){if(!colAlc(Math.floor(F.x/TS),Math.floor((F.y-4)/TS))[(o.y+1)*MW+o.x]){toast('As pedras fecham o caminho até essa parede.',2200);gpoAnda(o.x,o.y+1);return}enqueue(o.x,o.y+1,function(){F.dir='up';if(XS&&XS.gpo===G&&G.gar.indexOf(o)>=0)gpoAbre(o)},8,10)})(o);return true}}
+  if(G.saco&&tx===G.saco.x&&(ty===G.saco.y||ty===G.saco.y-1)){enqueue(G.saco.x,G.saco.y,gpoSaco,8,12);return true}
+  var k=tx>=0&&ty>=0&&tx<GPOW&&ty<GPOH?G.g[gpoK(tx,ty)]:3,pd=XS.rocks.filter(function(r){return r.x===tx&&(r.y===ty||r.y===ty+1)})[0];
+  if(GPOCER){if(pd===GPOCER.r){if(gpoNaHora())pd._cer=1;GPOCER=null}else GPOCER=null}
+  if(!pd&&!(XS.baus||[]).some(function(b){return!b.ab&&b.x===tx&&(b.y===ty||b.y===ty+1)})&&!(tx<5&&ty<5)&&!(XS.gob&&ty<5&&tx>15&&tx<22)){if(k)return gpoAnda(tx,ty),true;if(!blocked(tx,ty)&&!colAlc(Math.floor(F.x/TS),Math.floor((F.y-4)/TS))[ty*MW+tx])return gpoAnda(tx,ty),true}}
+ return _xtGpo.apply(this,arguments)};
+/* ================= GARIMPO: a parede de perto ================= */
+var GPX=10,GPY=8;
+function gpoCusto(n){return 12+2*mnZona(n)}
+function gpoFirma(n){return 17-2*picDif(n)}
+/* sorteia o que tem na parede. rr fixo pela parede: fechar e abrir o jogo não muda */
+function gpoParede(n,s){var rr=gpoRR(s>>>0),z=mnZona(n),B=60+6*Math.min(n,120),it=[],oc={},lay=[],x,y,i;
+ function poe(k,o){var p=GPOP[k];for(var t=0;t<50;t++){var a=Math.floor(rr()*(GPX-p[2]+1)),b=Math.floor(rr()*(GPY-p[3]+1)),ok=true;for(var j=-0;j<p[3];j++)for(var i=0;i<p[2];i++)if(oc[(a+i)+','+(b+j)])ok=false;if(!ok)continue;for(j=0;j<p[3];j++)for(i=0;i<p[2];i++)oc[(a+i)+','+(b+j)]=1;it.push(Object.assign({k:k,x:a,y:b,w:p[2],h:p[3]},o));return true}return false}
+ var ng=1+(rr()<.5?1:0);for(i=0;i<ng;i++){var k=gpoGema(n,rr);poe(k,{q:1,gem:1})}
+ var P=minaPool(n,mnPoolZ1(n)).filter(function(p){return p[0]!=='pedra'&&!GPOGEMA[p[0]]}),m=P[Math.floor(rr()*P.length)][0];poe(m,{q:Math.max(1,Math.min(4,Math.round(B*.3/ITEMS[m].p)))});
+ if(rr()<.45)poe('_moe',{moe:Math.round(B*.3)});if(n>=8&&rr()<.07)poe('_chave',{ch:1});
+ var nd=2+(rr()<.5?1:0);for(i=0;i<nd;i++)poe('_d'+Math.floor(rr()*3),{du:1});
+ var s2=Math.floor(rr()*1e6);for(y=0;y<GPY;y++)for(x=0;x<GPX;x++)lay.push(Math.max(1,Math.min(5,Math.round(.9+gpoN(x,y,2.6,s2)*4.4+(gpoH(x,y,s2)-.5)*.9))));
+ var G=it.filter(function(o){return!o.du});if(G[0]){var o=G[0];lay[(o.y+Math.floor(rr()*o.h))*GPX+o.x+Math.floor(rr()*o.w)]=0}if(G[1]){o=G[1];var c=(o.y+Math.floor(rr()*o.h))*GPX+o.x+Math.floor(rr()*o.w);lay[c]=Math.min(lay[c],2)}
+ return{n:n,z:z,B:B,it:it,lay:lay,f:gpoFirma(n),F:gpoFirma(n),golpes:0,ach:[],s:s2}}
+function gpoBate(P,cx,cy,mar){/* devolve {abriu:[itens que acabaram de sair], lasca:[pedras lascadas], duro} */
+ var R={abriu:[],lasca:[],duro:false},c=mar?2.4:1;P.golpes++;
+ if(P.lay[cy*GPX+cx]===0&&P.it.some(function(o){return o.du&&cx>=o.x&&cx<o.x+o.w&&cy>=o.y&&cy<o.y+o.h})){R.duro=true;c+=.6}
+ if(mar)P.it.forEach(function(o){if(!o.gem||o.ok||o.las)return;for(var j=0;j<o.h;j++)for(var i=0;i<o.w;i++)if(Math.abs(o.x+i-cx)<2&&Math.abs(o.y+j-cy)<2&&!P.lay[(o.y+j)*GPX+o.x+i]){o.las=1;o.q=2;R.lasca.push(o);return}});
+ for(var y=cy-1;y<=cy+1;y++)for(var x=cx-1;x<=cx+1;x++){if(x<0||y<0||x>=GPX||y>=GPY)continue;var q=x===cx&&y===cy?(mar?3:2):mar?2:x===cx||y===cy?1:0;P.lay[y*GPX+x]=Math.max(0,P.lay[y*GPX+x]-q)}
+ P.f=Math.max(0,P.f-c);P.it.forEach(function(o){if(o.ok||o.du)return;for(var j=0;j<o.h;j++)for(var i=0;i<o.w;i++)if(P.lay[(o.y+j)*GPX+o.x+i])return;o.ok=1;R.abriu.push(o)});return R}
+function gpoGanha(P,o){P.ach.push(o);if(o.moe){S.coins+=o.moe;SFX.coin&&SFX.coin()}else if(o.ch){S.chv=(S.chv||0)+1;mnChip()}else add(o.las?'pedra':o.k,o.q);save();hud()}
+function gpoFim(P){return P.f<=0||P.it.every(function(o){return o.du||o.ok})}
+/* ---------- janela ---------- */
+function gpoAbre(o){if(GPO||VISIT||jtPas())return;var n=XS.andar,el=$('fzGpo');if(!el){el=document.createElement('div');el.id='fzGpo';el.className='fz-elev fz-gpo';root.appendChild(el);el.addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b||!GPO)return;var v=b.dataset.g;if(v==='x')gpoSai();else if(v==='ok')gpoFecha();else if(v==='ini')gpoComeca();else if(v==='pic'||v==='mar'){GPO.mar=v==='mar';beep(v==='mar'?300:520,.04,'square',.03);gpoUi()}})}
+ F.q=[];F.t=null;QEND=null;closeDlg();GPO={o:o,P:gpoParede(n,o.s),st:'ini',mar:false,fx:[],u:performance.now(),t:0,tex:null,rx:0,voa:[]};
+ el.innerHTML='<div class="fz-elc fz-gpoc"><div class="fz-elh"><b class="fz-elt">Garimpo</b><button class="fz-x" data-g="x" aria-label="Fechar">×</button></div><div class="fz-elv"><canvas width="160" height="128"></canvas></div><div class="fz-elp"></div></div>';GPO.c=el.querySelector('canvas');GPO.c.addEventListener('pointerdown',gpoToca);el.classList.add('on');gpoUi();requestAnimationFrame(gpoDraw)}
+function gpoUi(){var G=GPO,P=G.P,p=$('fzGpo').querySelector('.fz-elp'),h='',n=XS.andar;
+ if(G.st==='ini')h='<p>Tem pedra preciosa presa nesta parede. Tire a rocha de cima <b>sem derrubar tudo</b>: cada golpe enfraquece a parede.</p><p><b>Picareta</b>: golpe pequeno e seguro. <b>Marreta</b>: abre muito, gasta mais e quebra a pedra preciosa que já estiver à mostra.</p><button class="fz-btn wide" data-g="ini">Começar ('+gpoCusto(n)+' de energia)</button>';
+ else if(G.st==='jogo'){var f=Math.ceil(P.f/P.F*20);h='<div class="fz-gpof"><span>Firmeza</span><div class="fz-gpob'+(f<=5?' r':f<=10?' a':'')+'"><i style="width:'+f*5+'%"></i></div></div><div class="fz-gpot"><button data-g="pic"'+(G.mar?'':' class="on"')+'><img src="'+ic('x_mn_pic'+picLv())+'" alt=""><span>Picareta</span></button><button data-g="mar"'+(G.mar?' class="on"':'')+'><img src="'+ic('x_gpo_mar')+'" alt=""><span>Marreta</span></button></div>'+gpoLista(P)+(G.msg?'<p><b>'+G.msg+'</b></p>':'')}
+ else h='<p class="t"><b>'+(G.fim==='tudo'?'Parede limpa!':G.fim==='caiu'?'A parede caiu!':'Garimpo terminado')+'</b></p><p>'+(G.fim==='tudo'?'Você tirou tudo. Prêmio: +'+mnFmt(G.bon)+' moedas.':P.ach.length?'Você ficou com o que saiu inteiro.':'Nada saiu inteiro desta vez. Procure outra parede que brilha.')+'</p>'+gpoLista(P)+'<button class="fz-btn wide" data-g="ok">Continuar</button>';
+ p.innerHTML=h}
+function gpoLista(P){return'<div class="fz-gpol">'+P.it.filter(function(o){return!o.du}).map(function(o){var ok=o.ok,i=o.moe?'x_mn_moedas':o.ch?'x_mn_chave':ITEMS[o.las?'pedra':o.k].ic;return'<span class="'+(ok?'ok':'')+'">'+(ok?'<img src="'+ic(i)+'" alt=""><em>'+(o.moe?'+'+mnFmt(o.moe):o.ch?'Chave':'x'+o.q)+'</em>':'<b>?</b>')+'</span>'}).join('')+'</div>'}
+function gpoComeca(){var G=GPO;if(!G||G.st!=='ini')return;if(!useEn(gpoCusto(XS.andar),'garimpar'))return;minaLoot()[G.o.lk]=1;XS.gpo.gar=XS.gpo.gar.filter(function(o){return o!==G.o});G.st='jogo';save();hud();SFX.hoe();gpoUi()}
+function gpoSai(){var G=GPO;if(!G)return;if(G.st==='jogo'&&!G.conf){G.conf=1;var p=$('fzGpo').querySelector('.fz-elp');p.innerHTML='<p>Sair agora? O que já saiu inteiro é seu. Esta parede só volta amanhã.</p><div class="fz-gpot"><button class="fz-btn ghost" data-g="pic">Ficar</button><button class="fz-btn" data-g="ok">Sair</button></div>';setTimeout(function(){if(GPO===G)G.conf=0},400);return}gpoFecha()}
+function gpoFecha(){var e=$('fzGpo');if(e)e.classList.remove('on');GPO=null;if(typeof mprog==='function')save()}
+function gpoToca(e){var G=GPO;if(!G||G.st!=='jogo')return;e.preventDefault();var r=G.c.getBoundingClientRect(),b=parseFloat(getComputedStyle(G.c).borderLeftWidth)||0,x=Math.floor((e.clientX-r.left-b)/(r.width-2*b)*GPX),y=Math.floor((e.clientY-r.top-b)/(r.height-2*b)*GPY);if(x<0||y<0||x>=GPX||y>=GPY||G.bt&&performance.now()-G.bt<90)return;gpoGolpe(x,y)}
+function gpoGolpe(x,y){var G=GPO,P=G.P,t=performance.now();if(!G||G.st!=='jogo')return;G.bt=t;var R=gpoBate(P,x,y,G.mar);G.gp={x:x,y:y,t:t,m:G.mar};if(!FXCALMO)G.tr=G.mar?5:2;
+ var c=GPOR[P.z][1];for(var i=0;i<(G.mar?16:7);i++)G.fx.push({x:x*16+8,y:y*16+8,vx:(Math.random()-.5)*(G.mar?150:90),vy:-Math.random()*80-10,c:'rgb('+c[2+i%4].join(',')+')',a:.5,w:1+i%2});
+ if(R.duro){beep(1500,.04,'square',.03);beep(1900,.05,'triangle',.03)}else{SFX.hoe();if(G.mar)beep(64,.1,'triangle',.07)}
+ G.msg='';R.lasca.forEach(function(o){G.msg='A marreta quebrou uma pedra preciosa!';SFX.bad()});
+ R.abriu.forEach(function(o,i){gpoGanha(P,o);G.voa.push({o:o,t:t+i*120});setTimeout(function(){SFX.harvest();beep(880,.07);setTimeout(function(){beep(1319,.1)},70)},i*120)});
+ if(typeof mprog==='function'&&R.abriu.length)mprog('minerar');
+ if(gpoFim(P)){var tudo=P.it.every(function(o){return o.du||o.ok});G.st='acaba';G.fim=tudo?'tudo':'caiu';G.ft=t;if(!tudo){G.tr=12;beep(60,.4,'sawtooth',.06);beep(90,.3,'triangle',.07)}else{G.bon=Math.round(P.B*.3);S.coins+=G.bon;diaReg('garimpo');gain(6,0);save();hud()}setTimeout(function(){if(GPO!==G)return;G.st='fim';if(tudo){SFX.up();if(typeof confetti==='function'&&!FXCALMO)confetti()}gpoUi()},tudo?900:1000);gpoBarra();return}gpoUi()}
+function gpoBarra(){var P=GPO.P,i=$('fzGpo').querySelector('.fz-gpob i');if(i)i.style.width=Math.ceil(P.f/P.F*20)*5+'%'}
+/* rocha de cada camada: do fundo escuro até a casca clara */
+function gpoTex(z,s){var RO=GPOR[z][0],CH=GPOR[z][1];return[0,1,2,3,4,5].map(function(l){return mk(160,128,function(c){var m=c.createImageData(160,128),d=m.data;for(var y=0;y<128;y++)for(var x=0;x<160;x++){gpoCel(x,y,l?11-l:9,s+l*7);var r=l<2?RO:CH,b=[.5,3.5,2,3,4,5.1][l],rel=Math.max(-1,Math.min(1,(GPOC[2]-y)/6)),q=Math.round(b+rel*.7+(GPOC[0]-.5)*.9);if(GPOC[1]<1.1)q-=1;q=r[Math.max(0,Math.min(6,q))];var i=(y*160+x)*4;d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2];d[i+3]=255}c.putImageData(m,0,0)})})}
+function gpoDraw(){var G=GPO;if(!G)return;var P=G.P,t=performance.now(),dt=Math.min(.05,(t-G.u)/1000),c=G.c.getContext('2d'),L=P.lay,x,y,i,o;G.u=t;c.imageSmoothingEnabled=false;if(!G.tex)G.tex=gpoTex(P.z,P.s&1023);
+ var RO=GPOR[P.z][0],esc='rgb('+RO[0].join(',')+')',sx=0,sy=0;if(G.tr>0){G.tr-=dt*30;sx=Math.round((Math.random()-.5)*Math.min(4,G.tr));sy=Math.round((Math.random()-.5)*Math.min(4,G.tr))}c.setTransform(1,0,0,1,0,0);c.fillStyle=esc;c.fillRect(0,0,160,128);c.setTransform(1,0,0,1,sx,sy);
+ c.drawImage(G.tex[0],0,0);
+ P.it.forEach(function(o){if(o.ok&&!G.voa.some(function(v){return v.o===o&&t<v.t}))return;var p=GPOP[o.k];if(!GPOI.naturalWidth)return;c.globalAlpha=.45;c.fillStyle='#000';c.fillRect(o.x*16+2,o.y*16+o.h*16-3,o.w*16-4,3);c.globalAlpha=1;c.drawImage(GPOI,p[0],p[1],o.w*16,o.h*16,o.x*16,o.y*16,o.w*16,o.h*16);if(o.las){c.fillStyle='#2e1a10';[[0,0],[1,1],[1,2],[2,3],[3,3],[4,4],[4,5],[5,6]].forEach(function(q){c.fillRect(o.x*16+o.w*8-4+q[0],o.y*16+o.h*8-6+q[1],1,1)})}});
+ for(y=0;y<GPY;y++)for(x=0;x<GPX;x++){i=y*GPX+x;var l=L[i],X0=x*16,Y0=y*16,up=y?L[i-GPX]:9,lf=x?L[i-1]:9,rt=x<GPX-1?L[i+1]:9,dn=y<GPY-1?L[i+GPX]:9;if(l)c.drawImage(G.tex[l],X0,Y0,16,16,X0,Y0,16,16);
+  /* beirada: quem está mais alto faz sombra em quem está mais fundo, com dentes de 1 a 3 pixels */c.fillStyle='rgba(8,4,12,.5)';if(up>l&&y)c.fillRect(X0,Y0,16,3+Math.min(2,up-l));if(lf>l&&x)c.fillRect(X0,Y0,2,16);c.fillStyle='rgba(8,4,12,.28)';if(rt>l&&x<GPX-1)c.fillRect(X0+15,Y0,1,16);
+  for(var j=0;j<16;j+=2){var h=Math.floor(gpoH(X0+j,Y0,3)*3);if(h){if(up>l&&y)c.drawImage(G.tex[up],X0+j,Y0-4,2,h,X0+j,Y0,2,h);if(lf>l&&x){h=Math.floor(gpoH(X0,Y0+j,4)*3);if(h)c.drawImage(G.tex[lf],X0-4,Y0+j,h,2,X0,Y0+j,h,2)}if(rt>l&&x<GPX-1){h=Math.floor(gpoH(X0,Y0+j,5)*3);if(h)c.drawImage(G.tex[rt],X0+20,Y0+j,h,2,X0+16-h,Y0+j,h,2)}if(dn>l&&y<GPY-1){h=Math.floor(gpoH(X0+j,Y0,6)*3);if(h)c.drawImage(G.tex[dn],X0+j,Y0+20,2,h,X0+j,Y0+16-h,2,h)}}}
+  if(l){c.fillStyle='rgba(255,246,220,.3)';if(up<l)c.fillRect(X0,Y0,16,1);if(lf<l)c.fillRect(X0,Y0,1,16);}}
+ /* brilho de dica: de vez em quando a pedra escondida reluz pela fresta */
+ if(G.st==='jogo'){var k=Math.floor(t/3200),fr=Math.floor(t%3200/110),E=P.it.filter(function(o){return!o.ok&&!o.du});if(E.length&&fr<4){o=E[k%E.length];var a=o.x*16+4+Math.floor(gpoH(k,1,P.s)*(o.w*16-8)),b=o.y*16+4+Math.floor(gpoH(k,2,P.s)*(o.h*16-8));c.fillStyle='#fff6b0';if(fr===1||fr===2){c.fillRect(a-2,b,5,1);c.fillRect(a,b-2,1,5)}c.fillStyle='#ffffff';c.fillRect(a,b,1,1)}}
+ /* rachaduras: quanto mais fraca a parede, maiores */
+ var fq=1-P.f/P.F,nr=Math.floor(fq*7);if(nr>0&&G.st!=='fim'||G.fim==='caiu')for(i=0;i<Math.max(nr,G.fim==='caiu'?9:0);i++){var rr=gpoRR(P.s+i*77),q=rr(),px=i%4===0?0:i%4===1?159:Math.floor(q*160),py=i%4===2?0:i%4===3?127:Math.floor(q*128),ax=(80-px)/90,ay=(64-py)/80,co=Math.round((fq*7-i+.6)*22);for(j=0;j<Math.min(95,co);j++){px+=ax+(rr()-.5)*2.2;py+=ay+(rr()-.5)*2.2;c.fillStyle='#0a060c';c.fillRect(Math.round(px),Math.round(py),j<co*.5?2:1,1);if(j%3===0){c.fillStyle='rgba(255,246,220,.35)';c.fillRect(Math.round(px),Math.round(py)+1,1,1)}}}
+ /* a parede vindo abaixo */
+ if(G.fim==='caiu'){var u=Math.min(1,(t-G.ft)/800);for(i=0;i<46;i++){var d=u*1.5-gpoH(i,3,P.s)*.5;if(d<=0)continue;var bx=Math.floor(gpoH(i,5,P.s)*150),by=Math.min(118-Math.floor(gpoH(i,6,P.s)*96*u),-16+d*150),w=10+i%4*4;c.drawImage(G.tex[2+i%4],bx%140,i*7%100,w,w-3,bx,Math.round(by),w,w-3);c.fillStyle='rgba(8,4,12,.6)';c.fillRect(bx,Math.round(by)+w-3,w,1)}}
+ G.voa=G.voa.filter(function(v){var u=(t-v.t)/700;if(u<0)return true;if(u>=1)return false;var o=v.o,p=GPOP[o.k],im=null;if(u<.18){im=mnTroca(mk(o.w*16,o.h*16,function(x){x.drawImage(GPOI,-p[0],-p[1])}),'gpob'+o.k,'W')}var Y=Math.round(o.y*16-(FXCALMO?0:Math.max(0,u-.18)*26));c.globalAlpha=u>.75?1-Math.floor((u-.75)*16)/4:1;if(im)c.drawImage(im,o.x*16,Y);else c.drawImage(GPOI,p[0],p[1],o.w*16,o.h*16,o.x*16,Y,o.w*16,o.h*16);c.globalAlpha=1;for(var i=0;i<6;i++){var g=i*1.05+u*2,rd=8+u*o.w*13;c.fillStyle=i%2?'#ffffff':'#f9c719';c.fillRect(Math.round(o.x*16+o.w*8+Math.cos(g)*rd),Math.round(Y+o.h*8+Math.sin(g)*rd*.8),u<.5?2:1,u<.5?2:1)}return true});
+ G.fx=G.fx.filter(function(p){p.a-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;c.fillStyle=p.c;c.fillRect(Math.round(p.x),Math.round(p.y),p.w,p.w);return p.a>0});
+ if(G.gp&&t-G.gp.t<190){var g=G.gp,v=t-g.t,im2=g.m?A.x_gpo_mar:A['x_mn_pic'+picLv()];if(im2){var dx=v<50?6:v<130?0:3,dy=v<50?-10:v<130?-5:-8;c.save();c.translate(g.x*16+8+dx,g.y*16+8+dy);if(!g.m)c.scale(-1,1);else c.scale(-1,1);c.drawImage(im2,-8-2,-10,16,16);c.restore()}}
+ requestAnimationFrame(gpoDraw)}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&GPO){e.stopPropagation();gpoSai()}});
+[{k:'garimpo',n:'Parede limpa',d:'Tire tudo de uma parede no garimpo',r:120,ic:'x_gpo_veio'},{k:'passagem',n:'Passagem secreta',d:'Ache uma sala escondida na mina',r:100,ic:'x_escada'},{k:'ninho',n:'Ninho vencido',d:'Vença um ninho de bichos na mina',r:120,ic:'x_sl_verdeg_w0'}].forEach(function(e){if(!DIAK[e.k]){DIA.push(e);DIAK[e.k]=e}});
 /* caixote não vai para outras cenas */
 var _xePt=xEnter;xEnter=function(k){if(k==='cidade')rmTodos();return _xePt.apply(this,arguments)};
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
@@ -24899,6 +25143,10 @@ RSUB.fd_sugar=['acucar'];
 /* ícone: os torrões da mercearia em tom de açúcar mascavo */
 (function f(n){var s=itIm('fd_sugar');if(!s||!s.width){if(n<60)setTimeout(function(){f(n+1)},500);return}var q='x_mj_acucar';A[q]=SP[q]=mk(16,16,function(c){c.drawImage(s,0,0);var d=c.getImageData(0,0,16,16),p=d.data,i,v;for(i=0;i<p.length;i+=4)if(p[i+3]){v=p[i]>240?[246,220,160]:p[i]>180?[217,165,92]:p[i]>100?[168,112,58]:0;if(v){p[i]=v[0];p[i+1]=v[1];p[i+2]=v[2]}}c.putImageData(d,0,0)});delete ICON[q];delete ICON.acucar})(0);
 NOVS.unshift(['acucar','x_mj_acucar','Açúcar da sua cana','O Engenho agora faz açúcar: '+MJR.e.acucar.q+' canas viram '+MJR.e.acucar.g+'. Ele serve em todos os doces e bolos que pedem açúcar.','Engenho, na beira do lago']);NOVV='2027-01-01acucar';GUNOV.acucar='mje';
+/* mina viva: lista de lugares, guia e novidade */
+var _irmGpo=IRM.mina;IRM.mina=function(){var L=_irmGpo.apply(this,arguments),G=gpoOn()&&XS.gpo;if(!G)return L;L=L.filter(function(l){return l[1]==='Elevador'||gpoViu(l[2],l[3])});G.gar.forEach(function(o){if(G.vis[gpoK(o.x,o.y)])L.push([irIm('x_gpo_veio'),'Parede que brilha',o.x,o.y+1,function(){F.dir='up';if(XS&&XS.gpo===G&&G.gar.indexOf(o)>=0)gpoAbre(o)},8,10])});if(G.saco&&G.vis[gpoK(G.saco.x,G.saco.y)])L.push([irIm('x_gpo_saco'),'Seu saco de minérios',G.saco.x,G.saco.y,gpoSaco,8,12]);return L};
+guiaMais({id:'garimpo',cap:'passeio',ic:'x_gpo_veio',n:'Garimpar pedras preciosas',r:'Paredes que brilham, golpes certeiros e surpresas',p:['As pedras preciosas ficam dentro das <b>paredes que brilham</b>. Toque numa e tire a rocha de cima aos poucos. Se a firmeza acabar, a parede cai.','A <b>picareta</b> é segura. A <b>marreta</b> abre muito, mas quebra a pedra preciosa que já está à mostra. Picareta melhor deixa a parede mais firme.','Nos minérios do chão, toque de novo quando o <b>anel branco encostar no dourado</b>: vale dois golpes e gasta energia de um.','A escada fica longe do elevador: procure o <b>ar que sobe</b> de uma pedra. Pedra rachada esconde uma sala. No tremor, fuja das sombras.'],ir:['Ir até a mina','@⛏'],fez:function(){return guDia('garimpo')}});
+NOVS.unshift(['minaviva','x_gpo_veio','A mina ficou viva','Galerias escuras que mudam todo dia, pedras preciosas presas nas paredes, passagens secretas, tremores e ninhos. Minério bom agora é conquista.','Mina, no alto do barranco']);NOVV='2027-01-01minaviva';
 /* fim do onde conseguir */
 requestAnimationFrame(loop);
 })();
