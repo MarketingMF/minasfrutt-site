@@ -24414,5 +24414,124 @@ var _voVgr=vidaObjs;vidaObjs=function(objs){var r=_voVgr.apply(this,arguments);i
 var VGRNA=null,_tuVgr=tufo;tufo=function(){return VGRK&&SCENE==='fora'?VGRNA||(VGRNA=mk(1,1,function(){})):_tuVgr.apply(this,arguments)};
 /* chão repintado (horta ampliada, cercado que mudou de lugar): confere os pedaços de novo */
 var _dbVgr=drawBGNow;drawBGNow=function(){var r=_dbVgr.apply(this,arguments);for(var k in VGRC)if(VGRC[k]&&VGRC[k].L)VGRC[k].suja=1;VGRJ=null;VGRBV++;return r};
+/* ================= CLÍNICA E COZINHA ABC POR DENTRO: seguem o Hortifruti, a matriz, a peixaria e a ferraria =================
+   Entrar, andar, ver a Dra. Helena e o Joaquim trabalhando, e ser atendido no balcão. Preços, horários e limites por dia são os de sempre.
+   Nada disto entra no save. Desenhos em et_clinica_abc.png, feitos no Pixelwright ("Lojas 3: ..."). Prefixo cnz. */
+var CNZI=new Image(),CNZOK=false,CNZPED=0,CNZC={},CNZB=[],CNZEF=null;
+PXFN.clinica=['Consulta e tônicos','Bem-vindo à Clínica da Dra. Helena!'];PXFN.abc=['Vender comidas','Bem-vindo à Cozinha ABC San Marino!'];
+var CNZP=(function(){var P={cbal:[0,0,96,44],cerv:[98,0,64,50],carm:[164,0,44,50],cmaca:[210,0,56,28],cmesa:[268,0,56,32],cbio:[326,0,42,36],cbalan:[0,52,16,32],cquadro:[18,52,24,32],ccor:[44,52,24,30],cdip:[70,52,24,18],crelog:[96,52,15,15],cban:[114,52,52,22],cfiltro:[170,52,17,34],crev:[190,52,30,17],cpia:[222,52,32,36],csoro:[256,52,14,36],ctap:[274,52,48,24],cvaral:[324,52,58,20],cjan0:[0,92,44,33],cjan1:[46,92,44,33],ccri:[94,92,27,18]},
+ Q={abal:[0,0,112,46],alou:[114,0,78,38],afog:[194,0,64,40],acoifa:[262,0,68,38],agel:[332,0,38,54],aforno:[0,56,50,56],aest:[54,56,52,50],apan:[110,56,60,26],abanc:[172,56,62,32],apia:[236,56,56,38],aavental:[296,56,12,20],aplaca:[312,56,60,24],amesa0:[0,114,50,32],amesa1:[54,114,50,32],acad0:[108,114,16,24],acad1:[126,114,16,20],ajan0:[144,112,47,36],ajan1:[192,112,47,36],atap:[242,114,48,24],asaco:[294,114,19,24],abolo:[318,114,30,33]};
+ for(var k in Q){Q[k][1]+=128;P[k]=Q[k]}return P})();
+CNZI.onload=function(){CNZOK=true;[['floor_lj5',0,64],['floor_lj6',64,64],['wall_lj5',192,48],['wall_lj6',240,48]].forEach(function(q){A[q[0]]=mk(q[2],q[2],function(x){x.drawImage(CNZI,q[1],304,q[2],q[2],0,0,q[2],q[2])})})};
+function cnzPede(){if(CNZOK||CNZPED&&Date.now()-CNZPED<8000)return;CNZPED=Date.now();CNZI.src=asrc('/assets/img/fz/ui/et_clinica_abc.png?v=1')}
+var _ljpCnz=ljPeca;ljPeca=function(n){var r=CNZP[n];if(!r)return _ljpCnz.apply(this,arguments);if(!CNZOK)return null;return CNZC[n]||(CNZC[n]=mk(r[2],r[3],function(x){x.drawImage(CNZI,r[0],r[1],r[2],r[3],0,0,r[2],r[3])}))};
+function cnzJan(p){var h=gHr();return'lj:'+p+(h<6||h>=18?1:0)}
+LJL.clinica=function(){var j=cnzJan('cjan');return{W:24,H:15,fl:'lj5',wl:'lj5',door:[11,14],rooms:[[0,0,24,15]],
+ f:[[j,10,40,'w'],['lj:cvaral',99,24,'w'],['lj:crelog',166,24,'w'],['lj:ccor',64,38,'w'],['lj:cdip',232,24,'w'],[j,262,40,'w'],['lj:cquadro',356,40,'w'],
+  ['lj:cerv',8,92],['lj:cbal',80,106],['lj:cpia',184,64],['lj:cmesa',228,104],['lj:carm',308,64],
+  ['lj:cbio',334,108],['lj:csoro',306,140],['lj:cmaca',322,140],['lj:cbalan',358,188],
+  ['lj:cfiltro',8,136],['lj:cban',28,136],['lj:crev',8,172],['lj:ccri',44,190],
+  ['lj:ctap',160,219,'r'],['1007',8,236],['1007',136,236],['1007',214,236],['94',356,236]]}};
+LJL.abc=function(){var j=cnzJan('ajan');return{W:35,H:16,fl:'lj6',wl:'lj6',door:[17,15],rooms:[[0,0,35,16]],
+ f:[[j,52,38,'w'],['lj:acoifa',162,40,'w'],['lj:apan',235,28,'w'],['lj:aplaca',356,28,'w'],['lj:alou',422,42,'w'],[j,507,42,'w'],
+  ['lj:agel',6,66],['lj:apia',48,64],['lj:aforno',108,68],['lj:afog',164,108],['lj:abanc',234,64],['lj:aest',300,66],['lj:abal',296,110],['lj:asaco',8,104],['lj:asaco',30,108],
+  ['lj:acad0',73,152],['lj:amesa0',56,164],['lj:acad0',185,152],['lj:amesa1',168,164],['lj:acad0',381,152],['lj:amesa1',364,164],['lj:acad0',493,152],['lj:amesa0',476,164],
+  ['lj:acad0',73,214],['lj:amesa1',56,226],['lj:acad0',185,214],['lj:amesa0',168,226],['lj:acad0',381,214],['lj:amesa0',364,226],['lj:acad0',493,214],['lj:amesa1',476,226],
+  ['lj:abolo',440,110],['lj:atap',256,235,'r'],['1007',8,252],['94',232,252],['94',312,252],['1007',536,252]]}};
+LJT.clinica={balcao:[128,84],caixas:[],fila:[],arruma:[],olha:[[5,7],[10,7],[3,9],[5,10],[12,4],[20,10]]};
+LJT.abc={balcao:[352,78],caixas:[],fila:[],arruma:[],olha:[[19,8],[20,8],[22,8],[27,4],[29,4],[32,4],[27,7],[30,7]]};
+/* quem trabalha: lugar da Dra. Helena na mesa, lugar do Joaquim no fogão, cadeiras da Cozinha e banco da Clínica */
+var CNZM=[256,80],CNZV=[352,68],CNZF=[196,80],CNZS=[[81,164],[193,164],[389,164],[501,164],[81,226],[193,226],[389,226],[501,226]],CNZE=[[42,134],[66,134]];
+var _lqCnz=ljQuantos;ljQuantos=function(){var h=gHr();return MOR.id==='clinica'?1:MOR.id==='abc'?(h>=11&&h<14||h>=18&&h<21?3:2):_lqCnz.apply(this,arguments)};
+function cnzGente(k,faz,p,id){var n=ljGente(k,'caixa',[p[0]+MOR.B.mx*TS,p[1]+MOR.B.my*TS]);n.cnz=faz;n.st=faz;n.tb=0;if(faz==='mesa'||faz==='banco'){n.alvo='loja';n.orig=null}XS.npc.push(n);return n}
+var _lmCnz=ljMonta;ljMonta=function(id){var r=_lmCnz.apply(this,arguments);if(id!=='clinica'&&id!=='abc')return r;
+ var A_=function(k){return MOR.save.npc.some(function(n){return n.k===k&&n.alvo===id})},T=LJT[id],i,q,k,L;
+ XS.npc=[];
+ if(id==='clinica'){if(A_('jordania')){cnzGente('jordania','balcao',T.balcao);if(A_('isabela'))cnzGente('isabela','dra',CNZM)}else cnzGente('isabela','balcao',T.balcao);L=CNZE;q=Math.random()<.5?1:2}
+ else{if(A_('ana'))cnzGente('ana','balcao',CNZV);cnzGente('henrique','chef',CNZF);var h=gHr();L=CNZS;q=h>=11&&h<14||h>=18?5:3}
+ L=L.slice().sort(function(){return Math.random()-.5});for(i=0;i<q&&i<L.length;i++){k=ljFreg();if(!k)break;cnzGente(k,id==='abc'?'mesa':'banco',[L[i][0],L[i][1]-(id==='abc'?24:0)])}
+ for(i=ljQuantos();i>0;i--){k=ljFreg();L=ljPonto(T.olha);if(!k||!L)break;q=ljGente(k,'f',ljPx(L));q.pt=L;q.lado='n';q.voltas=Math.floor(Math.random()*3);XS.npc.push(q)}
+ return r};
+/* o Joaquim cozinha; quando a Marlene não está, ele vem ao balcão se o jogador chega perto */
+function cnzPerto(){var b=LJT.abc.balcao;return Math.abs(F.x-b[0]-MOR.B.mx*TS)<70&&F.y>b[1]+MOR.B.my*TS&&F.y<b[1]+MOR.B.my*TS+90}
+var _lsCnz=ljStep;ljStep=function(dt){var r=_lsCnz.apply(this,arguments);if(!MOR||MOR.id!=='abc'&&MOR.id!=='clinica')return r;if(CNZEF){CNZEF.t+=dt;if(CNZEF.t>2.6)CNZEF=null}if(MOR.id!=='abc')return r;
+ var n=XS.npc.filter(function(q){return q.cnz==='chef'})[0];if(!n)return r;n.tb+=dt;
+ var b=LJT.abc.balcao,ox=MOR.B.mx*TS,oy=MOR.B.my*TS,so=!XS.npc.some(function(q){return q.cnz==='balcao'}),dl=$('fzDlg'),fala=!!panel||!!(dl&&dl.classList.contains('on')),vem=so&&cnzPerto();
+ if(vem)n.esp=3;else if(!fala)n.esp=Math.max(0,(n.esp||0)-dt);
+ var q=n.esp>0?CNZV:CNZF,dx=q[0]+ox-n.x,dy=q[1]+oy-n.y,d=Math.hypot(dx,dy);
+ if(d>1){var v=Math.min(d,64*dt);n.x+=dx/d*v;n.y+=dy/d*v;n.mvc=true;n.fl=dx<0;n.st='anda'}else{n.x=q[0]+ox;n.y=q[1]+oy;n.mvc=false;n.st=q===CNZV?'balcao':'chef'}
+ return r};
+/* quem tem lugar fixo tem desenho próprio */
+function cnzUm(n,t,at){var im,fl=false,y=n.y+6,T=FXCALMO?0:t;
+ if(n.mvc){im=xaf('p_'+n.k+'_e',Math.floor(t/110)%6);fl=n.fl}
+ else if(n.cnz==='dra'){var ef=CNZEF&&CNZEF.dra,g=rmgImg(n.k,ef?'esteto':'escreve',FXCALMO?0:Math.floor(t/(ef?320:420))%RMGG[ef?'esteto':'escreve'].length,1,0);if(g&&(ef||n.olha)){X.drawImage(g,Math.round(n.x)-40,Math.round(y)-g._b);n._r={x:n.x-12,y:n.y-26,w:24,h:32};cnzNome(n);return}}
+ if(!im)im=xaf('p_'+n.k+'_i',Math.floor(T/260+n.i)%4);if(n.cnz==='banco'&&im)im=encPose(im,'senta');
+ if(n.st==='chef'&&!FXCALMO)y-=Math.floor(t/300)%2;
+ n._r=at(im,n.x,y,fl);
+ if(n.st==='chef'){/* colher de pau mexendo a panela vermelha */var u=FXCALMO?0:[0,1,2,1,0,-1,-2,-1][Math.floor(n.tb*7)%8],x=Math.round(n.x)-14+u,Y=Math.round(n.y)-10;X.fillStyle='#1c0a18';X.fillRect(x-1,Y-4,4,13);X.fillStyle='#c98a4a';X.fillRect(x,Y-3,2,11);X.fillStyle='#f0c080';X.fillRect(x,Y-3,1,11);X.fillStyle='#1c0a18';X.fillRect(x-1,Y,5,5);X.fillStyle='#f9e6cf';X.fillRect(x,Y+1,3,3)}
+ cnzNome(n)}
+function cnzNome(n){if(Math.hypot(n.x-F.x,n.y-F.y)<(n.cnz==='mesa'||n.cnz==='banco'?44:96))xNome(CNPC[n.k].n,n.x,n._r.y+2)}
+var _ldCnz=ljDraw;ljDraw=function(objs,t,at){var id=MOR.id;if(id!=='clinica'&&id!=='abc')return _ldCnz.apply(this,arguments);
+ var L=XS.npc,r,ox=MOR.B.mx*TS,oy=MOR.B.my*TS,T=FXCALMO?0:Math.floor(t/125);XS.npc=L.filter(function(n){return!n.cnz});try{r=_ldCnz.apply(this,arguments)}finally{XS.npc=L}
+ L.forEach(function(n){if(n.cnz)objs.push({b:n.cnz==='mesa'?n.y+13:n.cnz==='banco'?n.y+3:n.y,f:function(){cnzUm(n,t,at)}})});
+ function R(c,x,y,w,h){X.fillStyle=c;X.fillRect(ox+x,oy+y,w,h)}
+ /* fumacinha: sobe em degraus e some */
+ function fum(x,y,k,a){for(var i=0;i<3;i++){var u=(T+k*5+i*6)%18,w=u<6?2:u<12?3:2;if(FXCALMO&&i)return;X.globalAlpha=(a||.55)*(u<12?1:.5);R('#ffffff',x+[0,1,1,0,-1,-1][Math.floor((u+i*3)/3)%6],y-u,w,2);X.globalAlpha=1}}
+ if(id==='clinica'){
+  objs.push({b:140+oy+.2,f:function(){/* gota do soro */var u=T%12;if(u<5)R('#bfe6ff',312,119+u,1,2)}});
+  objs.push({b:136+oy+.2,f:function(){/* pingo do filtro de barro */var u=T%24;if(u<3)R('#58a8f0',16,123+u*2,1,2)}});
+  if(CNZEF)objs.push({b:9e5,f:function(){/* consulta: brilho verde subindo no jogador */var e=CNZEF.t;for(var i=0;i<12;i++){var u=(e*1.1+i*.083)%1,x=Math.round(F.x-12+(i*37)%25),y=Math.round(F.y-2-u*30);if(u>e*1.1)continue;X.fillStyle=i%3?'#6cc04a':'#d6ec7a';if(i%2){X.fillRect(x-1,y,3,1);X.fillRect(x,y-1,1,3)}else X.fillRect(x,y,2,2)}}})}
+ else{
+  objs.push({b:108+oy+.2,f:function(){/* panelas no fogo e forno de baixo aceso */fum(175,70,0);fum(180,69,1);fum(198,72,2);if(!FXCALMO)for(var i=0;i<8;i++){var h=1+(T+i*3)%3;R(i%2?'#f5cf3a':'#f2953a',[177,181,185,198,202,206,217,222][i],87-h,1,h)}}});
+  objs.push({b:68+oy+.2,f:function(){/* fogo do forno de tijolo */for(var i=0;i<14;i++){var s=Math.sin(T*.9+i*1.7)+Math.sin(T*.47+i*2.9),h=2+Math.round((s+2)*1.1),x=119+i*2;R('#c8323c',x,47-h,2,h);if(h>3)R('#f2953a',x,47-h+1,2,h-1);if(h>5)R('#f5cf3a',x,47-h+3,2,h-3)}}});
+  [[56,164,0],[168,164,1],[364,164,1],[476,164,0],[56,226,1],[168,226,0],[364,226,0],[476,226,1]].forEach(function(m,i){if(m[2]===0)objs.push({b:m[1]+oy+.2,f:function(){fum(m[0]+12,m[1]-25,i,.45);fum(m[0]+36,m[1]-25,i+3,.45)}})})}
+ return r};
+/* chão da cozinha de verdade atrás do balcão, com soleira de madeira */
+var _lcCnz=ljChao;ljChao=function(id){if(id==='abc'&&CNZOK){var g=MOR.B.c.getContext('2d'),ox=MOR.B.mx*TS,oy=MOR.B.my*TS,p=mk(64,64,function(x){x.drawImage(CNZI,128,304,64,64,0,0,64,64)});
+  g.save();g.beginPath();g.rect(ox,oy+48,412,64);g.clip();for(var y=48;y<112;y+=64)for(var x=0;x<448;x+=64)g.drawImage(p,ox+x,oy+y);g.restore();
+  g.fillStyle='#542a12';g.fillRect(ox,oy+111,412,4);g.fillRect(ox+411,oy+48,4,67);g.fillStyle='#b87838';g.fillRect(ox,oy+112,411,2);g.fillRect(ox+412,oy+48,2,66);g.fillStyle='#e0a860';g.fillRect(ox,oy+112,411,1);g.fillRect(ox+412,oy+48,1,65);
+  g.fillStyle='rgba(46,26,16,.22)';g.fillRect(ox,oy+48,412,3)}
+ return _lcCnz.apply(this,arguments)};
+/* entrar: espera os desenhos */
+var _meCnz=mEnter;mEnter=function(id,n){if(id!=='clinica'&&id!=='abc')return _meCnz.apply(this,arguments);if(MOR||SCENE!=='cidade'||!XS)return;CNZEF=null;
+ cnzPede();mPreload();if(!CNZOK||!LJOK||!MOIMG.complete||!MOIMG.naturalWidth){n=n||0;if(!n)toast('Abrindo a porta...',900);var X0=XS;if(n<60)setTimeout(function(){if(XS===X0&&!MOR&&!VIAG)mEnter(id,n+1)},150);else toast('A porta não abriu. Confira a internet e tente de novo.');return}
+ return _meCnz.call(this,id)};
+var _xeCnz=xEnter;xEnter=function(k){if(k==='cidade')cnzPede();return _xeCnz.apply(this,arguments)};
+/* balcão: as opções são as da conversa de sempre, com tudo que as outras partes do jogo penduraram nela */
+function cnzOps(){var r=[],d=dlg;dlg=function(k,n,t,b){r=b.slice()};try{_clDentro('clinica')}finally{dlg=d}return r}
+var _paCnz=pxfAtende;pxfAtende=function(id){if(id==='clinica'&&cidAberta(id)){LOJA='clinica';openPanel('cidloja');return}
+ if(id==='abc'&&cidAberta(id)&&MOR&&XS.npc.some(function(n){return n.cnz==='balcao'&&n.k==='ana'})){/* é a Marlene quem está no balcão */var d=dlg;dlg=function(k,n){var a=[].slice.call(arguments);if(k==='henrique'){a[0]='ana';a[1]='Marlene · Cozinha ABC San Marino'}return d.apply(this,a)};try{return _paCnz.apply(this,arguments)}finally{dlg=d}}
+ return _paCnz.apply(this,arguments)};
+var _rlCnz=renderCidLoja;renderCidLoja=function(){if(LOJA!=='clinica')return _rlCnz.apply(this,arguments);$('fzPTitle').textContent='Clínica da Dra. Helena';CNZB=cnzOps();
+ $('fzBody').innerHTML='<p class="fz-p">A Dra. Helena cuida da saúde da vila, e a Jurema prepara os tônicos de ervas. <b>Aberto '+LOJAH.clinica+'.</b></p><ul class="fz-list">'+CNZB.map(function(b,i){if(typeof b[1]!=='function')return'';
+  var p=b[0].split(' · '),v=p[1]||'',at='data-a="cnz" data-i="'+i+'"';
+  if(/^Consulta/.test(b[0]))return line(ic('x_remedio'),'Consulta completa','Enche a sua energia. Uma por dia.',v?buyBtn(at,1,+v).replace('Comprar 1','Consultar'):'<em>Volte amanhã</em>');
+  if(/^Tônico/.test(b[0]))return line(ic(ITEMS.tonico.ic),'Tônico de ervas'+(S.inv.tonico?' · tem '+fmtN(S.inv.tonico):''),'Receita da Jurema. Dá energia na hora de usar, até 3 por dia.',buyBtn(at,1,+v));
+  return line(ic('x_remedio'),esc(p[0]),v?esc(v):'','<button class="fz-btn sm" '+at+'>Ver</button>')}).join('')+'</ul>'};
+var _daCnz=doAction;doAction=function(d){if(d.a!=='cnz')return _daCnz.apply(this,arguments);var b=CNZB[+d.i],c;if(!b)return;
+ if(/^Tônico/.test(b[0])){b[1]();if(panel==='cidloja'&&LOJA==='clinica')renderPanel();return}
+ if(!/^Consulta/.test(b[0])){closePanel();b[1]();return}
+ c=enDia().consulta||0;b[1]();if((enDia().consulta||0)<=c){if(panel==='cidloja'&&LOJA==='clinica')renderPanel();return}
+ closePanel();cnzConsulta()};
+/* a energia já entrou: a cena é só para ver. O jogador vai até a mesa e a doutora ausculta */
+function cnzConsulta(){if(!MOR||MOR.id!=='clinica')return;var n=XS.npc.filter(function(q){return q.cnz==='dra'})[0];
+ if(!n){CNZEF={t:0};return}enqueue(Math.floor(CNZM[0]/TS)+MOR.B.mx,7+MOR.B.my,function(){if(!MOR||MOR.id!=='clinica')return;F.dir='up';CNZEF={t:0,dra:1};SFX.harvest&&SFX.harvest()},0,8)}
+/* sentado à mesa, no banco ou no fogão: o jogador para em frente */
+var _xtCnz=xTap;xTap=function(w){if(MOR&&MOR.lj&&(MOR.id==='abc'||MOR.id==='clinica')){var id=MOR.id,L=XS.npc.filter(function(n){return n.cnz&&n.cnz!=='balcao'&&n.st!=='balcao'&&n._r&&xHit(n._r,w,3)}).sort(function(a,b){return b.y-a.y})[0];
+  if(L){var n=L,ty=n.cnz==='mesa'?n.y+30:n.cnz==='banco'?n.y+10:n.cnz==='chef'?7*TS+MOR.B.my*TS+2:n.y+30;enqueue(Math.floor((n.cnz==='chef'?CNZF[0]+MOR.B.mx*TS:n.x)/TS),Math.floor(ty/TS),function(){if(!MOR)return;F.dir='up';cidConversa({k:n.k,alvo:n.alvo})},8,10);return true}}
+ return _xtCnz.apply(this,arguments)};
+/* rotina: quem ficava parado na porta agora trabalha ou almoça lá dentro. A Jurema chega com a doutora */
+(function(){['isabela','jordania','henrique','ana','olivia','damiao','lourenco'].forEach(function(k){var c=CNPC[k];if(!c)return;c.r.forEach(function(e){if(e[1]==='p_clinica'){e[1]='clinica';if(k==='jordania'&&e[0]===9)e[0]=8}else if(e[1]==='p_abc')e[1]='abc'})});
+ /* fregueses: almoço e jantar na Cozinha, consulta na Clínica */
+ function mais(k,h,a,f,v){var c=CNPC[k];if(!c)return;c.r=c.r.filter(function(e,i){return i<2||e[0]!==h&&(!f||e[0]!==f)}).concat([[h,a]],f?[[f,v]]:[]);var z=c.r.slice(0,2);c.r=z.concat(c.r.slice(2).sort(function(p,q){return p[0]-q[0]}))}
+ mais('herculano',12,'abc');mais('gustavo',12,'abc');mais('luciano',18,'abc',20,'banco');mais('leila',18,'abc',20,'capela');mais('rita',18,'abc',20,'fonte');mais('leila',10,'clinica',11,'jardim');mais('amarildo',16,'clinica',17,'coop')})();
+var _cvCnz=cvfLug;cvfLug=function(a){return a==='clinica'?'na Clínica':a==='abc'?'na Cozinha ABC':_cvCnz.apply(this,arguments)};
+/* os postes da rua não iluminam quem está dentro de casa ou loja */
+var _ppCnz=pxlPerto;pxlPerto=function(){return MOR?null:_ppCnz.apply(this,arguments)};
+/* guia e novidade */
+(function(){var g=(guiaMais.L||[]).filter(function(e){return e.id==='vila'})[0];if(g)g.p=g.p.map(function(p){return p.replace('na Ferraria, na capela','na Ferraria, na Clínica, na Cozinha ABC, na capela')})})();
+guiaMais({id:'clicoz',cap:'vila',ic:'x_remedio',n:'Clínica e Cozinha ABC',r:'Consulta, tônicos e venda de comida',p:['Na vila, toque no prédio da <b>Clínica</b> ou da <b>Cozinha ABC</b> para entrar.','Na Clínica, das 8h às 18h, a <b>consulta</b> enche a energia, uma por dia, e a Jurema vende o tônico de ervas. Toque no balcão.','Na Cozinha, das 9h às 21h, o balcão compra <b>pratos do fogão</b> com 30% a mais e comidas e bebidas das máquinas com 15% a mais.'],ir:['Ir até a estação','@🚌']});
+NOVS.unshift(['clicoz','x_remedio','Entre na Clínica e na Cozinha ABC','Agora você entra na Clínica da Dra. Helena e na Cozinha ABC, na vila. Ande por dentro, converse com quem está lá e seja atendido no balcão.','Vila → Clínica ou Cozinha ABC']);NOVV='2027-01-01clicoz';GUNOV.clicoz='clicoz';
+/* fim da clínica e da cozinha por dentro */
 requestAnimationFrame(loop);
 })();
