@@ -2249,11 +2249,11 @@ function minaQuebra(r){r.hp--;SFX.hoe();shake(.08);for(var i=0;i<6;i++)parts.pus
  var i2=XS.rocks.indexOf(r);XS.rocks.splice(i2,1);delete XB[r.x+','+r.y];XS.quebradas++;var q=r.m==='pedra'?1:1+(Math.random()<.3?1:0);add(r.m,q);if(r.m!=='pedra'&&Math.random()<.5)add('pedra',1);gain(r.m==='pedra'?1:3,0,r.x*TS+8,r.y*TS,ITEMS[r.m].ic);popItem(ITEMS[r.m].ic,r.x*TS+8,r.y*TS);
  if(!XS.buraco&&(i2===XS.escadaEm||XS.quebradas>=14||!XS.rocks.length)){XS.buraco={x:r.x,y:r.y};toast('Achou uma escada para descer!',2500);beep(660,.08);beep(880,.08)}
  if(XS.escadaEm>i2)XS.escadaEm--;mprog&&mprog('minerar');save()}
-function minaStep(dt){var t=now();XS.t+=dt;if(XS.inv>0)XS.inv-=dt;
+function minaStep(dt){var t=now();XS.t+=dt;if(XS.inv>0)XS.inv-=dt;if(XS.dor>0)XS.dor-=dt;
  XS.en.forEach(function(e){if(!XS)return;if(e.st==='d'){e.t+=dt;return}if(e.hit>0)e.hit-=dt;var dx=F.x-e.x,dy=F.y-e.y,d=Math.hypot(dx,dy),sp=e.nv?MNB[e.k].v:e.k==='my'?20:e.big?16:24;
   if(d<80&&e.hit<=0){e.vx=dx/d*sp;e.vy=dy/d*sp}else{e.t-=dt;if(e.t<0){e.t=1+Math.random()*2;var a=Math.random()*7;e.vx=Math.cos(a)*sp*.5;e.vy=Math.sin(a)*sp*.5}}
   if(e.hit>0){e.vx*=.9;e.vy*=.9}var nx=e.x+e.vx*dt,ny=e.y+e.vy*dt;if(!blocked(Math.floor(nx/TS),Math.floor((ny-4)/TS))){e.x=nx;e.y=ny}else{e.vx=-e.vx;e.vy=-e.vy}e.fl=e.vx>0;
-  if(d<10&&XS.inv<=0){var dmg=mnDano(e,XS.andar);S.en.v=Math.max(0,enNow()-dmg);XS.inv=1.1;SFX.bad();shake(.3);float(F.x,F.y-26,null,'-'+dmg+' energia');var kx=d?dx/d:0,ky=d?dy/d:1;var fx=F.x+kx*14,fy=F.y+ky*14;if(!blocked(Math.floor(fx/TS),Math.floor((fy-4)/TS))){F.x=fx;F.y=fy}F.q=[];F.t=null;
+  if(d<10&&XS.inv<=0){var dmg=mnDano(e,XS.andar);S.en.v=Math.max(0,enNow()-dmg);XS.inv=1.1;XS.dor=1.1;SFX.bad();shake(.3);float(F.x,F.y-26,null,'-'+dmg+' energia');var kx=d?dx/d:0,ky=d?dy/d:1;var fx=F.x+kx*14,fy=F.y+ky*14;if(!blocked(Math.floor(fx/TS),Math.floor((fy-4)/TS))){F.x=fx;F.y=fy}F.q=[];F.t=null;
    if(enNow()<=0){toast('Você desmaiou de cansaço na mina! Acordou em casa com um pouco de energia.',4500);gpoDesmaia();S.en.v=20;xExit()}hud()}});
  if(!XS)return;XS.en=XS.en.filter(function(e){return!(e.st==='d'&&e.t>.8)});
  if(XS.gob)XS.gob.f=(XS.gob.f||0)+dt}
@@ -2300,8 +2300,8 @@ function xDraw(dt){var t=now();if(XSC[SCENE]&&XS){if(SCENE==='mina')minaStep(dt)
   M.rocks.forEach(function(r){objs.push({b:(r.y+1)*TS-2,f:function(){var im=pxlPedra(r,xa(r.sp));at(im[0],r.x*TS+8+im[1],(r.y+1)*TS-1)}})});
   if(M.fogueira)objs.push({b:(M.fogueira.y+1)*TS,f:function(){at(xa('bonf'+(Math.floor(t/110)%6)),M.fogueira.x*TS+8,(M.fogueira.y+1)*TS)}});
   if(M.gob)objs.push({b:M.gob.y*TS,f:function(){M.gob._r=at(gobIm(FXCALMO?0:Math.floor(t/200)%4),M.gob.x*TS+3,M.gob.y*TS);xNome('Goblin mercador',M.gob.x*TS,M.gob._r.y)}});
-  M.en.forEach(function(e){objs.push({b:e.y,f:function(){if(e.nv){mnBicho(e,t,at);return}var key=e.k==='my'?'my_'+e.cor:'sl_'+e.cor+(e.big?'g':'s'),im=e.st==='d'?xa(key+'_d'+Math.min(e.k==='my'?4:3,Math.floor(e.t/.2))):e.hit>0?xa(key+'_h'+(Math.floor(t/80)%2)):xa(key+'_w'+(Math.floor(t/150)%(e.k==='my'?6:4)));e._r=at(im,e.x,e.y+8,e.fl);if(e.st!=='d'&&e.cor==='dourado'&&(t/200|0)%2){X.fillStyle='#fff6b0';X.fillRect(e.x+4,e._r.y+6,1,1)}}})})}
- objs.push({b:F.y+(SCENE==='mina'&&F.anim&&/^fp/.test(F.anim.k)&&F.anim.t<F.anim.d&&F.dir!=='up'?18:0),farmer:1,f:function(){if(XS.inv>0&&(t/90|0)%2)return;xFarmer(t,at)}});
+  M.en.forEach(function(e){objs.push({b:e.y,f:function(){if(pnBicho(e,t,at))return;if(e.nv){mnBicho(e,t,at);return}var key=e.k==='my'?'my_'+e.cor:'sl_'+e.cor+(e.big?'g':'s'),im=e.st==='d'?xa(key+'_d'+Math.min(e.k==='my'?4:3,Math.floor(e.t/.2))):e.hit>0?xa(key+'_h'+(Math.floor(t/80)%2)):xa(key+'_w'+(Math.floor(t/150)%(e.k==='my'?6:4)));e._r=at(im,e.x,e.y+8,e.fl);if(e.st!=='d'&&e.cor==='dourado'&&(t/200|0)%2){X.fillStyle='#fff6b0';X.fillRect(e.x+4,e._r.y+6,1,1)}}})})}
+ objs.push({b:F.y+(SCENE==='mina'&&F.anim&&/^fp/.test(F.anim.k)&&F.anim.t<F.anim.d&&F.dir!=='up'?18:0),farmer:1,f:function(){if(XS.dor>0&&(t/90|0)%2)return;xFarmer(t,at)}});
  psDesenha(objs,function(o){o.f()});
  parts=parts.filter(function(p){p.a-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=120*dt;X.globalAlpha=Math.max(0,p.a/.6);X.fillStyle=p.c;X.fillRect(p.x,p.y,1.5,1.5);return p.a>0});X.globalAlpha=1;
  floats=floats.filter(function(f){f.a-=dt;f.y-=14*dt;X.globalAlpha=Math.min(1,f.a*1.5);if(f.ic){var fi=A[f.ic]||SP[f.ic];if(fi)X.drawImage(fi,Math.round(f.x)-8,Math.round(f.y)-16,16,16)}if(f.t){X.font='bold 7px Montserrat,sans-serif';X.textAlign='center';X.lineWidth=2.4;X.strokeStyle='#3b2412';X.strokeText(f.t,Math.round(f.x),Math.round(f.y)+2);X.fillStyle='#fff';X.fillText(f.t,Math.round(f.x),Math.round(f.y)+2)}return f.a>0});X.globalAlpha=1;
@@ -16245,7 +16245,7 @@ function gpoPasso(dt){var G=XS.gpo,n=XS.andar;gpoVe();
 function gpoDesab(dt,D){D.t+=dt;if(D.t<13){D.p-=dt;if(D.p<0&&D.l.length<4){D.p=.5+Math.random()*.35;var fx=Math.floor(F.x/TS),fy=Math.floor((F.y-4)/TS);for(var i=0;i<20;i++){var x=i||Math.random()<.5?fx+Math.floor(Math.random()*9)-4:fx,y=x===fx&&!i?fy:fy+Math.floor(Math.random()*7)-3;if(x<1||x>22||y<3||y>15||XS.gpo.g[gpoK(x,y)]||x<5&&y<6||D.l.some(function(p){return p.x===x&&p.y===y})||XB[x+','+y]||!gpoViu(x,y)||XS.buraco&&XS.buraco.x===x&&XS.buraco.y===y)continue;D.l.push({x:x,y:y,t:0,i:Math.floor(Math.random()*5)});break}if(!FXCALMO)shake(.08)}}
  D.l=D.l.filter(function(p){if(!XS)return false;p.t+=dt;if(p.t<GPOQ)return true;var x=p.x*TS+8,y=p.y*TS+10,d=Math.hypot(F.x-x,F.y-y);shake(.22);beep(70,.12,'triangle',.07);beep(110,.06,'square',.03);for(var i=0;i<8;i++)parts.push({x:x,y:y,vx:(Math.random()-.5)*90,vy:-Math.random()*60,c:i%2?'#8a7a6a':'#c8b8a8',a:.7});
   XS.en.forEach(function(e){if(e.st!=='d'&&Math.hypot(e.x-x,e.y-y)<13){e.hp-=3;e.hit=.35;if(e.hp<=0){e.hp=1}}});
-  if(d<12){if(XS.inv<=0){var dm=6+Math.min(8,Math.floor(XS.andar/8));S.en.v=Math.max(0,enNow()-dm);XS.inv=1.1;SFX.bad();float(F.x,F.y-26,null,'-'+dm+' energia');F.q=[];F.t=null;QEND=null;if(enNow()<=0){gpoDesmaia();toast('Uma pedra te acertou e você desmaiou! Acordou em casa com um pouco de energia.',4500);S.en.v=20;xExit()}hud()}return false}
+  if(d<12){if(XS.inv<=0){var dm=6+Math.min(8,Math.floor(XS.andar/8));S.en.v=Math.max(0,enNow()-dm);XS.inv=1.1;XS.dor=1.1;SFX.bad();float(F.x,F.y-26,null,'-'+dm+' energia');F.q=[];F.t=null;QEND=null;if(enNow()<=0){gpoDesmaia();toast('Uma pedra te acertou e você desmaiou! Acordou em casa com um pouco de energia.',4500);S.en.v=20;xExit()}hud()}return false}
   /* metade das pedras que caem traz minério, e quebrar essas não gasta energia */if(XB[p.x+','+p.y]||(D.n=(D.n||0)+1)>12)return false;var r={x:p.x,y:p.y,sol:1},P=minaPool(XS.andar,mnPoolZ1(XS.andar)).filter(function(q){return q[0]!=='pedra'&&!GPOGEMA[q[0]]}),m=Math.random()<.45?P[Math.floor(Math.random()*P.length)][0]:'pedra';r.m=m;r.sp=m==='pedra'?'rk'+p.i:MNM[m]?'mn_'+m:'or_'+m;r.hp=m==='pedra'?1:2;XS.rocks.push(r);XB[p.x+','+p.y]=1;if(XS._jr)XS._jr=XS._jr.filter(function(k){return k!==p.x+','+p.y});return false});
  if(D.t>13&&!D.l.length&&XS){XS.gpo.des=null;toast('O tremor passou. As pedras que caíram quebram de graça.',3200)}}
 /* ---------- desmaio: um terço do que foi achado nesta descida fica num saco, no andar ---------- */
@@ -25148,5 +25148,68 @@ var _irmGpo=IRM.mina;IRM.mina=function(){var L=_irmGpo.apply(this,arguments),G=g
 guiaMais({id:'garimpo',cap:'passeio',ic:'x_gpo_veio',n:'Garimpar pedras preciosas',r:'Paredes que brilham, golpes certeiros e surpresas',p:['As pedras preciosas ficam dentro das <b>paredes que brilham</b>. Toque numa e tire a rocha de cima aos poucos. Se a firmeza acabar, a parede cai.','A <b>picareta</b> é segura. A <b>marreta</b> abre muito, mas quebra a pedra preciosa que já está à mostra. Picareta melhor deixa a parede mais firme.','Nos minérios do chão, toque de novo quando o <b>anel branco encostar no dourado</b>: vale dois golpes e gasta energia de um.','A escada fica longe do elevador: procure o <b>ar que sobe</b> de uma pedra. Pedra rachada esconde uma sala. No tremor, fuja das sombras.'],ir:['Ir até a mina','@⛏'],fez:function(){return guDia('garimpo')}});
 NOVS.unshift(['minaviva','x_gpo_veio','A mina ficou viva','Galerias escuras que mudam todo dia, pedras preciosas presas nas paredes, passagens secretas, tremores e ninhos. Minério bom agora é conquista.','Mina, no alto do barranco']);NOVV='2027-01-01minaviva';
 /* fim do onde conseguir */
+/* ================= PANCADA NO BICHO DA MINA =================
+   Quem leva o golpe é o bicho: fica branco, amassa, voa para trás com os olhos apertados, cai, treme e vê estrelas.
+   XS.inv é só a proteção de quem ataca (não aparece). Quem pisca é XS.dor, ligado apenas quando um bicho encosta no boneco.
+   A espada leva PNCT ms para chegar no bicho: o golpe (força, som, número) vale nessa hora, com o mesmo intervalo de antes.
+   e._pn = {t, x, y: para onde foi jogado, f: força do tranco}. Poses montadas dos desenhos que já existem, guardadas em PNIM. */
+var PNCT=125,PNGO=null,PNIM={},PNMAT={gol:['#a5afbe','#687284','#a88ae8'],mor:['#6a4ab0','#a88ae8','#36285e'],bra:['#f9c719','#de5c01','#c8323c']};
+/* ---------- poses ---------- */
+function pnPix(im){return im.getContext('2d').getImageData(0,0,im.width,im.height)}
+/* olhos abertos viram > <. Slime: os olhos são as ilhas da cor do contorno dentro do corpo */
+function pnSlOlho(g,w,h){var q=g.getImageData(0,0,w,h),d=q.data,C={},k='',i,x,y,cor=function(x,y){var j=(y*w+x)*4;return x<0||y<0||x>=w||y>=h||!d[j+3]?-1:d[j]<<16|d[j+1]<<8|d[j+2]},lum=function(c){return(c>>16)*3+(c>>8&255)*6+(c&255)};
+ for(y=0;y<h;y++)for(x=0;x<w;x++){i=cor(x,y);if(i>=0)C[i]=(C[i]||0)+1}Object.keys(C).forEach(function(c){if(C[c]>12&&(k===''||lum(+c)<lum(+k)))k=c});k=+k;
+ var V={},I=[];for(y=0;y<h;y++)for(x=0;x<w;x++){if(cor(x,y)!==k||V[x+','+y])continue;var L=[[x,y]],n=0;V[x+','+y]=1;while(n<L.length){var p=L[n++];for(var a=-1;a<2;a++)for(var b=-1;b<2;b++){var X_=p[0]+a,Y_=p[1]+b;if(cor(X_,Y_)===k&&!V[X_+','+Y_]){V[X_+','+Y_]=1;L.push([X_,Y_])}}}I.push(L)}
+ I.sort(function(a,b){return b.length-a.length});var O=I.slice(1).filter(function(L){return L.length<8});if(O.length!==2)return;O.sort(function(a,b){return a[0][0]-b[0][0]});
+ var pe='#'+(1<<24|cor(w>>1,O[0][0][1])).toString(16).slice(1),es='#'+(1<<24|k).toString(16).slice(1);
+ O.forEach(function(L,s){var sx=0,sy=0;L.forEach(function(p){sx+=p[0];sy+=p[1];g.fillStyle=pe;g.fillRect(p[0],p[1],1,1)});pnAperta(g,Math.round(sx/L.length),Math.round(sy/L.length),s,es)})}
+function pnAperta(g,x,y,dir,c){var o=dir?1:-1;g.fillStyle=c;g.fillRect(x+o,y-1,1,1);g.fillRect(x,y,1,1);g.fillRect(x+o,y+1,1,1)}
+/* bichos do fundo: [quadro, cor de pele para apagar, olhos velhos, olhos novos, boca] */
+var PNROS={mor:['02',[['#6a4ab0',9,17,6,3]],[10,18],[13,18],[11,20,2,1]],bra:['11',[['#f9c719',9,16,6,5]],[10,17],[13,17],[11,19,2,2]],gol:['20',[['#687284',7,11,11,5]],[10,12],[15,12],[11,14,4,2]]};
+function pnRosto(k){var R=PNROS[k],id='ro'+k;if(PNIM[id])return PNIM[id];var b=xa('mn_b'+R[0]);if(!b)return null;return PNIM[id]=mk(24,24,function(g){g.drawImage(b,0,0);R[1].forEach(function(p){g.fillStyle=p[0];g.fillRect(p[1],p[2],p[3],p[4])});
+  if(k==='bra'){g.fillStyle='#de5c01';g.fillRect(9,20,1,1);g.fillRect(14,20,1,1)}
+  pnAperta(g,R[2][0],R[2][1],0,'#2e1a10');pnAperta(g,R[3][0],R[3][1],1,'#2e1a10');g.fillStyle='#2e1a10';g.fillRect(R[4][0],R[4][1],R[4][2],R[4][3])})}
+/* inclina para o lado do tranco: cada faixa de linhas anda 1 pixel; o pé fica no lugar */
+function pnInclina(im,id,n){if(!n)return im;id+='i'+n;if(PNIM[id])return PNIM[id];var w=im.width,h=im.height,q=pnPix(im).data,a=h,b=0;for(var i=3;i<q.length;i+=4)if(q[i]){var y=(i>>2)/w|0;a=Math.min(a,y);b=Math.max(b,y)}
+ return PNIM[id]=mk(w+8,h,function(g){for(var y=a;y<=b;y++)g.drawImage(im,0,y,w,1,4+Math.round(n*(b-y)/(b-a||1)),y,w,1)})}
+/* achata 2 linhas do meio e abre 1 coluna de cada lado */
+function pnAmassa(im,id){id+='m';if(PNIM[id])return PNIM[id];var w=im.width,h=im.height,q=pnPix(im).data,a=h,b=0;for(var i=3;i<q.length;i+=4)if(q[i]){var y=(i>>2)/w|0;a=Math.min(a,y);b=Math.max(b,y)}
+ var m=a+Math.round((b-a)*.3),n=a+Math.round((b-a)*.9),r=mk(w+2,h,function(g){var c=w>>1,yy=b;for(var y=b;y>=a;y--){if(y===m||y===n)continue;g.drawImage(im,0,y,c,1,0,yy,c,1);g.drawImage(im,c-1,y,1,1,c,yy,1,1);g.drawImage(im,c,y,1,1,c+1,yy,1,1);g.drawImage(im,c,y,w-c,1,c+2,yy,w-c,1);yy--}});return PNIM[id]=r}
+/* p: 0 amassado, 1 no ar, 2 em pé com dor. n: inclinação já no sentido do desenho */
+function pnPose(e,p,n){var id,im,b;
+ if(e.nv){id='n'+e.k+e.cor;if(!PNIM[id]){b=pnRosto(e.k);if(!b)return null;PNIM[id]=e.cor?mnTroca(b,'pn'+id,MNBC[e.cor]):b}im=PNIM[id];if(!p&&e.k==='bra'){im=pnAmassa(im,id);id+='m'}}
+ else if(e.k==='my'){id='my_'+e.cor;im=xa(id+'_h0');if(im&&!p){im=pnAmassa(im,id);id+='m'}}
+ else{var q=['d0','w1','w0'][p];id='sl_'+e.cor+(e.big?'g':'s')+'_'+q;im=PNIM[id];if(!im){b=xa(id);if(!b)return null;im=PNIM[id]=mk(b.width,b.height,function(g){g.drawImage(b,0,0);pnSlOlho(g,b.width,b.height)})}}
+ return im?[pnInclina(im,id,n),id+'i'+n]:null}
+/* ---------- desenho: devolve true enquanto a pancada aparece ---------- */
+function pnBicho(e,t,at){var P=e._pn;if(!P)return false;var u=performance.now()-P.t,morto=e.st==='d',voa=e.k==='mor',gol=e.k==='gol';if(u>(morto?800:620)){e._pn=null;return false}
+ var ar=FXCALMO?0:u<70?0:u<270?Math.round(Math.sin((u-70)/200*Math.PI)*(gol?1:voa?4:e.k==='sl'?3:6)):0,x=Math.round(e.x),y=Math.round(e.y)+(e.nv?2:8),lado=P.x>.3?1:P.x<-.3?-1:0,fl=e.fl,n=lado*(fl?-1:1),z=voa?7:0,r,tr=0;
+ if(morto&&u>=(e.nv?270:120))return pnFim(e,u,at,x,y);
+ if(ar||voa){X.fillStyle='rgba(0,0,0,.3)';var ch=Math.round(e.y)+2;X.fillRect(x-5,ch-1,10,2)}else if(e.nv){X.fillStyle='rgba(0,0,0,.3)';X.fillRect(x-6,y-1,12,2)}
+ r=u<70?pnPose(e,0,n*(gol?1:2)):u<270?pnPose(e,1,n*(gol?1:3)):u<340?pnPose(e,0,0):pnPose(e,2,0);if(!r)return false;
+ if(!FXCALMO&&u>=340&&u<500)tr=Math.floor(u/45)%2?1:-1;if(voa&&u>=270&&u<400)z=5;
+ e._r=at(!FXCALMO&&u<70?mnTroca(r[0],'pn'+r[1],'W'):r[0],x+tr,y-z-ar,fl);
+ if(!morto&&u>170&&!FXCALMO)pnEstrelas(x,Math.round(e._r.y+pnTopo(r[0],r[1]))-4,u);
+ return true}
+function pnTopo(im,id){id='t'+id;if(PNIM[id]===undefined){var q=pnPix(im).data,i=3;while(i<q.length&&!q[i])i+=4;PNIM[id]=(i>>2)/im.width|0}return PNIM[id]}
+/* três estrelinhas rodando em volta da cabeça */
+function pnEstrelas(x,y,u){var q=Math.floor(u/66);for(var i=0;i<3;i++){var a=q*.55+i*2.094,sx=x+Math.round(Math.cos(a)*8),s=Math.sin(a),sy=y+Math.round(s*2);if(s<-.3){fxPx('#de5c01',sx,sy,1,1);continue}fxPx('#3b2412',sx-1,sy-1,3,3);fxPx('#f9c719',sx-1,sy,3,1);fxPx('#f9c719',sx,sy-1,1,3);fxPx('#fff6b0',sx,sy,1,1)}}
+/* vencido: o de sempre, com o último quadro certo no slime verde e no cogumelo vermelho (o deles virou o ícone do item) */
+function pnFim(e,u,at,x,y){if(e.nv){var k=Math.min(1,(u-270)/480);for(var i=0;i<5;i++)fxBolota(x+Math.cos(i*1.26)*k*12,y-9+Math.sin(i*1.26)*k*8,k);return true}
+ var q=Math.min(e.k==='my'?4:3,Math.floor((u-120)/170)),id=(e.k==='my'?'my_'+e.cor:'sl_'+e.cor+(e.big?'g':'s'))+'_d'+q;if(id==='sl_verdes_d3')id='sl_verdeg_d3';if(id==='my_vermelho_d4')id='my_vermelho_d3';if(e.k==='my'&&u>720&&Math.floor(u/40)%2)return true;e._r=at(xa(id),x,y,e.fl);return true}
+/* ---------- o golpe ---------- */
+/* lascas da cor do bicho, para o lado do tranco */
+function pnCores(e){if(e.nv){var c=PNMAT[e.k];return e.cor?c.map(function(h){return'#'+(MNBC[e.cor][h.slice(1)]||h.slice(1))}):c}var id='cr'+e.k+e.cor;if(PNIM[id])return PNIM[id];
+ var im=xa(e.k==='my'?'my_'+e.cor+'_h0':'sl_'+e.cor+'s_w0'),N={};if(!im)return['#c9c4c0'];var d=pnPix(im).data,i,c;for(i=0;i<d.length;i+=4)if(d[i+3]&&d[i]+d[i+1]+d[i+2]>150){c='#'+(1<<24|d[i]<<16|d[i+1]<<8|d[i+2]).toString(16).slice(1);N[c]=(N[c]||0)+1}return PNIM[id]=Object.keys(N).sort(function(a,b){return N[b]-N[a]}).slice(0,3)}
+var _maPn=minaAtaca;minaAtaca=function(e){var v=e&&e.st!=='d',r=_maPn.apply(this,arguments);if(!v)return r;
+ var dx=e.x-F.x,dy=e.y-F.y,d=Math.hypot(dx,dy)||1,C=pnCores(e),cy=e.y-(e.k==='mor'?9:e.nv?6:3),i,m=FXCALMO?3:e.st==='d'?10:6;dx/=d;dy/=d;e._pn={t:performance.now(),x:dx,y:dy};
+ for(i=0;i<m;i++)parts.push({x:e.x-dx*3+(Math.random()-.5)*6,y:cy+(Math.random()-.5)*5,vx:dx*(30+Math.random()*50)+(Math.random()-.5)*50,vy:dy*25-20-Math.random()*45,c:C[i%C.length],a:.65});
+ rfxB('b_golpe',e.x-dx*5,cy-dy*3);beep(e.k==='gol'?95:130,.08,'triangle',.09);shake(e.k==='gol'||e.st==='d'?.1:.06);return r};
+/* a espada sai primeiro e acerta PNCT ms depois */
+function pnVira(e){var dx=e.x-F.x,dy=e.y-F.y;if(Math.abs(dx)>Math.abs(dy)){F.dir='side';F.flip=dx<0}else F.dir=dy>0?'down':'up'}
+var _mgPn=minaGolpe;minaGolpe=function(e){if(!e||e.st==='d'||PNGO&&PNGO.x===XS)return;var t=now();if(t-MALC<330)return;F.q=[];F.t=null;QEND=null;XS.inv=Math.max(XS.inv||0,.55);pnVira(e);F.anim={k:A[SKP+'fsw_s0']?'fsw':'fs',t:0,d:420};PNGO={e:e,x:XS,c:t,t:performance.now()+PNCT}};
+var _msPn=minaStep;minaStep=function(){var r=_msPn.apply(this,arguments),P=PNGO;if(P&&P.x!==XS)PNGO=null;else if(P&&performance.now()>=P.t){PNGO=null;var a=F.anim;_mgPn(P.e);if(a)F.anim=a;MALC=P.c}return r};
+NOVS.unshift(['pancada','x_sl_azuls_w0','O bicho da mina sente o golpe','Quando você acerta a espada, é o bicho que amassa, voa para trás e vê estrelas. Você só pisca quando um bicho te acerta.','Mina, atacando um bicho']);NOVV='2027-01-01pancada';
+/* fim da pancada */
 requestAnimationFrame(loop);
 })();
