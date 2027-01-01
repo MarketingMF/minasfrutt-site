@@ -543,7 +543,7 @@ function alertEdges(t){if(VISIT||SCENE!=='fora')return;X.setTransform(DPR,0,0,DP
   var ang=Math.atan2(dy,dx),pul=1+.12*Math.sin(t/160),col=a.e?'#3f8a2a':a.v?'#2f86d6':a.b?'#c0261c':'#d9651a';
   X.save();X.translate(ex,ey);X.scale(pul,pul);X.rotate(ang);X.fillStyle=col;X.beginPath();X.moveTo(24,0);X.lineTo(12,-8);X.lineTo(12,8);X.closePath();X.fill();X.restore();
   X.save();X.translate(ex,ey);X.scale(pul,pul);X.fillStyle='#3b2412';X.beginPath();X.arc(0,0,15,0,7);X.fill();X.fillStyle=col;X.beginPath();X.arc(0,0,13,0,7);X.fill();X.fillStyle='#fffaf0';X.beginPath();X.arc(0,0,10,0,7);X.fill();
-  X.imageSmoothingEnabled=false;if(a.e)bqSetaIc(a.e);else if(a.v){visitaIcone(0,1,VISITA.req)}else if(a.g&&xa('gaf0')){X.drawImage(xa('gaf0'),-12,-13,24,24)}else if(a.b){var ci=A.crow;if(ci)X.drawImage(ci,-12,-15,24,24);else{X.fillStyle=col;X.fillRect(-2,-7,4,9);X.fillRect(-2,4,4,3)}}else X.drawImage(weedSp(),-8,-9,16,16);X.restore()})}
+  X.imageSmoothingEnabled=false;if(a.n)prdSetaIc(a.n);else if(a.e)bqSetaIc(a.e);else if(a.v){visitaIcone(0,1,VISITA.req)}else if(a.g&&xa('gaf0')){X.drawImage(xa('gaf0'),-12,-13,24,24)}else if(a.b){var ci=A.crow;if(ci)X.drawImage(ci,-12,-15,24,24);else{X.fillStyle=col;X.fillRect(-2,-7,4,9);X.fillRect(-2,4,4,3)}}else X.drawImage(weedSp(),-8,-9,16,16);X.restore()})}
 var OTI={z:0,n:0,c:{},q:0,id:0};
 function otInclina(im,x,y,k,z,bx,by){var I=OTI,dx=Math.round((x-cam.x)*z),dy=Math.round((y-cam.y)*z);if(I.z!==z){I.z=z;I.n=0;I.q=0;I.c={}}
  var h=Math.ceil(im.height*z),p=Math.round(k*h);if(I.n<400||z>5||!im.width){I.n++;X.setTransform(z,0,k*z,z,dx,dy);X.drawImage(im,-im.width/2,-im.height);X.setTransform(z,0,0,z,bx,by);return}
@@ -21809,7 +21809,7 @@ var _voBq=vidaObjs;vidaObjs=function(objs){var r=_voBq.apply(this,arguments);if(
 function bqSeta(L){BQP=null;if(!S||VISIT||MODE||RLX||panel||!BQI.b)return;var p=bqPeca();if(!p)return;var e=bqEnc(),t=now(),B=mxBar3(),v=BQNOVA&&t-BQNOVA<12e3,c=!e&&t%12e4<15e3&&(bqCaixa()||bqCesta()&&bqVagas()*2>=MXBL[B.lv].m);if(e||c||v)L.push({x:(p.x+1.5)*TS,y:(p.y+1)*TS-16,e:e?S.enc.k:c?bqPede():'x_bq_ic'})}
 /* toda seta sai de baixo do relógio, dos avisos e dos botões: vai para o ponto livre mais perto, na mesma beira */
 var BQR=[],BQRT=0;
-function bqDesvia(x,y,top,bot){var t=performance.now();if(t-BQRT>700){BQRT=t;BQR=[];var c=cv.getBoundingClientRect();document.querySelectorAll('#fzRoot .fz-hud,#fzAvisos>*,#fzGoB,#fzRoot .fz-mini-ctl,#fzRoot .fz-hot,#fzRoot .fz-menu').forEach(function(e){var r=e.getBoundingClientRect();if(r.width&&r.height)BQR.push([r.left-c.left-20,r.top-c.top-20,r.right-c.left+20,r.bottom-c.top+20])})}
+function bqDesvia(x,y,top,bot){var t=performance.now();if(t-BQRT>700){BQRT=t;BQR=[];var c=cv.getBoundingClientRect();document.querySelectorAll('#fzRoot .fz-hud,#fzEn,#fzAvisos>*,#fzGoB,#fzRoot .fz-mini-ctl,#fzRoot .fz-hot,#fzRoot .fz-menu').forEach(function(e){var r=e.getBoundingClientRect();if(r.width&&r.height)BQR.push([r.left-c.left-20,r.top-c.top-20,r.right-c.left+20,r.bottom-c.top+20])})}
  function livre(a,b){return!BQR.some(function(r){return a>r[0]&&a<r[2]&&b>r[1]&&b<r[3]})}if(livre(x,y))return[x,y];for(var d=6;d<VW;d+=6){if(y+d<=bot&&livre(x,y+d))return[x,y+d];if(y-d>=top&&livre(x,y-d))return[x,y-d];if(x-d>=26&&livre(x-d,y))return[x-d,y];if(x+d<=VW-26&&livre(x+d,y))return[x+d,y]}return[x,y]}
 function bqSetaIc(k){var im=k==='x_bq_ic'?SP[k]:itIm(k)||SP[k]||null,f;if(!im||!im.width){var u=ic(k);im=BUBIC[k];if(!im){im=BUBIC[k]=new Image();if(u)im.src=u}if(!im.complete||!im.width)return;X.drawImage(im,-8,-8,16,16);return}f=dgFolga(im);var z=Math.min(1,16/f[2],16/f[3]),w=Math.round(f[2]*z),h=Math.round(f[3]*z);X.drawImage(im,f[0],f[1],f[2],f[3],-Math.floor(w/2),-Math.floor(h/2),w,h)}
 /* ---------- tocar ---------- */
@@ -23418,5 +23418,155 @@ var _doPg=doAction;doAction=function(d){if(d.a==='pgpoe'){pomPlantaG(d.k);return
 (function(){var e=(guiaMais.L||[]).filter(function(q){return q.id==='arvlugar'})[0];if(e)e.p.push('O pomar aguenta <b>'+ARVMAX+' árvores</b>. Para abrir espaço, escolha <b>Guardar</b> no lugar de Mudar de lugar. A muda fica na Loja, em Árvores, e volta de graça.')})();
 NOVS.unshift(['pomguarda','i_maca','Tire árvores do pomar','O pomar aguenta '+ARVMAX+' árvores, e agora dá para guardar as que você não quer mais. A muda continua sua e volta de graça quando quiser.','Loja → Árvores']);NOVV='2027-01-01pomguarda';GUNOV.pomguarda='arvlugar';
 /* fim de guardar a árvore do pomar */
+/* ================= CICLO DA NATUREZA: predadores e cenas da mata =================
+   Cenas raras na fazenda. Duas famílias, na tabela PRDC:
+   - sem perda (g=0): o teiú come fruta caída, a jiboia pega um rato, o carcará pega uma cobra-verde. Só para ver, também no Relaxar.
+   - visita ao galinheiro: 'g' leva UMA galinha de verdade, 'o' come ovos do ninho. Sempre avisa antes, e dá tempo de espantar (toque, chegar perto, cachorro alimentado).
+   Limites: só com a fazenda aberta e a pessoa jogando; nunca em visita, com janela aberta, parado ou no Relaxar. A galinha: nível PRDLV, com 3 ou mais adultas, nunca Épica nem Lendária,
+   a mais comum primeiro, e no máximo uma a cada PRDG horas. Ovo: PRDO horas de descanso.
+   Save: S.nat={m:segundos do minuto atual, q:última cena, g:última galinha, o:últimos ovos, n:galinhas perdidas, x:vezes que espantou, v:1 depois da explicação}. Servidor não muda.
+   Folha: ui/predadores.png, quadros 40x28, pé na linha 26, virados para a esquerda. */
+var PRDLV=4,PRDG=48,PRDO=6,PRDPAUSA=12,PRDCH={raid:75,cena:25,rlx:15},PRDQ={},PRDIM=new Image(),PRD=null,PRDP=null,PRDU=0,PRDF=[],PRDMT=null;
+var PRDB={teiu:{n:'Teiú',o:'o teiú',q:'O teiú',v:30,l:'t',c:'O teiú é o maior lagarto do Brasil. Come fruta, inseto e ovo, e passa o frio dormindo na toca.'},
+ jiboia:{n:'Jiboia',o:'a jiboia',q:'A jiboia',v:24,l:'j',c:'A jiboia não tem veneno. Come uma vez e passa semanas sem fome, e é ela que segura os ratos da roça.'},
+ carcara:{n:'Carcará',o:'o carcará',q:'O carcará',v:95,l:'c',c:'O carcará come de tudo: cobra, gafanhoto, filhote e resto de bicho. Ele limpa o campo.'},
+ raposa:{n:'Raposa',o:'a raposa',q:'A raposa',v:46,l:'r',c:'A raposa caça de noite, sozinha, e também come fruta e inseto.'}};
+/* g: 'g' galinha, 'o' ovo, 0 sem perda; h: d de dia, n de noite; p: presa da cena sem perda; w: peso no sorteio */
+var PRDC=[{id:'cg',b:'carcara',g:'g',h:'d',w:3},{id:'jg',b:'jiboia',g:'g',w:2},{id:'rg',b:'raposa',g:'g',h:'n',w:3},{id:'to',b:'teiu',g:'o',h:'d',w:4},{id:'jo',b:'jiboia',g:'o',w:2},
+ {id:'tf',b:'teiu',g:0,h:'d',p:'fruta',w:4,t:'Um miquinho deixou cair uma fruta, e o teiú aproveitou.'},{id:'jr',b:'jiboia',g:0,p:'rato',w:3,t:'A jiboia pegou um rato que ia para o Armazém.'},{id:'cv',b:'carcara',g:0,h:'d',p:'cobra',w:3,t:'O carcará levou uma cobra-verde para o ninho.'}];
+PRDIM.onload=function(){[['t',8],['j',7],['f',8],['c',8],['v',3]].forEach(function(r,j){for(var i=0;i<r[1];i++)PRDQ[r[0]+i]=(function(i){return mk(40,28,function(x){x.drawImage(PRDIM,i*40,j*28,40,28,0,0,40,28)})})(i)});
+ function ico(k,q,x0,y0,w,h){A['x_nat_'+k]=mk(w,h,function(x){x.drawImage(PRDQ[q],-x0,-y0)});delete ICON['x_nat_'+k]}
+ ico('teiu','t0',1,10,39,17);ico('jiboia','j4',5,5,32,22);ico('carcara','c6',7,11,26,16)};
+PRDIM.src=asrc('/assets/img/fz/ui/predadores.png?v=1');
+[{k:'nat_teiu',n:'Teiú',d:'Aparece de dia, atrás de fruta caída ou de ovo',r:40,ic:'x_nat_teiu'},{k:'nat_jiboia',n:'Jiboia',d:'Rara: passa pela fazenda atrás de rato, ovo ou galinha',r:60,ic:'x_nat_jiboia'},
+ {k:'nat_carcara',n:'Carcará caçando',d:'Toque nele quando descer para caçar, de dia',r:50,ic:'x_nat_carcara'},{k:'nat_raposa',n:'Raposa na caçada',d:'De noite, quando ela ronda o galinheiro',r:50,ic:'x_raposa_w1'}].forEach(function(e){if(!DIAK[e.k]){DIA.push(e);DIAK[e.k]=e}});
+var _dcPrd=dgCapDe;dgCapDe=function(k){return/^nat_/.test(k)?1:_dcPrd.apply(this,arguments)};
+function prdS(){var q=S.nat;if(!q||typeof q!=='object'||Array.isArray(q))q=S.nat={};q.m=+q.m||0;return q}
+/* ---------- quando pode ---------- */
+function prdFala(){var d=$('fzDlg');return!!d&&d.classList.contains('on')}
+function prdBase(){return S&&AUTH&&!VISIT&&SCENE==='fora'&&!panel&&!MODE&&!DORME&&!FISHING&&!VIAG&&!MOR&&!egDica()&&!prdFala()&&!(TUTF&&TUTF.f)&&!coachOn()}
+function prdAdultas(){return(S.animals||[]).filter(function(a){return a.k==='galinha'&&!a.bb})}
+/* quem ela pega: a mais comum; entre iguais, a que não tem nome próprio e a mais nova */
+function prdPresa(){var L=prdAdultas();if(L.length<3)return null;L=L.filter(function(a){return(a.ra||0)<3&&!PZA.has(a)});
+ return L.map(function(a){return[(a.ra||0)*1e4+(a.n&&!/^Galinha \d+$/.test(a.n)?1e3:0)-S.animals.indexOf(a),a]}).sort(function(a,b){return a[0]-b[0]}).map(function(q){return q[1]})[0]||null}
+function prdSerra(c){var q=prdS(),t=now(),ok=function(u,h){return!(u>0)||t-u>h*36e5||u>t};if(S.lv<PRDLV||penState('galinha')!=='ok')return false;
+ return c.g==='g'?ok(q.g,PRDG)&&!!prdPresa():ok(q.o,PRDO)&&!!PTPOS.galinha&&ptN('galinha')>=2}
+function prdHora(c){return!c.h||(c.h==='n'?isNight():egDia())}
+function prdSorteia(raid){var L=PRDC.filter(function(c){return!!c.g===raid&&prdHora(c)&&(!raid||prdSerra(c))}),s=0,r;L.forEach(function(c){s+=c.w});r=Math.random()*s;for(var i=0;i<L.length;i++){r-=L[i].w;if(r<0)return L[i]}return null}
+function prdMinuto(){var q=prdS(),c=null;if(q.q>0&&now()-q.q<PRDPAUSA*6e4&&q.q<=now())return null;if(CKE.chuva>.3)return null;
+ if(!RLX&&Math.random()<1/PRDCH.raid)c=prdSorteia(true);if(!c&&S.lv>=2&&Math.random()<1/(RLX?PRDCH.rlx:PRDCH.cena))c=prdSorteia(false);
+ if(c)PRDP={c:c,ate:performance.now()+40000,q:0};return c}
+setInterval(function(){try{if(!S||!AUTH||document.hidden||!PRDQ.v2||PRD||PRDP||EG||!prdBase()||F.swim)return;if(!RLX&&Date.now()-EGTOQ>60000)return;
+ var q=prdS();q.m+=5;if(q.m>=60){q.m=0;prdMinuto()}}catch(x){}},5000);
+/* ---------- lugares ---------- */
+function prdChao(x,y){return x>1&&y>1&&x<MW-2&&y<MH-2&&!blocked(x,y)&&!inFieldAll(x,y)&&!inPen(x,y)&&!egAgua(x,y)}
+/* sai do mato: chão livre encostado numa árvore, ou fora da tela, com caminho até o destino. Um candidato por vez, para não travar */
+function prdDeOnde(tx,ty){for(var i=0;i<30;i++){var a=Math.random()*6.283,d=8+Math.random()*8,x=Math.round(tx+Math.cos(a)*d),y=Math.round(ty+Math.sin(a)*d),m;if(!prdChao(x,y))continue;
+  m=azVe(x*TS+8,y*TS+8,24);if(m&&!(NATB[(x-1)+','+y]||NATB[(x+1)+','+y]||NATB[x+','+(y-1)]))continue;
+  var p=findPath(x,y,tx,ty);if(!p||!p.length||p.length>34||!p.every(function(q){return!inFieldAll(q[0],q[1])&&!inPen(q[0],q[1])}))return null;
+  return[[x*TS+8,y*TS+12]].concat(p.map(function(q){return[q[0]*TS+8,q[1]*TS+12]}))}return null}
+/* a porteira pode estar em cima ou embaixo do cercado: f = chão do lado de fora, g = ponto logo depois dela */
+function prdPorta(){var P=PENS.galinha,g=P&&P.gate;if(!g)return null;var c=g[1]<P.y,l=c?-1:1,i,j;for(i=2;i<6;i++)for(j=0;j<2;j++)if(prdChao(g[0]+j,g[1]+l*i))return{f:[g[0]+j,g[1]+l*i],g:[(g[0]+1)*TS,c?P.y*TS+8:g[1]*TS-4]};return null}
+/* lugar aberto para a cena: nada na frente (copa de árvore, cerca) nem do lado do corpo */
+function prdAberto(x,y,w){for(var j=0;j<4;j++)for(var i=j?-w:-2;i<=(j?w:2);i++)if(blocked(x+i,y+j)||!j&&!prdChao(x+i,y))return false;return true}
+function prdLugar(){var w=PRDP&&performance.now()>PRDP.ate-28000?1:3;for(var i=0;i<14;i++){var d=egLugar('nat');if(d&&prdAberto(Math.floor(d[0]/TS),Math.floor(d[1]/TS),w))return d}return null}
+/* o aviso do ataque passa na frente dos outros recados: esperar a fila custaria a galinha */
+function prdToast(t,ms){toast(t,ms);for(var i=0;i<TQ.length;i++)if(TQ[i].t===t){TQ.unshift(TQ.splice(i,1)[0]);clearTimeout(tm);tm=setTimeout(toastFim,350);return}}
+function prdNasce(c){var b=PRDB[c.b],o={c:c,b:b,k:c.b,x:0,y:0,z:0,fl:false,t:0,st:'',q:[],s:0},d,p;
+ if(c.g){d=prdPorta();if(!d)return false;o.alvo=c.g==='g'?prdPresa():null;if(c.g==='g'&&!o.alvo)return false;o.porta=d}
+ else{d=prdLugar();if(!d)return false;o.pr={k:c.p,x:d[0],y:d[1],i:Math.floor(Math.random()*4)}}
+ if(c.b==='carcara'){var l=Math.random()<.5?-1:1,a=prdAlvo(o);o.x=l<0?cam.x-30:cam.x+VW/cam.z+30;if(Math.abs(o.x-a[0])<120)o.x=a[0]+l*160;o.y=a[1];o.z=84;o.st='voa'}
+ else{d=c.g?o.porta.f:[Math.floor(o.pr.x/TS),Math.floor(o.pr.y/TS)];p=prdDeOnde(d[0],d[1]);if(!p)return false;if(!c.g){/* para com a boca na presa */p.pop();if(!p.length)return false}o.x=p[0][0];o.y=p[0][1];o.q=p.slice(1);o.volta=p.slice().reverse();o.st='vem';prdFolhas(o)}
+ PRD=o;prdS().q=now();save();
+ if(c.g){prdSom(o);prdToast(b.q+' está rondando o galinheiro! Toque '+(c.b==='jiboia'||c.b==='raposa'?'nela':'nele')+' para espantar.',4200)}
+ if(!RLX)tip('natureza',(c.g?'De vez em quando, um bicho da mata vem caçar no galinheiro. Dá tempo de espantar: toque nele ou chegue perto. Cachorro bem alimentado também ajuda.':'Às vezes a mata aparece caçando na fazenda. Esta cena é só para ver: toque no bicho para anotar no Diário.'),{an:{get x(){return PRD?PRD.x:F.x},get y(){return PRD?Math.max(PRD.y-PRD.z-14,cam.y+40):F.y-20}}});
+ return true}
+function prdAlvo(o){if(o.pr)return[o.pr.x,o.pr.y];if(o.alvo)return[o.alvo.x,o.alvo.y];var p=PTPOS.galinha,P=PENS.galinha;if(!p)return null;var s=(p.x+1)<P.x+P.w/2?1:-1;return[(p.x+1)*TS+s*9,(p.y+1)*TS+2,s]}
+/* ---------- efeitos ---------- */
+function prdFolhas(o){if(FXCALMO||!azVe(o.x,o.y,20))return;for(var i=0;i<7;i++)parts.push({x:o.x+(Math.random()-.5)*18,y:o.y-4-Math.random()*6,vx:(Math.random()-.5)*36,vy:-10-Math.random()*22,c:i%2?'#5fa83a':'#8fd14f',a:.8})}
+function prdPenas(x,y,n){for(var i=0;i<n;i++)PRDF.push({x:x+(Math.random()-.5)*8,y:y-4,y1:y+Math.random()*4,vx:(Math.random()-.5)*34,vy:-14-Math.random()*22,s:Math.random()*6,a:2.2+Math.random(),c:['#ffffff','#f3e3c4','#dcc8a4'][i%3]});if(PRDF.length>60)PRDF.splice(0,PRDF.length-60)}
+function prdSom(o){if(o.k==='carcara'){beep(1150,.09,'sawtooth',.02);setTimeout(function(){beep(820,.14,'sawtooth',.02)},130)}setTimeout(prdCacareja,o.k==='carcara'?420:0)}
+function prdCacareja(){[[620,0],[620,110],[940,220]].forEach(function(n){setTimeout(function(){beep(n[0],.07,'square',.02)},n[1])})}
+/* ---------- desfechos ---------- */
+function prdVai(o,foge){if(o.st==='sai'||o.st==='sobe')return;o.foge=!!foge;o.cao=null;o.t=0;if(o.k==='carcara'){o.st='sobe';o.lado=F.x<o.x?1:-1;return}
+ /* volta por onde veio: a porteira, se estiver dentro do cercado, e o resto do caminho */
+ var V=(o.volta||[]).slice(),m=1e9,j=0;if(o.dentro)V.unshift(o.porta.g);else{V.forEach(function(p,i){var d=Math.hypot(p[0]-o.x,p[1]-o.y);if(d<m){m=d;j=i}});V=V.slice(j)}o.q=V;o.st='sai'}
+function prdEspanta(quem){var o=PRD;if(!o||!o.c.g||o.fim||o.foge)return false;var q=prdS();q.x=(q.x||0)+1;prdVai(o,true);o.fim=1;if(quem){prdToast((quem.n||'Seu cachorro')+' espantou '+o.b.o+' do galinheiro!',3000);quem.heart=now()+1500;beep(300,.06,'square',.05);setTimeout(function(){beep(260,.07,'square',.05)},130)}
+ else{SFX.harvest();gain(5,1,o.x,o.y-o.z-20);float(o.x,o.y-o.z-28,null,'Xô!');prdToast(o.b.q+' foi embora sem comer nada.',2600)}save();return true}
+function prdLeva(o){var a=o.alvo,i=S.animals.indexOf(a);if(i<0)return false;var n=ptTem(a),q=prdS(),nm=a.n&&!/^Galinha \d+$/.test(a.n)?a.n:'';o.im=animIm(a,0,false);o.px=a.x;o.py=a.y;S.animals.splice(i,1);if(n)add('ovo',n);S.adubo=(S.adubo||0)+2;q.g=now();q.n=(q.n||0)+1;
+ if(typeof rebuildPens==='function')rebuildPens();prdPenas(a.x,a.y,12);prdCacareja();PRDMT={x:a.x,y:a.y,t:performance.now()};o.fim=1;o.msg=function(){var t=o.b.q+' pegou '+(nm?'a '+nm:'uma galinha')+'.'+(n?' Os ovos dela foram para o Armazém.':'');
+  if(!q.v&&!prdFala()){q.v=1;save();dlg('cida','Dona Cida',t+' É triste, mas é o ciclo da natureza: na mata, todo mundo precisa comer. As penas viraram 2 adubos para a horta. Da próxima vez, toque no bicho ou chegue perto que ele foge. Cachorro alimentado também espanta.',[['Entendi',function(){}]])}else toast(t+' As penas viraram 2 adubos.',5200)};save();hud();return true}
+function prdOvos(o){var m=o.k==='teiu'?2:1,n=0,q=prdS();ptBichos('galinha').some(function(a){while(n<m&&ptTem(a)>0){if(a.g>0){a.g--;if(!a.g)delete a.g}else a.r=0;n++}return n>=m});if(!n)return false;q.o=now();o.fim=1;o.msg=function(){toast(o.b.q+' comeu '+n+(n>1?' ovos':' ovo')+' do ninho. Recolher cedo evita a visita.',4600)};save();hud();return true}
+/* ---------- passo ---------- */
+function prdAnda(o,v){while(v>0&&o.q.length){var dx=o.q[0][0]-o.x,dy=o.q[0][1]-o.y,d=Math.hypot(dx,dy);if(Math.abs(dx)>1)o.fl=dx>0;if(d<=v){o.x=o.q[0][0];o.y=o.q[0][1];o.q.shift();v-=d}else{o.x+=dx/d*v;o.y+=dy/d*v;v=0}}return!o.q.length}
+/* anda até ficar com a boca no alvo; d = distância do meio do corpo até a boca */
+function prdChega(o,a,v,d){var l=a[2]||(o.x>=a[0]?1:-1),x=a[0]+l*d,dx=x-o.x,dy=a[1]+1-o.y,r=Math.hypot(dx,dy);if(r<1.5){o.fl=l<0;return true}if(Math.abs(dx)>1)o.fl=dx>0;var s=Math.min(v,r);o.x+=dx/r*s;o.y+=dy/r*s;return false}
+var PRDBOCA={teiu:15,jiboia:16,raposa:9,carcara:10};
+function prdPasso(o,dt){o.t+=dt;o.s+=dt;var a,g=o.c.g,i,u;
+ if(g&&!o.fim){/* galinhas correm do bicho */if(o.alvo&&S.animals.indexOf(o.alvo)<0&&!(o.alvo=prdPresa())){prdVai(o);return}
+  if(o.st!=='vem'&&o.z<40)prdAdultas().forEach(function(h){if(h===o.alvo&&o.st==='bote'||PZA.has(h))return;var d=Math.hypot(h.x-o.x,h.y-o.y),P=PENS.galinha;if(d>44||d<.1)return;var s=(h===o.alvo?8:26)*dt;h.x=clamp(h.x+(h.x-o.x)/d*s,(P.x+.5)*TS,(P.x+P.w-.5)*TS);h.y=clamp(h.y+(h.y-o.y)/d*s,(P.y+1)*TS,(P.y+P.h-.3)*TS);h.fl=h.x>o.x;h.tx=h.x;h.ty=h.y;if(Math.random()<dt*1.5)prdPenas(h.x,h.y,1)});
+  if(o.k!=='carcara'&&!o.z&&Math.hypot(F.x-o.x,F.y-o.y)<30){prdEspanta();return}}
+ if(o.st==='vem'){if(prdAnda(o,o.b.v*dt)){o.t=0;o.st=g?'olha':'chega';if(g)prdCao(o)}return}
+ if(o.st==='olha'){if(Math.floor(o.t/3)!==Math.floor((o.t-dt)/3))prdCacareja();if(o.t>9){o.st='entra';o.t=0;o.dentro=1;o.q=[o.porta.g]}return}
+ if(o.st==='entra'){if(o.q.length){prdAnda(o,o.b.v*1.2*dt);return}a=prdAlvo(o);if(!a){prdVai(o);return}if(prdChega(o,a,o.b.v*1.5*dt,PRDBOCA[o.k])){o.st='bote';o.t=0}else if(o.t>25)prdVai(o);return}
+ if(o.st==='chega'){if(prdChega(o,prdAlvo(o),o.b.v*dt,PRDBOCA[o.k])){o.st='bote';o.t=0}return}
+ if(o.st==='voa'){/* roda por cima do alvo, com a sombra no chão */a=prdAlvo(o);if(!a){prdVai(o);return}if(g&&!o.cv&&o.t>4){o.cv=1;prdCao(o)}u=o.t*1.1;var x=a[0]+Math.cos(u)*46,y=a[1]+Math.sin(u)*20,d=Math.hypot(x-o.x,y-o.y),s=Math.min(d,o.b.v*dt);if(d>.1){if(Math.abs(x-o.x)>.3)o.fl=x>o.x;o.x+=(x-o.x)/d*s;o.y+=(y-o.y)/d*s}o.z+=(52-o.z)*Math.min(1,dt);
+  if(o.t>(g?15:6)&&d<8){o.st='desce';o.t=0;prdSom({k:o.k})}return}
+ if(o.st==='desce'){a=prdAlvo(o);if(!a){prdVai(o);return}o.z=Math.max(0,o.z-62*dt);if(prdChega(o,a,120*dt,PRDBOCA.carcara)&&!o.z){o.st='bote';o.t=0}return}
+ if(o.st==='bote'){if(o.t<(o.k==='carcara'?.15:.45))return;if(g&&!(g==='g'?prdLeva(o):prdOvos(o))){prdVai(o);return}if(!g)o.pego=1;o.st='come';o.t=0;return}
+ if(o.st==='come'){if(o.t<(o.k==='raposa'?.6:o.k==='carcara'?(o.pr?1:7):4.2))return;if(o.msg){o.msg();o.msg=null}prdVai(o);return}
+ if(o.st==='sai'){if(prdAnda(o,o.b.v*(o.foge?2.6:1.1)*dt)){prdFolhas(o);PRD=null}return}
+ if(o.st==='sobe'){o.fl=o.lado>0;o.x+=o.lado*(o.foge?130:80)*dt;o.z+=(o.foge?60:34)*dt;if(o.z>40&&!azVe(o.x,o.y-o.z,40)||o.z>260)PRD=null}}
+/* ---------- cachorro: se estiver alimentado, percebe 2 de cada 3 vezes e corre até lá ---------- */
+function prdCao(o){if(pmFome()||Math.random()>.66)return;var L=(S.pets||[]).filter(function(p){return p.t==='dog'&&cgLivre(p)&&!CGO.has(p)});o.cao=L.sort(function(a,b){return Math.hypot(a.x-o.x,a.y-o.y)-Math.hypot(b.x-o.x,b.y-o.y)})[0]||null;if(o.cao)o.cr={t:0,P:[]}}
+function prdCaca(p,dt){var o=PRD;if(!o||o.cao!==p)return false;if(CGO.has(p)||!cgLivre(p)||o.fim){o.cao=null;return false}var t=now(),c=o.cr,y=o.k==='carcara'?prdAlvo(o):[o.x,o.y];if(!y){o.cao=null;return false}
+ p._act=null;CGR.delete(p);if(p._fa){p._fa.t=0;p._fa.i=t}p._st=0;if(Math.hypot(y[0]-p.x,y[1]-p.y)<(o.k==='carcara'?40:26)){o.cao=null;prdEspanta(p);return true}
+ if(t-c.t>800||c.t>t){c.t=t;c.P=cgRota(p,y[0],y[1]);if(!c.P){o.cao=null;return false}}
+ if(!cgAnda(p,c.P,CGV*dt)){p.mv=false;p.fl=o.x<p.x}return true}
+var _paPrd=petActStep;petActStep=function(p,dt){if(PRD&&SCENE==='fora'&&!VISIT&&!prdPara()&&prdCaca(p,dt))return true;return _paPrd.apply(this,arguments)};
+function prdPara(){return!prdBase()}
+/* ---------- desenho ---------- */
+function prdQuadro(o){var s=o.st,k=o.b.l,f=Math.floor(o.s*(o.foge?14:k==='r'?9:7)),an=s==='vem'||s==='sai'||s==='entra'||s==='chega';
+ if(k==='r')return[xa('raposa_w'+(an?f%4:0)),0];
+ if(k==='c')return[PRDQ[s==='voa'||s==='desce'||s==='sobe'?'c'+(4+(s==='desce'?0:Math.floor(o.s*(s==='sobe'?8:4))%2)):s==='come'?(o.t>5.8?'c1':'c'+(6+Math.floor(o.t*4)%2)):'c0'],0];
+ if(k==='t')return[PRDQ[s==='come'||s==='bote'?'t'+(6+Math.floor(o.t*2.5)%2):an?'t'+(2+f%4):'t'+(o.s%1.6<.35?1:0)],0];
+ if(s==='bote')return[PRDQ.j6,0];if(s==='olha'||s==='come')return[PRDQ['j'+(o.s%1.4<.3?5:4)],0];
+ /* depois de comer, a barriga mostra o que ela engoliu */return[PRDQ[(o.fim&&!o.foge||o.pego?'f'+((o.c.g==='g'?0:4)+f%4):'j'+f%4)],0]}
+function prdSombra(x,y,w,z){fxPx('rgba(16,32,28,'+(z>2?.16:.24)+')',x-w,y-1,w*2,2);fxPx('rgba(16,32,28,'+(z>2?.1:.16)+')',x-w-1,y,w*2+2,1)}
+function prdOvoI(x,y){fxPx('#2e1a10',x-2,y-5,5,6);fxPx('#fbf3e0',x-1,y-4,3,4);fxPx('#dcc8a4',x+1,y-2,1,2)}
+function prdPresaD(o,t,at){var p=o.pr,x=Math.round(p.x),y=Math.round(p.y),m=o.st==='sobe'&&o.pego;
+ if(p.k==='cobra'){if(m)return;at(PRDQ['v'+(Math.floor(t/260)%2)],x,y+2,false);return}
+ if(o.pego)return;if(p.k==='rato'){pestDraw({k:'rat',x:x,y:y,mv:true,st:'run',fl:o.x<p.x},t,at);return}
+ prdSombra(x,y+1,3,0);if(MCF[p.i])X.drawImage(MCF[p.i],x-3,y-5)}
+/* exclamação vermelha: o sinal de "toque aqui" que aparece até em cima da grama */
+var PRDAV=null;function prdAviso(){return PRDAV||(PRDAV=mk(7,13,function(x){var f=function(c,a,b,w,h){x.fillStyle=c;x.fillRect(a,b,w,h)};f('#2e1a10',1,0,5,13);f('#2e1a10',0,1,7,7);f('#2e1a10',0,9,7,3);f('#e2452f',1,1,5,6);f('#e2452f',2,7,3,1);f('#e2452f',1,9,5,3);f('#ffb39a',2,2,1,3);f('#ffb39a',2,9,1,1);f('#a82a1e',5,2,1,5);f('#a82a1e',5,10,1,2)}))}
+function prdPinta(o,t,at){var q=prdQuadro(o)[0],x=Math.round(o.x),y=Math.round(o.y),z=Math.round(o.z),d=o.fl?1:-1;if(!q)return;
+ prdSombra(x,y,o.k==='carcara'?(z>2?5:6):o.k==='raposa'?7:12,z);
+ if(o.k==='carcara'&&o.pego&&o.st==='sobe')at(PRDQ.v2,x,y-z+13,false);
+ at(q,x,y-z+(o.k==='raposa'?2:2),o.fl);
+ if(o.im&&o.k==='raposa'&&o.fim&&!o.foge)at(o.im,x+d*10,y+1,o.fl);
+ if(o.c.g==='o'&&o.st==='come'&&o.t<1.9&&o.fim)prdOvoI(x+d*(o.k==='teiu'?17:15),y-(o.k==='teiu'&&Math.floor(o.t*2.5)%2?7:0));
+ if(o.c.g&&!o.fim&&!o.foge)X.drawImage(prdAviso(),x-3+(o.k==='carcara'||o.k==='raposa'?0:d*9),y-z-(o.k==='carcara'?35:31)+(FXCALMO?0:Math.round(Math.sin(t/200))))}
+function prdVivo(dt){for(var i=PRDF.length-1;i>=0;i--){var p=PRDF[i];p.a-=dt;if(p.a<=0){PRDF.splice(i,1);continue}if(p.y<p.y1||p.vy<0){p.vy=Math.min(9,p.vy+50*dt);p.x+=(p.vx*.4+Math.sin(p.a*6+p.s)*7)*dt;p.y+=p.vy*dt}}}
+var _voPrd=vidaObjs;vidaObjs=function(objs){var r=_voPrd.apply(this,arguments);if(SCENE!=='fora'||!S||!PRDQ.v2)return r;var n=performance.now(),dt=Math.min(.1,(n-(PRDU||n))/1000);PRDU=n;if(VISIT){PRD=PRDP=null;return r}
+ if(PRD&&RLX&&PRD.c.g){PRD=null}
+ if(PRDP&&!PRD){if(n>PRDP.ate||PRDP.c.g&&RLX)PRDP=null;else if(n>PRDP.q&&prdBase()&&!EG){PRDP.q=n+400;if(!prdHora(PRDP.c)||PRDP.c.g&&!prdSerra(PRDP.c)||prdNasce(PRDP.c))PRDP=null}}
+ var o=PRD;if(o&&!prdPara())prdPasso(o,dt);prdVivo(dt);o=PRD;
+ if(PRDMT&&n-PRDMT.t<9e4&&azVe(PRDMT.x,PRDMT.y,20))objs.push({b:PRDMT.y-3,vida:function(){var x=Math.round(PRDMT.x),y=Math.round(PRDMT.y);[[-5,0,2],[-2,-2,2],[1,1,3],[4,-1,2],[-1,2,2],[5,2,1]].forEach(function(p,i){fxPx('rgba(46,26,16,.35)',x+p[0],y+p[1]+1,p[2],1);fxPx(i%2?'#f3e3c4':'#ffffff',x+p[0],y+p[1],p[2],1)})}});
+ if(o){if(o.pr)objs.push({b:o.pr.y-.5,vida:function(t,at){prdPresaD(o,t,at)}});objs.push({b:o.z>2?o.y+60:o.y+(o.st==='bote'||o.st==='come'?3:0),vida:function(t,at){prdPinta(o,t,at)}})}
+ if(PRDF.length)objs.push({b:PRDF[0].y1+20,vida:function(){PRDF.forEach(function(p){X.globalAlpha=Math.min(1,p.a);fxPx(p.c,Math.round(p.x),Math.round(p.y),2,1)});X.globalAlpha=1}});return r};
+/* saiu da fazenda: a cena acaba, sem perda */
+var _psPrd=pestStep;pestStep=function(){if(SCENE!=='fora'||!S)PRD=PRDP=PRDMT=null;return _psPrd.apply(this,arguments)};
+/* a raposa que dorme na mata não aparece duas vezes */
+var _moPrd=mataObjs;mataObjs=function(){if(!PRD||PRD.k!=='raposa')return _moPrd.apply(this,arguments);var M=MATA;MATA=M.filter(function(a){return a.k!=='raposa'});try{return _moPrd.apply(this,arguments)}finally{MATA=M}};
+/* ---------- toque: no bicho ou no balão, com qualquer ferramenta ---------- */
+function prdHit(w){var o=PRD;return!!o&&Math.abs(w.x-o.x)<(o.k==='raposa'?14:o.k==='carcara'?26:20)&&w.y<o.y-o.z+(o.z>2?14:5)&&w.y>o.y-o.z-(o.c.g&&!o.fim?44:24)}
+var _vtPrd=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&!VISIT&&!MODE&&prdHit(w)){var o=PRD,novo=diaReg('nat_'+o.k);if(prdEspanta())return true;if(!o.dito){o.dito=1;prdToast((o.c.t&&o.pego?o.c.t+' ':'')+o.b.c,novo?5200:4600)}return true}return _vtPrd.apply(this,arguments)};
+/* seta na beira da tela para quem está longe do galinheiro */
+if(typeof bqSeta==='function'){var _bqPrd=bqSeta;bqSeta=function(L){var r=_bqPrd.apply(this,arguments),o=PRD;if(o&&o.c.g&&!o.fim&&!panel&&!MODE)L.push({x:o.x,y:o.y-o.z-8,b:true,n:o.k,g:'nat'});return r}}
+function prdSetaIc(k){var im=xa(k==='raposa'?'raposa_w0':'nat_'+k);if(!im)return;/* só a cabeça, do tamanho certo: o corpo inteiro ficaria esmagado no círculo */var f=dgFolga(im),w=Math.min(k==='teiu'?15:18,f[2]),h=Math.min(16,f[3]);X.drawImage(im,f[0],f[1],w,h,-(w>>1),-(h>>1),w,h)}
+guiaMais({id:'natureza',cap:'faz',ic:'x_nat_jiboia',n:'Ver o ciclo da natureza',r:'Teiú, jiboia, carcará e raposa',p:['Às vezes a mata caça na fazenda: o <b>teiú</b> come fruta caída, a <b>jiboia</b> pega rato e o <b>carcará</b> leva cobra. É só para ver. Toque no bicho para anotar no Diário.','Mais raro é um deles vir ao <b>galinheiro</b>, atrás de ovo ou de galinha. O jogo avisa e uma seta mostra o lado. <b>Toque nele ou chegue perto</b> e ele foge. Um <b>cachorro alimentado</b> costuma perceber e correr atrás.','Se ninguém espantar, a galinha se perde, no máximo <b>uma a cada 2 dias</b>. Épicas e Lendárias nunca são levadas, e com menos de 3 galinhas eles só vão atrás dos ovos.'],lv:4,ir:['Ver o Diário',function(){openPanel('campo')}],fez:function(){return['teiu','jiboia','carcara','raposa'].some(function(k){return S.dia&&S.dia['nat_'+k]})}});
+NOVS.unshift(['natureza','x_nat_jiboia','Ciclo da natureza','Teiú, jiboia, carcará e raposa aparecem de vez em quando para caçar. Se um deles rondar o galinheiro, toque nele ou chegue perto para espantar.','Fazenda → Galinheiro']);NOVV='2027-01-01natureza';GUNOV.natureza='natureza';
+/* fim do ciclo da natureza */
 requestAnimationFrame(loop);
 })();
