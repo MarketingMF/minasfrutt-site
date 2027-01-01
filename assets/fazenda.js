@@ -448,7 +448,7 @@ function soilSig(){var n=0,m=0,k;for(k in S.till)if(S.till[k])n++;for(k in S.cro
 function draw(dt){if(XSC[SCENE]){xDraw(dt);return}if(SCENE==='casa'){drawInside(dt);return}
  X.setTransform(1,0,0,1,0,0);X.imageSmoothingEnabled=false;if(!bg._op||!fxCobre(bg.width,bg.height)){X.fillStyle='#79bf56';X.fillRect(0,0,cv.width,cv.height)}
  var z=cam.z*DPR,btx_=-Math.round(cam.x*z),bty_=-Math.round(cam.y*z);X.setTransform(z,0,0,z,btx_,bty_);
- var vx0_=Math.max(0,Math.floor(cam.x)),vy0_=Math.max(0,Math.floor(cam.y)),vw_=Math.min(bg.width-vx0_,Math.ceil(VW/cam.z)+2),vh_=Math.min(bg.height-vy0_,Math.ceil(VH/cam.z)+2);if(vw_>0&&vh_>0){X.drawImage(bg,vx0_,vy0_,vw_,vh_,vx0_,vy0_,vw_,vh_);var mw_=WETBG&&!VISIT?molhado(now()):0;if(mw_>.01){X.globalAlpha=mw_*.8;fxVazada(WETBG,0,0);X.globalAlpha=1}}agvChao();CLICK=[];
+ var vx0_=Math.max(0,Math.floor(cam.x)),vy0_=Math.max(0,Math.floor(cam.y)),vw_=Math.min(bg.width-vx0_,Math.ceil(VW/cam.z)+2),vh_=Math.min(bg.height-vy0_,Math.ceil(VH/cam.z)+2);if(vw_>0&&vh_>0){if(!vgrChao(vx0_,vy0_,vw_,vh_))X.drawImage(bg,vx0_,vy0_,vw_,vh_,vx0_,vy0_,vw_,vh_);var mw_=WETBG&&!VISIT?molhado(now()):0;if(mw_>.01){X.globalAlpha=mw_*.8;fxVazada(WETBG,0,0);X.globalAlpha=1}}agvChao();CLICK=[];
  var t=now(),bob=Math.sin(t/250)*1.5,i,j;
  if(AOK){BGOBJ.forEach(function(o){var f=Math.floor(t/110)%(o.anim||1),im=aget(o.n+(o.anim?f:''));if(im)X.drawImage(im,o.x,o.y)});
   /* brilhos na água */
@@ -5852,7 +5852,7 @@ var AZR={vila:.8,fazenda:.75,praia:.5,serra:.55},AZA={fazenda:['#4fb4d8','#c4f0f
 var AZC=[[127,72],[560,86],[702,115],[606,100],[63,226],[256,257],[36,409],[451,414],[797,93],[988,88],[1088,98],[1230,92],[798,237],[988,232],[1087,242],[1322,223],[844,441],[942,445],[1234,448]];
 /* cenário da fazenda que está valendo: o habitat escolhido (bloco HABITATS) ou a estação */function fzCh(){return typeof HBX==='object'&&HBX&&HBX.k||'fazenda_'+ASEA}
 function azK(){if(SCENE==='fora'){var k=fzCh();return AZD[k]?k:null}if(typeof MOR!=='undefined'&&MOR)return null;return AZD[AZN[SCENE]]?AZN[SCENE]:null}
-function azCarrega(k){if(!AZD[k]||AZI[k])return;var o=AZI[k]={};['chao','borda'].concat(/^mina/.test(k)?[]:['copas','sombra']).forEach(function(p){var i=new Image();if(p==='chao'&&k.indexOf('fazenda_')===0)i.onload=function(){if(k===fzCh())drawBG()};i.src=asrc('/assets/img/fz/cena/'+(k==='vila'?'obras/':'')+k+'_'+p+'.png?v='+(k.indexOf('fazenda_')===0?p==='chao'?7:2:p==='chao'&&/^(praia|serra|ilha)$/.test(k)?2:1));o[p]=i})}
+function azCarrega(k){if(!AZD[k]||AZI[k])return;var o=AZI[k]={};['chao','borda'].concat(/^mina/.test(k)?[]:['copas','sombra']).forEach(function(p){var i=new Image();if(p==='chao'&&k.indexOf('fazenda_')===0)i.onload=function(){if(k===fzCh())drawBG()};i.src=asrc('/assets/img/fz/cena/'+(k==='vila'?'obras/':'')+k+'_'+p+'.png?v='+(k.indexOf('fazenda_')===0?p==='chao'?8:2:p==='chao'&&/^(praia|serra|ilha)$/.test(k)?2:1));o[p]=i})}
 function azImg(k,p){var i=AZI[k]&&AZI[k][p];return i&&i.complete&&i.naturalWidth?i:null}
 azCarrega(fzCh());
 ['vila','praia','serra','mina_1'].forEach(function(k,i){setTimeout(function(){azCarrega(k)},9000+i*2500)});
@@ -9660,7 +9660,7 @@ function htNoTerreno(x,y){return x>=HTM.x&&x<HTM.x+HTM.w&&y>=HTM.y&&y<HTM.y+HTM.
 function htSg(){return FIELD.w+'x'+FIELD.h}
 var _teHt=terr;terr=function(x,y){var r=_teHt(x,y);return r==='d'&&htNoTerreno(x,y)&&!inFieldAll(x,y)?'g':r};
 /* a terra da horta: a imagem de 32x21 (com 2 quadrados de borda) é cortada em quatro cantos do tamanho certo, então a beirada desenhada aparece em qualquer tamanho */
-function htCampo(){HTSG=htSg();var k=fzCh(),o=HTIM[k];if(!o){o=HTIM[k]=new Image();o.onload=function(){if(k===fzCh())drawBG()};o.src=asrc('/assets/img/fz/cena/'+(AZD[k]?k:'fazenda_verao')+'_campo.png?v=2')}if(!o.complete||!o.naturalWidth)return;
+function htCampo(){HTSG=htSg();var k=fzCh(),o=HTIM[k];if(!o){o=HTIM[k]=new Image();o.onload=function(){if(k===fzCh())drawBG()};o.src=asrc('/assets/img/fz/cena/'+(AZD[k]?k:'fazenda_verao')+'_campo.png?v=3')}if(!o.complete||!o.naturalWidth)return;
  var W=o.naturalWidth,H=o.naturalHeight,w=(FIELD.w+4)*TS,h=(FIELD.h+4)*TS,x=(FIELD.x-2)*TS,y=(FIELD.y-2)*TS,a=w/2,b=Math.floor(h/2/TS)*TS,c=h-b;
  B.drawImage(o,0,0,a,b,x,y,a,b);B.drawImage(o,W-a,0,a,b,x+a,y,a,b);B.drawImage(o,0,H-c,a,c,x,y+b,a,c);B.drawImage(o,W-a,H-c,a,c,x+a,y+b,a,c)}
 var _psHt=pestStep;pestStep=function(){if(SCENE==='fora'&&HTSG&&HTSG!==htSg())drawBG();return _psHt.apply(this,arguments)};
@@ -20096,7 +20096,7 @@ function hbKey(h){return'fazenda_'+h+'_'+hbEp()}
 function hbCarrega(h,f){var k=hbKey(h),c=HBX.at[k];if(c&&c.ok){f(true);return}if(c){c.f.push(f);return}c=HBX.at[k]={f:[f],n:8,ok:false};var err=false;
  function fim(ruim){if(err)return;if(ruim){err=true;delete HBX.at[k];delete AZI[k];delete HTIM[k];delete FZARV[k];c.f.forEach(function(g){g(false)});return}if(--c.n)return;c.ok=true;hbFolha(h,c.im);c.f.forEach(function(g){g(true)});c.f=[]}
  function im(u){var i=new Image();i.onload=function(){fim(0)};i.onerror=function(){fim(1)};i.src=asrc(u);return i}
- var b='/assets/img/fz/cena/'+k,o=AZI[k]={};['chao','borda','copas','sombra'].forEach(function(p){o[p]=im(b+'_'+p+'.png?v='+(p==='chao'?2:1))});HTIM[k]=im(b+'_campo.png?v=2');FZARV[k]=im(b+'_arvore.png?v=1');c.im=im('/assets/img/fz/hab/'+h+'.png?v=4c');
+ var b='/assets/img/fz/cena/'+k,o=AZI[k]={};['chao','borda','copas','sombra'].forEach(function(p){o[p]=im(b+'_'+p+'.png?v='+(p==='chao'?3:1))});HTIM[k]=im(b+'_campo.png?v=3');FZARV[k]=im(b+'_arvore.png?v=1');c.im=im('/assets/img/fz/hab/'+h+'.png?v=4c');
  fetch(asrc(b+'.json?v=2')).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){AZD[k]=j;(j.solo||[]).forEach(function(q){if(AZTE.indexOf(q)<0)AZTE.push(q)});fim(0)}).catch(function(){fim(1)})}
 /* folha do habitat: 5 árvores x 2 épocas, 14 plantas x 2 e os bichos */
 function hbFolha(h,im){function C(x,y,w,a){return function(){return mk(w,a,function(c){c.drawImage(im,-x,-y)})}}
@@ -24330,5 +24330,89 @@ var _daVtd=decoAct;decoAct=function(d){var g=GHOST,o=g&&g.vtd,t=VTDT,r;
  return r};
 var _dbVtd=decoBar;decoBar=function(){var r=_dbVtd.apply(this,arguments),b=$('fzDeco'),c;/* barra larga no celular, para não cobrir o lugar */if(b)b.style.width=MODE==='place'&&GHOST&&GHOST.vtd?'max-content':'';if(b&&MODE==='place'&&GHOST&&GHOST.vtd&&GHOST.multi&&!b.querySelector('[data-d=vtd]')&&(c=b.querySelector('[data-d=cancel]')))c.insertAdjacentHTML('beforebegin','<button class="fz-btn sm" data-d="vtd">Escolher outra</button>');return r};
 /* fim de voltar às decorações */
+/* ================= CAPIM VIVO: gramado alto da fazenda que balança com o vento e abre quando alguém passa =================
+   Só desenho, por cima do chão pronto (cena/fazenda_*_chao.png): caminhos, bloqueios, toque e save não mudam. Prefixo vgr.
+   Pedaços de 96 px com 4 quadros de vento, montados em fatias e só perto da câmera, juntados numa folha em tamanho natural (o Safari risca a emenda de pedaços ampliados).
+   Não nasce em caminho, água, terra, horta aberta, cercado, construção nem embaixo de objeto: vgrLivre() confere uma linha do mapa por quadro e refaz só o pedaço que mudou. */
+var VGRP={"fazenda_amazonia_agua":"08271f0e3a291551381a66453989406aac44a8cd4e","fazenda_amazonia_seca":"0c2a20143e281d5634256b414d8d3f7eb046b7cd51","fazenda_atlantica_agua":"0e3428164a301e613d277648519e4a8ac052c2db5e","fazenda_atlantica_seca":"1c36262a4a2c3961394776457a9c46aabd52d3d762","fazenda_caatinga_agua":"34402a4b5a325f74406c8752a8b05ececa6ee9db7f","fazenda_caatinga_seca":"5e4a347c62428c7a54928c66cdb67ce7d08df4e294","fazenda_cerrado_agua":"2f3a1a455420566d2e64813f9eab41c7ca4ee4dc60","fazenda_cerrado_seca":"4e32206e4a248568328f8144ccab50e7ca64f4de7b","fazenda_outono":"3a1f22592b227c392597472acb732be9a239f8cc52","fazenda_pampa_agua":"28502e3868344980405a914f95b957c3d566e5e677","fazenda_pampa_seca":"56482c746238867c4b8d8d60c7b676e3d190f4e598","fazenda_pantanal_agua":"1c463228603c35794b448c527db753b4d55adee571","fazenda_pantanal_seca":"4a4c2468682a7b823985914bc2b957e2d36df3e283","fazenda_primavera":"10403a1a5a4224764d30885562b25699d057cde565","fazenda_verao":"0f3a3317503a20683f2b7a445ba43b93c934c2de47"};
+var VGRT=96,VGRC={},VGRK='',VGRM=null,VGRL=0,VGRJ=null,VGRT0=0,VGRA={},VGRS=null,VGRSK='',VGRR=null,VGRQ=0,VGRTR=[],VGRPX=0,VGRPY=0;
+/* flores e capim dourado de cada lugar: miolo, pétala, pétala escura. Três tipos por lugar */
+var VGRF={verao:['ffd23e ffffff c9c6d8','ffb02e ffd23e c87a18','fff0a0 f0504a a82a3a'],primavera:['ffd23e ff9dbb d9557f','ffd23e ffffff c9c6d8','fff0ff b7a4ff 6f5bd0'],outono:['ffd23e ffb02e c85a28','fff0c0 f6de84 cfa640','ffd23e f0504a a82a3a'],cerrado:['ffd23e b7a4ff 6f5bd0','c87a18 ffd23e c87a18','ffd23e ffffff c9c6d8'],caatinga:['ffd23e ff9dbb d9557f','c87a18 ffd23e c87a18','ffd23e ffffff c9c6d8'],amazonia:['ffd23e f0504a a82a3a','ffd23e ffb02e c85a28','fff0ff b7a4ff 6f5bd0'],atlantica:['fff0ff b7a4ff 6f5bd0','ffd23e ff9dbb d9557f','ffd23e ffffff c9c6d8'],pantanal:['ffd23e ff9dbb d9557f','c87a18 ffd23e c87a18','ffd23e ffffff c9c6d8'],pampa:['ffd23e ffffff c9c6d8','c87a18 ffd23e c87a18','fff0ff b7a4ff 6f5bd0']};
+var VGRO={_:['8a7426','d6a434','ffd45e'],outono:['8a3c1c','dc9a30','ffe288'],amazonia:['2f6a34','7ea83e','c6d85c'],atlantica:['4a6e30','9ab04a','dcd870']};
+/* folha de tufos do lugar. Linhas: tom 2 a 5 x (3 baixos + 3 altos), 4 dourados, 3 flores x 2. Colunas: entortado de -3 a 3 */
+function vgrFolhaT(k){if(VGRA[k])return VGRA[k];var P=VGRP[k];if(!P)return null;var i,M={},C=[],N=k.split('_')[1];for(i=0;i<7;i++){C.push('#'+P.substr(i*6,6));M[parseInt(P.substr(i*6,6),16)]=i}
+ var O=(VGRO[N]||VGRO._).map(function(c){return'#'+c}),Fl=(VGRF[N]||VGRF.verao).map(function(s){return s.split(' ').map(function(c){return'#'+c})});
+ var c=mk(7*13,34*11,function(x){function lam(r,bx,h,inc,q,c0,c1,c2){for(var b=-3;b<4;b++)for(var y=0;y<h;y++){var u=y/8;x.fillStyle=y<h*.34?c0:y<h*.72?c1:c2;x.fillRect((b+3)*13+bx+Math.round(inc*(y/h)*(y/h)*2+b*u*u*1.05),r*11+10-y,1,1)}}
+  function R(a,b){return agvH(a*7+3,b*13+5)}
+  for(var t=0;t<4;t++)for(var v=0;v<6;v++){var r=t*6+v,al=v>2,n=al?5:4;for(i=0;i<n;i++){var s=(i-(n-1)/2)/(n/2);lam(r,6+Math.round(s*3.2),(al?6:3)+Math.floor(R(r,i)*(al?4:2.9)),s*.9+(R(r,i+9)-.5)*.6,0,al||R(r,i+20)<.3?C[t+1]:C[t+2],C[t+2],R(r,i+30)<(i>n/2?.75:.25)?C[t+2]:C[t+3])}}
+  for(v=0;v<4;v++){for(i=0;i<4;i++){s=(i-1.5)/2;lam(24+v,6+Math.round(s*4),6+Math.floor(R(v+50,i)*4),s*.9,0,O[0],O[1],O[2])}for(i=0;i<3;i++)lam(24+v,4+i*2+(v&1),2+Math.floor(R(v+70,i)*2),0,0,C[3],C[3],C[4])}
+  for(v=0;v<6;v++){r=28+v;var f=Fl[v>>1],h=6+(v&1)*2;lam(r,6,h,0,0,C[3],C[3],C[4]);lam(r,4,3,-.6,0,C[3],C[4],C[5]);lam(r,8,3,.6,0,C[3],C[4],C[5]);for(var b=-3;b<4;b++){var u=h/8,X0=(b+3)*13+6+Math.round(b*u*u*1.05),Y0=r*11+10-h;x.fillStyle=f[1];x.fillRect(X0-1,Y0,3,1);x.fillRect(X0,Y0-1,1,1);x.fillStyle=f[2];x.fillRect(X0,Y0+1,1,1);x.fillStyle=f[0];x.fillRect(X0,Y0,1,1)}}});
+ return VGRA[k]={c:c,m:M}}
+function vgrN(x,y){return Math.sin(x*.041+y*.017+1.3)+Math.sin(y*.063-x*.019+.4)*.8+Math.sin(x*.093+y*.121)*.45}
+/* onde o capim pode nascer: 0 nada, 1 baixo (perto de caminho, obra e horta), 2 alto */
+function vgrPode(x,y){return x>=0&&y>=0&&x<MW&&y<MH&&terr(x,y)==='g'&&!inFieldAll(x,y)&&!inPen(x,y)&&!OCC[x+','+y]&&!blocked(x,y)}
+function vgrLinha(y){var v=false;for(var x=0;x<MW;x++){var i=y*MW+x,p=vgrPode(x,y)?1:0;if(VGRM.p[i]!==p){VGRM.p[i]=p;v=true;if(VGRM.ok)vgrSuja(x,y)}}return v}
+function vgrSuja(x,y){var T=VGRT,a=Math.floor((x*TS-26)/T),b=Math.floor((x*TS+42)/T),c=Math.floor((y*TS-32)/T),d=Math.floor((y*TS+40)/T);for(var j=c;j<=d;j++)for(var i=a;i<=b;i++){var o=VGRC[i+','+j];if(o)o.suja=1;if(VGRJ&&VGRJ.k===i+','+j)VGRJ=null}}
+function vgrAlto(x,y){var P=VGRM.p,i=y*MW+x;if(x<0||y<0||x>=MW||y>=MH||!P[i])return 0;if(x<1||y<1||x>=MW-1||y>=MH-1)return 1;for(var b=-1;b<2;b++)for(var a=-1;a<2;a++)if(!P[i+b*MW+a])return 1;if(x>FIELD.x-4&&x<FIELD.x+FIELD.w+3&&y>FIELD.y-4&&y<FIELD.y+FIELD.h+3)return 1;return vgrN(x*TS,y*TS)>-.75?2:1}
+function vgrTorto(f,x,y,al){return Math.round(Math.sin(f*Math.PI/2+x*.045+y*.021)*(al?1.55:.85)+.25)}
+/* copia um tufo da folha para a memória D (largura LD), dentro da janela que começa em x0 e mede W x H */
+function vgrPx(A,D,LD,x0,W,H,b,r,ox,oy){var Z=A.d||(A.d=new Uint32Array(A.c.getContext('2d').getImageData(0,0,A.c.width,A.c.height).data.buffer)),ZW=A.c.width,sx=(Math.max(-3,Math.min(3,b))+3)*13,sy=r*11,a0=Math.max(0,-ox),a1=Math.min(13,W-ox),b1=Math.min(11,H-oy);for(var j=Math.max(0,-oy);j<b1;j++){var u=(sy+j)*ZW+sx,w=(oy+j)*LD+x0+ox;for(var a=a0;a<a1;a++){var z=Z[u+a];if(z)D[w+a]=z}}}
+/* um pedaço: a mesma conta dá os mesmos tufos no pedaço vizinho, então a emenda não aparece */
+function* vgrFaz(im,A,cx,cy){var T=VGRT,X0=cx*T-8,Y0=cy*T-10,W=T+16,H=T+24,s=agvLe(bg,X0,Y0,W,H),M=A.m,L=[],gx,gy;
+ function tom(x,y){var i=((y-Y0)*W+x-X0)*4;if(x<X0||y<Y0||x>=X0+W||y>=Y0+H||!s[i+3])return-1;var k=M[s[i]<<16|s[i+1]<<8|s[i+2]];return k===undefined?-1:k}
+ for(gy=Math.floor((cy*T)/5)-1;gy*5<(cy+1)*T+12;gy++){if(!(gy&3))yield 0;for(gx=Math.floor((cx*T-7)/6)-1;gx*6<(cx+1)*T+7;gx++){var h1=agvH(gx,gy),h2=agvH(gx+911,gy+37),x=gx*6+Math.floor(h1*6),y=gy*5+Math.floor(h2*5),q=vgrAlto(Math.floor((x+h2*12-6)/TS),Math.floor((y+h1*8-4)/TS));
+  if(!q||!vgrAlto(Math.floor(x/TS),Math.floor(y/TS)))continue;var k=tom(x,y);if(k<2||tom(x-2,y)<0||tom(x+2,y)<0||tom(x,y-3)<0||tom(x-2,y-4)<0||tom(x+2,y-4)<0||q>1&&tom(x,y-7)<0)continue;
+  var r,al=q>1,h3=agvH(gx+5,gy+777),d=Math.sin(x*.031-y*.045+2)+Math.sin(x*.012+y*.071)*.9+Math.sin(x*.11-y*.06)*.35,fl=Math.sin(x*.052+y*.033+5)+Math.sin(y*.081-x*.023)*.9;
+  if(!al&&h3<.12)continue;if(al&&d>1.15&&h3<.72)r=24+(h1*997|0)%4;else if(fl>1.05&&h3>.9)r=28+((vgrN(x*.35,y*.35)>0?0:2)+(h2>.8?2:0))%6+(h1*7|0)%2;else if(h3>.994)r=32+(h1*9|0)%2;else r=(Math.min(5,k)-2)*6+(al?3:0)+(h1*991|0)%3;
+  L.push([x,y,r,al||r>23?1:0])}}
+ L.sort(function(a,b){return a[1]-b[1]});if(!L.length)return{L:L,c:null};
+ /* monta os 4 quadros direto na memória e grava de uma vez: bem mais leve que um desenho por tufo */
+ /* monta os 4 quadros direto na memória e grava de uma vez: bem mais leve que um desenho por tufo */
+ var c=mk(T*4,T,function(){}),g=c.getContext('2d'),I=g.createImageData(T*4,T),D=new Uint32Array(I.data.buffer);
+ for(var f=0;f<4;f++)for(var i=0;i<L.length;i++){if(!(i%120))yield 0;var o=L[i];vgrPx(A,D,T*4,f*T,T,T,vgrTorto(f,o[0],o[1],o[3]),o[2],o[0]-6-cx*T,o[1]-10-cy*T)}
+ g.putImageData(I,0,0);
+ return{L:L,c:c}}
+function vgrMonta(im,A,k,x,y,lim){if(!VGRJ||VGRJ.k!==k)VGRJ={k:k,g:vgrFaz(im,A,x,y)};try{do{var r=VGRJ.g.next();if(r.done){r.value.v=(VGRC._v=(VGRC._v||0)+1);VGRC[k]=r.value;VGRJ=null;return true}}while(performance.now()<lim)}catch(e){VGRC[k]={L:[],c:null,v:0};VGRJ=null;return true}return false}
+function vgrFalta(x0,y0,x1,y1){var m=null,md=1e9,cx=(x0+x1)/2,cy=(y0+y1)/2;for(var y=y0-1;y<=y1+1;y++)for(var x=x0-1;x<=x1+1;x++){if(x<0||y<0||x*VGRT>=WW||y*VGRT>=WH)continue;var o=VGRC[x+','+y];if(o&&!o.suja)continue;var d=Math.abs(x-cx)+Math.abs(y-cy)+(x<x0||x>x1||y<y0||y>y1?99:0);if(d<md){md=d;m=[x,y,d>90]}}return m}
+/* empurrão de quem passa: as pontas se afastam dos pés e voltam balançando */
+function vgrEmp(x,y,t){var b=0;function s(px,py,f){var dx=x-px,dy=(y-py)*1.5,d=Math.sqrt(dx*dx+dy*dy);if(d<12)b+=(dx<0?-1:1)*(1-d/12)*4.2*f}
+ s(F.x,F.y-1,1);for(var i=0;i<VGRTR.length;i++){var o=VGRTR[i];if(o[3]!==t){o[3]=t;var a=(t-o[2])/1000;o[4]=Math.exp(-a*2.6)*Math.cos(a*8.5)*.8}if(Math.abs(o[4])>.1)s(o[0],o[1],o[4])}return b}
+function vgrEm(x0,y0,x1,y1,fn){var T=VGRT;for(var j=Math.floor(y0/T);j<=Math.floor(y1/T);j++)for(var i=Math.floor(x0/T);i<=Math.floor(x1/T);i++){var o=VGRC[i+','+j];if(!o)continue;for(var n=0,hi=o.L.length;n<hi;){var md=(n+hi)>>1;if(o.L[md][1]<y0)n=md+1;else hi=md}for(;n<o.L.length;n++){var q=o.L[n];if(q[1]>y1)break;if(q[0]>=x0&&q[0]<=x1&&q[0]>=i*T&&q[0]<(i+1)*T&&q[1]>=j*T&&q[1]<(j+1)*T)fn(q)}}}
+function vgrUm(g,A,q,f,ox,oy,t,viv){var b=vgrTorto(f,q[0],q[1],q[3]);if(viv)b=Math.round(b+vgrEmp(q[0],q[1],t));g.drawImage(A.c,(Math.max(-3,Math.min(3,b))+3)*13,q[2]*11,13,11,q[0]-6-ox,q[1]-10-oy,13,11)}
+/* refaz um retângulo da folha: os pedaços parados e, na parte onde alguém passou, os tufos vivos */
+function vgrRet(g,A,S_,r,f,t,viv){var T=VGRT,x=r[0]-S_.x,y=r[1]-S_.y;g.save();g.beginPath();g.rect(x,y,r[2],r[3]);g.clip();vgrBase(g,r[0],r[1],r[2],r[3],x,y);if(MODE)g.globalAlpha=.3;/* decorando, o capim fica fraquinho para o lugar aparecer */
+ if(viv){var L=[];vgrEm(r[0]-7,r[1],r[0]+r[2]+7,r[1]+r[3]+11,function(q){L.push(q)});L.sort(function(a,b){return a[1]-b[1]});if(!VGRV)VGRV=mk(8,8,function(){});if(VGRV.width<r[2]||VGRV.height<r[3]){VGRV.width=Math.max(VGRV.width,r[2]);VGRV.height=Math.max(VGRV.height,r[3])}
+  var c=VGRV.getContext('2d'),I=c.createImageData(r[2],r[3]),D=new Uint32Array(I.data.buffer);for(var n=0;n<L.length;n++){var q=L[n];vgrPx(A,D,r[2],0,r[2],r[3],Math.round(vgrTorto(f,q[0],q[1],q[3])+vgrEmp(q[0],q[1],t)),q[2],q[0]-6-r[0],q[1]-10-r[1])}c.putImageData(I,0,0);g.drawImage(VGRV,0,0,r[2],r[3],x,y,r[2],r[3])}
+ else for(var j=Math.floor(r[1]/T);j<=Math.floor((r[1]+r[3]-1)/T);j++)for(var i=Math.floor(r[0]/T);i<=Math.floor((r[0]+r[2]-1)/T);i++){var o=VGRC[i+','+j];if(o&&o.c)g.drawImage(o.c,f*T,0,T,T,i*T-S_.x,j*T-S_.y,T,T)}g.restore()}
+function vgrBase(g,X0,Y0,W,H,x,y){var a=Math.max(0,X0),b=Math.max(0,Y0),c=Math.min(bg.width,X0+W)-a,d=Math.min(bg.height,Y0+H)-b;if(c>0&&d>0)g.drawImage(bg,a,b,c,d,x+a-X0,y+b-Y0,c,d)}
+function vgrVivo(t){if(FXCALMO)return null;var an=Math.hypot(F.x-VGRPX,F.y-VGRPY);if(an>40)VGRTR=[];if(an>5){VGRTR.push([VGRPX,VGRPY,t]);VGRPX=F.x;VGRPY=F.y;if(VGRTR.length>12)VGRTR.shift()}while(VGRTR.length&&t-VGRTR[0][2]>900)VGRTR.shift();if(!F.swim&&!USO){var x0=F.x,x1=F.x,y0=F.y,y1=F.y;VGRTR.forEach(function(o){x0=Math.min(x0,o[0]);x1=Math.max(x1,o[0]);y0=Math.min(y0,o[1]);y1=Math.max(y1,o[1])});return[Math.floor(x0)-19,Math.floor(y0)-20,Math.ceil(x1-x0)+38,Math.ceil(y1-y0)+30]}return null}
+/* o chão e o capim saem numa pintura só: a folha já leva o pedaço do chão embaixo, no lugar do desenho do chão (pinta a tela uma vez, e não duas) */
+function vgrChao(vx,vy,vw,vh){if(SCENE!=='fora')return false;var k=fzCh(),im=azK()===k&&azImg(k,'chao'),A=im&&vgrFolhaT(k);if(!A||!AOK||!bg._op){VGRK='';return false}var t=performance.now(),T=VGRT,kk=k+'|'+(VISIT?VISIT.u:'')+'|'+MW,y,x;
+ if(VGRK!==kk||VGRC._im!==im){VGRK=kk;VGRC={_im:im};VGRJ=null;VGRT0=t;VGRSK='';VGRTR=[];VGRM={p:new Uint8Array(MW*MH),ok:0};for(y=0;y<MH;y++)vgrLinha(y);VGRM.ok=1;VGRL=0}
+ /* confere só as linhas da tela (e um pouco em volta), uma a cada 3 quadros */
+ if(!(VGRPL=(VGRPL+1)%3)){var l0=Math.max(0,Math.floor(vy/TS)-6),l1=Math.min(MH-1,Math.ceil((vy+vh)/TS)+6);VGRL++;if(VGRL<l0||VGRL>l1)VGRL=l0;vgrLinha(VGRL)}
+ var x0=Math.floor(vx/T),y0=Math.floor(vy/T),x1=Math.floor((vx+vw-1)/T),y1=Math.floor((vy+vh-1)/T),p,lim;
+ while((p=vgrFalta(x0,y0,x1,y1))){if(lim===undefined)lim=t+(t-VGRT0<900?14:p[2]?1.5:3);if(!vgrMonta(im,A,p[0]+','+p[1],p[0],p[1],lim)||performance.now()>=lim)break}
+ var calmo=FXCALMO||OTECO,f=calmo?0:Math.floor(t/(CKE.vento>.3?210:330))%4,v='';for(y=y0;y<=y1;y++)for(x=x0;x<=x1;x++){p=VGRC[x+','+y];v+=(p?p.v:'-')+','}
+ var w=(x1-x0+1)*T,h=(y1-y0+1)*T,q=[x0,y0,w,h,f,v,VGRBV,MODE?1:0].join('|'),S_={x:x0*T,y:y0*T},viv=vgrVivo(t),pas=Math.floor(t/66),g;VGR_F=f;
+ if(!VGRS)VGRS=document.createElement('canvas');g=VGRS.getContext('2d');
+ var novo=q!==VGRSK;if(novo){VGRSK=q;if(VGRS.width!==w||VGRS.height!==h){VGRS.width=w;VGRS.height=h}g.imageSmoothingEnabled=false;vgrRet(g,A,S_,[S_.x,S_.y,w,h],f,t,0);VGRR=null}
+ if(novo||pas!==VGRQ){VGRQ=pas;var mexe=viv&&(VGRTR.length||novo||!VGRR||VGRR[0]!==viv[0]||VGRR[1]!==viv[1]||VGRR[2]!==viv[2]);if(VGRR&&(mexe||!viv)){vgrRet(g,A,S_,VGRR,f,t,0);VGRR=null}if(mexe){vgrRet(g,A,S_,viv,f,t,1);VGRR=viv}}
+ X.drawImage(VGRS,vx-S_.x,vy-S_.y,vw,vh,vx,vy,vw,vh);return true}
+var VGRV=null,VGR_F=0,VGRPL=0,VGRBV=0;
+/* tufos na frente dos pés: o boneco, os bichos e o pé das árvores ficam dentro do capim */
+function vgrPe(x,y,l,h,viv){var A=VGRA[fzCh()];if(!A||!VGRK||MODE)return;var t=performance.now();vgrEm(x-l,y+.01,x+l,y+h,function(q){vgrUm(X,A,q,VGR_F,0,0,t,viv)})}
+function vgrPes(objs){if(SCENE!=='fora'||!VGRK||MODE)return;function poe(x,y,l,h,v){if(azVe(x,y,16))objs.push({b:y+.28,vida:function(){vgrPe(x,y,l,h,v)}})}
+ if(!USO&&!F.swim&&!DORME)poe(F.x,F.y,7,4.6,1);petList().forEach(function(p){if(p.x)poe(p.x,p.y+3,8,5,0)});AMB.rabs.forEach(function(r){poe(r.x,r.y,6,4,0)});if(!VISIT)MATA.forEach(function(r){poe(r.x,r.y,10,5,0)});VP.forEach(function(P){if(vpAqui(P))poe(P.F.x,P.F.y,8,6,0)});
+ NAT.forEach(function(n){if(n[0]==='t'&&!natCut(n))poe(n[2]*TS+8,(n[3]+1)*TS-1,9,6,0)});STATIC.forEach(function(o){if(/^(tree_|cherry_)/.test(o.n))poe(o.x+o.w/2,o.y+o.h-1,9,6,0)})}
+/* ---------- raios do sol baixo: de manhã cedo e no fim da tarde, em pontinhos, só com céu aberto ---------- */
+var VGRSO=null;function vgrSol(){if(VGRSO)return VGRSO;var B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];return VGRSO=mk(260,250,function(x){var d=x.createImageData(260,250),D=d.data;for(var y=0;y<250;y++)for(var i=0;i<260;i++){var u=i-y*.62,a=0;[[14,17],[46,7],[74,12]].forEach(function(r){var k=Math.abs(u-r[0]-y*.05);if(k<r[1])a=Math.max(a,1-k/r[1]*.75)});a*=Math.min(1,y/26)*Math.max(0,1-Math.pow(y/250,1.6));var n=Math.floor(a*4+(B4[(y&3)*4+(i&3)]+.5)/16);if(n<1)continue;var q=(y*260+i)*4;D[q]=255;D[q+1]=184;D[q+2]=92;D[q+3]=[0,28,52,74,92][Math.min(4,n)]}x.putImageData(d,0,0)})}
+function vgrLuzH(){var h=gHr();return h>16.4&&h<18.6?Math.min(1,(h-16.4)/.6,(18.6-h)/.5):h>5.9&&h<7.6?Math.min(1,(h-5.9)/.4,(7.6-h)/.6)*.6:0}
+function vgrRaios(){var f=vgrLuzH()*(1-Math.min(1,CKE.chuva*3+CKE.nuvem*.8+CKE.neblina));if(f<.08)return;var im=vgrSol(),tq=FXCALMO?0:Math.floor(performance.now()/125)/8,z=cam.z;X.save();X.globalCompositeOperation='lighter';for(var j=Math.floor((cam.y-250)/300);j*300<cam.y+VH/z;j++)for(var i=Math.floor((cam.x-260)/360);i*360<cam.x+VW/z;i++){var h=agvH(i+31,j+7),x=i*360+Math.floor(h*120),y=j*300+Math.floor(agvH(i,j+90)*70);if(!azVe(x+130,y+125,140))continue;X.globalAlpha=f*(.62+Math.round(Math.sin(tq*.5+h*9)*3)/20);X.drawImage(im,x,y)}X.restore()}
+var _voVgr=vidaObjs;vidaObjs=function(objs){var r=_voVgr.apply(this,arguments);if(SCENE==='fora'){vgrPes(objs);if(!MODE)objs.push({b:1e7+1,vida:vgrRaios})}return r};
+/* os tufinhos antigos do zoom de perto saem onde o capim novo está */
+var VGRNA=null,_tuVgr=tufo;tufo=function(){return VGRK&&SCENE==='fora'?VGRNA||(VGRNA=mk(1,1,function(){})):_tuVgr.apply(this,arguments)};
+/* chão repintado (horta ampliada, cercado que mudou de lugar): confere os pedaços de novo */
+var _dbVgr=drawBGNow;drawBGNow=function(){var r=_dbVgr.apply(this,arguments);for(var k in VGRC)if(VGRC[k]&&VGRC[k].L)VGRC[k].suja=1;VGRJ=null;VGRBV++;return r};
 requestAnimationFrame(loop);
 })();
