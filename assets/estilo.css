@@ -2880,3 +2880,16 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 @media(min-width:700px) and (min-height:560px){#fzRoot .fz-hstp,#fzRoot .fz-hstv .fz-hstr.g{width:196px}#fzRoot .fz-hstv .fz-hstr.g{height:196px}}
 /* fim dos retratos maiores */
 :where(#fzPanel) img{object-fit:contain}
+/* loja do jogador */
+.fz-mji.fz-mlji img{width:176px;height:auto;max-width:100%}
+#fzRoot .fz-mljk img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated}
+#fzRoot .fz-mljp{display:flex;gap:6px;margin:6px 0 10px}
+#fzRoot .fz-mljp .fz-btn{flex:1;margin:0;min-width:0}
+#fzRoot .fz-mljc{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+#fzRoot .fz-mljc button{width:44px;height:44px;border:3px solid #6b4220;cursor:pointer;padding:0}
+#fzRoot .fz-mljc button.on{outline:3px solid #6aa84f;outline-offset:1px}
+#fzRoot .fz-mljn{display:flex;gap:8px;margin:6px 0 12px}
+#fzRoot .fz-mljn input{flex:1;min-width:0}
+#fzRoot .fz-carb.fz-mlj3{gap:4px}#fzRoot .fz-carb.fz-mlj3 button{padding:2px 5px}
+@media(max-width:430px){#fzRoot .fz-carb.fz-mlj3{left:8px;transform:none}#fzRoot .fz-carb.fz-mlj3 img{display:none}}
+#fzRoot .fz-mjl.fz-mljq li>img,#fzRoot .fz-mljq>img{width:48px;height:64px;object-fit:contain;image-rendering:pixelated}
