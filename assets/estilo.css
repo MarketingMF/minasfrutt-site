@@ -2893,3 +2893,8 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-carb.fz-mlj3{gap:4px}#fzRoot .fz-carb.fz-mlj3 button{padding:2px 5px}
 @media(max-width:430px){#fzRoot .fz-carb.fz-mlj3{left:8px;transform:none}#fzRoot .fz-carb.fz-mlj3 img{display:none}}
 #fzRoot .fz-mjl.fz-mljq li>img,#fzRoot .fz-mljq>img{width:48px;height:64px;object-fit:contain;image-rendering:pixelated}
+/* dicas dos moradores */
+#fzRoot .fz-dcq{margin:8px 0;background:#fdf5dc;border:2px solid #c69a5e;padding:8px}
+#fzRoot .fz-dcf{display:flex;align-items:flex-start;gap:6px;margin-bottom:6px}#fzRoot .fz-dcf>b{flex:none;width:56px;font-family:FzPixel,monospace;font-weight:400;font-size:16px;line-height:44px;color:#4a2e14}#fzRoot .fz-dcf>div{display:flex;flex-wrap:wrap;gap:4px}
+#fzRoot .fz-dct{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;background:#e4c794;border:2px solid #b08a52;font-family:FzPixel,monospace;font-size:24px;color:#8a5a2b;cursor:pointer}#fzRoot .fz-dct.ok{background:#f3d9a8;border-color:#8a5a2b}#fzRoot .fz-dct.on{outline:2px solid #a24e10;outline-offset:0}#fzRoot .fz-dct img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
+#fzRoot .fz-dctx{margin:0;font-family:FzPixel,monospace;font-size:16px;line-height:1.25;color:#4a2e14}
