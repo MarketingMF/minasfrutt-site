@@ -4730,7 +4730,7 @@ inBuild=function(){var lv=hLv(),st=VISIT?VISIT.S:S;st.casa=st.casa||{place:[],fl
  var B=salasBuild(L,0,0),g=B.c.getContext('2d'),dx=L.door[0]*TS,dy=L.door[1]*TS;g.fillStyle='#7a4a24';g.fillRect(dx-4,dy+4,24,12);g.fillStyle='#a8743a';g.fillRect(dx-2,dy+6,20,9);rvTxt(g,'SAIR',dx+2,dy+9,'#fbeccc');
  IN.W=B.W;IN.H=B.H;IN.bg=B.c;IN.walk=B.walk;IN.exit=L.door.slice();
  /* decorações que ficaram fora dos cômodos novos voltam para a mochila */
- if(!VISIT&&st.casa.place&&st.casa.place.length){var fora=0;st.casa.place=st.casa.place.filter(function(p){var ok=p.y>=0&&p.y<B.H&&p.x>=0&&p.x<B.W&&B.walk[p.y].charAt(p.x)==='.';if(!ok){S.dinv=S.dinv||{};S.dinv[p.k]=(S.dinv[p.k]||0)+1;fora++}return ok});if(fora){toast(fora+(fora>1?' decorações voltaram':' decoração voltou')+' para a mochila: a casa mudou de formato.',3200);try{save()}catch(e){}}}};
+ if(!VISIT&&st.casa.place&&st.casa.place.length){var fora=0;st.casa.place=st.casa.place.filter(function(p){var ok=p.y>=0&&p.y<B.H&&p.x>=0&&p.x<B.W&&B.walk[p.y].charAt(p.x)==='.';if(!ok){if(fqE(p.k))fqPara(p);else{S.dinv=S.dinv||{};S.dinv[p.k]=(S.dinv[p.k]||0)+1}fora++}return ok});if(fora){toast(fora+(fora>1?' decorações voltaram':' decoração voltou')+' para a mochila: a casa mudou de formato.',3200);try{save()}catch(e){}}}};
 
 /* ================= BAIRRO NOVO À DIREITA DA VILA: 12 casas do pack, uma para cada morador que dividia casa ================= */
 var BAIRRO=[[1357,0,128,112,46],[1486,0,80,112,44],[1567,0,128,96,22],[1696,0,128,112,46],[372, 0, 128, 112, 46], [501, 0, 80, 112, 44], [582, 0, 128, 96, 22], [711, 0, 128, 112, 22], [1825,0,80,112,44], [969, 0, 128, 112, 46], [1098, 0, 128, 128, 28], [1227, 0, 128, 96, 22]],BAIRROX=48,BAIRROIMG=new Image(),BAIRRO_OK=false;
@@ -15775,7 +15775,8 @@ var _daFq=decoAct;decoAct=function(d){var g=GHOST,p=MODE==='edit'&&typeof SEL===
  if((d==='flip'||d==='rot')&&(p&&fqE(p.k)||g&&fqE(g.k)))return;
  if(d==='store'&&p&&fqE(p.k)){fqTiraDaParede(SEL);SEL=null;decoBar();toast('Guardado em Quadros com foto.');return}
  return _daFq.apply(this,arguments)};
-function fqTiraDaParede(i){var p=PL().splice(i,1)[0],q={k:p.k,qi:p.qi,qm:p.qm|0};if(p.qg)q.qg=1;else q.qf=p.qf;if(p.ql)q.ql=p.ql;S.fqg=S.fqg||[];S.fqg.push(q);rebuildOcc();save()}
+function fqPara(p){var q={k:p.k,qi:p.qi||'',qm:p.qm|0};if(p.qg)q.qg=1;else if(p.qf)q.qf=p.qf;if(p.ql)q.ql=p.ql;if(p.qz)q.qz=1;S.fqg=S.fqg||[];S.fqg.push(q)}
+function fqTiraDaParede(i){fqPara(PL().splice(i,1)[0]);rebuildOcc();save()}
 function fqBrilha(p){if(FXCALMO)return;var r=ldRet(p);[[r.x0,r.top],[r.x1,r.top],[r.x0,r.y1],[r.x1,r.y1]].forEach(function(q){particles(q[0],q[1],'#ffd23a',4)})}
 var _dbFq=decoBar;decoBar=function(){_dbFq.apply(this,arguments);var p=GHOST||(MODE==='edit'&&typeof SEL==='number'&&PL()[SEL]),b=$('fzDeco');if(!b||!p||!fqE(p.k))return;b.querySelectorAll('[data-d=flip],[data-d=rot]').forEach(function(e){e.remove()})};
 /* toque no quadro: chega perto e vê a foto grande */
@@ -15787,7 +15788,7 @@ function fqFecha(){var o=$('fzFqV');if(o)o.classList.remove('on')}
 function fqVer(p){var o=$('fzFqV');if(!o){o=document.createElement('div');o.id='fzFqV';o.className='fz-vcarr';root.appendChild(o)}var dono=fqDono(),k=p.k.slice(5),l=fqLeg(p),n=0;
  o.innerHTML='<div class="fz-vcarrc fz-fqv" role="dialog" aria-label="Quadro com foto"><canvas></canvas><div class="fz-fqt"><b class="l"></b><small></small><div class="fz-nuvb">'+(dono?'<button class="fz-btn ghost" data-q="troca">Trocar foto</button><button class="fz-btn ghost" data-q="move">Mudar de lugar</button>':'')+'<button class="fz-btn" data-q="x">Fechar</button></div></div></div>';
  o.querySelector('.l').textContent=l;o.querySelector('.l').style.display=l?'':'none';
- function des(){if(!o.classList.contains('on'))return;var im=fqImg(p),e=FQI[fqId(p)],s=o.querySelector('small');if(!s)return;fqGrande(o.querySelector('canvas'),k,p.qm|0,fqPinta(im||fqVazio()));s.textContent=im?(p.qg?'Foto da sua galeria. Só você vê, neste aparelho.':''):p.qg?(dono?'Esta foto está guardada em outro aparelho.':'Foto particular: só o dono da casa vê.'):e&&!e.falta?'Abrindo a foto...':'Não deu para abrir esta foto.';s.style.display=s.textContent?'':'none';if(!im&&e&&!e.falta&&n++<40)setTimeout(des,120)}
+ function des(){if(!o.classList.contains('on'))return;var im=fqImg(p),e=FQI[fqId(p)],s=o.querySelector('small');if(!s)return;fqGrande(o.querySelector('canvas'),k,p.qm|0,fqPinta(im||fqVazio()));s.textContent=!p.qi?(dono?'Este quadro está sem foto. Toque em Trocar foto.':''):im?(p.qg?'Foto da sua galeria. Só você vê, neste aparelho.':''):p.qg?(dono?'Esta foto está guardada em outro aparelho.':'Foto particular: só o dono da casa vê.'):e&&!e.falta?'Abrindo a foto...':'Não deu para abrir esta foto.';s.style.display=s.textContent?'':'none';if(!im&&e&&!e.falta&&n++<40)setTimeout(des,120)}
  o.classList.add('on');des();beep(880,.04,'triangle',.03);
  o.onclick=function(e){var b=e.target.closest&&e.target.closest('[data-q]');if(!b){if(e.target===o)fqFecha();return}fqFecha();if(b.dataset.q==='x'||!dono)return;var i=PL().indexOf(p);if(i<0)return;
   if(b.dataset.q==='troca')fqAbre({troca:p});else{MODE='edit';SEL=i;decoAct('move')}}}
@@ -15803,7 +15804,9 @@ function fqArquivo(){var i=$('fzFqA');if(!i){i=document.createElement('input');i
 /* pedaço da foto que está dentro da moldura: [x, y, largura, altura] */
 function fqArea(E){var f=FQF[E.f],W=E.im.width,H=E.im.height,w=Math.min(W,H*f[3]/f[4])/E.z,h=w*f[4]/f[3];E.cx=clamp(E.cx,w/2/W,1-w/2/W);E.cy=clamp(E.cy,h/2/H,1-h/2/H);return[E.cx*W-w/2,E.cy*H-h/2,w,h]}
 function fqFinal(E){var f=FQF[E.f],a=fqArea(E);return E.gal?fqPixel(fqCorta(E.im,a[0],a[1],a[2],a[3],f[3],f[4]),40,1.12):fqCorta(E.im,a[0],a[1],a[2],a[3],f[3]*2,f[4]*2)}
-function fqPrevia(){var E=FQE,c=$('fzFqC');if(!E||!c)return;fqGrande(c,E.f,E.m,E.im?function(x,a,b,w,h){x.drawImage(fqFinal(E),a,b,w,h)}:fqPinta(fqVazio()));c.style.width=c.width+'px'}
+/* foto que o quadro recuperado já tem */
+function fqJa(E){return E.troca&&E.troca.qz?fqImg(E.troca):null}
+function fqPrevia(){var E=FQE,c=$('fzFqC');if(!E||!c)return;fqGrande(c,E.f,E.m,E.im?function(x,a,b,w,h){x.drawImage(fqFinal(E),a,b,w,h)}:fqPinta(fqJa(E)||fqVazio()));c.style.width=c.width+'px'}
 function fqArr(v){return v<1000?Math.round(v/10)*10:Math.round(v/50)*50}
 var FQRF=0;function fqLogo(){if(!FQRF)FQRF=requestAnimationFrame(function(){FQRF=0;fqPrevia()})}
 function fqPreco(E){return E.troca?0:fqArr(FQM[E.m][1]*FQF[E.f][5])}
@@ -15811,18 +15814,19 @@ function fqMini(k,m){return mk(FQF[k][1]+6,FQF[k][2]+6,function(x,w,h){x.drawIma
 function fqAmostra(m){return mk(48,48,function(x){x.drawImage(fqCheia(fqVazio(),34,34),7,7);fqMold(x,m,48,48,true)}).toDataURL()}
 function renderFotoq(){var E=FQE||(FQE=fqNovo()),B=$('fzBody'),y=B.scrollTop,G=S.fqg||[],h='',t=E.f.charAt(0),g=E.f.charAt(1),pr=fqPreco(E),dei=innerHeight<=480;$('fzPTitle').textContent=E.troca?'Trocar a foto':'Quadros com foto';
  if(!E.troca)h+='<div class="fz-tabs"><button data-fq="ab" data-i="novo" class="'+(E.ab==='novo'?'on':'')+'">Emoldurar</button><button data-fq="ab" data-i="meus" class="'+(E.ab==='meus'?'on':'')+'">Guardados'+(G.length?' ('+G.length+')':'')+'</button></div>';
- if(E.ab==='meus'){h+=G.length?'<ul class="fz-list">'+G.map(function(q,i){return'<li class="fz-fql"><canvas data-fqm="'+i+'"></canvas><span><b></b><small>'+FQM[q.qm|0][0]+' · '+FQF[q.k.slice(5)][0].toLowerCase()+(q.qg?' · da galeria':'')+'</small></span><span class="fz-bb"><button class="fz-btn sm" data-fq="pend" data-i="'+i+'">Pendurar</button><button class="fz-btn sm ghost" data-fq="desf" data-i="'+i+'">Desfazer</button></span></li>'}).join('')+'</ul>':'<p class="fz-empty">Nenhum quadro guardado. Os que estão na parede aparecem dentro de casa.</p>'}
+ if(E.ab==='meus'){h+=G.length?'<ul class="fz-list">'+G.map(function(q,i){return'<li class="fz-fql"><canvas data-fqm="'+i+'"></canvas><span><b></b><small>'+FQM[q.qm|0][0]+' · '+FQF[q.k.slice(5)][0].toLowerCase()+(q.qg?' · da galeria':'')+'</small></span><span class="fz-bb">'+(q.qz?'<button class="fz-btn sm" data-fq="arr" data-i="'+i+'">Escolher</button>':'')+'<button class="fz-btn sm'+(q.qz?' ghost':'')+'" data-fq="pend" data-i="'+i+'">Pendurar</button><button class="fz-btn sm ghost" data-fq="desf" data-i="'+i+'">Desfazer</button></span></li>'}).join('')+'</ul>':'<p class="fz-empty">Nenhum quadro guardado. Os que estão na parede aparecem dentro de casa.</p>'}
  else{var A_=camAlbum();
-  h+='<div class="fz-fq'+(dei?' dei':'')+'"><div class="fz-fqp"><canvas id="fzFqC" class="'+(E.im?'pega':'')+'" role="img" aria-label="Prévia do quadro"></canvas>'+(E.im?'<div class="fz-fqz"><button class="fz-btn sm ghost" data-fq="z" data-i="-1" aria-label="Afastar"'+(E.z<=1?' disabled':'')+'>-</button><span>Arraste para ajustar</span><button class="fz-btn sm ghost" data-fq="z" data-i="1" aria-label="Aproximar"'+(E.z>=4?' disabled':'')+'>+</button></div>':'<p class="fz-p small">Escolha uma foto para começar.</p>')+'</div><div class="fz-fqo">';
+  h+='<div class="fz-fq'+(dei?' dei':'')+'"><div class="fz-fqp"><canvas id="fzFqC" class="'+(E.im?'pega':'')+'" role="img" aria-label="Prévia do quadro"></canvas>'+(E.im?'<div class="fz-fqz"><button class="fz-btn sm ghost" data-fq="z" data-i="-1" aria-label="Afastar"'+(E.z<=1?' disabled':'')+'>-</button><span>Arraste para ajustar</span><button class="fz-btn sm ghost" data-fq="z" data-i="1" aria-label="Aproximar"'+(E.z>=4?' disabled':'')+'>+</button></div>':(fqJa(E)?'<p class="fz-p small">Esta é a foto dele. Escolha a moldura, ou outra foto.</p>':'<p class="fz-p small">Escolha uma foto para começar.</p>'))+'</div><div class="fz-fqo">';
   h+='<h4>Foto</h4><div class="fz-fqb"><button class="fz-btn sm" data-fq="gal">Da galeria do celular</button><button class="fz-btn sm ghost" data-fq="cam">Tirar foto no jogo</button></div>';
   h+=A_.length?'<div class="fz-fqa" role="group" aria-label="Meu álbum">'+A_.map(function(a,i){return'<button data-fq="alb" data-i="'+i+'" aria-label="Foto '+(i+1)+' do álbum"><img alt="" src="'+esc(a.mini)+'"></button>'}).join('')+'</div>':'<p class="fz-p small">Seu álbum do jogo está vazio.</p>';
   h+='<p class="fz-p small">Foto do jogo: as visitas veem. Foto da galeria: fica só neste aparelho, e as visitas veem uma pintura.</p>';
   if(!E.troca){h+='<h4>Formato</h4><div class="fz-fqb">'+['r','d','q'].map(function(q){return'<button class="fz-fqk'+(q===t?' on':'')+'" aria-pressed="'+(q===t)+'" data-fq="for" data-i="'+q+'">'+FQF[q+'p'][0]+'</button>'}).join('')+'</div><div class="fz-fqb">'+[['p','Pequeno'],['g','Grande']].map(function(q){return'<button class="fz-fqk'+(q[0]===g?' on':'')+'" aria-pressed="'+(q[0]===g)+'" data-fq="tam" data-i="'+q[0]+'"><img alt="" src="'+fqMini(t+q[0],E.m)+'">'+q[1]+'</button>'}).join('')+'</div>';
-   h+='<h4>Moldura</h4><div class="fz-fqg">'+FQM.map(function(m,i){return'<button class="'+(i===E.m?'on':'')+'" aria-pressed="'+(i===E.m)+'" data-fq="mol" data-i="'+i+'"><img alt="" src="'+fqAmostra(i)+'"><b>'+m[0]+'</b><small>'+moeH(fqArr(m[1]*FQF[E.f][5]))+'</small></button>'}).join('')+'</div>'}
+   }
+  if(!E.troca||E.troca.qz){h+='<h4>Moldura</h4><div class="fz-fqg">'+FQM.map(function(m,i){return'<button class="'+(i===E.m?'on':'')+'" aria-pressed="'+(i===E.m)+'" data-fq="mol" data-i="'+i+'"><img alt="" src="'+fqAmostra(i)+'"><b>'+m[0]+'</b>'+(E.troca?'':'<small>'+moeH(fqArr(m[1]*FQF[E.f][5]))+'</small>')+'</button>'}).join('')+'</div>'}
   h+='<h4>Legenda</h4><input id="fzFqL" maxlength="40" placeholder="Opcional" aria-label="Legenda do quadro"></div></div>';
-  h+='<div class="fz-fqf"><span>'+(E.troca?'Trocar a foto é de graça.':moeH(pr)+(S.coins<pr?'<small>Faltam '+ngFmt(pr-S.coins)+' moedas</small>':''))+'</span><button class="fz-btn" data-fq="ok"'+(!E.im||S.coins<pr?' disabled':'')+'>'+(E.troca?'Trocar':'Emoldurar')+'</button></div>'}
+  h+='<div class="fz-fqf"><span>'+(E.troca?(E.troca.qz?'Foto e moldura de graça.':'Trocar a foto é de graça.'):moeH(pr)+(S.coins<pr?'<small>Faltam '+ngFmt(pr-S.coins)+' moedas</small>':''))+'</span><button class="fz-btn" data-fq="ok"'+(!E.im&&!fqJa(E)||S.coins<pr?' disabled':'')+'>'+(E.troca?E.troca.qz?'Pronto':'Trocar':'Emoldurar')+'</button></div>'}
  B.innerHTML=h;$('fzPCoins').textContent=fmtMoeda(S.coins);B.scrollTop=y;
- B.querySelectorAll('.fz-fql').forEach(function(li,i){var q=G[i],n=0,c=li.querySelector('canvas');li.querySelector('b').textContent=fqLeg(q)||'Sem legenda';(function des(){if(!c.isConnected)return;var s=fqSpr(q),e=FQI[fqId(q)];c.width=s.width;c.height=s.height;c.style.width=s.width*2+'px';c.getContext('2d').drawImage(s,0,0);if(e&&!e.ok&&!e.falta&&n++<40)setTimeout(des,120)})()});
+ B.querySelectorAll('.fz-fql').forEach(function(li,i){var q=G[i],n=0,c=li.querySelector('canvas');li.querySelector('b').textContent=fqLeg(q)||(q.qi?'Sem legenda':'Sem foto');(function des(){if(!c.isConnected)return;var s=fqSpr(q),e=FQI[fqId(q)];c.width=s.width;c.height=s.height;c.style.width=s.width*2+'px';c.getContext('2d').drawImage(s,0,0);if(e&&!e.ok&&!e.falta&&n++<40)setTimeout(des,120)})()});
  var L=$('fzFqL');if(L){L.value=E.l;L.oninput=function(){E.l=L.value.slice(0,40)}}fqPrevia();fqDedo($('fzFqC'));B.querySelectorAll('[data-fq]').forEach(function(b){b.onclick=function(){fqFaz(b.dataset.fq,b.dataset.i)}})}
 /* arrastar a foto dentro da moldura */
 function fqDedo(c){var E=FQE,a=null;if(!c||!E||!E.im)return;c.onpointerdown=function(e){a={x:e.clientX,y:e.clientY,cx:E.cx,cy:E.cy,id:e.pointerId};try{c.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()};
@@ -15830,13 +15834,17 @@ function fqDedo(c){var E=FQE,a=null;if(!c||!E||!E.im)return;c.onpointerdown=func
 function fqFaz(a,i){var E=FQE,G=S.fqg||[];if(!E)return;
  if(a==='gal'){fqArquivo();return}if(a==='cam'){closePanel();setTimeout(camTirar,350);return}
  if(a==='alb'){var f=camAlbum()[+i];if(f){if(E.lg&&E.l===E.lg)E.l=E.lg='';if(!E.l&&f.leg)E.l=String(f.leg).slice(0,40);fqCarrega(f.img,false)}return}
+ if(a==='arr'){if(G[+i])fqAbre({troca:G[+i]});return}
  if(a==='pend'){fqPendura(+i);return}
  if(a==='desf'){var q=G[+i];if(!q)return;ajPop('Desfazer este quadro? A moldura e a foto dele vão embora.',[{t:'Sim, desfazer',ok:1},{t:'Cancelar'}],function(it){if(!it.ok)return;var n=S.fqg.indexOf(q);if(n<0)return;S.fqg.splice(n,1);if(q.qg)fqLocTira(q.qi);save();renderPanel()});return}
  if(a==='ok'){fqEmoldura();return}
  if(a==='z')E.z=clamp(E.z*(+i>0?1.25:.8),1,4);else if(a==='for')E.f=i+E.f.charAt(1);else if(a==='tam')E.f=E.f.charAt(0)+i;else if(a==='mol')E.m=+i;else if(a==='ab')E.ab=i;if(E.z<1.02)E.z=1;beep(620,.04,'sine',.025);renderPanel()}
 /* a foto pronta: { qf } para foto do jogo, { s } para foto da galeria */
 function fqGrava(E){var c=fqFinal(E),u,q;if(E.gal)return{s:c.toDataURL('image/png')};q=.62;do{u=c.toDataURL('image/jpeg',q);q-=.07}while(u.length>7600&&q>.2);u=u.split(',')[1]||'';if(u.length>8900)return null;return{qf:u.match(/.{1,80}/g)}}
-function fqEmoldura(){var E=FQE,p=E&&E.troca,pr=E?fqPreco(E):0;if(!E||!E.im||!fqDono())return;if(S.coins<pr){toast('Faltam '+ngFmt(pr-S.coins)+' moedas.');return}
+function fqPronto(p){save();SFX.up();if((S.fqg||[]).indexOf(p)>=0){FQE=fqNovo();FQE.ab='meus';renderPanel();$('fzBody').scrollTop=0;toast('Quadro pronto! Toque em Pendurar.',2600);return}closePanel();toast('Foto trocada!',2400);if(SCENE==='casa'&&PL().indexOf(p)>=0)fqBrilha(p)}
+function fqEmoldura(){var E=FQE,p=E&&E.troca,pr=E?fqPreco(E):0;if(!E||!E.im&&!fqJa(E)||!fqDono())return;
+ if(!E.im){p.qm=E.m;delete p.qz;var oj=fqLoc();if(p.qg&&oj[p.qi]){oj[p.qi].l=E.l.trim().slice(0,40);fqLocPoe(oj)}fqPronto(p);return}
+ if(S.coins<pr){toast('Faltam '+ngFmt(pr-S.coins)+' moedas.');return}
  var T=fqTodos().filter(function(q){return q!==p}),ng=T.filter(function(q){return q.qg}).length,nj=T.length-ng;
  if(E.gal&&ng>=FQMAXG||!E.gal&&nj>=FQMAXJ){toast('Você já tem '+(E.gal?FQMAXG+' quadros com fotos da galeria':FQMAXJ+' quadros com fotos do jogo')+', o máximo. Desfaça um para fazer outro.',4200);return}
  var g;try{g=fqGrava(E)}catch(e){g=null}if(!g){toast('Não consegui preparar essa foto. Tente outra.');return}
@@ -15845,7 +15853,7 @@ function fqEmoldura(){var E=FQE,p=E&&E.troca,pr=E?fqPreco(E):0;if(!E||!E.im||!fq
  /* a foto da galeria tem que estar guardada antes de cobrar */
  if(g.s){var o=fqLoc();if(p&&p.qg)delete o[p.qi];o[id]={s:g.s,l:l};if(!fqLocPoe(o)){toast('Sem espaço no aparelho para guardar a foto.');return}}else if(p&&p.qg)fqLocTira(p.qi);
  delete q.qf;delete q.qg;delete q.ql;q.qi=id;if(g.s)q.qg=1;else{q.qf=g.qf;if(l)q.ql=l}
- if(p){save();closePanel();SFX.up();toast('Foto trocada!',2400);if(SCENE==='casa'&&PL().indexOf(p)>=0)fqBrilha(p);return}
+ if(p){if(p.qz){p.qm=E.m;delete p.qz}fqPronto(p);return}
  S.coins-=pr;SFX.coin();gain(Math.max(1,Math.round(pr/480)),0);S.fqg=S.fqg||[];S.fqg.push(q);save();hud();
  if(SCENE==='casa'||SCENE==='fora')fqPendura(S.fqg.length-1);else{FQE=fqNovo();FQE.ab='meus';renderPanel();toast('Quadro pronto! Pendure quando estiver em casa.',3200)}}
 /* ---------- por onde se chega ---------- */
@@ -16055,6 +16063,18 @@ function chsDesenha(){var C=CHS,q=(performance.now()-C.t)/1000,A=FXP.rampa.agua,
 var _voChs=vidaObjs;vidaObjs=function(objs){var r=_voChs.apply(this,arguments);if(CHS&&!VISIT&&SCENE==='fora'){if(!CHS.t){if(!chvCai(now())||CHS.r!==S.rainIni){CHS=null;return r}if(panel||viagemOn()||DORME)return r;chsComeca(CHS)}objs.push({b:2e5,vida:chsDesenha})}return r};
 /* de noite o escuro cai por cima do mapa: os trevos são desenhados de novo depois dele, acesos */
 var _anChs=azNoite;azNoite=function(){var r=_anChs.apply(this,arguments),C=CHS,p=C&&C.p,z;if(p&&p.length&&SCENE==='fora'&&!VISIT&&isNight()){C.p=null;z=cam.z*DPR;X.save();X.setTransform(z,0,0,z,-Math.round(cam.x*z),-Math.round(cam.y*z));p.forEach(function(o){X.globalAlpha=.8;X.drawImage(CHSH[o[2]],o[0]-11,o[1]-18);X.globalAlpha=1;egPor(EGI.trevo,o[0],o[1])});X.restore()}return r};
+/* ---- DECORAÇÃO SEM ÍCONE: o que não tem imagem pronta mostra o próprio desenho do mapa, em pixels inteiros (prêmios do céu, quadros, colchonete) ---- */
+var _iuDsi=iconURL;iconURL=function(k){var u=_iuDsi.apply(this,arguments),c=u?null:dsiIm(k);if(!c)return u;var L=Math.max(32,c.width,c.height);return mk(L,L,function(x){x.imageSmoothingEnabled=false;x.drawImage(c,(L-c.width)>>1,(L-c.height)>>1)}).toDataURL()};
+function dsiIm(k){if(typeof k!=='string'||k.slice(0,2)==='__'||!Object.prototype.hasOwnProperty.call(CATK,k))return null;try{var c=decoSprite({k:k,x:0,y:0},0);return c&&c.width&&c.height?c:null}catch(e){return null}}
+FQSH.addEventListener('load',function(){Object.keys(FQF).forEach(function(f){delete ICON['x_fq_'+f]})});
+/* quadro que a obra da casa mandou para Minhas decorações sem a foto: volta para Quadros com foto. qz:1 = escolhe foto e moldura de graça, uma vez */
+function fqSalva(){if(VISIT||!S)return;var D=S.dinv||{},n=0;Object.keys(FQF).forEach(function(f){var k='x_fq_'+f,q=Math.min(40,D[k]|0);if(!(k in D))return;delete D[k];S.fqg=S.fqg||[];for(;q>0;q--){S.fqg.push({k:k,qi:'',qm:0,qz:1});n++}});
+ var V=fqTodos().filter(function(p){return fqE(p.k)&&!p.qi});if(!V.length)return n;V.forEach(function(p){p.qz=1});
+ /* a foto da galeria continua neste aparelho: volta para um quadro do mesmo formato */
+ var o=fqLoc(),U={};fqTodos().forEach(function(p){if(p.qi)U[p.qi]=1});Object.keys(o).sort().forEach(function(i){if(U[i]||!o[i])return;var t=fqTam(o[i].s);if(!t)return;for(var j=0;j<V.length;j++){var f=FQF[V[j].k.slice(5)];if(!V[j].qi&&f[3]===t[0]&&f[4]===t[1]){V[j].qi=i;V[j].qg=1;return}}});return n}
+/* largura e altura lidas do começo do PNG */
+function fqTam(s){var m=/^data:image\/png;base64,([A-Za-z0-9+\/]{32})/.exec(s||''),b;if(!m)return null;b=atob(m[1]);function v(i){return b.charCodeAt(i+2)*256+b.charCodeAt(i+3)}return[v(16),v(20)]}
+var _mgDsi=migrate;migrate=function(){var r=_mgDsi.apply(this,arguments);try{fqSalva()}catch(e){}return r};
 /* caixote não vai para outras cenas */
 var _xePt=xEnter;xEnter=function(k){if(k==='cidade')rmTodos();return _xePt.apply(this,arguments)};
 var _xeC=xEnter;xEnter=function(k,a){if(S.carry!=null)cxDrop('Você deixou o caixote ao lado da horta antes de sair.');_xeC(k,a)};
