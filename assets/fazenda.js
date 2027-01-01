@@ -7151,7 +7151,7 @@ var _sdNeve=serraDraw;serraDraw=function(objs,t,at){var r=_sdNeve.apply(this,arg
  /* bandeirinhas na beira da pista */
  for(var y=NVD.pis[0]+34,j=0;y<NVD.pis[1]-20;y+=44,j++)[-1,1].forEach(function(s){var x=640+Math.sin(y/74)*17+s*44;if(s>0&&!j||!nvVe(x,y,24))return;(function(x,y,j,s){objs.push({b:y,f:function(){at(nvA((s<0?'vr':'va')+(FXCALMO?0:Math.floor(tn/260+j)%2)),x+5,y)}})})(x,y,j,s)});
  /* Dalva na frente da loja */
- var so={x:532,y:612};objs.push({b:so.y,f:function(){XS.nvs=at(xa('p_sonia_i'+(Math.floor(tn/260)%4)),so.x,so.y+6);xNome('Dalva',so.x,XS.nvs.y+4)}});
+ var so={x:532,y:612};if(!cvmDalva())XS.nvs=null;else objs.push({b:so.y,f:function(){XS.nvs=at(xa('p_sonia_i'+(Math.floor(tn/260)%4)),so.x,so.y+6);xNome('Dalva',so.x,XS.nvs.y+4)}});
  (XS.rap||[]).forEach(function(b){if(!nvVe(b.x,b.y,30))return;objs.push({b:b.y+3,f:function(){var im=xa(b.dorme?'raposab_z'+(Math.floor(tn/420)%4):'raposab_w'+(b.tx!=null?Math.floor(tn/(b.cor?80:150))%4:0));if(im)b._r=at(im,b.x,b.y+4,!!b.fl);if(b.em&&tn-b.em<2000)emoteDraw('coracao',b.x,b._r.y+8)}})});
  /* fumaça dos chalés e da fogueira */
  objs.push({b:1e6,f:function(){if(FXCALMO)return;var tq=Math.floor(tn/125)/8;[[326,632],[638,632],[466,598]].forEach(function(c,i){if(!nvVe(c[0],c[1]-14,30))return;for(var j=0;j<4;j++){var f=(tq*.22+j/4+i*.37)%1,r=f<.3?1:f<.65?2:3;X.globalAlpha=[.55,.45,.3,.15][Math.floor(f*4)];fxPx('#8f9cc0',Math.round(c[0]+Math.sin(f*4+i)*3+f*7)-r,Math.round(c[1]-f*26)-r,r*2,r*2)}});X.globalAlpha=1}});
@@ -23674,5 +23674,159 @@ tutMais('polen',{t:'Pólen especial',q:'ingrid',n:'Iracema',p:[
  pr:['2 adubos',function(){S.adubo=(S.adubo||0)+2;try{adHud()}catch(e){}}]});
 NOVS.unshift(['polen','x_cp_lavanda','Pólen especial das ervas','As mudas de erva saem da horta e vão para qualquer lugar. As abelhas levam o pólen delas e das orquídeas, e cada flor dá um efeito.','Canteiro de ervas → Mudas']);NOVV='2027-01-01polen';GUNOV.polen='polen';
 /* fim do pólen especial */
+/* ================= FALAR COM OS MORADORES: achar, chegar e conversar sem caçar ninguém =================
+   "Falar" na lista de moradores (Menu, ou "Falar com alguém" na bússola da vila) leva o boneco até a pessoa. Quem está dentro de um prédio vem até a porta; da fazenda, oferece o ônibus.
+   Quem foi tocado para e espera. Balão em cima: "!" tem história nova ou pedido, "..." ainda não conversou hoje, coração é cena do romance (hisPend, desenhado pelo romance).
+   Rotina (CVR): cada um tem hora e lugar na vila, na praia, na neve e na floresta. Das 18h às 6h (lojas: até 20h abertas) todo mundo está na rua ou num mapa, ninguém trancado.
+   Nada no save. Prefixo cvf. n._esp = espera até (relógio), n._porta = está fora do prédio só para conversar. */
+var CVF=null,CVFN=null,CVFC={};
+function cvfT(){return performance.now()}
+/* o que a pessoa tem para dizer: 'coracao', 'exclama', 'reticencias' ou '' */
+function cvfAss(k){var c=CVFC[k],t=cvfT();if(c&&t-c[0]<900)return c[1];var r='';try{r=hisPend(k)?'coracao':hstNovo(k)>=0||npcPede(k)?'exclama':npcNovidade(k)?'reticencias':''}catch(e){}CVFC[k]=[t,r];return r}
+function cvfTxt(k){return hisPend(k)?'Quer contar algo só para você':hstNovo(k)>=0?'Tem história nova':npcPede(k)?'Tem um pedido':''}
+function cvfDlgOn(){var a=$('fzDlg'),b=$('fzNpc');return!!(a&&a.classList.contains('on')||b&&b.classList.contains('on'))}
+function cvfG(){return!XS?[]:SCENE==='cidade'||MOR?XS.npc||[]:XS.cvm||[]}
+function cvfBalao(n){return!!n._r&&!n.dentro&&!(MOR&&MOR.lj)&&!!cvfAss(n.k)}
+/* com o nome à vista (perto), o balão sobe para não tapar o nome */
+function cvfAlt(n){return Math.abs(n.x-F.x)<88&&Math.abs(n.y-F.y)<64?31:22}
+/* espera: quem foi chamado não anda. O resto da vila segue */
+function cvfPara(n){n._esp=cvfT()+20000;return n}
+var _csCvf=cidStep;cidStep=function(dt){var A=XS.npc,t=cvfT(),P=[];if(CVFN&&cvfDlgOn())CVFN._esp=t+2500;
+ A.forEach(function(n){if(n._esp>t){if(n._mv==null)n._mv=!!n.mv;n.mv=false;P.push(n)}else if(n._mv!=null){n.mv=n._mv;n._mv=null;n._porta=0}});
+ if(!P.length)return _csCvf.apply(this,arguments);XS.npc=A.filter(function(n){return P.indexOf(n)<0});try{return _csCvf.apply(this,arguments)}finally{XS.npc=XS.npc.concat(P)}};
+/* quem saiu para a porta volta para dentro antes de o jogador entrar: ninguém aparece em dois lugares */
+function cvfRecolhe(){if(!XS||!XS.npc||MOR)return;XS.npc.forEach(function(n){n._esp=0;if(n._mv!=null){n.mv=n._mv;n._mv=null}if(n._porta){n._porta=0;n.mv=false;n.path=[];n.x=n.tx;n.y=n.ty;n.dentro=true}})}
+var _meCvf=mEnter;mEnter=function(){if(SCENE==='cidade')cvfRecolhe();return _meCvf.apply(this,arguments)};
+/* vai até a pessoa (na rua ou no mesmo cômodo) e conversa */
+function cvfFala(n){cvfPara(n);var f=function(){if(!XS||cvfG().indexOf(n)<0)return;if(Math.abs(F.x-n.x)>5){F.dir='side';F.flip=n.x<F.x}else F.dir=n.y<F.y?'up':'down';n.path=n._porta||MOR?null:n.path;cidConversa(n.papel?{k:n.k,alvo:n.papel==='f'?'loja':MOR&&MOR.id}:n.orig||n)};
+ if(Math.hypot(F.x-n.x,F.y-n.y)<40&&!/balcao|caixa|ferreiro/.test(n.papel||'')){F.q=[];F.t=null;QEND=null;f();return}
+ var x=Math.floor(n.x/TS),y=Math.floor((n.y-4)/TS),s;F.q=[];F.t=null;QEND=null;
+ if(n.papel==='ferreiro'&&n.st==='bate')s=[4+MOR.B.mx,7+MOR.B.my];else if(/balcao|caixa|ferreiro/.test(n.papel||''))s=nearFree(x,Math.floor((n.y+28)/TS)+1);else s=pertoAlc(x,y)||nearFree(x,y+1);
+ FOLLOW=true;enqueue(s[0],s[1],f,8,10)}
+/* toque em cima da pessoa ou no balão dela. Ao lado, vale a regra de antes, mas ela já para */
+function cvfAcha(w){var b=null,bd=1e9,dir=false;cvfG().forEach(function(n){if(!n._r||n.dentro)return;var d=Math.hypot(w.x-n.x,w.y-(n.y-8)),bal=cvfBalao(n)&&Math.abs(w.x-n.x)<12&&w.y>=n.y-cvfAlt(n)-20&&w.y<n.y-14;if((d<18||bal)&&d<bd){bd=d;b=n;dir=d<13||bal}});return b&&[b,dir]}
+var _xtCvf=xTap;xTap=function(w){if((SCENE==='cidade'||CVM[SCENE])&&XS&&!VISIT&&!FISHING&&!VIAG&&!jtPas()){var q=cvfAcha(w);if(q&&q[0].fixo&&w.y>q[0].y-22)q=null;if(q){if((q[1]||CVM[SCENE]&&!MOR)&&!(MOR&&MOR.lj)){cvfFala(q[0]);return true}cvfPara(q[0])}}return _xtCvf.apply(this,arguments)};
+/* quem está conversando fica parado até a janela fechar */
+var _ccCvf=cidConversa;cidConversa=function(n){var k=n&&n.k;CVFN=null;if(k&&XS)CVFN=cvfG().filter(function(q){return q.k===k})[0]||null;if(k)delete CVFC[k];var P=n&&CVP[n.alvo];if(P&&P[2])n={k:k,alvo:P[2]};
+ if(!k||VISIT)return _ccCvf.call(this,n);var d=dlg;
+ /* presente direto na conversa, sem passar pela ficha */
+ dlg=function(q,nome,txt,B){dlg=d;var i=-1;if(q===k)B.forEach(function(b,j){if(/^Amizade/.test(b[0]))i=j});if(i>=0&&cvfPode(k)){B=B.slice();B.splice(i,0,['Dar um presente',function(){npcPresentes(k)}])}return d(q,nome,txt,B)};
+ try{return _ccCvf.call(this,n)}finally{dlg=d}};
+function cvfPode(k){if(npcSt(k).pres===today()||!Object.keys(S.inv).some(function(i){return S.inv[i]>0&&ITEMS[i]}))return false;return!(rmcTem(k)&&(rmcSem(k)[1]>=RMCP||rmcMagoa(k)))}
+/* balões na rua e nas casas */
+var _cdCvf=cidDraw;cidDraw=function(objs,t,at){var r=_cdCvf.apply(this,arguments);if(!VISIT&&!RLX&&XS&&XS.npc)XS.npc.forEach(function(n){if(!cvfBalao(n))return;var a=cvfAss(n.k);if(a==='coracao')return;objs.push({b:n.y+.3,f:function(){if(n._r&&!(CVFN===n&&cvfDlgOn()))emoteDraw(a,n.x,n.y-cvfAlt(n))}})});return r};
+/* ---------- "Falar": de onde o jogador estiver ---------- */
+function cvfHoras(k){var h=DADOS.npc[k].horas;return'das '+h[0]+'h às '+h[1]+'h'+(h[2]?' e das '+h[2]+'h às '+h[3]+'h':'')+', e a noite toda'}
+function cvfIr(k){if(!S||VISIT)return;CVF=null;closePanel();popClose();closeDlg();irFecha();var o=$('fzNpc'),nm=vNome(k);if(o)o.classList.remove('on');if(VIAG)return;
+ if(FISHING||XS&&XS.pesca){toast('Termine a pescaria primeiro.');return}if(DORME||F.swim){toast('Levante primeiro para poder andar.');return}
+ var faz=!!DADOS.npc[k],emCasa=!faz&&cidRotina(k,gHr())==='fazenda';
+ if(faz||emCasa){if(SCENE!=='fora'&&SCENE!=='casa'){toast(nm+' está na sua fazenda. Volte para lá e toque em Falar de novo.',3200);return}
+  if(emCasa){var on=romOnde();if(on==='fora'){if(SCENE==='casa')exitHouse()}else if(on&&SCENE!=='casa')enterHouse();var S0=SCENE,n0=0,t0=setInterval(function(){if(++n0>20||SCENE!==S0||panel){clearInterval(t0);if(n0>20)toast(nm+' não está por perto agora.');return}if(ROMV&&ROMV.k===k){clearInterval(t0);FOLLOW=true;enqueueRom(ROMV,romFala)}},150);return}
+  if(SCENE==='casa')exitHouse();var q=NPCV[k];if(!q||!q.on||q.leave){toast(nm+' não está aqui agora. Costuma aparecer '+cvfHoras(k)+'.',3400);return}
+  var g=nearFree(Math.floor(q.x/TS)+(F.x<q.x?-1:1),Math.floor((q.y-4)/TS));F.q=[];F.t=null;QEND=null;FOLLOW=true;enqueue(g[0],g[1],function(){F.dir='side';F.flip=q.x<F.x;if(q.on)npcAbrir(q)},8,10);return}
+ var al=cidRotina(k,gHr()),mp=CVM[al]?al:'cidade';
+ if(SCENE!==mp){if(SCENE!=='fora'&&SCENE!=='casa'&&SCENE!=='cidade'&&!CVM[SCENE]){toast(nm+' está '+cvfLug(al)+'. Saia daqui e toque em Falar de novo.',3200);return}
+  var D=TDEST[mp],tr=mp==='praia'||mp==='serra',txt=mp==='cidade'?'está na vila, '+cvfLug(al)+'.':'está '+cvfLug(al)+'.';
+  dlg('elder','Raimundo · Viação Minas Frutt',k==='elder'?'Quer falar comigo? Suba, que a gente conversa na vila!':nm+' '+txt+' Levo você até lá?',[['Ir de '+(tr?'trem':'ônibus')+' · '+D[1]+' moedas',function(){viagem(tr?'trem':'onibus',mp,D[1]);if(VIAG)CVF=k}],['Agora não',null]]);return}
+ if(MOR&&mp!=='cidade')mExit();
+ if(mp!=='cidade'){var m=(XS.cvm||[]).filter(function(n){return n.k===k})[0];if(!m){toast(nm+' está chegando. Espere um instante.');return}float(F.x,F.y-30,null,'Falar com '+nm);cvfFala(m);return}
+ if(MOR){var d=XS.npc.filter(function(n){return n.k===k})[0];if(d){cvfFala(d);return}mExit()}
+ var n=XS.npc.filter(function(n){return n.k===k})[0];if(!n){toast(nm+' não está na vila agora.');return}
+ float(F.x,F.y-30,null,'Falar com '+nm);if(!n.dentro){cvfFala(n);return}
+ var b=CID.bld.filter(function(q){return q.id===n.alvo})[0];if(!b){toast(nm+' não está na vila agora.');return}
+ /* vem até a porta */
+ var px=b.porta[0],py=b.porta[1],s=blocked(px,py+1)?nearFree(px,py+1):[px,py+1];F.q=[];F.t=null;QEND=null;FOLLOW=true;
+ enqueue(s[0],s[1],function(){if(SCENE!=='cidade'||MOR||!XS.npc||XS.npc.indexOf(n)<0)return;if(n.dentro){n.dentro=false;n._porta=1;n.path=[];n.mv=false;n._mv=null;n.x=px*TS+8;n.y=py*TS+12;n.dir='w';SFX.plant&&SFX.plant()}cvfPara(n);
+  setTimeout(function(){if(SCENE==='cidade'&&!MOR&&!panel&&!cvfDlgOn()&&XS.npc.indexOf(n)>=0&&Math.hypot(F.x-n.x,F.y-n.y)<48)cvfFala(n)},420)},8,10)}
+/* desceu do ônibus: segue direto até a pessoa, depois das boas-vindas do lugar, se houver */
+var _xeCvf=xEnter;xEnter=function(k){var q=CVF;CVF=null;var r=_xeCvf.apply(this,arguments);if(q&&(k==='cidade'||CVM[k])){var n=0,t=setInterval(function(){if(++n>150||SCENE!==k||MOR||panel||F.q.length||F.t){clearInterval(t);return}if(n>4&&XS&&!VIAG&&!cvfDlgOn()&&!/fz-ovon|fz-vrdon/.test(root.className)){clearInterval(t);cvfIr(q)}},300)}return r};
+/* ---------- lista de moradores: quem tem assunto primeiro, e o botão Falar ---------- */
+var _mpCvf=morPainel;morPainel=function(){var r=_mpCvf.apply(this,arguments),B=$('fzBody'),u=B.querySelector('.fz-list');if(!u)return r;var A=[],R=[];
+ [].slice.call(u.children).forEach(function(li){var v=li.querySelector('[data-k]');if(!v)return;var k=v.dataset.k,t=cvfTxt(k),m=li.querySelector('small'),d=document.createElement('div'),f=document.createElement('button');
+  if(m){var at=cvfAte(k);if(at)m.innerHTML=m.innerHTML.replace(npcOnde(k),npcOnde(k)+at)}if(t&&m){m.innerHTML=m.innerHTML.replace(/ · tem um pedido$/,'');m.insertAdjacentHTML('beforeend','<strong>'+t+'</strong>')}
+  d.className='fz-cvf';f.className='fz-btn sm';f.textContent='Falar';f.setAttribute('aria-label','Falar com '+vNome(k));f.onclick=function(){cvfIr(k)};v.classList.add('ghost');v.textContent='Ver';li.appendChild(d);d.appendChild(f);d.appendChild(v);(t?A:R).push(li)});
+ A.concat(R).forEach(function(li){u.appendChild(li)});var p=B.querySelector('.fz-p');if(p)p.insertAdjacentHTML('afterbegin','<b>Toque em Falar e o seu boneco vai até a pessoa.</b> ');return r};
+/* ficha aberta de longe */
+var _nfCvf=npcFicha;npcFicha=function(k,q){var r=_nfCvf.apply(this,arguments),o=$('fzNpc'),b=o&&q&&q.longe&&!VISIT&&o.querySelector('.fz-bb');if(b){var e=document.createElement('button');e.className='fz-btn sm';e.textContent='Falar';e.onclick=function(){cvfIr(k)};b.appendChild(e);var ro=cvfDia(k);if(ro){e=document.createElement('p');e.className='fz-p small';e.innerHTML='<b>Rotina:</b> '+ro;b.parentNode.insertBefore(e,b)}}return r};
+/* bússola da vila */
+(function(){['cidade','praia','serra','floresta'].forEach(function(c){var f=IRM[c];IRM[c]=function(){var L=f.apply(this,arguments),p=nearFree(Math.floor(F.x/TS),Math.floor((F.y-4)/TS));L.unshift(['<img class="fz-irm" alt="" src="'+npcCara('rita')+'">','Falar com alguém',p[0],p[1],function(){openPanel('moradores')},8,8]);return L}});
+ var g=irPara;irPara=function(i){if((SCENE==='cidade'||CVM[SCENE])&&!MOR&&!VIAG){var l=irLugares()[i];if(l&&l[1]==='Falar com alguém'){irFecha();openPanel('moradores');return}}return g.apply(this,arguments)};
+ var m=(guiaMais.L||[]).filter(function(e){return e.id==='moradores'})[0];if(m)m.p.unshift('Para achar alguém, abra <b>Moradores</b> no Menu, ou <b>Falar com alguém</b> na bússola, e toque em <b>Falar</b>. O boneco vai sozinho, e quem está dentro de um prédio vem até a porta.','Cada morador tem a sua rotina: de dia trabalha e passeia, e à noite está todo mundo na rua, espalhado pela vila, praia, neve e floresta. Os horários estão em <b>Ver</b>.')})();
+NOVS.unshift(['falar','x_p_rita_i0','Moradores com rotina','Agora eles passeiam na vila, na praia, na neve e na floresta, e à noite todos estão disponíveis. Toque em Falar e o seu boneco vai até a pessoa.','Menu → Moradores → Falar']);NOVV='2027-01-01falar';GUNOV.falar='moradores';
+/* ---------- rotina: [onde fica, como se fala, prédio de que é a porta] ---------- */
+var CVP={largo:[[23,19],'na praça da vila'],fonte:[[20,16],'perto da fonte da praça'],banco:[[19,18],'no banco da praça'],mural:[[27,15],'no mural da praça'],jardim:[[27,19],'no jardim da praça'],feira:[[36,16],'na feira da praça','praca'],
+ capela:[[19,34],'na frente da capela'],estacao:[[20,38],'na estação de trem da vila'],parque:[[11,34],'no gramado do parquinho'],flores:[[59,33],'na rua de baixo da vila'],coop:[[79,40],'no gramado da cooperativa'],moinho:[[63,11],'na rua de cima da vila'],rua:[[56,21],'na rua do meio da vila'],
+ p_museu:[[19,12],'na porta do museu','museu'],p_abc:[[14,21],'na porta da Cozinha ABC','abc'],p_clinica:[[6,21],'na porta da clínica','clinica'],p_estabulo:[[35,21],'na porta do estábulo','estabulo']};
+/* mapas: quem, em que quadro */
+var CVM={praia:{thiago:[28,13],jhonathan:[12,14],karla:[9,12],luis:[18,15],brenda:[35,12],henrique:[4,11],ana:[24,11],olivia:[21,13]},
+ serra:{izador:[26,37],isabela:[31,40],waiton:[24,34],daniel:[17,36],amarildo:[39,39],sonia:[33,39]},
+ floresta:{jordania:[22,24],gabriel:[28,36],ingrid:[6,21],iago:[17,37],kleyson:[30,24],leila:[46,24],lourenco:[40,38]}},
+ CVMN={praia:'na praia',serra:'na neve',floresta:'na floresta'},
+ /* mapa que o jogador ainda não abriu: a pessoa fica na vila */
+ CVMF={praia:'flores',serra:'capela',floresta:'rua'};
+(function(){var R={
+ herculano:'6 casa1,8 p_museu,12 banco,14 p_museu,18 fonte',luciano:'6 casa6,8 p_museu,10 mural,13 p_museu,17 banco',
+ rita:'6 casa1,8 feira,17 fonte',leila:'6 casa6,7 jardim,12 floresta,14 jardim,18 capela',
+ gustavo:'6 casa3,8 minas,11 mural,14 moinho,18 ferraria,20 largo',ana:'6 casa3,8 p_abc,14 praia,18 horti,20 parque',olivia:'6 casa3,9 parque,12 p_abc,14 praia,18 parque',
+ luis:'6 minas,12 horti,13 minas,20 praia',waiton:'6 minas,20 serra',izador:'6 horti,13 fonte,14 horti,20 serra',brenda:'6 horti,12 banco,13 horti,20 praia',
+ iago:'6 casa7,7 floresta,11 horti,14 floresta',jhonathan:'6 casa4,8 horti,11 praia',kleyson:'6 casa13,8 floresta,12 ferraria,15 largo,18 minas,20 rua',
+ daniel:'6 casa14,8 p_estabulo,12 serra',amarildo:'6 casa18,8 serra,13 minas,16 coop,18 serra',karla:'6 casa8,8 p_museu,16 praia',
+ thiago:'6 casa11,8 praia,12 p_museu,18 praia',henrique:'6 casa17,9 p_abc,21 praia',isabela:'6 mago,8 p_clinica,18 serra',elder:'6 ponto',
+ gabriel:'6 ferraria,20 floresta',ingrid:'6 casa12,8 p_estabulo,18 floresta',jordania:'6 floresta,9 p_clinica,18 floresta',
+ damiao:'6 casa18,8 largo,12 p_abc,13 largo',lourenco:'6 minas,10 flores,12 p_abc,14 ponto,18 floresta',sonia:'6 mago,8 p_museu,20 serra'};
+ for(var k in R)if(CNPC[k]){var L=R[k].split(',').map(function(e){e=e.split(' ');return[+e[0],e[1]]});CNPC[k].r=[[0,CNPC[k].r[0][1]],[0,L[L.length-1][1]]].concat(L)}})();
+function cvmAberto(m){return(m!=='serra'||S.lv>=5)&&(!!JT||etAberta(m))}
+var _crCvf=cidRotina;cidRotina=function(){var a=_crCvf.apply(this,arguments);return CVM[a]&&!cvmAberto(a)?CVMF[a]:a};
+var _pdCvf=cidPredio;cidPredio=function(a){return!CVP[a]&&_pdCvf.apply(this,arguments)};
+/* quem vai viajar some na estação (trem) ou no ponto (ônibus) */
+var _clCvf=cidLugar;cidLugar=function(id){return CVP[id]?CVP[id][0].slice():id==='floresta'?_clCvf('ponto'):CVM[id]?CVP.estacao[0].slice():_clCvf.apply(this,arguments)};
+/* casado com o jogador: de manhã cuida do trabalho, não do passeio */
+romTrab=function(k){var r=ROMR&&ROMR.k===k?ROMR.r:CNPC[k].r,a='largo';r.forEach(function(e){if(e[0]<=9)a=e[1]});return CVM[a]||/^(casa|mago)/.test(a)?'largo':a};
+function cvfLug(a){return CVP[a]?CVP[a][1]:CVMN[a]||(/^(casa|mago)/.test(a)?'em casa':a==='ponto'?'no ponto do ônibus':{horti:'no Hortifruti',minas:'no Atacado',ferraria:'na Ferraria'}[a]||'na vila')}
+var _noCvf=npcOnde;npcOnde=function(k){var a=!DADOS.npc[k]&&cidRotina(k,gHr());return a&&a!=='fazenda'?cvfLug(a)+(CVP[a]||CVM[a]||/^(casa|mago)/.test(a)?'':' da vila'):_noCvf.apply(this,arguments)};
+/* até que horas fica ali */
+function cvfAte(k){if(DADOS.npc[k]||ROMR&&ROMR.k===k)return'';var r=CNPC[k].r,h=gHr(),i,f=0;for(i=2;i<r.length;i++)if(r[i][0]>h){f=r[i][0];break}return r.length<4?'':' até as '+(f||r[2][0])+'h'}
+function cvfDia(k){if(DADOS.npc[k])return'das '+DADOS.npc[k].horas[0]+'h às '+DADOS.npc[k].horas[1]+'h'+(DADOS.npc[k].horas[2]?', das '+DADOS.npc[k].horas[2]+'h às '+DADOS.npc[k].horas[3]+'h':'')+' e a noite toda, na sua fazenda.';if(ROMR&&ROMR.k===k||!CNPC[k])return'';var r=CNPC[k].r;if(r.length<4)return'o dia e a noite no ponto do ônibus da vila.';
+ return r.slice(2).map(function(e,i,L){var a=CVM[e[1]]&&!cvmAberto(e[1])?CVMF[e[1]]:e[1];return'às '+e[0]+'h, '+cvfLug(a)}).join('; ')+', até de manhã.'}
+/* quem é casado com o jogador acorda para conversar */
+var _rtCvf=romToca;romToca=function(w){var V=ROMV;if(V&&V.cama&&V._r&&!MODE&&!DORME&&!VISIT&&romAqui()&&xHit(V._r,w,-3)){romFala();return true}return _rtCvf.apply(this,arguments)};
+/* Dona Cida e Seu Zé passam a noite na fazenda, para conversar */
+var _nhCvf=npcHere;npcHere=function(k){var h=gHr();return(h>=18||h<6)&&!(VISITA&&VISITA.k===k&&VISITA.on)||_nhCvf.apply(this,arguments)};
+/* quem tem compra marcada na rotina é freguês de verdade; na peixaria entra quem está na praia */
+var _lfCvf=ljFreg;ljFreg=function(){var tem={};XS.npc.forEach(function(n){tem[n.k]=1});var a=MOR.id==='peixaria'?'praia':MOR.id,c=MOR.save.npc.concat(XS._cvn||[]).filter(function(n){return n.alvo===a&&!tem[n.k]&&!n._porta&&CNPC[n.k]&&CNPC[n.k].loja!==MOR.id});return c.length?c[Math.floor(Math.random()*c.length)].k:_lfCvf.apply(this,arguments)};
+/* ---------- moradores na praia, na neve e na floresta ---------- */
+function cvmPt(m){return m==='praia'?[30,3]:m==='serra'?SER.ponto:[XS.bus.x-1,XS.bus.y]}
+function cvmT(n){return[Math.floor(n.x/TS),Math.floor((n.y-4)/TS)]}
+/* atrás da copa de uma árvore a pessoa some */
+function cvmTapa(m,x,y){var A=m==='serra'?SER.pin:m==='floresta'?FLO.arv:[];return A.some(function(a){return Math.abs(a[0]-x)<2&&a[1]>y&&a[1]<y+4})}
+/* quadro livre, que dá para alcançar a pé, mais perto do lugar da pessoa */
+function cvmLivre(m,x,y,eu){var p=cvmPt(m);if(blocked(p[0],p[1]))p=nearFree(p[0],p[1]);var o={};(XS.cvm||[]).forEach(function(q){if(q===eu)return;var i=Math.floor(q.hx/TS),j=Math.floor((q.hy-4)/TS);for(var a=-1;a<2;a++)for(var b=-1;b<2;b++)o[(i+a)+','+(j+b)]=1});for(var b_=y-6;b_<y+7;b_++)for(var a_=x-6;a_<x+7;a_++)if(cvmTapa(m,a_,b_))o[a_+','+b_]=1;return colPerto(colAlc(p[0],p[1]),x,y,o)}
+function cvmVai(n,x,y){var a=cvmT(n),p=findPath(a[0],a[1],x,y);if(!p)return false;n.path=p.slice();n.mv=p.length>0;return true}
+function cvmNovo(m,k,anda){var q=CVM[m][k]||[20,10],n={k:k,alvo:m,fl:false,mv:false,w:8+Math.random()*14,path:[]};
+ if(k==='sonia'){n.x=n.hx=532;n.y=n.hy=612;n.fixo=1;XS.cvm.push(n);return}
+ var t=cvmLivre(m,q[0],q[1],n);if(!t)return;n.hx=t[0]*TS+8;n.hy=t[1]*TS+12;n.x=n.hx;n.y=n.hy;
+ if(anda){var p=cvmPt(m);if(blocked(p[0],p[1]))p=nearFree(p[0],p[1]);n.x=p[0]*TS+8;n.y=p[1]*TS+12;if(!cvmVai(n,t[0],t[1])){n.x=n.hx;n.y=n.hy}}XS.cvm.push(n)}
+function cvmStep(dt){var m=SCENE,h=gHr(),t=cvfT(),novo=!XS.cvm;if(novo)XS.cvm=[];
+ if(novo||(XS._cvt=(XS._cvt||0)-dt)<=0){XS._cvt=1;var tem={};XS.cvm.forEach(function(n){tem[n.k]=n});
+  Object.keys(CNPC).forEach(function(k){var q=cidRotina(k,h)===m,n=tem[k];if(q&&!n)cvmNovo(m,k,!novo);else if(n&&q)n.sai=0;else if(n&&!n.sai&&!(n._esp>t)){n.sai=1;var p=cvmPt(m);if(blocked(p[0],p[1]))p=nearFree(p[0],p[1]);if(n.fixo||!cvmVai(n,p[0],p[1]))n.path=[]}})}
+ if(CVFN&&cvfDlgOn())CVFN._esp=t+2500;
+ XS.cvm=XS.cvm.filter(function(n){if(n.fixo)return!n.sai;if(n._esp>t){n.mv=false;n.fl=F.x<n.x;return true}
+  if(!n.path.length){n.mv=false;if(n.sai)return false;n.w-=dt;
+   /* passeia um pouco em volta do lugar dele, e fica quieto com o jogador por perto */
+   if(n.w<=0){n.w=9+Math.random()*14;if(Math.hypot(F.x-n.x,F.y-n.y)>72){var i=Math.floor(n.hx/TS)+Math.floor(Math.random()*5)-2,j=Math.floor((n.hy-4)/TS)+Math.floor(Math.random()*3)-1;if(!blocked(i,j)&&!cvmTapa(m,i,j)&&!XS.cvm.some(function(q){return q!==n&&Math.hypot(q.x-i*TS-8,q.y-j*TS-12)<22})){cvmVai(n,i,j);if(n.path.length>6)n.path=[];n.mv=n.path.length>0}}}return true}
+  var g=n.path[0],gx=g[0]*TS+8,gy=g[1]*TS+12,dx=gx-n.x,dy=gy-n.y,s=(n.sai||Math.abs(n.hx-n.x)+Math.abs(n.hy-n.y)>60?34:22)*dt;n.mv=true;
+  if(Math.abs(dx)>.6){n.x+=Math.sign(dx)*Math.min(Math.abs(dx),s);n.fl=dx<0;n.dir='e'}else if(Math.abs(dy)>.6){n.y+=Math.sign(dy)*Math.min(Math.abs(dy),s);n.dir=dy<0?'n':'w'}else{n.path.shift();if(!n.path.length)n.mv=false}return true})}
+function cvmDraw(objs,t,at){XS.cvm.forEach(function(n){if(n.fixo){n._r=XS.nvs;if(n._r&&cvfBalao(n)&&!(CVFN===n&&cvfDlgOn()))objs.push({b:n.y+.3,f:function(){emoteDraw(cvfAss('sonia'),n.x,n.y-cvfAlt(n))}});return}
+ if(!azVe(n.x,n.y-10,40)){n._r=null;return}
+ objs.push({b:n.y,f:function(){var fr=Math.floor(t/120)%6,im=n.mv?xaf('p_'+n.k+'_'+(n.dir||'w'),fr):xaf('p_'+n.k+'_i',Math.floor(t/260)%4);if(!im)return;n._r=at(im,Math.round(n.x),Math.round(n.y)+6,n.mv&&n.dir==='e'&&n.fl);if(Math.abs(n.x-F.x)<88&&Math.abs(n.y-F.y)<64)xNome(CNPC[n.k].n,n.x,n._r.y+2)}});
+ if(!RLX&&cvfBalao(n)&&!(CVFN===n&&cvfDlgOn()))objs.push({b:n.y+.3,f:function(){emoteDraw(cvfAss(n.k),n.x,n.y-cvfAlt(n))}})})}
+var CVMT=0,_xoCvm=xExtraObjs;xExtraObjs=function(objs,t,at){var r=_xoCvm.apply(this,arguments);if(CVM[SCENE]&&XS&&!MOR&&!VISIT&&XS._col){var n=cvfT(),dt=Math.min(.1,(n-CVMT)/1000);CVMT=n;try{cvmStep(dt);cvmDraw(objs,t,at)}catch(e){if(!XS._cve){XS._cve=1;console.error(e)}}}return r};
+/* peixaria: quem estava comprando sai pela porta */
+var _meCvm=mEnter;mEnter=function(id){if(id==='peixaria'&&XS&&XS.cvm)XS._cvn=XS.cvm.filter(function(n){return!n.sai});return _meCvm.apply(this,arguments)};
+var _mxCvm=mExit;mExit=function(){var P=MOR&&MOR.praia&&XS&&XS.cvm?(XS.npc||[]).filter(function(n){return n.papel==='f'}).map(function(n){return n.k}):[],r=_mxCvm.apply(this,arguments);if(P.length&&!MOR)XS.cvm.forEach(function(n,i){if(P.indexOf(n.k)<0)return;var p=nearFree(15+P.indexOf(n.k)*2,10);n.x=p[0]*TS+8;n.y=p[1]*TS+12;cvmVai(n,Math.floor(n.hx/TS),Math.floor((n.hy-4)/TS))});return r};
+/* a Dalva da loja de inverno só está lá quando não está na vila. Conversa de moradora junto com a da loja */
+function cvmDalva(){return cidRotina('sonia',gHr())==='serra'}
+var _nvCvm=nvSonia;nvSonia=function(){if(!cvmDalva()){nvAbre('loja');return}var d=dlg;dlg=function(k,n,t,B){dlg=d;B=B.slice();B.unshift(['Conversar com a Dalva',function(){cidConversa({k:'sonia',alvo:'serra'})}]);return d(k,n,t,B)};try{return _nvCvm.apply(this,arguments)}finally{dlg=d}};
+/* fim de falar com os moradores */
 requestAnimationFrame(loop);
 })();

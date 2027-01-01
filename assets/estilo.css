@@ -2845,3 +2845,6 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-dscv{margin:0 0 12px;overflow:hidden;border:2px solid #4a2e14}#fzRoot .fz-dscv canvas{display:block;image-rendering:pixelated;max-width:none}
 #fzRoot .fz-dsc .fz-btn{min-height:44px;margin:0}#fzRoot .fz-dscb{display:grid;gap:8px}#fzRoot .fz-dsc:focus{outline:0}
 @media(max-height:500px){#fzRoot .fz-dsc.fz-card{max-width:520px}#fzRoot .fz-dsc .fz-p{margin-bottom:6px}#fzRoot .fz-dscv{margin-bottom:8px}#fzRoot .fz-dscb{grid-auto-flow:column;grid-auto-columns:1fr}}
+/* falar com os moradores */
+.fz-list li>.fz-cvf{flex:none;display:flex;flex-direction:column;gap:4px}#fzRoot .fz-cvf .fz-btn{min-width:72px;min-height:40px;margin:0}
+.fz-list small strong{display:block;font-weight:400;color:#a8321c}
