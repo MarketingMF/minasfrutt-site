@@ -815,27 +815,29 @@ function tap(cx,cy){popClose();var w0_=toWorld(cx,cy);TAPFX={x:w0_.x,y:w0_.y,t:D
 
 var painted={};
 cv.addEventListener('pointerdown',function(e){if(FISHING&&FISHING.st==='bite'){e.preventDefault();fishTap();if(FISHING)FISHING._pd=1;if(REEL){REEL.hold=true;var up_=function(){if(REEL)REEL.hold=false;removeEventListener('pointerup',up_);removeEventListener('pointercancel',up_)};addEventListener('pointerup',up_);addEventListener('pointercancel',up_)}return}/* dedo que o aparelho perdeu não pode continuar contando: o jogo ficava em modo pinça e o boneco não andava */if(e.isPrimary){ptrs={};pinch=null}try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
- var ids=Object.keys(ptrs);if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2};drag=null;return}
+ var ids=Object.keys(ptrs);if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2};pinch.d0=pinch.d;pinch.x0=pinch.cx;pinch.y0=pinch.cy;drag=null;return}
  var w=toWorld(e.clientX,e.clientY),tx=Math.floor(w.x/TS),ty=Math.floor(w.y/TS);
  drag={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,paint:!MODE&&SCENE==='fora'&&tool!=='foice'&&tool!=='vara'&&inField(tx,ty)&&(tool!=='mao'||!!(S.crops[key(tx,ty)]&&cropState(S.crops[key(tx,ty)]).ready))};painted={}});
 cv.addEventListener('pointermove',function(e){
  var w=toWorld(e.clientX,e.clientY),tx=Math.floor(w.x/TS),ty=Math.floor(w.y/TS);hover=SCENE==='fora'&&inFieldAll(tx,ty)?{x:tx,y:ty}:null;if(MODE==='place'&&GHOST&&!drag&&e.pointerType!=='touch'){var gg=ghostAt(tx,ty);if(gg[0]!==GHOST.x||gg[1]!==GHOST.y){GHOST.x=gg[0];GHOST.y=gg[1];decoBar()}}
  if(!ptrs[e.pointerId])return;ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
- if(pinch){var ids=Object.keys(ptrs);if(ids.length<2)return;var a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;zoomAt(d/pinch.d,cx,cy);cam.x-=(cx-pinch.cx)/cam.z;cam.y-=(cy-pinch.cy)/cam.z;clampCam();pinch.d=d;pinch.cx=cx;pinch.cy=cy;return}
+ if(pinch){var ids=Object.keys(ptrs);if(ids.length<2)return;var a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;/* a pinça também solta a câmera do boneco: sem isto ela voltava sozinha assim que os dedos saíam */if(Math.abs(d-pinch.d0)+Math.hypot(cx-pinch.x0,cy-pinch.y0)>8)FOLLOW=false;zoomAt(d/pinch.d,cx,cy);cam.x-=(cx-pinch.cx)/cam.z;cam.y-=(cy-pinch.cy)/cam.z;clampCam();pinch.d=d;pinch.cx=cx;pinch.cy=cy;return}
  if(!drag)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>(e.pointerType==='touch'?12:7))drag.moved=true;
  if(drag.moved){if(drag.paint){if(inField(tx,ty)&&!painted[key(tx,ty)]){painted[key(tx,ty)]=1;actQ(tx,ty)}}
   else{FOLLOW=false;cam.x-=(e.clientX-drag.lx)/cam.z;cam.y-=(e.clientY-drag.ly)/cam.z;clampCam()}}
  drag.lx=e.clientX;drag.ly=e.clientY});
-function up(e){var wasDrag=drag;delete ptrs[e.pointerId];if(Object.keys(ptrs).length<2)pinch=null;
+/* nada por cima do mapa: as setas são da câmera, e não de uma janela ou minigame */
+function camLivre(){var r=cv.getBoundingClientRect();return!panel&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===cv}
+function up(e){var wasDrag=drag,eraP=pinch;delete ptrs[e.pointerId];if(Object.keys(ptrs).length<2)pinch=null;/* saiu um dedo da pinça: o que ficou continua levando o mapa */if(eraP&&!pinch){var fk=Object.keys(ptrs)[0];if(fk){var fp=ptrs[fk];drag={sx:fp.x,sy:fp.y,lx:fp.x,ly:fp.y,moved:true,paint:false}}}
  if(wasDrag&&!wasDrag.moved&&!Object.keys(ptrs).length){if(wasDrag.paint){var w=toWorld(e.clientX,e.clientY);painted={}}if(!MODE)FOLLOW=true;irFecha();tap(e.clientX,e.clientY)}
  if(!Object.keys(ptrs).length)drag=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',function(e){delete ptrs[e.pointerId];drag=null;pinch=null});
 cv.addEventListener('pointerleave',function(){hover=null});
-cv.addEventListener('wheel',function(e){e.preventDefault();zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)},{passive:false});
+cv.addEventListener('wheel',function(e){e.preventDefault();var z=cam.z;zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);if(cam.z!==z)FOLLOW=false},{passive:false});
 $('fzZin').onclick=function(){var r=cv.getBoundingClientRect();zoomAt(1.25,r.left+r.width/2,r.top+r.height/2)};
 $('fzZout').onclick=function(){var r=cv.getBoundingClientRect();zoomAt(.8,r.left+r.width/2,r.top+r.height/2)};
 addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;var m={'1':'mao','2':'enxada','3':'semente','4':'regador','5':'vara'};if(m[e.key]){setTool(m[e.key])}
- if(e.key==='Escape')closePanel();var st=40/cam.z;if(e.key==='ArrowLeft'){cam.x-=st;clampCam()}if(e.key==='ArrowRight'){cam.x+=st;clampCam()}if(e.key==='ArrowUp'){cam.y-=st;clampCam()}if(e.key==='ArrowDown'){cam.y+=st;clampCam()}});
+ if(e.key==='Escape')closePanel();var st=40/cam.z;if(/^Arrow/.test(e.key)&&!FISHING&&!REEL&&!NVR&&camLivre())FOLLOW=false;if(e.key==='ArrowLeft'){cam.x-=st;clampCam()}if(e.key==='ArrowRight'){cam.x+=st;clampCam()}if(e.key==='ArrowUp'){cam.y-=st;clampCam()}if(e.key==='ArrowDown'){cam.y+=st;clampCam()}});
 
 /* ================= HUD ================= */
 var HUDQ=false;function hud(){if(HUDQ)return;HUDQ=true;requestAnimationFrame(function(){HUDQ=false;try{hudNow()}catch(e){}try{semNums()}catch(e){}})}
