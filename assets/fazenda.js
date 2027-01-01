@@ -243,9 +243,10 @@ var STATIC=FZ_MAP.obj.filter(function(o){return!o.bg&&o.n!=='beehive2'}),BGOBJ=F
 /* ================= CHÃO DO QUINTAL + ITENS NOVOS DE DECORAÇÃO (quem decora é o jogador) ================= */
 var YARD={x:0,y:0,w:0,h:0},STONES=[],SCENB={};
 (function(){
- /* sem a ponte velha no rio (não levava a lugar nenhum) */
- for(var i=STATIC.length-1;i>=0;i--)if(STATIC[i].n==='pier')STATIC.splice(i,1);
- for(i=FZ_MAP.obj.length-1;i>=0;i--)if(FZ_MAP.obj[i].n==='pier')FZ_MAP.obj.splice(i,1);
+ /* sem os baús ao lado da casa: só abriam o Armazém, como o silo. E sem a ponte velha no rio (não levava a lugar nenhum) */
+ var FORA={pier:1,shipbox:1,chest:1};
+ for(var i=STATIC.length-1;i>=0;i--)if(FORA[STATIC[i].n])STATIC.splice(i,1);
+ for(i=FZ_MAP.obj.length-1;i>=0;i--)if(FORA[FZ_MAP.obj[i].n])FZ_MAP.obj.splice(i,1);
  /* o chão de terra do quintal vira grama: o jogador monta o quintal do jeito dele */
  var T=FZ_MAP.terrain;for(var y=YARD.y;y<YARD.y+YARD.h;y++){var r=T[y];T[y]=r.slice(0,YARD.x)+new Array(YARD.w+1).join('g')+r.slice(YARD.x+YARD.w)}
  var N=FZ_MAP.nat||[];for(var j=N.length-1;j>=0;j--){var q=N[j];if(q[0]!=='t'&&q[2]>=YARD.x&&q[2]<YARD.x+YARD.w&&q[3]>=13&&q[3]<=19)N.splice(j,1)}
@@ -771,7 +772,7 @@ var PEST=[],PESTT={rat:0,thief:0},THIEFOK=false;
 function hasPet(t){return(S.pets||[]).filter(function(p){return p.t===t})[0]||null}
 function invTot(){var n=0;for(var k in S.inv)n+=S.inv[k]||0;return n}
 function ripeKeys(){return Object.keys(S.crops).filter(function(k){var c=S.crops[k];return c.g>=CROPS[c.c].t*1000&&!c.p})}
-function chestPos(){var o=FZ_MAP.obj.filter(function(o){return o.n==='chest'})[0]||{x:FZ_MAP.home[0]*TS,y:FZ_MAP.home[1]*TS,w:16,h:16};return{x:o.x+o.w/2,y:o.y+o.h+6}}
+function chestPos(){var o=FZ_MAP.obj.filter(function(o){return o.n==='silo'})[0]||{x:FZ_MAP.home[0]*TS,y:FZ_MAP.home[1]*TS,w:16,h:16};return{x:o.x+o.w/2,y:o.y+o.h+6}}
 function pestStep(dt){if(VISIT||SCENE!=='fora'||!AUTH)return;var t=now();
  if(!PESTT.rat)PESTT.rat=t+rnd(150,300)*1000;if(!PESTT.thief)PESTT.thief=t+rnd(240,420)*1000;
  if(t>PESTT.rat){PESTT.rat=t+rnd(240,480)*1000;if(S.lv>=3&&invTot()>=5&&!PEST.some(function(p){return p.k==='rat'})){var c=chestPos();PEST.push({k:'rat',x:c.x+(Math.random()<.5?-60:60),y:c.y+rnd(-6,10),hx:c.x,hy:c.y,t0:t,tx:c.x,ty:c.y,st:'go'});tip('rato','Um rato quer roubar o Armazém! Toque nele para espantar. Um gato caça os ratos sozinho.',{w:[c.x,c.y-10]},hasPet('cat')?null:['Ver gatos',function(){openPanel('loja','pets')}])}}
@@ -1497,16 +1498,13 @@ function houseIm(){var st=VISIT?VISIT.S:S;return roofIm(A[HL[hLv()-1].sp]||A.hou
 function houseRect(){var o=houseObj(),im=houseIm();if(!o||!im)return null;var hp=housePos(),cx=hp[0]*TS+8,by=(hp[1]+1)*TS;return{x:Math.round(cx-im.width/2),y:by-im.height,w:im.width,h:im.height,im:im}}
 function applyHouse(){var o=houseObj();if(!o)return;var hp=housePos(),cx=hp[0]*TS+8,by=(hp[1]+1)*TS,dx=cx-40-o.x,dy=by-112-o.y;o.x+=dx;o.y+=dy;FZ_MAP.home=[hp[0],hp[1]+2]}
 function rebuildHouse(){applyHouse();HOUSEB={};var r=houseRect();HOUSE_R=r;if(!r)return;var by=Math.floor((r.y+r.h-1)/TS);for(var y=by-2;y<=by;y++)for(var x=Math.floor((r.x+4)/TS);x<=Math.floor((r.x+r.w-5)/TS);x++)HOUSEB[x+','+y]=1;vizinhosCasa(r)}
-/* silo, caixa de entrega, correio e baú ficam arrumados em volta da casa (não no meio da estrada) */
+/* silo e correio ficam arrumados em volta da casa (não no meio da estrada) */
 function siloFix(){var im=A.silo;if(!im||im._fix||!im.getContext)return;try{var x=im.getContext('2d'),w=im.width,h=im.height,d=x.getImageData(0,0,w,h),D=d.data,ry=Math.floor(h*.7),L=-1,R=-1;for(var i=0;i<w;i++)if(D[(ry*w+i)*4+3]>0){if(L<0)L=i;R=i}
  if(L<0)return;for(var y=Math.floor(h*.3);y<Math.floor(h*.55);y++){var top=false;for(var xx=L;xx<=R;xx++){var k=(y*w+xx)*4;if(D[k+3]===0){D[k]=42;D[k+1]=20;D[k+2]=24;D[k+3]=255}}}x.putImageData(d,0,0);im._fix=1}catch(e){}}
 function vizinhosCasa(r){siloFix();var hp=housePos(),by=(hp[1]+1)*TS,g={};STATIC.forEach(function(o){g[o.n]=o});
- function bl(o){if(!o)return;var y1=Math.floor((o.y+o.h-1)/TS),x0=Math.floor((o.x+3)/TS),x1=Math.floor((o.x+o.w-4)/TS);for(var x=x0;x<=x1;x++)HOUSEB[x+','+y1]=1}
  if(g.mailbox){g.mailbox.x=r.x-20;g.mailbox.y=by-38}
- if(g.shipbox){g.shipbox.x=r.x-34;g.shipbox.y=by-16;bl(g.shipbox)}
  if(g.silo){g.silo.x=r.x+r.w+4;g.silo.y=by-g.silo.h-4;var s=g.silo,y1=Math.floor((s.y+s.h-1)/TS);for(var y=y1-1;y<=y1;y++)for(var x=Math.floor((s.x+4)/TS);x<=Math.floor((s.x+s.w-5)/TS);x++)HOUSEB[x+','+y]=1}
- if(g.chest&&g.silo){g.chest.x=g.silo.x+g.silo.w+4;g.chest.y=by-15;bl(g.chest)}
- ['house','mailbox','shipbox','silo','chest'].forEach(function(n){if(g[n])g[n]._e=null})}
+ ['house','mailbox','silo'].forEach(function(n){if(g[n])g[n]._e=null})}
 function houseUpLeft(){return S.house&&S.house.up?(S.house.up.e-now())/1000:0}
 function renderCasa(){var T=$('fzPTitle'),L=hLv(),cur=HL[L-1],nx=HL[L],h='';T.textContent=cur.n;
  h='<div class="fz-househ"><img src="'+houseIm().toDataURL()+'" alt=""><div><b>Nível '+L+' · '+cur.n+'</b><small>'+casaComodos(L)+' · até '+cur.pets+' pets · cercados com +'+(L-1)+' de espaço</small></div></div><button class="fz-btn wide" data-a="enter">Entrar em casa</button>'+(SCENE==='casa'?'':'<p class="fz-p" style="margin-top:12px"><b>Fachada</b></p><p class="fz-p small">Cor do telhado</p><div class="fz-sws">'+ROOFS.map(function(r,i){return'<button class="fz-sw'+((S.roof||0)===i?' on':'')+'" data-a="roof" data-v="'+i+'" title="'+r.n+'" style="background:'+r.sw+'"></button>'}).join('')+'</div><button class="fz-btn ghost wide" data-a="hmove" style="margin-top:8px">Mudar a casa de lugar</button>');
