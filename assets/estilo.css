@@ -2879,3 +2879,4 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 #fzRoot .fz-romg>div>img,#fzRoot .fz-rom .fz-relc img{width:64px;height:64px}
 @media(min-width:700px) and (min-height:560px){#fzRoot .fz-hstp,#fzRoot .fz-hstv .fz-hstr.g{width:196px}#fzRoot .fz-hstv .fz-hstr.g{height:196px}}
 /* fim dos retratos maiores */
+:where(#fzPanel) img{object-fit:contain}
