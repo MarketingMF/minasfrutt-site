@@ -23146,6 +23146,396 @@ var RMGT=[
 ['sonia',1,0,3,'*: A guia',6,'chaveiro'],['sonia',7,0,4,'*: Vocês sentam',9,'bebe'],['sonia',10,1,15,'$luzes',27,'lampiao_e']],RMGF=[];
 RMGT.slice().sort(function(a,b){return b[3]-a[3]}).forEach(function(q){var H=HIS[q[0]]&&HIS[q[0]][q[1]],r=H&&H.b[q[2]]&&H.b[q[2]].r;if(!r||String(r[q[3]]).indexOf(q[4])!==0){RMGF.push(q.slice(0,5).join(' ')+' ['+(r&&r[q[3]])+']');return}if(q[5]<r.length)r.splice(q[5],0,'$g0');r.splice(q[3],0,'$g_'+q[6])});
 /* fim dos gestos dos solteiros */
+/* ================= HISTÓRIAS ENCENADAS: a cena acompanha o texto =================
+   1) o fim de cada capítulo (campo g) muda de lugar e de hora junto com a narração; 2) o que a narração conta acontece com os bonecos.
+   Passo novo do roteiro = encF(função), que devolve '$encN'. Não mexe no save, nas escolhas nem nas falas. */
+var ENCN=0,ENCX=[],ENCP={},ENCT={};
+function encF(f){var n='enc'+(ENCN++);HISF[n]=function(C){try{f(C)}catch(e){}};return'$'+n}
+/* objeto que anda (sem esperar) */
+function eMv(id,x,y,s){return encF(function(C){var p=C.P[id],x0,y0,t0=C.T;if(!p)return;x0=p.x;y0=p.y;p.fn=function(T){var f=Math.min(1,(T-t0)/s);p.x=x0+(x-x0)*f;p.y=y0+(y-y0)*f;p.and=f<1;if(f>=1)p.fn=null}})}
+/* uma volta inteira a pé, sem parar a conversa */
+function eRota(q,L){return encF(function(C){var a=C.A[q];if(a){a.pose='';a.P=L.map(function(p){return p.slice()})}})}
+function eSenta(q,alto){return encF(function(C){var a=C.A[q];if(a)a.pose=alto?'cad':'senta'})}
+function eLev(q){return encF(function(C){var a=C.A[q];if(a)a.pose=''})}
+function eCai(q){return encF(function(C){var a=C.A[q];if(a)a.pose='deita'})}
+function ePoe(q,x,y,d){return encF(function(C){var a=C.A[q];if(a){a.P=[];a.x=x;a.y=y;a.off=0;a.pose='';if(d)hisVira(a,d)}})}
+function eOff(q){return encF(function(C){if(C.A[q])C.A[q].off=1})}
+function eEntra(q,k,x,y,d){return encF(function(C){C.A[q]={q:q,k:k,x:x,y:y,P:[],mv:0};hisVira(C.A[q],d)})}
+/* coisa na mão: acompanha quem segura */
+function eMao(q,im){return encF(function(C){C.P['mao_'+q]={im:'$enMao',g:im,a:C.A[q],x:0,y:0,fn:function(){var a=this.a;if(a){this.x=a.x;this.y=a.y+(a.d==='n'?-1:1)}}}})}
+function eLarga(q){return encF(function(C){delete C.P['mao_'+q]})}
+function eTomba(id,t){return encF(function(C){var p=C.P[id];if(p){p.t=t;p.n=C.T}})}
+function eJoga(im,x0,y0,x1,y1){return encF(function(C){var t0=C.T,p=C.P.joga={im:im,x:x0,y:y0,fn:function(T){var f=Math.min(1,(T-t0)/.8);p.x=x0+(x1-x0)*f;p.y=y0+(y1-y0)*f-Math.sin(f*Math.PI)*30;if(f>=1){delete C.P.joga;encAgua(C,x1,y1)}}}})}
+function encAgua(C,x,y){for(var i=0;i<16;i++)C.p.push({x:x,y:y,vx:(i%8-3.5)*9,vy:-26-(i%4)*9,a:.9,cor:i%2?'#bfe6ff':'#eef3f8',t0:C.T,g:90})}
+function eAgua(x,y){return encF(function(C){encAgua(C,x,y)})}
+function ePo(x,y,cor,n){return encF(function(C){for(var i=0;i<(n||18);i++)C.p.push({x:x+(i*7)%19-9,y:y-(i*5)%9,vx:((i*7)%9-4)*3,vy:-10-(i%5)*4,a:1.6,s:2,cor:cor,t0:C.T+i*.05})})}
+function eBri(q){return encF(function(C){var a=C.A[q];if(a)for(var i=0;i<22;i++)C.p.push({x:a.x+(i*11)%40-20,y:a.y-(i*7)%34,vx:0,vy:-8,a:1,cor:'#fff2a0',t0:C.T+i*.07})})}
+function eLuz(x,y,r,s,at){return encF(function(C){var q=[x,y,r];setTimeout(function(){if(CENA!==C)return;C.L.push(q);if(s)setTimeout(function(){var i=C.L.indexOf(q);if(i>=0)C.L.splice(i,1)},s*1000)},(at||0)*1000)})}
+function eCor(c){return encF(function(C){C.cor=c})}
+function eChove(v){return encF(function(C){C.chuva=!!v})}
+function eJan(){return encF(function(C){C.pa={f:'jan'}})}
+function eSemPa(){return encF(function(C){C.pa=null})}
+function eAt(id,o){return encF(function(C){var p=C.P[id];if(p)for(var k in o)p[k]=o[k];if(p)p.n2=C.T})}
+function eSom(k){return encF(function(C){var N={corneta:[[392,0,.3],[523,260,.3],[659,520,.3],[784,780,.7],[659,1400,.25],[784,1650,.8]],porteira:[[210,0,.28],[245,190,.3],[190,420,.5]],motor:[[62,0,.5],[70,300,.5],[64,620,.7],[74,950,.9]],espirro:[[620,0,.06],[300,80,.16]],passos:[[150,0,.05],[130,220,.05],[150,440,.05],[130,660,.05],[150,880,.05],[130,1100,.05]],assobio:[[988,0,.2],[1175,240,.35]]}[k];if(N)hisNt(N,k==='corneta'?'square':k==='porteira'||k==='motor'?'sawtooth':'triangle',k==='motor'?.03:k==='corneta'?.02:.03)})}
+/* sentado: some um pedaço da perna; caído: deitado de lado */
+function encCad(a,C){var P=C&&C.P,q,p;for(q in P){p=P[q];if((p.im==='cadeira'||p.im==='$cadBar'||p.im==='x_b_banco')&&Math.abs(p.x-a.x)<13&&a.y-p.y>-3&&a.y-p.y<14)return 1}return 0}
+function encPose(im,p){var k='_e'+p;if(im[k])return im[k];var b=vBase(im),w=im.width,h=im.height,c;
+ if(p==='senta')c=mk(w,h,function(x){x.drawImage(im,0,0,w,b-8,0,5,w,b-8);x.drawImage(im,0,b-3,w,3,0,b-3,w,3)});
+ else if(p==='cad')c=mk(w,h,function(x){x.drawImage(im,0,0,w,b-8,0,0,w,b-8);x.drawImage(im,0,b-3,w,3,0,b-8,w,3)});
+ else{var t=vTopo(im),H=b-t;c=mk(40,24,function(x){x.translate(20-H/2,23);x.rotate(-Math.PI/2);x.drawImage(im,(w>>1)-10,t,20,H,0,0,20,H)})}
+ c._b=p==='deita'?23:b;return im[k]=c}
+/* a mulher de fora: a mesma boneca da Marlene com outra cor de roupa e de cabelo */
+function encTroca(im){return im&&(im._tr||(im._tr=mk(im.width,im.height,function(x){x.drawImage(im,0,0);var q=x.getImageData(0,0,im.width,im.height),d=q.data,i,r;for(i=0;i<d.length;i+=4)if(d[i+2]>d[i]){r=d[i];d[i]=d[i+2];d[i+1]=Math.round(d[i+1]*.8);d[i+2]=r}x.putImageData(q,0,0)})))}
+var _qdEnc=hisQuadro;hisQuadro=function(a,d,mv,f,C){if(a&&a.k==='forana')return encTroca(_qdEnc.call(this,{k:'ana',q:'forana'},d,mv,f,C));var im=_qdEnc.apply(this,arguments);return im&&a&&a.pose&&!mv?encPose(im,a.pose==='senta'&&encCad(a,C)?'cad':a.pose):im};
+/* ---------- peças pequenas ---------- */
+function encIm(k){return hisPc(k)||mPiece(k)||SP[k]||null}
+HISD.enMao=function(x,p,T,C){var a=p.a;if(!a||a.off)return;var l=a.d==='e'?(a.fl?-6:6):a.d==='n'?-5:5,X=Math.round(a.x)+l,Y=Math.round(a.y)-5+(a.pose==='senta'?2:0);if(p.g.charAt(0)==='$'){var f=HISD[p.g.slice(1)];if(f)f(x,{x:X,y:Y,m:1},T,C);return}var im=encIm(p.g);if(im)x.drawImage(im,X-(im.width>>1),Y-im.height+(im.height>12?3:0))};
+/* peça dos móveis e arte do jogo pela chave: p.g */
+HISD.enPeca=function(x,p){var im=encIm(p.g);if(im)x.drawImage(im,Math.round(p.x)-(im.width>>1),Math.round(p.y)-im.height)};
+HISD.enPorta=function(x,p){var X=Math.round(p.x)-11,Y=Math.round(p.y)-35;csPx(x,X-2,Y-2,26,38,'#2e1a10');csPx(x,X-1,Y-1,24,36,'#8a4f24');csPx(x,X+1,Y+1,20,34,'#2e1a10');if(p.ab){csPx(x,X+2,Y+2,18,33,p.luz?'#ffd88a':'#1c2340');csPx(x,X+2,Y+2,5,33,'#6b3a1c');csPx(x,X+2,Y+2,1,33,'#a8692e')}else{csPx(x,X+2,Y+2,18,33,'#a8692e');for(var i=0;i<3;i++)csPx(x,X+7+i*5,Y+2,1,33,'#8a4f24');csPx(x,X+2,Y+2,18,1,'#c98a4b');csPx(x,X+2,Y+11,18,2,'#6b3a1c');csPx(x,X+2,Y+25,18,2,'#6b3a1c');csPx(x,X+16,Y+18,2,3,'#f5cf3a')}};
+HISD.enCama=function(x,p,T,C){var im=hisQuadro({k:'v',q:'v'},'s',0,0,C);if(!im)return;var t=vTopo(im);x.drawImage(im,(im.width>>1)-9,t,18,11,Math.round(p.x)-9,Math.round(p.y)-28,18,11)};
+HISD.enPorteira=function(x,p){var im=SP.x_porteira||ETG[1],X=Math.round(p.x),Y=Math.round(p.y);if(im)x.drawImage(im,X-31,Y-63);if(p.ab){csPx(x,X-20,Y-16,4,16,'#4a2614');csPx(x,X-19,Y-15,2,14,'#c98a4b')}else{csPx(x,X-20,Y-1,41,2,'rgba(9,34,44,.3)');[-14,-9,-4].forEach(function(q){csPx(x,X-20,Y+q-1,41,4,'#4a2614');csPx(x,X-19,Y+q,39,2,'#c98a4b')});for(var i=0;i<20;i++)csPx(x,X-19+i*2,Y-3-Math.round(i*.55),2,2,'#b87838')}};
+HISD.enCerca=function(x,p){rmcCerca(x,p,0)};
+HISD.enChapeu=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y)-(p.up||0);if(p.m){csPx(x,X-5,Y-3,10,3,'#4a2614');csPx(x,X-4,Y-3,8,2,'#b88a4a');csPx(x,X-3,Y-6,6,3,'#4a2614');csPx(x,X-2,Y-5,4,3,'#d0a25a');return}csPx(x,X-7,Y-3,14,3,'#4a2614');csPx(x,X-6,Y-3,12,2,'#e0b45a');csPx(x,X-4,Y-7,8,4,'#4a2614');csPx(x,X-3,Y-7,6,4,'#f5cf7a');csPx(x,X-3,Y-4,6,1,'#c8323c')};
+HISD.enFerr=function(x,p){var i,j;for(i=0;i<7;i++){var X=Math.round(p.x)+i*13,Y=Math.round(p.y)+(i%2)*6;[[0,0],[0,1],[0,2],[1,3],[2,3],[3,3],[4,2],[4,1],[4,0]].forEach(function(q){csPx(x,X+q[0],Y+q[1],1,1,'#4a2614')})}};
+HISD.enFolha=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y);csPx(x,X-2,Y-4,5,3,p.m?'#a8692e':'#4fae3a');csPx(x,X-1,Y-5,3,1,p.m?'#c98a4b':'#8ad46a');csPx(x,X-1,Y-1,1,2,'#4a2614')};
+HISD.enHort=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y);csPx(x,X-3,Y-5,6,5,'#2f5a28');csPx(x,X-2,Y-4,4,3,'#6cc04a');csPx(x,X,Y-4,1,4,'#2f7a34')};
+HISD.enPetala=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y);csPx(x,X-2,Y-4,5,4,'#2b3a78');csPx(x,X-1,Y-4,3,3,'#5a86ff');csPx(x,X,Y-4,1,1,'#d4e6ff')};
+HISD.enPedrinha=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y);csPx(x,X-3,Y-5,6,5,'#2e3440');csPx(x,X-2,Y-4,4,3,'#9aa6b2');csPx(x,X-2,Y-3,4,1,'#eef3f8')};
+HISD.enFolhas=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y);csPx(x,X,Y-5,1,6,'#2e3440');csPx(x,X-4,Y-7,4,3,'#2e3440');csPx(x,X+1,Y-7,4,3,'#2e3440');csPx(x,X-3,Y-6,2,1,'#c2ccd6');csPx(x,X+2,Y-6,2,1,'#c2ccd6')};
+HISD.enGancho=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y);[[0,0],[0,-1],[0,-2],[0,-3],[1,-4],[2,-4],[3,-3],[3,-2]].forEach(function(q){csPx(x,X+q[0]-1,Y+q[1]-1,3,3,'#2e3440')});[[0,0],[0,-1],[0,-2],[0,-3],[1,-4],[2,-4],[3,-3],[3,-2]].forEach(function(q){csPx(x,X+q[0],Y+q[1],1,1,'#c2ccd6')})};
+HISD.enLapis=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y);csPx(x,X-1,Y-5,3,6,'#2e1a10');csPx(x,X,Y-4,1,3,'#f5cf3a');csPx(x,X,Y-1,1,1,'#fbf1d8')};
+HISD.enLata=function(x,p){var X=Math.round(p.x)-6,Y=Math.round(p.y)-9;csPx(x,X,Y,12,9,'#2e1a10');csPx(x,X+1,Y+1,10,7,'#a85a34');csPx(x,X+1,Y+1,10,2,'#c8865a');csPx(x,X+3,Y+5,3,2,'#7c3a1e');csPx(x,X+8,Y+4,2,1,'#7c3a1e')};
+HISD.enVassoura=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y);csPx(x,X,Y-12,2,13,'#8a4f24');csPx(x,X-2,Y+1,6,4,'#2e1a10');csPx(x,X-1,Y+1,4,3,'#f5cf3a')};
+HISD.enVenda=function(x,p){var a=p.a;if(!a)return;var im=A['cs1_fi_s0'];if(!im)return;var t=Math.round(a.y)-vBase(im)+vTopo(im);csPx(x,Math.round(a.x)-6,t+8,12,3,'#c8323c');csPx(x,Math.round(a.x)-6,t+8,12,1,'#e8646c');csPx(x,Math.round(a.x)+(a.fl?6:-9),t+9,3,4,'#a81f2c')};
+HISD.enFumaca=function(x,p,T,C){var im=encIm('x_fd_soup');if(im)x.drawImage(im,Math.round(p.x)-8,Math.round(p.y)-16);if(!FXCALMO)csTempo(C,'enfu'+Math.round(p.x),.16,function(){C.p.push({x:p.x+(Math.random()-.5)*8,y:p.y-14,vx:5,vy:-15,a:1.7,s:3,cor:p.cor||'#4a4a52',t0:C.T})})};
+HISD.enFedor=function(x,p,T,C){if(!FXCALMO)csTempo(C,'enfe',.18,function(){C.p.push({x:p.x+(Math.random()-.5)*40,y:p.y-8,vx:(Math.random()-.5)*8,vy:-13,a:2,s:2,cor:Math.random()<.5?'#8aa83a':'#b8c85a',t0:C.T,osc:1,f:Math.random()*6})})};
+HISD.enCirco=function(x,p,T,C){var im=SP.lux_truck;if(!im)return;var X=Math.round(p.x)-(im.width>>1),Y=Math.round(p.y)-im.height+4,i;x.drawImage(im,X,Y);/* a lona listrada cobre a carroceria */csPx(x,X+3,Y+9,57,31,'#2e1a10');for(i=0;i<11;i++)csPx(x,X+4+i*5,Y+12-(i<1||i>9?0:2),5,27+(i<1||i>9?0:2),i%2?'#fbf1d8':'#c8323c');csPx(x,X+4,Y+36,55,3,'#8a1f2c');csPx(x,X+31,Y+1,1,9,'#2e1a10');csPx(x,X+32,Y+1,7,4,'#f5cf3a');csPx(x,X+17,Y+19,30,9,'#2e1a10');csPx(x,X+18,Y+20,28,7,'#c8865a');for(i=0;i<5;i++)csPx(x,X+21+i*5,Y+22,3,3,'#8a5a3a');csPx(x,X+19,Y+6,2,0,'#fff')};
+HISD.enCalend=function(x,p){var X=Math.round(p.x)-8,Y=Math.round(p.y)-20,i,j;csPx(x,X,Y,16,20,'#2e1a10');csPx(x,X+1,Y+1,14,4,'#c8323c');csPx(x,X+1,Y+5,14,14,'#fbf1d8');for(j=0;j<4;j++)for(i=0;i<4;i++)csPx(x,X+2+i*3,Y+7+j*3,2,1,!p.ar&&j===3&&i===2?'#c8323c':'#8a7a5a')};
+HISD.enCartaz=function(x,p){var X=Math.round(p.x)-7,Y=Math.round(p.y)-17;csPx(x,X,Y,14,17,'#2e1a10');csPx(x,X+1,Y+1,12,15,'#fff3d6');csPx(x,X+2,Y+2,10,3,'#c8323c');csPx(x,X+5,Y+6,4,4,'#c98a4b');[11,13].forEach(function(q){csPx(x,X+3,Y+q,8,1,'#5a6470')})};
+HISD.enBuraco=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y);csPx(x,X-9,Y-3,18,5,'#5a3a1e');csPx(x,X-7,Y-4,14,7,'#5a3a1e');csPx(x,X-6,Y-2,12,4,'#2e1a10')};
+HISD.enGalho=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y),i;for(i=0;i<18;i++)csPx(x,X-9+i,Y-2-Math.round(i*.3),1,3,i%3?'#6b3a1c':'#4a2614');csPx(x,X+1,Y-9,2,5,'#4a2614');csPx(x,X+3,Y-10,3,2,'#4fae3a')};
+HISD.enPedra=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y);csPx(x,X-6,Y-6,12,7,'#2e3440');csPx(x,X-5,Y-6,9,5,'#8a96a2');csPx(x,X-4,Y-7,6,2,'#b4bec8')};
+HISD.enEnxada=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y)+(p.m?6:0),i;for(i=0;i<25;i++)csPx(x,X+Math.round(i*.22)-2,Y-i+1,5,1,'#2e1a10');for(i=0;i<24;i++)csPx(x,X+Math.round(i*.22)-1,Y-i,3,1,i%8?'#d9a05c':'#b87838');csPx(x,X+1,Y-29,9,6,'#2e3440');csPx(x,X+2,Y-28,7,4,'#c2ccd6')};
+HISD.enBotas=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y);[0,6].forEach(function(q){csPx(x,X+q-5,Y-5,5,5,'#2e1a10');csPx(x,X+q-4,Y-4,3,3,'#8a4f24')})};
+HISD.enCarroca=function(x,p){var X=Math.round(p.x)-20,Y=Math.round(p.y),i,im=A.hay;csPx(x,X-1,Y-2,43,4,'rgba(9,34,44,.34)');if(im)x.drawImage(im,0,0,im.width,im.height,X+4,Y-34,im.width,im.height);csPx(x,X,Y-21,41,10,'#2e1a10');csPx(x,X+1,Y-20,39,3,'#d9a05c');csPx(x,X+1,Y-16,39,3,'#b87838');csPx(x,X+40,Y-15,12,3,'#2e1a10');csPx(x,X+40,Y-14,11,1,'#a8692e');[8,32].forEach(function(q){for(i=-6;i<=6;i++){var w=Math.round(Math.sqrt(42-i*i));csPx(x,X+q-w,Y-7+i,w*2+1,1,'#2e1a10')}for(i=-4;i<=4;i++){w=Math.round(Math.sqrt(20-i*i));csPx(x,X+q-w,Y-7+i,w*2+1,1,'#8a4f24')}csPx(x,X+q,Y-11,1,9,'#e0a868');csPx(x,X+q-4,Y-7,9,1,'#e0a868');csPx(x,X+q-1,Y-8,3,3,'#2e1a10')})};
+HISD.enCabana=function(x,p){var X=Math.round(p.x)-26,Y=Math.round(p.y),i;csPx(x,X-2,Y-2,57,4,'rgba(9,34,44,.34)');csPx(x,X+3,Y-34,46,34,'#2e1a10');for(i=0;i<8;i++)csPx(x,X+4,Y-33+i*4,44,3,i%2?'#8a4f24':'#a8692e');for(i=0;i<22;i++)csPx(x,X+25-i-4,Y-56+i,i*2+10,1,i%4?'#3f7a34':'#2a5a28');csPx(x,X-1,Y-35,54,3,'#1f4620');csPx(x,X+19,Y-27,15,27,'#2e1a10');csPx(x,X+20,Y-26,13,26,'#6b3a1c');csPx(x,X+30,Y-14,2,2,'#f5cf3a');/* os riscos da altura dela */for(i=0;i<5;i++)csPx(x,X+36,Y-9-i*4,4,1,'#fbf1d8');csPx(x,X+6,Y-25,9,9,'#2e1a10');csPx(x,X+7,Y-24,7,7,p.luz?'#ffd88a':'#7cbcf4');csPx(x,X+10,Y-24,1,7,'#2e1a10');csPx(x,X+7,Y-21,7,1,'#2e1a10');[[2,-36,'#c8323c'],[12,-41,'#eef3f8'],[41,-38,'#c8323c']].forEach(function(q){csPx(x,X+q[0],Y+q[1],3,3,q[2])})};
+HISD.enPrat=function(x,p){var X=Math.round(p.x)-17,Y=Math.round(p.y)-32,i;csPx(x,X,Y,34,32,'#2e1a10');for(i=0;i<3;i++){csPx(x,X+1,Y+1+i*10,32,8,'#6b3a1c');csPx(x,X+1,Y+8+i*10,32,2,'#d9a05c');for(var j=0;j<7;j++)if((i*3+j)%5)csPx(x,X+3+j*4,Y+3+i*10,3,5,['#c8323c','#3f78c8','#4fae3a','#f2953a'][(i+j)%4])}};
+HISD.enSopa=function(x,p,T,C){var im=encIm('x_fd_soup');if(im)x.drawImage(im,Math.round(p.x)-(im.width>>1),Math.round(p.y)-im.height);if(!FXCALMO)csTempo(C,'enso',.3,function(){C.p.push({x:p.x+(Math.random()-.5)*6,y:p.y-14,vx:0,vy:-9,a:1.1,s:1,cor:'#eef3f8',t0:C.T,osc:1,f:Math.random()*6})})};
+HISD.enBike=function(x,p,T,C){hisBike(x,{x:p.x,y:p.y,im:'$bike2',alt:0},T,C,p.q||['v'])};
+HISD.enPecas=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y);csPx(x,X-34,Y-3,26,3,'#2e1a10');csPx(x,X-33,Y-5,24,3,'#fbf1d8');csPx(x,X-33,Y-4,24,1,'#c8323c');[[0,0],[16,2]].forEach(function(q){for(var i=-7;i<=7;i++){var w=Math.round(Math.sqrt(56-i*i)),v=Math.round(Math.sqrt(Math.max(0,30-i*i)));csPx(x,X+q[0]-w,Y-8+i+q[1],w-v+1,1,'#2e1a10');csPx(x,X+q[0]+v,Y-8+i+q[1],w-v+1,1,'#2e1a10')}csPx(x,X+q[0]-5,Y-8+q[1],11,1,'#9aa6b2');csPx(x,X+q[0],Y-13+q[1],1,11,'#9aa6b2')});csPx(x,X+28,Y-6,9,6,'#2e1a10');csPx(x,X+29,Y-5,7,3,'#8a4f24')};
+HISD.enMovel=function(x,p){var X=Math.round(p.x)-15,Y=Math.round(p.y),i;csPx(x,X-1,Y-2,32,3,'rgba(9,34,44,.3)');csPx(x,X,Y-26,30,26,'#2e1a10');if(p.ab){csPx(x,X+1,Y-25,28,24,'#8a4f24');csPx(x,X+3,Y-22,24,9,'#3a2414');for(i=0;i<6;i++)csPx(x,X+5+i*4,Y-20,2,5,['#5a6470','#9aa6b2'][i%2]);csPx(x,X+5,Y-10,4,4,'#f5cf3a');csPx(x,X+21,Y-10,4,4,'#c8323c')}else{csPx(x,X+1,Y-25,28,22,'#d8c49a');for(i=0;i<5;i++)csPx(x,X+4+i*6,Y-22,1,19,'#b8a070');csPx(x,X+1,Y-4,28,1,'#fbf1d8')}};
+HISD.enSombra=function(x,p,T,C){/* alguma coisa enorme passa atrás da luz */x.save();x.globalAlpha=.78;var c=CSI.enSb||(CSI.enSb=document.createElement('canvas')),f=(hisBici(1,1)?1:0);if(f&&!c._ok){c.width=80;c.height=64;var g=c.getContext('2d');g.drawImage(hisBici(1,1),0,0);g.globalCompositeOperation='source-in';g.fillStyle='#1b1411';g.fillRect(0,0,80,64);c._ok=1}if(c._ok)x.drawImage(c,0,0,80,64,Math.round(p.x)-60,Math.round(p.y)-96,120,96);x.restore()};
+HISD.enMenino=function(x,p,T,C){var im=p.and?xaf('p_olivia_e',Math.floor(T*9)%6):xa('p_olivia_n0');if(!im)return;var c=im._sb||(im._sb=mk(im.width,im.height,function(g){g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#2b3042';g.fillRect(0,0,im.width,im.height)}));if(p.dia)c=encTroca(im);csGente(x,c,p.x,p.y,false)};
+HISD.enEstrela=function(x,p,T){var X=Math.round(p.x),Y=Math.round(p.y),b=Math.floor(T*3)%3;csPx(x,X-1,Y,3,1,'#fff2a0');csPx(x,X,Y-1,1,3,'#fff2a0');csPx(x,X,Y,1,1,'#ffffff');if(b){csPx(x,X-3,Y,1,1,'#f5cf3a');csPx(x,X+3,Y,1,1,'#f5cf3a');csPx(x,X,Y-3,1,1,'#f5cf3a');csPx(x,X,Y+3,1,1,'#f5cf3a')}};
+HISD.enJanela=function(x,p,T){var b=Math.floor(T*2)%4;csPx(x,p.x-2,p.y-2,4,4,'#fff3b0');if(b){csPx(x,p.x-4,p.y-3,8,6,'rgba(255,211,90,.35)');csPx(x,p.x-3,p.y-4,6,8,'rgba(255,211,90,.35)')}};
+HISD.enAzul=function(x,p,T,C){for(var i=0;i<5;i++){var X=Math.round(p.x)-20+i*10,Y=Math.round(p.y)+(i%2)*4,im=A.bluefl;if(im)x.drawImage(im,X-(im.width>>1),Y-im.height)}if(!FXCALMO)csTempo(C,'enaz',.14,function(){C.p.push({x:p.x+(Math.random()-.5)*50,y:p.y-6-Math.random()*10,vx:0,vy:-9,a:1.6,cor:'#9ac2ff',t0:C.T,osc:1,f:Math.random()*6})})};
+HISD.enPoste=function(x,p){var im=xa('poste');if(im)x.drawImage(im,Math.round(p.x)-(im.width>>1),p.y-im.height)};
+/* ---------- salas novas: o quarto e o sótão do jogador, a rodoviária, o museu por dentro, o volante e o alto da torre ---------- */
+HISR.enQuarto={W:13,H:9,fl:7,wl:2,rooms:[[0,0,13,9]],f:[['440',150,98],['criL',176,80],['jan:ver:d',96,40,'w'],['207',66,126,'r'],['647',10,63],['94',186,138]]};
+HISR.enSotao={W:13,H:9,fl:6,wl:13,rooms:[[0,0,13,9]],f:[['A:barrel0',26,70],['A:hay',160,66],['1003',90,34,'w'],['600',140,72],['12',60,66],['A:barrel1',184,126],['211',76,124,'r']]};
+HISR.enRodo={W:13,H:9,fl:16,wl:3,rooms:[[0,0,13,9]],f:[['A:x_b_banco',20,76],['A:x_b_banco',60,76],['12',100,62],['1003',132,36,'w'],['1007',186,66]]};
+HISR.enMuseu={W:13,H:9,fl:2,wl:4,rooms:[[0,0,13,9]],f:[['12',92,66],['A:dz_30',28,34,'w'],['A:dz_31',54,34,'w'],['A:dz_29',140,34,'w'],['A:dz_28',166,34,'w'],['1007',10,68],['1007',186,68],['212',72,126,'r']]};
+HISR.enBento={W:13,H:9,fl:7,wl:13,rooms:[[0,0,13,9]],f:[['647',10,63],['12',52,62],['jan:ver:d',88,40,'w'],['lar:222',146,62],['207',66,126,'r'],['342',94,112],['600',76,110],['94',186,138]]};
+var _ssEnc=hisSrc;hisSrc=function(m){return m==='mirante'||m==='topo'?['v:vila_noite','v:montanha_noite']:_ssEnc.apply(this,arguments)};
+function encCeu(x,w,h){['#0b1330','#101b40','#172650','#20355f','#2c4670'].forEach(function(c,i){csPx(x,0,Math.round(h*i/5),w,Math.ceil(h/5)+1,c)});for(var i=0;i<46;i++){var q=hshS('es'+i)>>>0;csPx(x,q%w,(q>>>9)%(h-14),1,1,i%4?'#8ea4d8':'#eef3f8')}}
+function encSala(id){if(CSI['sala_'+id])return CSI['sala_'+id];var V=CSI[hisUrl('v:vila_noite')],M=CSI[hisUrl('v:montanha_noite')],ok=V&&V.ok&&M&&M.ok,c=mk(208,144,function(x){x.imageSmoothingEnabled=false;var i;
+ if(id==='mirante'){encCeu(x,208,80);if(ok){x.drawImage(V,0,0,640,120,-30,22,320,60);x.drawImage(V,0,219,640,170,-52,38,320,85)}
+  /* a cabine do caminhão por dentro: coluna, teto, painel e volante */
+  csPx(x,0,0,208,8,'#2e1a10');csPx(x,0,0,208,6,'#4a5a2a');[[0,8],[200,208]].forEach(function(q){csPx(x,q[0],0,8,144,'#2e1a10')});csPx(x,1,6,6,138,'#4a5a2a');csPx(x,201,6,6,138,'#4a5a2a');csPx(x,98,6,12,5,'#2e1a10');csPx(x,99,6,10,4,'#9aa6b2');
+  csPx(x,0,94,208,50,'#2e1a10');csPx(x,1,95,206,4,'#8a4f24');csPx(x,1,99,206,12,'#5a341c');csPx(x,1,111,206,33,'#3a2414');
+  for(i=0;i<3;i++){csPx(x,60+i*10,101,8,7,'#2e1a10');csPx(x,61+i*10,102,6,5,i===1?'#f5cf3a':'#9ac2a8')}csPx(x,128,101,40,8,'#2e1a10');csPx(x,129,102,38,6,'#6b3a1c');csPx(x,146,104,4,2,'#f5cf3a');
+  for(i=-11;i<=11;i++){var w=Math.round(Math.sqrt(132-i*i)),v=Math.round(Math.sqrt(Math.max(0,80-i*i)));csPx(x,80-w,104+i,w-v+1,1,'#1b1411');csPx(x,80+v,104+i,w-v+1,1,'#1b1411')}csPx(x,71,104,19,2,'#1b1411')}
+ else{encCeu(x,208,92);if(ok){x.drawImage(V,0,0,640,120,-60,46,320,60)}
+  /* o parapeito e o piso de pedra do alto da torre */
+  csPx(x,0,84,208,60,'#23283a');for(i=0;i<9;i++){csPx(x,i*24,76,14,10,'#23283a');csPx(x,i*24+1,77,12,8,'#6a6f86');csPx(x,i*24+1,77,12,2,'#8f95ab')}csPx(x,0,85,208,13,'#6a6f86');csPx(x,0,85,208,2,'#8f95ab');for(i=0;i<9;i++)csPx(x,i*24+((i%2)*8),88,1,10,'#4a4f66');csPx(x,0,98,208,46,'#4f5470');for(var j=0;j<4;j++)for(i=0;i<8;i++)csPx(x,i*28+(j%2)*14,98+j*12,1,12,'#3c4058');for(j=1;j<4;j++)csPx(x,0,98+j*12,208,1,'#3c4058')}});
+ c.ok=1;c.objs=[];if(ok)CSI['sala_'+id]=c;return c}
+var _slEnc=hisSala;hisSala=function(id){return id==='mirante'||id==='topo'?encSala(id):_slEnc.apply(this,arguments)};
+/* olhando pela janela: a parede escura em volta, a moldura e a cruz do vidro */
+var _hcEnc=hisCaderno;hisCaderno=function(x,C,vw,vh,T,baixo){if(!C.pa||C.pa.f!=='jan')return _hcEnc.apply(this,arguments);
+ var w=Math.min(vw-16,210),h=Math.min(Math.round(vh*(baixo?.5:.56)),150),X=Math.round((vw-w)/2),Y=Math.round(vh*(baixo?.16:.05)),i,j,f=function(a,b,c,d,k){if(c>0&&d>0)csPx(x,a,b,c,d,k)};
+ [[0,0,vw,Y],[0,Y+h,vw,vh-Y-h],[0,Y,X,h],[X+w,Y,vw-X-w,h]].forEach(function(q){f(q[0],q[1],q[2],q[3],'#1c1512')});
+ x.save();x.beginPath();x.rect(0,0,vw,Y);x.rect(0,Y+h,vw,vh-Y-h);x.rect(0,Y,X,h);x.rect(X+w,Y,vw-X-w,h);x.clip();for(j=0;j<vh;j+=12){f(0,j,vw,1,'#120c0a');f(0,j+1,vw,1,'#2a201a')}x.restore();
+ [[X-5,Y-5,w+10,5],[X-5,Y+h,w+10,5],[X-5,Y,5,h],[X+w,Y,5,h]].forEach(function(q){f(q[0],q[1],q[2],q[3],'#4a2614')});f(X-4,Y-4,w+8,2,'#a8692e');f(X-4,Y-4,2,h+8,'#a8692e');f(X+w+1,Y-2,2,h+4,'#8a4f24');f(X-8,Y+h+5,w+16,5,'#2e1a10');f(X-7,Y+h+5,w+14,3,'#8a4f24');
+ i=X+(w>>1)-1;f(i-1,Y,4,h,'#4a2614');f(i,Y,1,h,'#a8692e');j=Y+Math.round(h*.3);f(X,j,w,4,'#4a2614');f(X,j+1,w,1,'#a8692e');
+ x.globalAlpha=.1;x.fillStyle='#eef3f8';for(i=0;i<14;i++)x.fillRect(X+10+i,Y+8+(13-i)*2,5,2);x.globalAlpha=1};
+/* o começo do roteiro que só arruma o cenário ($ e #) vale desde o primeiro quadro: ninguém pisca no lugar errado */
+var _hpEnc=hisPinta;hisPinta=function(C){if(C.B&&C.i===0&&C.B.r)while(/^[$#]/.test(C.B.r[C.i]||'')){var s=C.B.r[C.i++],m=/^#(\d+),(\d+)$/.exec(s);if(m)C.alvo=[+m[1],+m[2]];else if(s!=='#$'&&HISF[s.slice(1)])HISF[s.slice(1)](C);if(s==='#$'){C.seg='bike';C.alvo=null}}return _hpEnc.apply(this,arguments)};
+/* ---------- o fim do capítulo no lugar certo ---------- */
+hisNome=function(t){return hstTx(String(t))};/* entende também {chave-}, que saía escrito cru na fala */
+var _hlEnc=hisLugar;hisLugar=function(C,i,ini){var b=C.H.b[i],q=b&&b.cart;if(!q||ini)return _hlEnc.apply(this,arguments);hisCala(C);var v=C.el.querySelector('.fz-hisv'),me=this;v.innerHTML='<b>'+esc(q)+'</b>';v.classList.add('on','enct');
+ setTimeout(function(){if(CENA!==C)return;_hlEnc.call(me,C,i,ini);setTimeout(function(){v.classList.remove('enct')},1600)},1150)};
+var _hvEnc=hisFala;hisFala=function(C,q,t,ex,fim){var E=q==='*'&&C&&C.H&&C.H.g&&t===C.H.g&&!C.epf&&C.B&&ENCP[C.k]&&ENCP[C.k][C.n];if(!E)return _hvEnc.apply(this,arguments);
+ C.epf=fim;if(E.aqui){C.B=Object.assign({},C.B,{r:E.aqui});C.i=0;C.ges=null;hisAnda(C);return}
+ var n=C.H.b.length;C.H=Object.assign({},C.H,{b:C.H.b.concat(E)});hisLugar(C,n)};
+var _hfEnc=hisFinal;hisFinal=function(C){if(C&&C.epf){var f=C.epf;C.epf=null;C.pa=null;f();return}return _hfEnc.apply(this,arguments)};
+/* ---------- ações dentro dos capítulos: acha a fala pelo começo e põe os passos antes ou depois ---------- */
+function encAcha(R,t){for(var i=0;i<R.length;i++){var s=R[i],r;if(typeof s==='string'){if(s.indexOf(t)===0)return[R,i]}else if(s[0]==='?'){for(var j=1;j<s.length;j++)if(Array.isArray(s[j][1])&&(r=encAcha(s[j][1],t)))return r}else if(s[0]==='se'){if(r=encAcha(s[2]||[],t)||encAcha(s[3]||[],t))return r}}return null}
+function encA(k,n,t,a,d){var H=HIS[k]&&HIS[k][n],r,i;if(H)for(i=0;i<H.b.length&&!r;i++)r=encAcha(H.b[i].r,t);if(!r){ENCX.push(k+' '+n+' '+t);return}if(d&&d.length)r[0].splice.apply(r[0],[r[1]+1,0].concat(d));if(a&&a.length)r[0].splice.apply(r[0],[r[1],0].concat(a))}
+/* começo de um bloco, antes de qualquer passo */
+function encI(k,n,b,a,P){var B=HIS[k]&&HIS[k][n]&&HIS[k][n].b[b];if(!B){ENCX.push(k+' '+n+' bloco '+b);return}if(a)B.r=a.concat(B.r);if(P)B.p=(B.p||[]).concat(P)}
+/* corta a cena: daqui em diante é outro lugar */
+function encC(k,n,b,t,N){var B=HIS[k]&&HIS[k][n]&&HIS[k][n].b,R=B&&B[b]&&B[b].r,i;if(R)for(i=0;i<R.length;i++)if(typeof R[i]==='string'&&R[i].indexOf(t)===0){N.r=(N.r||[]).concat(R.splice(i));R.push('=');B.splice(b+1,0,N);return}ENCX.push(k+' '+n+' corte '+t)}
+/* muda o endereço de um bloco inteiro: dx, dy em tudo que tem lugar */
+function encM(k,n,b,dx,dy){var B=HIS[k]&&HIS[k][n]&&HIS[k][n].b[b];if(!B){ENCX.push(k+' '+n+' muda');return}for(var q in B.e)B.e[q]=[B.e[q][0]+dx,B.e[q][1]+dy,B.e[q][2]];B.p=(B.p||[]).map(function(p){p=p.slice();p[2]+=dx;p[3]+=dy;return p});B.j=(B.j||[]).map(function(j){return[j[0]+dx,j[1]+dy,j[2]]});
+ var m=function(R){for(var i=0;i<R.length;i++){var s=R[i];if(typeof s==='string'){if(/^[>&+#]/.test(s))R[i]=s.replace(/(-?\d+),(\d+)$/,function(_,a,c){return(+a+dx)+','+(+c+dy)})}else if(s[0]==='?')s.slice(1).forEach(function(q){if(Array.isArray(q[1]))m(q[1])});else if(s[0]==='se'){m(s[2]||[]);m(s[3]||[])}}};m(B.r)}
+HISD.enCad=function(x,p){var X=Math.round(p.x)-4,Y=Math.round(p.y)-8;csPx(x,X,Y,8,9,'#1d2748');csPx(x,X+1,Y+1,6,7,'#3b5cc0');csPx(x,X+1,Y+1,1,7,'#fbf1d8');csPx(x,X+3,Y+3,3,1,'#fbf1d8')};
+HISD.enBolinho=function(x,p){var X=Math.round(p.x)-3,Y=Math.round(p.y)-6;csPx(x,X,Y+1,7,5,'#3a1c0c');csPx(x,X+1,Y,5,1,'#3a1c0c');csPx(x,X+1,Y+1,5,2,'#fff1dc');csPx(x,X+1,Y+3,5,2,'#d98a3c');csPx(x,X+3,Y+1,1,1,'#e8343a')};
+['440','458'].forEach(function(c,i){HISD[i?'enLeitoR':'enLeitoV']=function(x,p){var im=mPiece(c);if(im)x.drawImage(im,Math.round(p.x)-(im.width>>1),Math.round(p.y)-im.height)}});
+HISD.enDobra=function(x,p){var X=Math.round(p.x)-5,Y=Math.round(p.y)-7;csPx(x,X,Y,11,8,'#152238');csPx(x,X+1,Y+1,9,6,'#2f5a94');csPx(x,X+1,Y+1,9,2,'#4a7ec0');csPx(x,X+1,Y+4,9,1,'#21406e')};
+HISD.enCob=function(x,p){var X=Math.round(p.x)-9,Y=Math.round(p.y)-3;csPx(x,X+1,Y,17,12,'#152238');csPx(x,X,Y+4,19,7,'#152238');csPx(x,X+2,Y+1,15,10,'#2f5a94');csPx(x,X+2,Y+1,15,2,'#4a7ec0');csPx(x,X+1,Y+5,17,1,'#e8d9a8')};
+HISD.enLamp=function(x,p){var X=Math.round(p.x)-3,Y=Math.round(p.y)-7;csPx(x,X,Y,7,9,'#2e1a10');csPx(x,X+1,Y+2,5,5,'#ffd76a');csPx(x,X+2,Y+3,3,3,'#fff3d6')};
+/* ---------- os finais, um por um: [lugar, hora, cartão, {opções}, roteiro] ---------- */
+(function(){
+var CASA=['casa','$casa',1160,540],PORTA=function(q){return[['pt','$enPorteira',1312,262],['ce1','$enCerca',1256,262],['ce2','$enCerca',1204,262],['ce3','$enCerca',1398,262],['ce4','$enCerca',1450,262]].concat(q||[])};
+function B(m,h,c,o,r){o=o||{};return{m:m,h:h,cart:c,x:o.x,u:o.u||(o.x==='chuva'?'fazenda_chuva':m==='faz'?(h==='noite'?'fazenda_noite':'fazenda_dia'):m==='mata'?'floresta':m==='lago'?'pedido':m==='vila'||m==='estacao'?(h==='noite'?'vila_noite':'vila_dia'):'casa'),e:o.e||{},p:o.p||[],j:o.j,g:o.g,so:o.so,r:r}}
+/* o jogador no quarto dele: em pé, ou dormindo até o passo ACORDA */
+var CAMA=['ca','$enCama',158,99],ACORDA=[eAt('ca',{ac:1}),'~.5','-ca',ePoe('v',140,100,'s')],PTQ=['pq','$enPorta',66,52];
+ENCP={
+iago:{
+1:[B('vila','manha','Na manhã seguinte',{e:{k:[444,322,'n'],v:[372,340,'n'],olivia:[338,286,'e']},g:[380,246],p:[['c1','cadeira',350,240],['c2','cadeira',368,240],['c3','cadeira',386,240],['c4','cadeira',404,240]]},['#384,262','&v 380,296','*: Na manhã seguinte, a vila só fala de uma coisa: a praça amanheceu varrida. De novo.','!olivia exclama','*: E ninguém viu quem foi.','#430,292','!k gota','~.7','@k e','~.4','&k 540,352','~1.2'])],
+3:[B('enQuarto','noite','De noite',{e:{v:[120,112,'s']},p:[PTQ],j:[[180,70,46]]},['~.5','%papel','+b1 bilhete 66,57',eMv('b1',70,74,.8),'~.9','!v exclama','*: De noite, um papel passa por baixo da sua porta, dobrado em quatro partes iguais.','>v 84,84','-b1',eMao('v','bilhete'),'@v s','c: Não vá à praça hoje.','*: Sem assinatura. A letra é perfeita demais.'])],
+5:[B('faz','noite','No caminho de casa',{x:'vaga',e:{v:[1470,204,'w']},p:PORTA(),j:[[1312,238,44]]},['#1372,214',eMao('v','i_bolo'),'&v 1336,206','*: No caminho de casa, você percebe uma coisa.','*: {iago} nunca erra uma medida.','@v s','*: E o seu pedaço era o maior.','!v coracao'])],
+7:[B('enBento','vela','Você volta',{e:{k:[150,104,'w']},p:[['x1','$enXic',108,113]],j:[[158,54,50]]},[eJan(),'#92,92','*: Você volta. Pela janela acesa, dá para ver a xícara em cima da mesa dele.','>k 72,122','>k 108,122','@k n','!k reticencias','>k 142,122','>k 110,122','@k n','!k gota','*: {iago} passa por ela três vezes, com a mão estendida.','>k 74,122','>k 110,122','@k n','~.8','*: Na terceira, desiste de lavar.','@k s','!k feliz','*: E sorri.'])],
+9:{aqui:['%vento',eCor('#8f8fb4'),'@k n','@v n','*: O vento muda de lado. As nuvens vêm do rio, escuras e depressa.','%trov',eCor('#6a74a6'),'!k gota','k/5: É igual. O céu está igual ao daquela noite.']}
+},
+daniel:{
+1:[B('faz','manha','Na segunda-feira',{e:{v:[1312,330,'n']},p:PORTA([['cf','$enChapeu',1292,263],['fr','$enFerr',1352,206]])},['#1326,238',eAt('cf',{up:44}),'>v 1312,278','*: Na segunda-feira, há um chapéu de palha pendurado na sua porteira, do seu tamanho exato.','!v exclama',eAt('pt',{ab:1}),eSom('porteira'),'>v 1312,204','-cf',eBri('v'),eMao('v','$enChapeu'),'*: Sem bilhete.','@v e','#1370,222','*: E marcas de ferradura indo embora.'])],
+3:[B('vila','noite','À noite',{e:{v:[1150,346,'e']},p:[['pd','$enPorta',1240,316,0,0],['ml','mala',1262,324]]},['#1230,308',eAt('pd',{ab:1}),'&v 1222,346','*: À noite, você passa pela casa dele.','@v n','*: A luz está apagada, mas a porta está aberta.','!v reticencias','*: Do lado da porta há uma mala pronta.'])],
+7:[B('enQuarto','noite','De madrugada',{e:{v:[140,100,'s']},p:[PTQ,CAMA]},[eOff('v'),'!v zz','~.4',eSom('corneta'),'~.6'].concat(ACORDA,['!v exclama','*: De madrugada, você acorda com um som que não ouvia desde criança.','>v 108,64','@v n',eSom('corneta'),'~.9','='])),
+ B('faz','noite',null,{e:{},p:PORTA([['tr','$enCirco',1060,208]]),j:[[1312,238,40]]},['#1300,196',eSom('motor'),eMv('tr',1392,208,5.5),'*: Longe, na estrada, uma corneta de circo.',eSom('corneta'),'*: E ela está vindo para cá.'])],
+9:[B('casa8','dentro','De manhã',{e:{k:[104,74,'n'],karla:[124,92,'w']},p:[['cl','$enCalend',98,42]]},['#110,72','*: De manhã, ele conta os dias no calendário da {karla}. Conta de novo.','!k reticencias','%papel',eAt('cl',{ar:1}),eMao('k','bilhete'),'@k s','*: Depois arranca a folha, dobra e guarda no bolso.','%papel',eLarga('k'),'!karla duvida','*: Falta um dia para completar um ano. A regra dele é um ano.'])]
+},
+gabriel:{
+1:[B('faz','manha','No dia seguinte',{e:{v:[1160,548,'s']},p:[CASA,['ex','$enEnxada',1194,556]]},['#1168,520',eOff('v'),'~.5',ePoe('v',1160,550,'s'),'~.3','&v 1178,562','@v e','*: No dia seguinte, a enxada está encostada na sua porta. O cabo é novo.','!v exclama','-ex',eMao('v','$enEnxada'),'@v s','%brilho','*: Alguém entalhou nele, bem pequeno, a marca da sua mão.','!v coracao'])],
+3:[B('vila','noite','Já de noite',{e:{v:[740,214,'w']},j:[[652,150,30]]},['#664,168','&v 690,196','*: Você volta para buscar o chapéu, já de noite. A porta está fechada, mas dá para ouvir.','>v 628,190','@v n','%rachado','~1','*: Uma batida baixinha, de metal rachado.','=']),
+ B('forja','vela',null,{e:{k:[138,104,'e']},p:[['fogo','$brasa',38,66],['sino','$sinoR',158,98]]},[eSenta('k'),'#124,90','%rachado','!k gota','*: Depois, um homem enorme, chorando sem fazer barulho.'])],
+7:[B('vila','noite','Na saída',{e:{k:[628,188,'s'],v:[606,190,'e']},p:[['mn','$enMenino',676,180]],j:[[652,150,34]]},['#654,166','*: Na saída, vocês não veem o menino na janela. Nem veem que ele viu o sino.','>v 560,196','@v w',eSom('passos'),eMv('mn',800,196,2.8),'@k e','~1.6','=']),
+ B('vila','manha','De manhã',{e:{olivia:[372,300,'e'],waiton:[396,300,'w']},g:[384,250]},['#384,266','!olivia exclama','!waiton exclama','*: De manhã, a vila inteira já vai saber que tem alguma coisa debaixo daquele pano.'])],
+9:[B('forja','noite','Naquela noite',{e:{k:[132,106,'e']},p:[['sino','$sinoR',158,98]],j:[[150,92,44]]},[eJan(),eSenta('k'),eMao('k','$enChapeu'),'#116,92','*: Naquela noite, a forja não acende.','*: Mas, pela janela, dá para ver {gabriel} sentado na frente do sino, com o chapéu na mão.','!k reticencias','*: Pensando no que você falou.'])]
+},
+jhonathan:{
+1:[B('enQuarto','noite','À noite',{e:{v:[118,104,'s']},p:[PTQ],j:[[180,70,46]]},['!v duvida',eMao('v','$enBombom'),'*: À noite, você acha no bolso um bombom embrulhado com um desenho no papel: uma melancia sorrindo.','>v 150,112','@v s','*: Não há bilhete. Só o desenho.','!v reticencias','*: Estranho. Ele fala tanto, e não escreveu nada.'])],
+3:{aqui:[eMao('k','bilhete'),'@k e','@v w','*: Você percebe que aquele envelope no bolso do macacão está ali desde o primeiro dia. Fechado.','!k gota',eLarga('k'),'*: Já está com o formato do peito dele.']},
+7:[B('vila','noite','Quando você sai',{e:{v:[520,300,'w'],waiton:[438,228,'e']},j:[[448,206,40]]},['#452,226','&v 468,238','*: Quando você sai, encontra o prefeito da festa colando um cartaz na praça.','%bate','+ct $enCartaz 458,219','~.5','&waiton 428,232','@waiton e','c: Homenagem ao {jhonathan}! Ele vai ler um discurso para toda a vila.','!v exclama','*: É amanhã. E ninguém contou para ele.'])],
+9:[B('vila','noite','Dias depois',{e:{rita:[250,506,'w']},j:[[196,478,26],[170,478,24]]},['#190,478','&rita 196,506','*: Durante dias, a luz da casa dele fica acesa até tarde.','@rita n','!rita duvida','=']),
+ B('casa4','vela',null,{e:{k:[100,112,'s']}},[eJan(),'#84,84','$g_escreve','*: Quem passa na rua escuta uma voz grossa, bem baixinho:','k/3: "B com O, bo. M, bom..."'])]
+},
+luis:{
+1:[B('faz','tarde','Em casa',{e:{v:[1250,556,'w']},p:[CASA,['cx','$caixote',1182,552],['m1','x_fd_mango',1174,541],['m2','x_fd_mango',1183,541],['m3','x_fd_mango',1192,541]]},['#1190,520','>v 1206,560','!v exclama','*: Em casa, você encontra a caixa que tinha esquecido na feira. Entregue na porta, com três mangas em cima.','c: Revanche.','*: Alguém escreveu a carvão. E embaixo, menor:','c: Qual delas cheira melhor? É só curiosidade.'])],
+3:[B('enQuarto','noite','À noite',{e:{v:[120,108,'s']},p:[PTQ,['f1','bilhete',96,118]],j:[[180,70,46]]},['>v 104,112','-f1','%papel',eMao('v','bilhete'),'@v s','*: À noite, você encontra uma folha que caiu do bolso dele. É uma lista, com a letra apertada:','c: Abacaxi: festa. Café: ? Chuva: ? Pão: ? Ela, minha mãe: ?','!v reticencias','*: Quase tudo é ponto de interrogação.'])],
+7:[B('vila','noite','De madrugada',{e:{k:[150,196,'e']},p:[['tr','$caminhao',330,206]],j:[[176,186,40]]},['#176,182',eSom('motor'),eMv('tr',226,206,2.4),'~2.4','*: De madrugada, chega o caminhão das lojas com a maior carga do mês.','+c1 $caixote 172,210','+c2 $caixote 194,212','%bate','&k 160,202','*: {luis} confere sozinho, no escuro. Olha a cor. Pesa na mão.',eMao('k','x_fd_mango'),'~1.2',eLarga('k'),'$g_escreve','c: Tudo perfeito.','+fd $enFedor 184,206','!k duvida','*: Assina embaixo. Do fundo da carga, vem um cheiro que só ele não sente.'])],
+9:[B('faz','dia','No dia seguinte',{e:{v:[1312,300,'n'],waiton:[1370,206,'w']},p:PORTA()},['#1318,232','>v 1312,280',eMao('waiton','$enChapeu'),'>waiton 1318,212','@waiton s','*: No dia seguinte, {waiton} aparece na sua porteira, de chapéu na mão.','waiton/5: Eu gritei com ele na frente de todos. Você sabe onde ele está?','!v reticencias','*: Você sabe.','=']),
+ B('lago','tarde',null,{e:{k:[246,226,'n']}},['#250,200','*: Ele está olhando para o céu, procurando nuvem.','!k reticencias'])]
+},
+thiago:{
+1:[B('faz','manha','Na manhã seguinte',{e:{v:[1312,330,'n'],k:[1180,206,'e']},p:PORTA()},['#1306,234','&k 1268,204','>v 1312,280',eSom('porteira'),eAt('pt',{ab:1}),'*: Na manhã seguinte, você abre a porteira e ela range, como sempre.','!k exclama','*: Do outro lado da estrada, alguém para de andar ao ouvir o barulho. Fica ali, de olhos fechados, escutando.','@k s','!k musica','>v 1312,224','@v w','!v feliz','@k e','&k 1500,202','~1','@v e','*: Quando você acena, ele já foi.'])],
+3:[B('faz','noite','De madrugada',{x:'vaga',e:{k:[1100,204,'e']},p:[['bu','$enBuraco',1160,206],['ga','$enGalho',1226,204],['pe','$enPedra',1292,210]]},['#1150,186','&k 1140,202','*: Ele vai embora de madrugada, na estrada, sem lanterna.','#1196,186','>k 1146,216','>k 1176,216','>k 1200,202','*: Ele desvia de um buraco.','#1262,186','>k 1214,192','>k 1244,192','*: De um galho.','>k 1276,196','#1310,186','>k 1308,196','*: De uma pedra solta. No escuro completo.','&k 1480,204','*: Como quem conhece o caminho desde sempre.'])],
+7:[B('enSotao','vela','No sótão da sua casa',{e:{v:[104,100,'w']},p:[['lt','$enLata',48,72]],j:[[104,80,50]]},['$g0',eMao('v','$enVassoura'),'*: Você está limpando o sótão da sua casa.','>v 64,82',eLarga('v'),'@v w','!v exclama','*: Atrás de uma viga, você encontra uma lata enferrujada.',eMv('lt',76,92,.5),'~.6','%papel',eMao('v','bilhete'),'@v s','*: Dentro, um papel dobrado, amarelo de tempo. No alto, uma palavra:','c: Venda','*: Você ainda não leu o nome de quem assinou.'])],
+9:[B('casa11','noite','Naquela noite',{e:{k:[64,104,'s']},p:[['lv','x_mg_livro',84,108]],j:[[64,80,54]]},['#80,84',eSenta('k'),'*: Naquela noite, a luz da casa dele não apaga.','$desenho','%papel','~2.4','*: Ele abre o caderno e olha o buraco branco no meio do desenho.','$fechaDesenho','!k exclama',eLev('k'),'&k 92,112','*: De repente, se levanta da cadeira. Ele lembrou.'])]
+},
+damiao:{
+1:[B('vila','tarde','Quando você vai embora',{e:{k:[398,268,'s'],v:[420,276,'e'],rita:[540,344,'w']},p:[['bar','$cadBar',378,268]]},['$g_varre','&v 470,338','#470,316','&rita 496,342','~1.6','*: Quando você vai embora, uma freguesa antiga cochicha:','@v e','rita: Bom moço. Dez anos que ele corta cabelo nesta região. E sabe de uma coisa?','rita/3: Naquele salão nunca teve espelho na parede.','@v w','!v reticencias'])],
+3:[B('quartoD','vela','À noite',{e:{k:[134,86,'w']},p:[['est','$m_estojo',103,65],['esp','espelhoV',164,92]]},[eJan(),'#130,84','*: À noite, pela fresta da janela, você vê {damiao} abrir o estojo.','@k s','$g_navalha','*: Ele levanta a segunda navalha, olha a porta e espera um pouco.','>k 108,110','@k w','!k reticencias','*: Como quem deixou o jantar no fogão para alguém.'])],
+7:[B('vila','noite','Naquela noite',{e:{k:[420,356,'w'],elder:[346,346,'e']},p:[['bus','$jardineira',374,392]],j:[[374,380,46]]},[eOff('elder'),'#386,410',eSom('motor'),'%buzina',eMv('bus',374,640,9),'&k 404,384','*: O ônibus passa direto pela vila naquela noite. Vazio.','#386,452','*: No banco da frente, com cinto de segurança, está um embrulho pequeno.','!k reticencias','*: {elder} evita olhar para a barbearia.'])],
+9:[B('vila','noite','De madrugada',{e:{k:[120,376,'w'],elder:[62,378,'e']},p:[['bus','$jardineira',25,366]],j:[[40,352,40]]},['#84,346',eMao('k','$enEmb'),'>k 84,378',eLarga('k'),eMao('elder','$enEmb'),'*: De madrugada, {damiao} devolve o embrulho ao {elder}:','k/5: Só mais uma volta.','=']),
+ B('enRodo','dentro','Dias depois',{e:{elder:[60,104,'e'],cosme:[170,110,'w']}},['#112,88',eMao('elder','$enEmb'),'&cosme 116,108','*: Dias depois, numa rodoviária sem nome, um motorista mostra a navalha a um homem barbudo.','>elder 92,106','!cosme exclama','*: O homem olha.','!cosme gota','*: E põe a mão na corrente do pescoço.'])]
+},
+lourenco:{
+1:[B('enQuarto','noite','Às três da manhã',{e:{v:[140,100,'s']},p:[PTQ,CAMA]},[eOff('v'),eSom('motor'),'*: Às três da manhã, já na cama, você ouve o caminhão passar pela sua porteira. Ele não buzina.',eLuz(104,26,96,.5,0),eLuz(104,26,96,.5,.95),eAt('ca',{ac:1}),'~1.9','*: Só pisca o farol, duas vezes, no teto do seu quarto.',eAt('ca',{ac:0}),'*: Boa noite.','=']),
+ B('faz','noite',null,{x:'vaga',p:PORTA([['tr','$caminhao',1250,208]])},['#1320,196',eSom('motor'),eMv('tr',1660,208,7),'~3'])],
+3:[B('casa16','vela','Nessa noite',{e:{k:[86,104,'s']},p:[['rd','x_b_radio',70,80]]},[eJan(),'#106,84','$g_radio','%chiado','*: Nessa noite, sem querer, você escuta o rádio dele pela janela aberta.','k: Coruja chamando.','%chiado','k: Só para dizer que hoje perguntaram se eu cheguei bem.','%chiado','*: Mais chiado.','k/5: Achei que você ia gostar de saber.'])],
+7:[B('vila','noite','De volta à vila',{e:{k:[862,560,'e'],v:[888,564,'e'],elder:[964,566,'w']},p:[['cam','$caminhao',804,566]],j:[[840,550,50],[890,548,46]]},['#892,540',eMao('elder','x_b_radio'),'&elder 918,562','*: De volta à vila, {elder} espera na calçada, preocupado, com um rádio de pilha no ouvido.','@v e','elder/5: Vem temporal na serra esta semana. Dos grandes. Diz para ele não ir.','!v gota'])],
+9:[B('vila','noite','Logo depois',{x:'chuva',e:{elder:[870,560,'e'],v:[846,564,'e']},p:[['rad','x_b_radio',858,564]],j:[[868,546,54]]},['#892,540','&elder 1060,562','~.8','*: {elder} vai embora depressa, na chuva, sem guarda-chuva.','!v duvida','=']),
+ B('salaR','vela',null,{e:{elder:[60,124,'e']},p:[['mv','$enMovel',160,84]]},['#118,84','>elder 140,98','@elder n','*: Na sala dele há um móvel coberto com um pano, que ninguém toca há nove anos.','!elder reticencias','%papel',eAt('mv',{ab:1}),'*: Naquela noite, a luz fica acesa até de manhã.'])]
+},
+brenda:{
+1:[B('enQuarto','tarde','Em casa',{e:{v:[112,106,'s']},p:[PTQ,['sc','$enSacola',84,112]]},['@v w','*: Na sacola, embaixo dos tomates, a nota da compra.','>v 98,112','%papel',eMao('v','bilhete'),'@v s','*: No verso, uma linha de letra caprichada:','c: Resposta da pergunta que você não fez: não, eu nem sempre fui caixa.','!v exclama'])],
+3:[B('vila','tarde','Na saída',{e:{k:[176,190,'s'],v:[212,196,'e'],cida:[322,214,'w']}},['#244,184','&v 232,206','>cida 250,206','@cida w','*: Uma freguesa muito velhinha segura o seu braço na saída.','@v e','cida: Essa moça... eu tinha um disco com uma voz igualzinha. Minha irmã chorou o dia em que ela sumiu.','cida/3: Já faz tempo. Sumiu no meio de um show, sabia?','@v w','!v exclama'])],
+7:[B('estacao','manha','Pela manhã',{e:{v:[346,612,'w']}},['$tremPara',eSom('motor'),'#330,590','*: O trem da manhã traz um só passageiro.','+ter $terno 262,610','~.3',eMv('ter',318,612,1.8),'*: Terno caro, sapato que nunca pisou em terra, uma foto na mão.','!v exclama','*: Ele para a primeira pessoa que encontra na estação: você.','c: Estou procurando a Voz da Serra.'])],
+9:[B('vila','manha','De manhã',{e:{k:[240,188,'w'],rita:[120,206,'e'],olivia:[104,214,'e'],waiton:[88,202,'e']},p:[['bc','$bancaT',160,206],['bl','bilhete',160,190]]},['#168,184','*: A notícia correu. De manhã há um bilhete no balcão dela, assinado pela vila inteira:','>k 182,196','-bl','%papel',eMao('k','bilhete'),'@k s','c: A gente não quer a Voz da Serra. A gente quer a {brenda}. Se um dia ela quiser cantar, a praça é dela.','!k coracao','!olivia feliz'])]
+},
+karla:{
+1:[B('enQuarto','noite','À noite',{e:{v:[120,112,'s']},p:[PTQ],j:[[180,70,46]]},['~.5','%papel','+b1 bilhete 66,57',eMv('b1',70,74,.8),'~.9','!v exclama','*: À noite, debaixo da sua porta, aparece um bilhete sem assinatura:','>v 84,84','-b1',eMao('v','bilhete'),'@v s','c: Alguém reparou em você hoje.','!v coracao','*: A letra é redonda, caprichada. O papel cheira a café.'])],
+3:[B('casa8','vela','Mais tarde',{e:{k:[96,112,'e']},p:[['gv','$enPeca',124,68]]},[eAt('gv',{g:'criL'}),eJan(),'#104,84','*: Mais tarde, você passa pela janela dela.','>k 124,84','@k n','+r1 $enRoupa 90,98','%papel','~.4','+r2 $enRoupa 142,102','%papel','*: {karla} está arrumando uma gaveta. Tira tudo.','-r1','-r2','%papel','*: Põe tudo de volta.','+r1 $enRoupa 90,98','+r2 $enRoupa 142,102','%papel','!k gota','*: Tira tudo outra vez. São onze da noite.'])],
+7:[B('vila','tarde','Naquela semana',{e:{k:[384,272,'s'],rita:[404,276,'w'],leila:[330,262,'e'],ana:[350,262,'w'],kleyson:[440,296,'e']}},['#386,256','!rita gota','&k 393,275','*: Naquela semana, três pessoas choram no ombro dela,','!leila bravo','!ana bravo','*: duas brigam,','&kleyson 620,344',eMao('kleyson','mala'),'*: uma vai embora da vila.','&rita 470,330','&leila 250,300','&ana 300,330','~1.4','@k s','!k reticencias','*: Ninguém pergunta como ela está.','=']),
+ B('faz','tarde','Na sexta',{e:{v:[1260,556,'w']},p:[CASA,['bl','bilhete',1172,552]]},['#1190,520','>v 1188,560','-bl','%papel',eMao('v','bilhete'),'@v s','*: Na sexta, você acha um bilhete na sua porta.','!v exclama','*: A letra é a dela.'])],
+9:[B('vila','noite','Enquanto isso',{e:{cida:[380,268,'s'],rita:[240,330,'e'],waiton:[540,340,'w'],olivia:[372,420,'n']},j:[[380,262,80]]},['#382,262',eMao('cida','bilhete'),'&rita 346,284','&waiton 420,286','&olivia 384,304','*: Enquanto isso, na praça vazia, {cida} chama os vizinhos um por um.','*: Ela segura uma pilha de bilhetes velhos e uma folha de calendário com um dia marcado.','cida: Alguém aqui sabe quando é o aniversário dessa menina? Pois eu descobri.','!olivia exclama'])]
+},
+ingrid:{
+1:[B('estabulo','vela','À noite',{e:{k:[150,112,'w']},p:[['sb','$enSombra',-60,140]]},[eJan(),'#104,84','%martelo','*: À noite, barulho de martelo no estábulo. Onze horas. Meia-noite. Uma da manhã.','&k 190,112',eMv('sb',260,140,6.5),'%martelo','*: Quando você olha pela janela, alguma coisa enorme, com um formato que não faz sentido, passa atrás da luz.'])],
+3:[B('vila','dia','No sábado',{e:{v:[866,552,'w'],waiton:[736,548,'e']},p:[['t1','i_tabua',800,556],['t2','i_tabua',800,549],['t3','i_tabua',800,542]]},['#796,526','>v 824,554','*: Você devolve as doze tábuas no sábado, compradas com o seu dinheiro.','>waiton 776,554','!waiton duvida','waiton: Aqui tem treze.','+t4 i_tabua 800,530','*: Na tábua a mais, riscada a prego, uma frase:','c: Agora estamos quites. Quase.','!v feliz'])],
+7:[B('estabulo','noite','De madrugada',{e:{k:[114,112,'e']},p:[['bike','$bike2',158,106]],j:[[140,90,56]]},[eJan(),'#132,88','$g_chave_e','%martelo','*: De madrugada, você ouve de novo o martelo. Só que agora ele bate no banco de trás.','%clique','*: Reforço. Mais um parafuso. Mais outro.','%clique','!k gota','*: Ela nunca reforçou o da frente.'])],
+9:[B('vila','noite','Às quatro da manhã',{e:{k:[568,350,'s'],waiton:[460,368,'e'],rita:[650,366,'w'],kleyson:[486,352,'e'],daniel:[600,346,'w']},p:[['pc','$enPecas',560,372]],j:[[552,340,64],[610,350,44],[500,352,44]]},['#556,328','%martelo','*: O martelo volta a bater às quatro da manhã. Desta vez, tem outro som junto: a vila inteira doando peça.',eMao('waiton','i_tabua'),eMao('rita','$enLona'),'&waiton 528,366','&rita 604,366','*: Tem lona nova, corrente nova e doze tábuas com um recado do {waiton}:','c: Essas eu dou. Voa logo.','!k coracao'])]
+},
+isabela:{
+1:[B('enQuarto','noite','Naquela noite',{e:{v:[120,108,'s']},p:[PTQ],j:[[180,70,46]]},[eSom('espirro'),'!v exclama','*: Naquela noite, você espirra uma vez. Uma.','=']),
+ B('faz','noite','Às duas da manhã',{e:{v:[1160,550,'s'],k:[1230,560,'e']},p:[CASA,['sp','$enSopa',1180,556]],j:[[1166,520,46]]},[eOff('v'),'#1184,524','&k 1420,560','~1.4','%bate',ePoe('v',1160,550,'s'),'>v 1166,560','@v e','*: Às duas da manhã há um pote de sopa na sua porta, ainda quente. Sem bilhete.','c: Tomar tudo.','*: Só uma etiqueta de remédio colada na tampa.'])],
+3:[B('enQuarto','noite','Três e meia da manhã',{e:{v:[140,100,'s']},p:[PTQ,CAMA]},[eOff('v'),'~.5'].concat(ACORDA,['>v 108,64','@v n','*: Três e meia da manhã. Você acorda e olha pela janela.','='])),
+ B('vila','noite',null,{so:1,e:{},j:[[66,318,64],[100,318,60],[80,290,44],[84,330,50]]},[eJan(),'#96,300','*: Do outro lado da vila, a luz da clínica está acesa. Ontem também estava. E anteontem.','~.6','*: Alguém ali não dorme. E não é paciente.'])],
+7:{aqui:['%papel','@k s',eMao('k','$enEnvelope'),'*: Não era paciente. Era o carteiro, com um envelope da capital. Brasão dourado, papel grosso.','*: A doutora lê de pé, duas vezes.','!k reticencias','>k 104,92','@k n','%clique',eLarga('k'),'*: Depois guarda na gaveta do meio, em cima do outro envelope que ela nunca abriu.']},
+9:[B('vila','manha','No primeiro ônibus',{e:{k:[130,378,'w'],elder:[62,378,'e']},p:[['bus','$jardineira',25,366]]},['#84,346',eMao('k','bilhete'),'>k 86,378',eLarga('k'),eMao('elder','bilhete'),'*: A resposta dela vai no primeiro ônibus da manhã. Uma linha só:','c: Agradeço. Já tenho hospital.','=']),
+ B('clinica','tarde','Naquela tarde',{e:{k:[104,92,'n']}},['#104,84','%clique',eMao('k','$enEnvelope'),'*: Naquela tarde, ela tira da gaveta do meio o outro envelope.','@k s','!k reticencias',eLarga('k'),'%papel','*: E, em vez de guardar de novo, põe no bolso do jaleco.'])]
+},
+jordania:{
+1:[B('enQuarto','noite','Em casa',{e:{v:[116,108,'s']},p:[PTQ],j:[[180,70,46]]},['!v duvida',eMao('v','$enPetala'),eBri('v'),'*: Em casa, você tira do cabelo uma pétala que não estava lá. É azul. Um azul que você nunca viu.','=']),
+ B('vila','manha','Na manhã seguinte',{e:{v:[330,290,'e'],olivia:[392,278,'w']}},['#366,256','>v 368,282','@olivia w','!v exclama','*: Quando você vai mostrar para alguém, na manhã seguinte, o bolso está vazio.','!olivia duvida'])],
+3:[B('faz','tarde','Na volta',{e:{v:[1232,562,'w']},p:[CASA]},['#1180,522',eMao('v','$enHort'),'>v 1206,568','*: Na volta, ela enche o seu bolso de sementes e diz: "Planta e não olha." Você planta.',eSenta('v'),ePo(1206,568,'#6a3e2a',12),'~.9','=']),
+ B('faz','noite','De madrugada',{x:'vaga',e:{v:[1160,552,'s']},p:[CASA],j:[[1160,512,60],[1120,566,50],[1160,580,60],[1206,566,50]]},[eOff('v'),'#1160,512','+b1 $enBroto 1106,566','~.18','+b2 $enBroto 1124,578','~.18','+b3 $enBroto 1144,586','~.18','+b4 $enBroto 1164,588','~.18','+b5 $enBroto 1184,586','~.18','+b6 $enBroto 1204,578','~.18','+b7 $enBroto 1220,566','+b8 $enBroto 1098,548','+b9 $enBroto 1228,548',ePoe('v',1160,552,'s'),'~.3','&v 1164,568','!v exclama','*: De madrugada, você olha. Todas brotaram em círculo, em volta da sua casa. Como quem faz guarda.'])],
+7:[B('vila','dia','No dia seguinte, na feira',{e:{k:[176,190,'e'],forana:[300,206,'w'],v:[140,204,'e']},p:[['cd','x_jc_livro',194,202]]},['#190,178','>forana 216,200','@forana w','*: No dia seguinte, na feira, uma mulher de fora para diante do caderno aberto da {jordania}.','$papel','%papel','~1.6','!forana exclama','*: Empalidece. Põe o dedo no desenho azul e diz:','c: Eu conheço esta flor. Eu sei onde ela nasce.','$semPapel','!k exclama'])],
+9:[B('mata','noite','De noite',{x:'vaga',e:{k:[560,640,'w']},p:[['cb','$enCabana',590,636]],j:[[580,612,30]]},[eAt('cb',{luz:1}),'#580,606','*: De noite, a luz azul aparece outra vez, perto do rio. Desta vez {jordania} também vê, da janela da cabana.','!k exclama','#450,580','+az $enAzul 420,580',eLuz(420,576,46),'*: A luz não está do outro lado da serra.','&k 480,608','~1.6','*: Está a cem passos da porta onde ela cresceu.'])]
+},
+sonia:{
+1:[B('vila','noite','De casa',{so:1,e:{},j:[[718,410,30],[640,300,26],[680,300,24],[560,300,24],[640,470,24],[590,470,24],[500,480,22],[780,300,22],[806,300,20]]},[eJan(),'$farol','#690,420','*: De casa, você vê a torre. Lá em cima, uma luz. Dez da noite, onze, meia-noite.'].concat([1,2,3,4,5,6,7,8].reduce(function(a){return a.concat(encF(function(C){if(C.L.length>1)C.L.splice(C.L.length-1,1)}),'~.35')},[]),['*: Todas as janelas da vila se apagam, uma por uma.','~.5','*: Aquela, não.']))],
+3:[B('enQuarto','vela','Em casa',{e:{v:[112,108,'s']},p:[PTQ,['lv','x_mg_livro',100,118]]},['!v exclama','*: O livro cai aberto na página da dedicatória. A tinta está desbotada:','-lv',eMao('v','$enLivroA'),'%papel','c: Para a minha estrelinha. Quando você souber ler este, eu já vou ter te ensinado todas as outras. Papai.','*: O livro é de astronomia. Está cheio de anotações.','!v reticencias','*: Param todas na mesma noite.'])],
+7:[B('vila','noite','Descendo a torre',{e:{k:[712,500,'s'],v:[728,506,'w']},j:[[718,470,40]]},['$farol','#718,462','&k 706,508',eCai('k'),'%tombo','!v exclama','&v 716,509','*: Descendo a torre, ela tropeça num degrau que conhece há quarenta anos.',eLev('k'),'@k e','!k gota','*: Você segura.','=']),
+ B('vila','manha','No dia seguinte',{e:{v:[800,520,'w']},p:[['bl','bilhete',712,484]]},['#720,462','>v 724,504','@v n','!v exclama','*: No dia seguinte há um bilhete preso na porta da torre, com letra de museu:','c: Fechado para visitas. Por tempo indeterminado.'])],
+9:[B('estacao','noite','Na estação',{e:{ze:[330,612,'n']},p:[['pr','$enPrat',356,606]],j:[[346,586,54]]},['#344,584','*: Na estação, o {ze} arruma uma prateleira e derruba um caderno velho, coberto de pó.','%tombo','+lv x_mg_livro 338,606',eMv('lv',326,622,.3),ePo(326,620,'#c9bfa8',18),'!ze exclama','>ze 318,622','-lv',eMao('ze','$enLivroA'),'@ze s','*: É o livro de ponto. Ele abre numa página qualquer, lê uma linha e se senta, devagar, no chão.',eSenta('ze'),'~.8','%papel','*: Depois vira a página. E lê outra.','!ze reticencias'])]
+}};
+})();
+HISD.enSacola=function(x,p){var X=Math.round(p.x)-7,Y=Math.round(p.y),t=xa('fd_tomato');if(t)x.drawImage(t,X-1,Y-24);csPx(x,X,Y-14,14,14,'#2e1a10');csPx(x,X+1,Y-13,12,12,'#eef3f8');csPx(x,X+1,Y-9,12,4,'#4fae3a');csPx(x,X+4,Y-8,6,2,'#eef3f8')};
+HISD.enRoupa=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y),c=X%2?'#5a86ff':'#e8909c';csPx(x,X-5,Y-5,10,6,'#2e1a10');csPx(x,X-4,Y-4,8,4,c);csPx(x,X-4,Y-3,8,1,'#fbf1d8')};
+HISD.enLona=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y);csPx(x,X-5,Y-6,10,6,'#2e1a10');csPx(x,X-4,Y-5,8,4,'#fbf1d8');csPx(x,X-4,Y-4,8,1,'#c8323c')};
+HISD.enEnvelope=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y);csPx(x,X-5,Y-6,11,7,'#4a2614');csPx(x,X-4,Y-5,9,5,'#fbf1d8');csPx(x,X-3,Y-5,7,1,'#d8c49a');csPx(x,X,Y-4,2,2,'#f5cf3a')};
+HISD.enXic=function(x,p,T,C){HISD.xic(x,{x:p.x,y:p.y-13},T,C)};
+HISD.enEmb=function(x,p){var X=Math.round(p.x)-5,Y=Math.round(p.y);csPx(x,X,Y-7,11,7,'#4a2614');csPx(x,X+1,Y-6,9,5,'#c98a4b');csPx(x,X+1,Y-6,9,1,'#e0a868');csPx(x,X+5,Y-6,1,5,'#fff3d6')};
+HISD.enBroto=function(x,p){var X=Math.round(p.x),Y=Math.round(p.y);csPx(x,X-4,Y-1,9,3,'#5a3418');csPx(x,X-1,Y-8,3,8,'#2f5a28');csPx(x,X-5,Y-10,5,4,'#2f5a28');csPx(x,X+1,Y-10,5,4,'#2f5a28');csPx(x,X,Y-7,1,7,'#6cc04a');csPx(x,X-4,Y-9,3,2,'#9ae45a');csPx(x,X+2,Y-9,3,2,'#9ae45a')};
+HISD.enLivroA=function(x,p){var X=Math.round(p.x)-6,Y=Math.round(p.y)-7;csPx(x,X,Y,13,8,'#2b3a78');csPx(x,X+1,Y+1,5,5,'#fbf1d8');csPx(x,X+7,Y+1,5,5,'#fbf1d8');[2,4].forEach(function(q){csPx(x,X+2,Y+q,3,1,'#8a7a5a');csPx(x,X+8,Y+q,3,1,'#8a7a5a')})};
+HISD.enBombom=function(x,p){var X=Math.round(p.x)-5,Y=Math.round(p.y)-6;csPx(x,X,Y,11,7,'#2e1a10');csPx(x,X+1,Y+1,2,5,'#4fae3a');csPx(x,X+8,Y+1,2,5,'#4fae3a');csPx(x,X+3,Y+1,5,5,'#e0404a');csPx(x,X+4,Y+3,1,1,'#2e1a10');csPx(x,X+6,Y+3,1,1,'#2e1a10');csPx(x,X+4,Y+5,3,1,'#fff3d6')};
+/* ---------- o que a narração conta, feito pelos bonecos ---------- */
+(function(){var CB='$g0',ang=function(k,n,L){L.forEach(function(q){encA(k,n,q[0],q[1],q[2])})};
+/* Bento */
+encI('iago',1,0,[eSenta('k')]);
+ang('iago',1,[['*: Ele tira um martelo',[eLev('k')]],['*: Ele levanta a gola',['@k e']],['*: Ele vai embora sem',['&v 708,386']],['c: Desculpe.',['@v n',eSenta('v')]],['v: Desculpe... pelo quê?',[eLev('v')]]]);
+ang('iago',3,[['*: Você tira a folha',['>v 411,271','%papel',eMao('v','$enFolha')],['~.4',eLarga('v')]],['*: A praça inteira se vira',['!olivia exclama','@olivia e']],['*: {olivia} sai correndo',null,['@k s']]]);
+ang('iago',5,[['*: No banco está o bolinho',null,[eSenta('k'),eSenta('v'),eMao('k','$enBolinho'),eMao('v','$enBolinho')]]]);
+ang('iago',7,[['k: Pode sentar. Eu medi.',null,[eSenta('k'),eSenta('v')]],['*: Ele se põe na frente da porta',[eLev('k'),'>k 54,498','@k s']],['*: O café está perfeito',[CB,eCor('#d89a90'),'>k 36,508','@k e',eSenta('k'),'$g_bebe']],['*: Sem perceber, você encosta',[eSenta('v')]],['*: Ele levanta a mão, devagar',[CB,'&k 42,508']],['*: Ele recua tão depressa',['&k 20,508',ePo(824,192,'#6a3e2a',10)]],['*: Um trovão, longe.',[eLev('k'),'&k 30,508']],['*: Já na estrada, você lembra',[eLev('v'),'-x2','&v 126,520','&k 36,498']]]);
+ang('iago',9,[['*: Dentro da caixa, embrulhada',['>v 1220,510',eSenta('v'),'%papel'],[eMao('v','$xic'),'@v s','~.8',eLev('v')]],['v: Você me devolveu a xícara.',[eMao('v','$xic')]],['*: Você dá três passos',['>v 320,230']],['*: Ele não chama.',null,['>v 272,227','@v w']],['v: Então ela fica aqui.',[eLarga('v')]],['*: Ele segura a xícara com as duas',[eLarga('v'),eMao('k','$xic')]],['*: O barulho na água',[eLarga('v'),'@v n',eJoga('$xic',268,214,258,170),'~1','&k 236,232']]]);
+ang('iago',10,[['*: De manhã, pela primeira vez, a porta',['#64,478']]]);
+ang('iago','paz',[['*: Ele endireita a cadeira. No minuto',['&k 386,262',eTomba('c1',0),'%clique'],[eTomba('c1',1),'%clique']],['*: Ele espera você terminar',['>v 390,260','@v w',eTomba('c1',0),'%clique','>k 384,258']]]);
+/* a casa do Bento é a do bairro novo, e a da Luzia também: o capítulo passa a acontecer na porta certa */
+encM('iago',7,0,784,-316);encM('iago',10,1,784,-316);
+/* Vicente */
+ang('daniel',1,[['*: O cavalo estica o pescoço',['>v 568,362','@v e']],['*: O focinho encosta',['!v coracao']],['*: O cavalo recua um passo',[eMv('cv',606,350,.7)]],['k: Calma. Bicho que já foi',null,[eMv('cv',592,350,1)]]]);
+ang('daniel',3,[['*: Ele cai. Em cima do feno.',[CB,ePoe('k',606,357,'w'),eCai('k'),ePo(606,346,'#e0b45a',26)]],['k/1: Opa. Obrigado.',['>v 588,352','@v e',eLev('k')]],['*: Quando ele levanta, uma chave',[eLev('k'),'&k 584,362','+chv x_mn_chave 596,362','%metal']]]);
+ang('daniel',7,[['k: Senta. Quer dizer',null,['>k 86,116','@k e',eSenta('k'),'>v 156,116','@v w',eSenta('v')]],['*: Vocês dançam entre as duas',[eLev('k'),eLev('v'),'>k 108,106','>v 134,106','$danca','%danca'],['~2','$paraDanca']],['*: A viola para. Vocês ficam',[eLev('k'),eLev('v'),'>k 112,108','>v 132,108','@k e','@v w']],['*: Ele solta a sua mão',['&k 92,108']],['*: Ele abre a porta para você',['>k 62,64',eAt('pd',{ab:1}),eSom('porteira'),'@k s','&v 82,76']]]);
+encI('daniel',7,0,null,[['pd','$enPorta',44,52]]);
+encI('daniel',9,0,null,[['tr','$enCirco',300,336]]);
+ang('daniel',9,[['*: Você abre a porteira do estábulo',['>v 612,366','@v w',eSenta('v'),eSom('porteira')]],['*: Três e dez.',['+tr $enCirco 380,378',eMv('tr',900,378,8),eSom('motor')]]]);
+ang('daniel','paz',[['*: O Domingo come a cenoura',['>v 566,362','@v e',eMv('cv',580,350,.8),'~.8','&k 548,354']]]);
+/* Severino */
+encI('gabriel',1,0,[eMao('k','$enEnxada')]);
+ang('gabriel',1,[['*: Você espera. Um minuto.',['~1.4','!k reticencias']],['*: Você fala da horta',['!v musica'],['%vento',ePo(556,182,'#9aa6b2',20)]],['*: Ele vira as costas',['>k 552,182','@k n']],['*: Quando você sai, repara',['>v 622,196','@v n']]]);
+ang('gabriel',3,[['*: Ele mergulha a peça',[CB,'&k 116,108',ePo(118,100,'#eef3f8',30)]],['*: Ele se põe na frente do pano',['>k 148,104','@k w']],['*: A mão dele segura o seu pulso',['>v 146,112','@v n','>k 136,110','@k e']],['k: A peça. É sua.',['>k 104,112','@k w',eMao('v','$enGancho')]]]);
+ang('gabriel',7,[['*: Ele fica atrás de você',['>k 92,113','@k w','@v w']],['*: Ele dá dois passos para trás',['&k 118,112']],['*: O ferro toma forma',[CB,'%metal']],['k: Leva. Está frio já.',[eMao('v','$enFolhas')]]]);
+ang('gabriel',9,[['*: Você corre para cobrir',['>v 142,106','@v e',eMao('v','$enDobra')]],['*: Ele pega o pano. Dobra em quatro',['>k 126,108','@k e',eLarga('v'),eMao('k','$enDobra')]],['*: Você não se defende',['&k 148,110','&v 168,110','~.5',eLarga('k'),'-sino','+sino pano 158,97']]]);
+ang('gabriel','paz',[['*: Ele puxa um banco',['+bc x_b_banco 578,200','%bate','&v 584,201',eSenta('v')]],['*: Ele bebe tudo.',['$g_bebe','~1.4']]]);
+/* Zeca: abraça todo mundo, e as melancias andam de verdade */
+encI('jhonathan',1,0,[eEntra('ent','izador',140,198,'e'),eEntra('fre','rita',118,206,'e')],[['ps','$enPoste',236,186]]);
+ang('jhonathan',1,[['*: Um homem de macacão abraça',['>k 150,198','@k w','$g_abraco','!ent coracao','~.9','>k 128,206','@k w','$g_abraco','!fre coracao','~.9','>k 226,187','@k e','$g_abraco','!k coracao']],['k/2: E você! Vem cá!',[CB,'>k 202,194','@k e'],['!v coracao']],['k: Segura essa melancia!',['>k 180,196','@k e',eMao('v','x_fd_watermelon'),eMao('k','x_fd_watermelon')]],['*: Vocês carregam vinte e duas',['&ent 60,206','&fre 60,214',eRota('k',[[120,200],[180,196],[120,200],[180,196]]),eRota('v',[[146,210],[212,198]]),'~2'],[eLarga('k'),eLarga('v')]],['k/6: Ei! Essa era minha!',[eMao('v','x_fd_watermelon')]],['*: Ele pega mais duas',[eMao('k','x_fd_watermelon'),'&k 160,198']],['k/1: Você volta amanhã? Eu não',[eLarga('v'),eLarga('k'),'&k 186,194','@k e']]]);
+ang('jhonathan',3,[['*: Um rapaz chega com um papel',[eEntra('rap','kleyson',392,606,'w'),eMao('rap','bilhete'),'>rap 322,618','@rap w']],['k: Assinar? Claro!',[eLarga('rap'),eMao('k','bilhete')],['&rap 420,604',eLarga('k')]],['*: Na volta, ele para na frente',['#372,548','&v 388,560','>k 372,566','@k n','%assobio']]]);
+encI('jhonathan',7,0,null,[['ms','$enPeca',121,122],['cd','x_mg_livro',116,110],['bl','i_bolo',128,110]]);
+encI('jhonathan',7,0,[eAt('ms',{g:'342'})]);
+ang('jhonathan',7,[['*: Ele aperta tanto o lápis que',null,['%clique']],['*: Você segura a mão dele',['>v 124,97','>k 112,98']],['*: Ele faz piada. Mas pega',['&k 98,98']]]);
+ang('jhonathan',9,[['waiton/1: Lê aí, campeão!',['>waiton 382,274','@waiton e',eMao('k','bilhete'),'&waiton 350,280']],['*: Você sobe na frente',['>v 378,244','@v s',eLarga('k')]],['*: Ele dobra o papel',[eLarga('k')]],['*: Você acha {jhonathan} na estação',[eSenta('k')]],['v: Você carregou todo mundo',[eSenta('v')]],['*: Ele tira do bolso um lápis',[eMao('k','$enLapis')]]]);
+ang('jhonathan','paz',[['k/1: Vem cá.',['>k 202,194'],['!v coracao']],['*: Ele fica com o pedaço menor',['-m1',eMao('k','x_fd_watermelon'),eMao('v','x_fd_watermelon')]]]);
+/* Chico */
+ang('luis',1,[['*: Ele olha a cor. Pesa',[eMao('k','x_fd_mango')],[eLarga('k')]],['*: Você escolhe a do meio',[eMao('v','x_fd_mango')],[eLarga('v')]]]);
+encI('luis',3,0,null,[['pn','$enFumaca',116,210]]);
+encI('luis',3,0,[eEntra('viz','rita',100,214,'e')]);
+ang('luis',3,[['*: {luis} amarra um lenço',['>k 203,194','@k e',encF(function(C){C.P.venda={im:'$enVenda',a:C.A.v,x:0,y:0,fn:function(){this.x=this.a.x;this.y=this.a.y+2}}}),'&k 180,191','@k e']],['k: Me diz o que é isto.',['@k e',eMao('v','x_fd_pineapple')]],['*: O lenço sai do seu rosto',['-venda']],['*: Você tira o lenço.',['-venda',eLarga('v'),encF(function(C){if(C.P.pn)C.P.pn.cor='#2b2b32'}),'!viz exclama']],['*: Você passa por ele e diz',['>v 184,200','~.5','&v 132,212']]]);
+encI('luis',7,0,[eSenta('k')]);
+ang('luis',7,[['k: Fiz galinhada.',[eSenta('v')]],['*: Ele empurra o caderno',['$g0',eMao('v','$enCad')]],['*: Vocês estão a um palmo',[eLev('k'),eLev('v'),'>k 480,572','>v 494,573','@k e','@v w']],['*: Ele fecha o caderno e não',[eLarga('v')]]]);
+encI('luis',9,0,null,[['fd','$enFedor',152,182]]);
+ang('luis',9,[['*: Você atravessa a roda',['>v 192,196','@v s','@k s']],['k/4: Você sabia que ia acontecer',[eSenta('k')]],['*: Ele guarda o caderno dentro',['%clique']],['*: Ele arranca uma folha',['%papel',eMao('v','bilhete')]]]);
+encI('luis',9,1,null,[['cx','$caixote',222,234]]);
+ang('luis','paz',[['k/1: Senta. Eu não como sozinho.',null,[eSenta('v'),eSenta('k')]]]);
+/* Thiago */
+encI('thiago',1,0,[ePoe('k',380,264,'e'),eSenta('k'),eMao('k','$enCad')]);
+ang('thiago',1,[['*: Você senta e não diz nada',['>v 406,272','@v s',eSenta('v')]],['*: Ele põe o caderno embaixo',[eLarga('k')]],['*: Os grilos fazem',['@v w']],['*: Ironia. Mas ele levantou',[CB,eLev('k'),'&k 338,276']]]);
+encI('thiago',3,0,[eSenta('k')]);encI('thiago',7,0,[eSenta('k')]);
+ang('thiago',3,[['*: Ontem ele riu',[eSenta('v')]],['*: O fogo sobe.',['%clique',ePo(905,466,'#ffb04a',26),'&k 890,499']],['*: Ele adormece sentado',['!k zz','+cad x_mg_livro 898,508','%papel']],['*: Uma folha quadriculada, cheia',['$desenho','%papel','~2.2'],['$fechaDesenho','@k e']],['*: Você fecha o caderno de olhos',['-cad',eMao('k','$enCad')]]]);
+ang('thiago',7,[['*: Um fone, dois lados.',['>v 900,500','@v w',eSenta('v')]],['*: Ele para de respirar',['&v 896,500']]]);
+encI('thiago',9,0,null,[['pt','$enPorteira',1356,566]]);
+ang('thiago',9,[['*: Você entrega o papel.',['>v 1224,490',eMao('v','bilhete'),'~.5',eLarga('v'),eMao('k','bilhete')]],['*: Ele tira do bolso uma chave',[eMao('k','x_mn_chave')]],['*: Ele solta a chave na sua mão',[eLarga('k'),eMao('v','x_mn_chave')]],['*: Ele se afasta pela estrada',['#1310,510','>k 1340,566','@k e'],[eSom('porteira'),eAt('pt',{ab:1}),'&k 1460,566','~1.2']]]);
+encI('thiago','paz',0,[ePoe('k',380,264,'e'),eSenta('k')]);
+ang('thiago','paz',[['*: É a faixa um.',['>v 404,270','@v w',eSenta('v'),'!v musica']]]);
+/* Damião: quem corta senta na cadeira */
+var CAD=['>v 378,269','@v s',eSenta('v'),'>k 394,266','@k w'];
+ang('damiao',1,[['*: Em cinco minutos, você já',CAD],['k/1: Pronto! Ficou uma beleza',['%tesoura']],['*: Ele te entrega um espelhinho',[CB,'@k e']]]);
+ang('damiao',3,[['*: Você pega a outra vassoura',['>v 440,290',eMao('v','$enVassoura'),eRota('v',[[462,290],[436,294],[456,288],[438,290]])],['~1',eLarga('v')]],['*: No fim do dia, ele guarda',[CB,'-bar','%clique']]]);
+ang('damiao',7,[['*: A praça está vazia. {damiao}',['>k 378,269','@k s',eSenta('k'),'>v 396,268','@v w',eMao('v','x_pc_toalha')]],['*: O vapor sobe.',[ePo(378,246,'#eef3f8',26)]],['*: Ele se levanta de uma vez',[eLev('k'),'>k 352,272','+tl x_pc_toalha 386,278']],['*: Ele fica de olhos fechados',['-tl',eLarga('v'),'>k 378,269','@k s',eSenta('k')]],['*: Uma buzina, longe. Ele levanta',[eLev('k'),'&k 340,290','@k w']]]);
+ang('damiao',9,[['*: {elder} desce do ônibus',[eMao('elder','$enEmb'),'&elder 104,378']],['*: Vocês dois seguram',['>v 124,380','@v w',eLarga('elder'),eMao('v','$enEmb')]],['*: Ele guarda o embrulho na camisa',[eLarga('elder'),'&k 230,388']],['*: Você encosta na parede',['>v 184,98','@v s']],['*: Ele abre a porta para você',['&k 60,118']]]);
+ang('damiao','paz',[['k: Desculpa aceita. Barba',CAD],['*: Você escolheu silêncio.',CAD]]);
+/* Lourenço: o degrau, a cabine, a serra */
+encI('lourenco',1,0,[eSenta('k')]);
+ang('lourenco',1,[['*: A sua tira quebra',[CB,'&v 874,609',eSenta('v'),eMao('v','x_fd_orange')]],['k: Está doce.',[eMao('v','x_fd_orange')]],['*: Ele liga o motor em vez',[CB,eLev('v'),eLev('k'),'>k 838,605',eOff('k'),eSom('motor'),ePo(752,598,'#9aa6b2',26),eLuz(872,594,60)]]]);
+ang('lourenco',3,[['*: É uma pedrinha redonda',[eMao('v','$enPedrinha')]]]);
+ang('lourenco',7,[['*: O clique do cinto é o som',['>v 846,606',eOff('v'),'%clique']]]);
+encC('lourenco',7,0,'*: No alto da serra ele para',{m:'mirante',h:'noite',cart:'No alto da serra',u:'vila_noite',e:{k:[80,142,'n'],v:[128,142,'n']},p:[['jn','$enJanela',96,86]],j:[[104,60,90],[80,104,40],[128,104,40]],r:[eSenta('k'),eSenta('v'),'#104,76']});
+ang('lourenco',7,[['*: Ele aponta. É a sua.',['!k reticencias']],['*: A mão dele é grande e quente',['&v 116,142']],['*: Ele dá a partida.',[eSom('motor')]]]);
+ang('lourenco',9,[['$sai',[eMv('cam',1300,602,9),eLuz(860,594,60)]],['*: Uma da manhã.',[eSenta('v')]],['*: Você volta no meio do caminho',[eLev('v'),'>v 970,616','~.5','&v 890,612']],['elder/5: Minha mãe ia...',[eLev('v')]]]);
+encI('lourenco','paz',0,[eMao('k','x_fd_orange')]);
+ang('lourenco','paz',[['k/1: Senta. Essa aqui é a sua.',null,[eSenta('k'),eSenta('v'),eMao('v','x_fd_orange')]],['*: Ele guarda as duas laranjas',[eLarga('k')]],['*: Você quase consegue.',[eMao('v','x_fd_orange')]]]);
+/* Celina */
+ang('brenda',1,[['*: No alto da prateleira',['+rad x_b_radio 158,191','!k musica']],['k: É para economizar pilha.',['%clique']]]);
+ang('brenda',3,[['*: Você mostra. É terrível.',['!v musica','%canta']]]);
+encI('brenda',7,0,[ePoe('k',206,634,'e'),eSenta('k')]);
+ang('brenda',7,[['k: Consegui. A música tocou',['>v 224,634','@v w',eSenta('v'),'#216,610']],['*: Ela tira do bolso um guardanapo',[eMao('k','bilhete')]],['*: Você lê duas vezes.',[eLarga('k'),eMao('v','bilhete')],[eLarga('v'),eMao('k','bilhete')]],['*: Ela amassa o guardanapo',['%papel',eLarga('k')]],['*: Ela se levanta e alisa',[eLev('k'),'&k 190,636']],['*: Ela encosta a cabeça no seu',[eLarga('k'),'>k 211,634','@k e',eSenta('k'),'!k musica']]]);
+ang('brenda',9,[['*: Você põe no balcão todas',['>v 200,196','+nt bilhete 176,202','+nt2 bilhete 184,205','%papel']],['*: Ela rasga o contrato',['%papel',ePo(180,182,'#fbf1d8',26)]]]);
+/* Luzia */
+var SEN=[ePoe('k',380,264,'e'),eSenta('k')];
+encI('karla',1,0,SEN);encI('karla','paz',0,SEN);
+ang('karla',1,[['*: Em dez minutos, {karla}',['>v 440,268','@v w',eSenta('v'),'#410,250']],['*: Ela fecha o caderno e se lembra',[eLev('k'),'&k 340,276']],['*: Você escreve: "Pergunta',[eMao('v','$enCad')],[eLarga('v')]]]);
+ang('karla','paz',[['k: Eu ia dizer que está tudo',['>v 440,268','@v w',eSenta('v'),'#410,250']]]);
+ang('karla',3,[['*: Ela distribui papel e lápis',[eMao('v','bilhete'),eMao('olivia','bilhete')]],['*: Você faz o A mais redondo',[eSenta('v')],[eLev('v')]]]);
+ang('karla',7,[['*: {karla} pôs duas cadeiras',['>k 132,94','@k w',eSenta('k'),'>v 66,108','@v e',eSenta('v')]],['*: Você fica do lado da porta',[eLev('k'),eLev('v'),'&k 84,104','>v 132,95','>k 66,108','@k e','@v w',eSenta('k'),eSenta('v')]],['*: Ela fica sentada, sem saber',[eLev('v'),'>v 88,112','@v w',eMao('k','$xic')]]]);
+ang('karla',9,[['*: Ela entra. Pela primeira vez',['>k 184,496',eOff('k'),'%bate']],['*: Você se abaixa e escreve',['&k 184,496','>v 192,506',eOff('k'),eSenta('v'),'@v n','+b2 bilhete 186,503','%papel','~.6','-b2']],['*: Muito tempo depois, a porta',[eLev('v'),ePoe('k',984,178,'s')]],['*: Você fica. Ela apaga a luz',['&k 184,496','>v 196,512',eOff('k'),eSenta('v'),'@v s','~1.4']],['k/4: Você quer saber? Eu cansei!',[encF(function(C){var a=C.A.k;if(a.off){a.off=0;a.pose='';a.P=[];a.x=984;a.y=179;hisVira(a,'s')}})]],['k: Eu não desfiz a mala.',[eLev('v'),ePoe('k',984,179,'s')]]]);
+encM('karla',9,0,800,-320);
+/* Iracema: debaixo da carroça, a corrida, o banco de trás */
+encI('ingrid',1,0,[eOff('k')],[['cr','$enCarroca',556,352],['bt','$enBotas',548,356]]);
+ang('ingrid',1,[['k: Segura aqui, puxa ali e não',['>v 524,358','@v e']],['*: Você segura. Puxa.',['%metal',ePo(528,346,'#2b2118',26)]],['*: Ela sai debaixo da carroça',['-bt',ePoe('k',548,364,'w'),CB,'$g_chave_e']],['*: Ela ganha por muito.',[CB,'@v e','#640,330',eRota('k',[[724,362],[724,358],[590,362]]),'~.5',eRota('v',[[690,368],[560,366]]),'~4.4']],['*: Você perde a segunda',[eRota('k',[[724,362],[590,362]]),eRota('v',[[706,368],[560,366]]),'~2.4']],['*: Ela limpa as mãos e volta',['&k 566,362']],['k: Volta amanhã com uma roupa velha.',['#572,322','>k 572,362','>v 544,366','@k w','@v e']]]);
+encI('ingrid',3,0,[eMao('k','i_tabua')]);
+ang('ingrid',3,[['*: Ela se corta na tábua',[eLarga('k'),'+tb i_tabua 566,360','!k exclama']],['*: Você joga e continua olhando',[eJoga('x_pc_toalha',530,340,552,346),'@v w']],['*: Pelo canto do olho',[eMao('k','$enDobra')],['@v e']]]);
+ang('ingrid',7,[['*: Você senta. O banco encaixa',['>v 120,106','-bike','+bk $enBike 150,104',eOff('v'),'%metal']],['*: Ela aponta para o seu rosto',['>k 166,110','@k w']],['*: A chave cai no chão',['%metal','+chf x_mn_chave 104,112']],['*: Ela sobe no banco da frente',['>k 168,106',eOff('k'),eAt('bk',{q:['v','k']})]],['k: Amanhã tem teste.',[eAt('bk',{q:[]}),ePoe('k',108,112,'w'),ePoe('v',76,114,'e')]]]);
+ang('ingrid',9,[['k/7: Eu errei a conta.',[eSenta('k')]],['*: Ela cobre o segundo banco',['>k 142,110','+pnn pano 156,106']],['v: Segura aqui. Puxa ali.',['>v 120,110',eSenta('v'),'%metal']],['*: Atrás da asa há um envelope',[eMao('k','bilhete')]]]);
+encI('ingrid',9,1,null,[['pcs','$enPecas',124,122]]);
+ang('ingrid','paz',[['*: Você perde. Mas, no meio',['#640,330',eRota('k',[[700,360],[572,362]]),'~.3',eRota('v',[[690,366],[546,366]]),'~4.6','#572,322']]]);
+/* Dra. Helena */
+ang('isabela',1,[['*: Ela escreve uma receita',['$g_escreve','~1.2']],['*: Na saída, uma senhora',[CB,eEntra('nair','rita',176,120,'s'),eSenta('nair'),'!nair gota','>k 158,120','@k e',eSenta('k')]],['*: Você ajuda a senhora até',[eLev('nair'),'&nair 60,136','>v 50,136',eOff('nair'),eLev('k'),'~.6','>v 90,126','@k w']],['*: Você vai. A porta bate',['>v 40,138','%bate']]]);
+encI('isabela',3,0,[eSenta('k')]);
+ang('isabela',3,[['*: Ela olha o prato como se',[eSenta('v'),eMao('k','x_fd_soup')]],['*: Um menino passa correndo',[eLarga('k'),'+mn $enMenino 200,344',eAt('mn',{dia:1}),eMv('mn',-60,344,3),eSom('passos')]],['*: Ela tenta levantar.',[eLev('v'),'!k gota']],['*: Vocês já estão andando',[eLev('k'),'@k e','#150,310','&k 190,344','&v 168,346','~1']],['k: Obrigada.',[eLev('k')]],['*: Ela vai sozinha.',[eLev('k'),'&k 200,344',eChove(1)]],['k: Você apareceu depois',[eChove(0),eLev('k'),'#96,306','>k 90,340','>v 112,342','@k e','@v w']]]);
+ang('isabela',7,[['*: A doutora está sentada na maca',['>k 168,96','@k s',ePoe('k',168,88,'s'),eSenta('k',1),'+cdx cadeira 110,98','>v 110,99','@v e',eSenta('v'),'#136,80']],['*: Ela desce da maca',[eLev('k'),ePoe('k',168,96,'s'),'&k 60,120','%bate']],['*: Ela põe o estetoscópio',[eLev('k'),eLev('v'),'>v 106,108','>k 128,110','@k w','@v e','$g_esteto']],['*: Alguém bate na porta.',['@k w']]]);
+encI('isabela',9,0,[eMao('v','bilhete')]);
+ang('isabela',9,[['*: Ela pega o papel de volta',[eLarga('v'),'%papel',eMao('k','bilhete')]],['*: Escurece.',[eLarga('v'),eCor('#8a7cae')]]]);
+encC('isabela',9,0,'*: Ela sai correndo',{m:'vila',h:'noite',cart:'No meio do caminho',u:'vila_noite',e:{k:[250,350,'w'],v:[276,356,'w']},r:['#130,306',eSom('passos'),'&k 128,346','&v 156,350','~.9',eEntra('nair','rita',88,330,'s'),eMao('nair','$enLamp'),eLuz(88,312,74),'!k exclama','~.5']});
+/* Jurema */
+encI('jordania',1,0,[eOff('k')]);
+ang('jordania',1,[['*: Você olha para a frente.',['@v e','~.8','@v w','~.8','$surge','!k exclama','@v e']],['*: Ela tira uma folhinha',[eMao('k','$enHort')]],['*: É a coisa mais amarga',[eLarga('k'),eMao('v','$enHort'),'~.5',eLarga('v'),'!v gota']],['k/1: Olha! Esperteza.',['!v reticencias']],['*: Ela apanha a folha do chão',[CB,'+fh $enHort 678,618','~.4',eSenta('k'),'~.5','-fh'],[eLev('k')]]]);
+encI('jordania',3,0,null,[['cab','$enCabana',748,606]]);
+ang('jordania',3,[['*: Você anda no meio do mato',[eRota('v',[[640,626],[656,606],[674,614]]),'~1.4','$surge','!v exclama']],['*: Ela mostra a cabana.',['#716,576','@k e']],['*: No alto da porta, muitos riscos',['>k 722,614','&v 704,620','@k e']],['k: Agora você sabe onde eu moro.',['@k w','@v e']]]);
+ang('jordania',7,[['*: A água está gelada.',['>v 452,588',eAgua(452,588),'!v exclama',eAgua(454,590)]],['*: Ela tira as botas também',['&k 470,588',eAgua(470,590)]],['*: Ela solta a sua mão.',['&k 492,604']],['*: Ela, que sempre some, fica',['>k 458,600','@k w']],['*: Ela olha para o rio. Quando',['@k n','~.5','&k 540,640']],['k/3: Se um dia eu descobrir',['$surge','>k 464,598','@k w']]]);
+encI('jordania',9,0,[eMao('k','$enCad')]);
+ang('jordania',9,[['*: O motor liga. Ela põe o pé',[eSom('motor'),'>k 52,378','@k e'],['%vento']],['*: Mas ela desce do degrau',['&k 110,378']],['$sai',[eSom('motor'),'>k 96,378',eMv('bus',-60,366,3.4),encF(function(C){if(C.A.elder)C.A.elder.off=1})]],['*: O ônibus vai embora sem ela',['+fl bilhete 106,384']]]);
+/* Dalva: a visita de cinco minutos é dentro do museu, e a estrela se vê do alto da torre */
+encC('sonia',1,0,'*: Ela te mostra um relógio',{m:'enMuseu',h:'vela',u:'casa',e:{k:[84,92,'n'],v:[116,96,'n']},j:[[100,50,50]],r:['#104,76']});
+ang('sonia',1,[['v: Por que ninguém conserta?',['@v w','@k e']],['*: Ela gira a chave entre',['$g_chaveiro']],['*: Vocês ficam ali. Cinco minutos',['@k n','@v n','~1.6']],['*: A luz do museu apaga',[eCor('#2b3050'),'&v 60,134']]]);
+encI('sonia',3,0,SEN.concat([eMao('k','$enCad')]));
+ang('sonia',3,[['k: O senhor do correio me',['>v 440,268','@v w',eSenta('v'),'#410,250']],['*: O sol encosta na serra.',[eCor('#f0a070'),eLarga('k'),eLev('k'),'&k 396,266']],['*: Ela te entrega a lata.',[eLev('v'),'>v 418,270','@v w',eMao('v','$enLata')]]]);
+(function(){var b=HIS.sonia[7].b[0];if(!b){ENCX.push('sonia 7');return}b.m='topo';b.x='';b.e={k:[88,120,'s'],v:[122,122,'s']};b.r=['#104,70',eSenta('k'),eSenta('v')].concat(b.r.filter(function(s,i){return!(i<6&&/^(>v|@v|#|\$farol)/.test(s))}));b.p=[['xc1','$xic',76,124],['xc2','$xic',138,126],['es','$enEstrela',150,66]];b.j=[[104,110,80]]})();
+ang('sonia',7,[['k: Ali. Baixinha, em cima',['@k n',eMv('es',150,52,7)]],['*: O cobertor é pequeno.',['>k 94,121','@k e',eSenta('k'),'&v 114,121']],['*: Ela recolhe a mão',['&k 84,121']],['*: Nove e dezessete. Ela para',['@k n','~1.4'],['@k e']]]);
+encI('sonia',9,0,[eMao('k','$enLata')]);
+ang('sonia',9,[['v: Não vou subir.',['>v 720,500','@v s',eSenta('v')]],['*: Ela sobe sozinha.',['>k 712,494',eOff('k'),eSom('passos')]],['*: Seis noites você senta',['>v 720,500','@v s',eSenta('v'),'~.8'],[eChove(1)]],['*: Às nove e dezessete, um cobertor',['+cb $enCob 720,440',eMv('cb',720,489,.9)]],['k/5: Sete noites.',[eSom('passos'),eChove(0),ePoe('k',706,498,'e')]],['*: O chá está quente.',['+ch $xic 714,498',eLev('v'),'&v 790,520']],['k: Sem açúcar.',[ePoe('k',712,498,'e')]],['k/3: O óleo está acabando.',[eChove(0),'-cb',eLev('v'),ePoe('k',706,500,'e'),'>v 734,506','@v w']]]);
+ang('sonia','paz',[['*: Não vaza nenhuma gota',['-xc',eMao('v','$xic')]]]);
+/* capítulos 10 e cenas de pazes: o que faltava aparecer */
+encI('karla',10,0,['#142,76'],[['cma','$enLeitoR',160,112]]);
+encA('karla',10,'*: Ela empurra a mala',['>k 118,98','@k e',eMv('mala',160,108,1.1),'%bate','~1.1','-mala','@k w']);
+encA('damiao',10,'*: Depois eles trocam',['&k 384,272','~.9',eOff('k'),ePoe('cosmeb',398,268,'w')]);
+(function(){var H=HIS.daniel[10],b=H.b[0],i=encAcha(b.r,'*: Quatro e cinquenta');if(!i||i[0]!==b.r){ENCX.push('daniel 10');return}var t=b.r.splice(i[1],1)[0];H.b.unshift({m:'casa14',h:'noite',u:'vila_noite',e:{v:[48,132,'n']},p:[['cma','$enLeitoV',150,98]],j:[[150,80,54]],r:['>v 126,104','@v e',t,'!v exclama','&v 60,134','~.8','=']})})();
+encI('luis','paz',0,[ePoe('k',176,182,'s')],[['bc','$bancaT',176,204]]);
+encI('brenda','paz',0,[ePoe('k',176,182,'s')],[['bc','$bancaT',176,204]]);
+})();
+/* fim das histórias encenadas */
 /* ================= ESTERQUEIRA: os besouros recolhem o esterco do pasto e o monte vira adubo para a horta =================
    Construção (x_esterq, uma só, muda de lugar pelo Decorar). Cada besouro voa até o esterco, faz uma bola, junta o que estiver perto (até 3) e volta rolando pela grama.
    O esterco entra em S.etq.g no instante em que vira bola: o resto da viagem é só desenho, e nada se perde se o jogo fechar. O jogador pega o monte com um toque: S.adubo.

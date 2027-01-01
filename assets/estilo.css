@@ -2848,3 +2848,34 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 /* falar com os moradores */
 .fz-list li>.fz-cvf{flex:none;display:flex;flex-direction:column;gap:4px}#fzRoot .fz-cvf .fz-btn{min-width:72px;min-height:40px;margin:0}
 .fz-list small strong{display:block;font-weight:400;color:#a8321c}
+/* histórias encenadas: retratos maiores */
+/* o desenho do retrato tem 64 pixels: 128 = dobro certinho, 192 = triplo */
+#fzRoot .fz-hisb .fz-hisr{position:absolute;left:-10px;bottom:calc(100% + 10px);width:136px;height:136px}
+#fzRoot .fz-hisr>i,#fzRoot .fz-hisr img{width:128px;height:128px}
+#fzRoot .fz-hisr img{object-fit:contain;object-position:50% 100%}
+#fzRoot .fz-hist b{font-size:24px}
+@media(min-width:700px) and (min-height:640px){#fzRoot .fz-hisb .fz-hisr{width:200px;height:200px}#fzRoot .fz-hisr>i,#fzRoot .fz-hisr img{width:192px;height:192px}#fzRoot .fz-hisb{max-width:720px}}
+#fzRoot .fz-his.deit .fz-hisb:not(.semr){padding-left:144px;min-height:84px}
+#fzRoot .fz-his.deit .fz-hisb .fz-hisr{left:-8px;bottom:-8px;width:136px;height:136px}
+#fzRoot .fz-his.deit .fz-hisr>i,#fzRoot .fz-his.deit .fz-hisr img{width:128px;height:128px}
+#fzRoot .fz-his.deit .fz-hist b{font-size:16px}
+#fzRoot .fz-hisv b.enct{font-size:24px}
+/* conversa na rua */
+#fzRoot .fz-dlgp{width:180px}
+#fzRoot .fz-dlgi{width:140px;height:140px;box-sizing:border-box;flex:none}
+#fzRoot .fz-dlgi .fz-dlgpt{width:128px;height:128px;flex:none}
+#fzRoot .fz-dlgn{width:148px;max-width:none}
+@media(max-width:620px){
+#fzRoot .fz-dlg2{flex-direction:column-reverse;gap:0}
+#fzRoot .fz-dlgt{flex:none;width:100%;box-sizing:border-box;max-height:calc(100vh - 290px);overflow-y:auto}
+#fzRoot .fz-dlgp{align-self:flex-end;width:148px;border:0;padding:0;gap:0;margin:0 6px -6px 0;position:relative;z-index:1}
+}
+@media(min-width:700px) and (min-height:640px){#fzRoot .fz-dlg2{max-width:780px}#fzRoot .fz-dlgp{width:244px}#fzRoot .fz-dlgi{width:204px;height:204px}#fzRoot .fz-dlgi .fz-dlgpt{width:192px;height:192px}#fzRoot .fz-dlgn{width:212px}}
+@media(max-height:500px) and (min-width:621px){#fzRoot .fz-dlg2.ready .fz-dlgb{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}#fzRoot .fz-dlg2{max-width:680px}#fzRoot .fz-dlgtx{min-height:0}#fzRoot .fz-dlgb .fz-dlbt{font-size:16px}}
+/* caderno das histórias e lista do romance */
+#fzRoot .fz-hstr{width:68px;height:68px}
+#fzRoot .fz-hstr.g,#fzRoot .fz-hstr.m{width:132px;height:132px}
+#fzRoot .fz-hstp{width:132px}
+#fzRoot .fz-romg>div>img,#fzRoot .fz-rom .fz-relc img{width:64px;height:64px}
+@media(min-width:700px) and (min-height:560px){#fzRoot .fz-hstp,#fzRoot .fz-hstv .fz-hstr.g{width:196px}#fzRoot .fz-hstv .fz-hstr.g{height:196px}}
+/* fim dos retratos maiores */
