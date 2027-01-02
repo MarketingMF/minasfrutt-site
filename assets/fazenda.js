@@ -27252,5 +27252,188 @@ NOVS.unshift(['estabf','x_estabf','Estábulo','Seis raças de cavalo, cada uma b
 tutMais('estabf',{t:'Estábulo',q:'ingrid',n:'Iracema',p:[[function(){return eblIm({r:0,l:eblLk(EBLR[0].l)},22)},'Cada um tem o seu jeito','Toque num cavalo para ver no que ele é bom, montar nele ou trocar o nome.'],[function(){return eblIm({r:1,l:{c:5,q:9,k:2,s:6,t:4,a:3}},22)},'Do jeito que você quiser','Pelo, crina, sela, manta, chapéu. Experimente à vontade antes de comprar.'],[function(){return A.x_esterco||SP.x_esterco||eblIm({r:0,l:{}},18)},'Um carinho por dia','Comida da horta e escova dão corações. E a palha trocada vira adubo.']],cx:function(){return SCENE==='fora'&&!panel&&!MODE&&esTem('ebl')&&!!esObj('ebl')},onde:'Volte para a fazenda e eu mostro.',faz:function(){var p=esObj('ebl');if(!p)return null;return{t:'Toque no estábulo.',w:[(p.x+4)*TS,(p.y+1)*TS-40],ok:function(){return panel==='ebl'||!esObj('ebl')}}},pr:['5 cenouras para os cavalos',function(){S.inv.cenoura=(S.inv.cenoura||0)+5;hud()}]});
 setTimeout(function(){if(typeof DGT==='undefined')return;var q={ebl:{t:'horta',c:'horta'},eblc:{t:'loja',c:'loja'}};for(var k in q)if(!DGT[k])DGT[k]=q[k]});
 /* fim do estábulo */
+/* ================= ARANHA E ESCORPIÃO: bichinhos no chão e o jogo do copo =================
+   Um bichinho de cada vez, bem pequeno, anda pelo chão da fazenda, da floresta, da vila ou da praia. Pisou (ou tocou) nele, abre o jogo:
+   1) cobrir com o copo no momento certo; 2) passar o cartão por baixo sem encostar nele. Errou, ele pica.
+   Picada da aranha: perna dormente (anda mais devagar). Do escorpião: mão ardendo (mina, pesca, árvore e trenó gastam o dobro). Passa sozinha; consulta ou tônico curam na hora.
+   A horta nunca é afetada, e nada aparece em visita, no Relaxar, montado, no trator ou com janela aberta.
+   Save: S.pec={a,e:quantos pegou, p:picadas}; S.ppi={a,e:hora em que passa, c,d:consultas e tônicos do dia na hora da picada}. Servidor não muda. Prefixo pec.
+   Folha: ui/peconha.png. De perto 48x36 (pé na linha 30, meio na coluna 24), no mapa 16x12, virados para a esquerda. */
+var PECLV=3,PECSC={fora:1,floresta:1,cidade:1,praia:1},PECGAP=[130,110],PECVIDA=95,PECDEP=240,PECMUL={a:.6,e:.85};
+var PECB={a:{n:'Aranha-armadeira',o:'a aranha',q:'A aranha',el:'ela',c:30,xp:8,calma:17,min:3,rx:17,ry:12,ef:'Perna dormente',efd:'Você anda bem mais devagar'},
+ e:{n:'Escorpião-amarelo',o:'o escorpião',q:'O escorpião',el:'ele',c:45,xp:12,calma:20,min:4,rx:16,ry:12,ef:'Mão ardendo',efd:'Mina, pesca, árvores e trenó gastam o dobro de energia'}};
+var PECIM=new Image(),PECQ={},PECM=null,PEC=null,PECT=0,PECU=0,PECL=0;
+PECIM.onload=function(){var i,c=function(k,x,y,w,h){PECQ[k]=mk(w,h,function(g){g.drawImage(PECIM,-x,-y)})};for(i=0;i<8;i++){c('a'+i,i*48,0,48,36);c('e'+i,i*48,36,48,36)}
+ ['ma0','ma1','me0','me1','ia','ie'].forEach(function(k,i){c(k,i*16,72,16,12)});c('tras',0,84,76,66);c('copo',76,84,76,66);c('mao',152,84,44,26);c('papel',200,84,78,37);
+ [['aranha','ia'],['escorpiao','ie']].forEach(function(q){A['x_pec_'+q[0]]=mk(16,16,function(g){g.drawImage(PECQ[q[1]],0,2)});delete ICON['x_pec_'+q[0]]})};
+PECIM.src=asrc('/assets/img/fz/ui/peconha.png?v=1');
+[{k:'pec_aranha',n:'Aranha-armadeira',d:'Pequenina no chão. Pegue com o copo',r:40,ic:'x_pec_aranha'},{k:'pec_escorpiao',n:'Escorpião-amarelo',d:'Mais comum de noite. Pegue com o copo',r:50,ic:'x_pec_escorpiao'}].forEach(function(e){if(!DIAK[e.k]){DIA.push(e);DIAK[e.k]=e}});
+var _dcPec=dgCapDe;dgCapDe=function(k){return/^pec_/.test(k)?0:_dcPec.apply(this,arguments)};
+function pecS(){var q=S.pec;if(!q||typeof q!=='object'||Array.isArray(q))q=S.pec={};['a','e','p'].forEach(function(k){q[k]=Math.max(0,Math.floor(+q[k]||0))});return q}
+/* ---------- picada ---------- */
+function pecDono(){return VISIT?VISIT.own:S}
+function ppiAte(k){var s=pecDono(),q=s&&s.ppi,t=q&&+q[k]||0,f=t-now();return f>0&&f<36e5?t:0}
+function ppiOn(k){return k?!!ppiAte(k):!!(ppiAte('a')||ppiAte('e'))}
+function ppiRem(){var d=enDia();return(d.consulta||0)+(d.tonico||0)}
+function ppiPica(k){var q=S.ppi&&typeof S.ppi==='object'?S.ppi:{};q[k]=now()+PECB[k].min*6e4;q.c=ppiRem();q.d=today();S.ppi=q;pecS().p++;save();ppiChip()}
+function ppiCura(quem){if(!ppiOn())return;delete pecDono().ppi;save();ppiChip();SFX.up();toast(quem||'A picada passou. Você está novo em folha!',3200)}
+var _spPec=SPD;SPD=function(){var v=_spPec.apply(this,arguments);if(MONT||!S||!S.ppi&&!VISIT)return v;return v*(ppiOn('a')?PECMUL.a:ppiOn('e')?PECMUL.e:1)};
+var _enPec=useEn;useEn=function(n,w){return _enPec.call(this,w!=='arar'&&w!=='regar'&&w!=='cortar capim'&&ppiOn('e')?n*2:n,w)};
+/* picado, a consulta e o tônico valem mesmo com a energia cheia */
+var _ecPec=enConsulta;enConsulta=function(){if(ppiOn()&&enResta('consulta')>=1)return true;return _ecPec.apply(this,arguments)};
+var _cePec=enCome;enCome=function(k){if(k==='tonico'&&ppiOn()&&enResta('tonico')>=1&&enNow()>=enMax()){(VISIT?VISIT.own:S).en.v=enMax()-1}return _cePec.apply(this,arguments)};
+function ppiFalta(){var t=Math.max(ppiAte('a'),ppiAte('e')),s=Math.max(0,Math.ceil((t-now())/1000));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function ppiConta(){var L=['a','e'].filter(function(k){return ppiOn(k)});dlg('isabela','Dra. Helena · Clínica',L.map(function(k){return'Picada '+(k==='a'?'de aranha':'de escorpião')+': '+PECB[k].efd.toLowerCase()+'.'}).join(' ')+' Passa sozinha em '+ppiFalta()+'. Para curar agora, tome um tônico de energia ou venha à consulta na Clínica.',
+ (S.inv.tonico>0&&enResta('tonico')>=1?[['Tomar um tônico',function(){if(!ppiOn())return;doAction({a:'eat',k:'tonico'});ppiVe()}]]:[]).concat([['Entendi',null]]))}
+function ppiChip(){var P=$('fzAvisos'),b=$('fzPpi');if(!b){if(!P)return;b=document.createElement('button');b.id='fzPpi';b.className='fz-cxchip fz-ppi';b.innerHTML='<img alt=""><span></span>';b.onclick=function(){if(ppiOn())ppiConta()};P.appendChild(b)}
+ var on=!!S&&!!AUTH&&!VISIT&&ppiOn();b.style.display=on?'inline-flex':'none';if(!on)return;var k=ppiAte('e')>=ppiAte('a')?'e':'a';if(b._k!==k||!b.firstChild.getAttribute('src')){var u=ic(k==='a'?'x_pec_aranha':'x_pec_escorpiao');if(u){b._k=k;b.firstChild.src=u}}
+ var t='Picada '+ppiFalta();if(b.lastChild.textContent!==t)b.lastChild.textContent=t;b.title=PECB[k].ef}
+function ppiVe(){if(!S||!AUTH||VISIT)return;var q=S.ppi;if(q&&typeof q==='object'){if(ppiOn()){var c=ppiRem();if(q.d!==today()?c>0:c>(+q.c||0))ppiCura('O remédio fez efeito: a picada passou!')}else{delete S.ppi;save();toast('A picada passou. Você está novo em folha!',3000)}}ppiChip()}
+setInterval(function(){try{ppiVe()}catch(e){}},1000);
+/* ---------- bichinho no mapa ---------- */
+function pecPode(){return!!S&&!!AUTH&&!VISIT&&S.lv>=PECLV&&!!PECSC[SCENE]&&!!PECQ.papel&&!PEC&&tutLivre()&&!prdFala()&&!MOR&&!NAR&&!MONT&&!F.swim&&!FISHING&&!DORME&&!USO&&!MRG&&!EG&&!PRD&&!GMV&&S.carry==null&&!S.gcarry&&!document.hidden}
+function pecChaoOk(x,y){return x>1&&y>1&&x<MW-2&&y<MH-2&&!blocked(x,y)&&!egAgua(x,y)&&(SCENE!=='fora'||!inFieldAll(x,y)&&!inPen(x,y))}
+/* metade das vezes nasce no caminho que o jogador já está fazendo; senão, em chão livre ali perto */
+function pecLugar(){var i,x,y,q=F.q;if(q.length>8&&Math.random()<.55){var n=Math.min(q.length-2,7+Math.floor(Math.random()*6)),p=q[n];x=Math.floor(p.x/TS);y=Math.floor((p.y-4)/TS);if(pecChaoOk(x,y))return[p.x,p.y+1]}
+ for(i=0;i<24;i++){var a=Math.random()*6.283,d=3+Math.random()*5;x=Math.floor(F.x/TS+Math.cos(a)*d);y=Math.floor(F.y/TS+Math.sin(a)*d);if(pecChaoOk(x,y)&&pecChaoOk(x,y+1)&&azVe(x*TS+8,y*TS+8,-14))return[x*TS+8,y*TS+11]}return null}
+function pecNasce(k){var p=pecLugar();if(!p)return false;PECM={k:k||(Math.random()<(isNight()?.68:.35)?'e':'a'),x:p[0],y:p[1],x0:p[0],y0:p[1],t:0,esp:1,fl:false,mv:false,s:SCENE};return true}
+/* relógio só com o jogo na mão da pessoa */
+setInterval(function(){try{if(PECM||Date.now()-EGTOQ>45000||RLX||!pecPode()||ppiOn())return;if(!PECL)PECL=PECGAP[0]*.5+Math.random()*PECGAP[1];PECT+=2;if(PECT>=PECL&&pecNasce()){PECT=0;PECL=PECGAP[0]+Math.random()*PECGAP[1]}}catch(x){}},2000);
+function pecPasso(dt){var o=PECM;if(!o)return;if(o.s!==SCENE||VISIT||RLX){PECM=null;return}if(PEC)return;o.t+=dt;
+ if(o.foge){o.foge-=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.foge<=0)PECM=null;return}
+ if(o.acha){o.acha-=dt;if(o.acha<=0){if(pecPode())pecAbre(o);else{o.acha=0;o.surdo=3;o.quer=0}}return}
+ if(o.t>PECVIDA||Math.hypot(o.x-F.x,o.y-F.y)>420){pecFoge(o);return}if(o.surdo>0)o.surdo-=dt;
+ if(o.alvo){var dx=o.alvo[0]-o.x,dy=o.alvo[1]-o.y,d=Math.hypot(dx,dy),v=(o.k==='a'?26:9)*dt;o.mv=true;if(Math.abs(dx)>.5)o.fl=dx>0;if(d<=v){o.alvo=null;o.esp=o.k==='a'?.7+Math.random()*1.8:.5+Math.random()*1.4;o.mv=false}else{o.x+=dx/d*v;o.y+=dy/d*v}}
+ else if((o.esp-=dt)<=0){var x=o.x0+(Math.random()-.5)*18,y=o.y0+(Math.random()-.5)*12;if(pecChaoOk(Math.floor(x/TS),Math.floor((y-2)/TS)))o.alvo=[x,y];else o.esp=.5}
+ /* pisou: só conta andando por cima, ou se foi tocado de propósito */
+ if(!(o.surdo>0)&&(F.moving||o.quer)&&Math.abs(F.x-o.x)<7&&Math.abs(F.y-1-o.y)<6&&pecPode()){o.acha=.55;o.mv=false;o.t0=performance.now();beep(1250,.05,'square',.03);setTimeout(function(){beep(930,.08,'square',.03)},70)}}
+function pecFoge(o){var a=Math.atan2(o.y-F.y,o.x-F.x);o.foge=.9;o.vx=Math.cos(a)*(o.k==='a'?80:55);o.vy=Math.sin(a)*(o.k==='a'?60:40);o.fl=o.vx>0;o.mv=true}
+function pecMini(o,t){var q=PECQ['m'+o.k+(o.mv?Math.floor(t/(o.k==='a'?80:130))%2:0)],x=Math.round(o.x),y=Math.round(o.y);if(!q)return;fxPx('rgba(16,32,28,.28)',x-4,y-1,8,2);if(o.fl){X.save();X.translate(x,0);X.scale(-1,1);X.drawImage(q,-8,y-11);X.restore()}else X.drawImage(q,x-8,y-11);if(o.acha)emoteDraw('exclama',F.x,F.y-27,o.t0)}
+/* gota de veneno subindo em quem foi picado: a informação também está na plaquinha */
+function ppiGota(t){var k=ppiOn('e')?'e':'a',c=k==='e'?['#4c2a6e','#a86ad8','#e6c8ff']:['#2f5a22','#7cc04a','#dcf4a0'],u=FXCALMO?.4:Math.floor((t%1500)/125)/12,x=Math.round(F.x)+(FXCALMO?7:6+Math.round(Math.sin(u*6)*1.5)),y=Math.round(F.y-20-u*9);if(u>.8)return;fxPx(c[0],x-1,y,5,4);fxPx(c[0],x,y-1,3,6);fxPx(c[0],x+1,y-2,1,1);fxPx(c[1],x,y,3,4);fxPx(c[2],x,y+1,1,1)}
+function pecObjs(objs,ch){var n=performance.now(),dt=Math.min(.1,(n-(PECU||n))/1000);PECU=n;pecPasso(dt);var o=PECM;function p(b,f){var q={b:b};q[ch]=f;objs.push(q)}
+ if(o)p(o.acha?F.y+2:o.y,function(){pecMini(o,performance.now())});if(S&&!RLX&&!VISIT&&!DORME&&!MOR&&ppiOn())p(F.y+1,function(){ppiGota(performance.now())})}
+var _voPec=vidaObjs;vidaObjs=function(objs){var r=_voPec.apply(this,arguments);if(SCENE==='fora')pecObjs(objs,'vida');return r};
+var _xoPec=xExtraObjs;xExtraObjs=function(objs){var r=_xoPec.apply(this,arguments);if(PECSC[SCENE]&&XS&&!MOR)pecObjs(objs,'f');return r};
+/* o jogo do copo segura o boneco onde está; o caminho continua depois */
+var _sfPec=stepFarmer;stepFarmer=function(){if(PEC||PECM&&PECM.acha>0&&PECM.s===SCENE){F.moving=false;return}return _sfPec.apply(this,arguments)};
+/* tocar no bichinho: o boneco vai até ele */
+function pecToque(w){var o=PECM;if(!o||o.foge||o.acha||o.s!==SCENE||VISIT||MODE||MOR||Math.abs(w.x-o.x)>9||Math.abs(w.y-(o.y-3))>8)return false;var tx=Math.floor(o.x/TS),ty=Math.floor((o.y-2)/TS);if(!pecPode()){return false}o.quer=1;o.alvo=null;o.esp=9;o.surdo=0;enqueue(tx,ty,function(){if(PECM===o&&!o.foge&&!PEC){o.x=F.x;o.y=F.y-1}},Math.round(o.x-tx*TS),Math.round(o.y+1-ty*TS));return true}
+var _vtPec=vidaTap;vidaTap=function(w){if(SCENE==='fora'&&pecToque(w))return true;return _vtPec.apply(this,arguments)};
+var _xtPec=xTap;xTap=function(w){if(PECSC[SCENE]&&pecToque(w))return true;return _xtPec.apply(this,arguments)};
+/* ---------- janela do jogo ---------- */
+function pecAbre(o){if(PEC)return;var B=PECB[o.k],el=$('fzPec');if(!el){el=document.createElement('div');el.id='fzPec';el.className='fz-elev fz-gpo fz-pec';root.appendChild(el);el.addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b||!PEC)return;var v=b.dataset.g;if(v==='x')pecSai();else if(v==='ini')pecComeca();else if(v==='ok')pecFecha();else if(v==='fica'){PEC.conf=0;pecUi()}else if(v==='larga'){PEC.conf=0;pecPica('Você largou o copo e '+B_()+' aproveitou.')}})}
+ function B_(){return PECB[PEC.k].o}
+ closeDlg();popClose();var n=pecS()[o.k];PEC={k:o.k,B:B,o:o,st:'ini',t:0,sT:0,ult:performance.now(),fx:[],n:n,vel:1+Math.min(n,12)*.018,calma:B.calma,cal0:B.calma,cs:SCENE,no:isNight(),sd:Math.floor(Math.random()*1e5),cx:0,cy:0,z:34,tec:{},q:0};
+ el.innerHTML='<div class="fz-elc fz-gpoc"><div class="fz-elh"><b class="fz-elt">'+(o.k==='a'?'Aranha!':'Escorpião!')+'</b><button class="fz-x" data-g="x" aria-label="Fechar">×</button></div><div class="fz-elv"><canvas></canvas></div><div class="fz-elp"></div></div>';
+ var c=PEC.c=el.querySelector('canvas');c.addEventListener('pointerdown',function(e){e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}pecDedo(e,1)});c.addEventListener('pointermove',function(e){pecDedo(e,2)});c.addEventListener('pointerup',function(e){pecDedo(e,3)});c.addEventListener('pointercancel',function(){if(PEC){PEC.dedo=null;PEC.emp=0}});
+ rsPega();el.classList.add('on');pecUi();pecTam();var G=PEC;G.x=G.W*.56;G.y=G.H*.56;G.cx=G.W*.3;G.cy=G.H*.8;G.ax=G.cx;G.ay=G.cy;G.alvo=null;G.esp=1;requestAnimationFrame(pecLoop)}
+/* pixel sempre inteiro na tela do aparelho: a cena tem uns 230 de largura */
+function pecTam(){var G=PEC,dp=Math.max(1,window.devicePixelRatio||1),w=G.c.parentNode.clientWidth;if(!w||w===G.cw)return;G.cw=w;var z=Math.max(1,Math.round(w*dp/232)),W=Math.floor(w*dp/z),H=Math.round(W*.8);if(G.W){var a=W/G.W,b=H/G.H;['x','cx','ax'].forEach(function(k){G[k]*=a});['y','cy','ay'].forEach(function(k){G[k]*=b});if(G.alvo)G.alvo=null}G.W=W;G.H=H;G.c.width=W;G.c.height=H;G.c.style.boxSizing='content-box';G.c.style.border='0';G.c.style.width=W*z/dp+'px';G.c.style.height=H*z/dp+'px';G.fundo=null}
+function pecUi(){var G=PEC;if(!G)return;var B=G.B,a=G.k==='a',p=$('fzPec').querySelector('.fz-elp'),h='';
+ if(G.conf)h='<p>Largar o copo agora? '+B.q+' está brav'+(a?'a':'o')+' e vai picar.</p><div class="fz-gpot"><button class="fz-btn ghost" data-g="larga">Largar</button><button class="fz-btn" data-g="fica">Continuar</button></div>';
+ else if(G.st==='ini')h='<p>Você quase pisou '+(a?'numa aranha-armadeira':'num escorpião-amarelo')+'! Cubra com o <b>copo</b> e passe o <b>cartão</b> por baixo.</p><p>'+(a?'Ela corre e para de repente: solte o copo <b>quando ela parar</b>.':'Com o <b>rabo armado</b> ele acerta o copo: espere baixar, e solte um pouco à frente dele.')+' Você só tem <b>uma chance</b>. Errou, leva uma picada!</p><button class="fz-btn wide" data-g="ini">Pegar o copo</button><p class="n">Na vida real, nunca mexa: chame um adulto.</p>';
+ else if(G.st==='fim')h=G.pegou?'<p class="t"><b>Pegou!</b></p><p>'+B.n+' sol'+(a?'ta':'to')+' bem longe de casa, na mata. <b>+'+G.pg+' moedas</b> e +'+B.xp+' de experiência.'+(G.novo?' Entrou no Diário de campo, com mais <b>'+(a?40:50)+' moedas</b>.':'')+'</p><p>Você já pegou '+fmtN(pecS()[G.k])+'. '+(G.n<12?'A próxima será um pouco mais rápida.':'Mão de mestre!')+'</p><button class="fz-btn wide" data-g="ok">Continuar</button>'
+  :'<p class="t"><b>Ai! '+B.q+' picou você!</b></p><p>'+G.pq+'</p><p><b>'+B.ef+'</b> por '+B.min+' minutos: '+B.efd.toLowerCase()+'. Tônico de energia ou consulta na Clínica curam na hora.</p><button class="fz-btn wide" data-g="ok">Continuar</button>';
+ else{h='<div class="fz-gpof"><span>Calma</span><div class="fz-gpob"><i></i></div></div>'+(G.st==='tampa'||G.st==='leva'?'<p>Segure para empurrar o cartão. <b>Solte</b> quando '+B.el+' vier para o lado esquerdo!</p><button class="fz-btn wide" data-e="1">Empurrar o cartão</button>':'<p>Arraste o copo até em cima '+(a?'dela':'dele')+' e <b>tire o dedo</b> para soltar. Um toque rápido também solta.</p>')}
+ p.innerHTML=h;G.ba=null;pecBarra();var b=p.querySelector('[data-e]');if(b){b.addEventListener('pointerdown',function(e){e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}G.emp=1});['pointerup','pointercancel','lostpointercapture'].forEach(function(v){b.addEventListener(v,function(){G.emp=0})})}}
+function pecBarra(){var G=PEC,b=$('fzPec').querySelector('.fz-gpob');if(!b)return;var f=Math.max(0,Math.ceil(G.calma/G.cal0*20));if(G.ba===f)return;G.ba=f;b.className='fz-gpob'+(f<=5?' r':f<=10?' a':'');b.firstChild.style.width=f*5+'%'}
+function pecComeca(){var G=PEC;if(!G||G.st!=='ini')return;G.st='conta';G.sT=0;beep(620,.06,'triangle',.05);pecUi()}
+function pecSai(){var G=PEC;if(!G)return;if(G.st==='ini'){pecFecha();return}if(G.st==='fim'){pecFecha();return}if(G.st==='caca'||G.st==='conta'||G.st==='tampa'){G.conf=1;G.emp=0;G.dedo=null;pecUi()}}
+function pecFecha(){var G=PEC;if(!G)return;PEC=null;var e=$('fzPec');e.classList.remove('on');e.innerHTML='';if(PECM===G.o){if(G.pegou)PECM=null;else pecFoge(G.o)}if(G.st==='fim')PECT=PECGAP[0]-PECDEP;hud();
+ if(G.pegou===false){SFX.bad();float(F.x,F.y-26,null,G.B.ef)}ppiChip()}
+/* ---------- dedo, mouse e teclado ---------- */
+function pecDedo(e,f){var G=PEC;if(!G||G.conf)return;var r=G.c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*G.W,y=(e.clientY-r.top)/r.height*G.H,m=e.pointerType==='mouse';
+ if(G.st==='tampa'){if(f===1)G.emp=1;if(f===3)G.emp=0;return}if(G.st!=='caca'&&G.st!=='conta')return;if(G.solta)return;
+ if(f===1)G.dedo={t:G.t,m:m};if(f===2&&!G.dedo&&!m)return;G.px=x;G.py=y;
+ if(f===3&&G.dedo){var rap=G.t-G.dedo.t<.17;pecMira(rap);G.dedo=null;if(G.st==='caca')G.solta=1}}
+/* segurando, o copo sobe um pouco para o dedo não tapar o bicho */
+function pecMira(rap){var G=PEC,d=G.dedo,o=!d||d.m||rap?0:Math.min(1,(G.t-d.t-.1)/.16)*30;if(G.px===undefined)return;G.ax=clamp(G.px,30,G.W-34);G.ay=clamp(G.py-Math.max(0,o),62,G.H-16)}
+document.addEventListener('keydown',function(e){var G=PEC;if(!G)return;var k=e.key;if(k==='Escape'){e.stopPropagation();e.preventDefault();pecSai();return}if(/^Arrow/.test(k)){e.preventDefault();e.stopPropagation();G.tec[k]=1}else if(k===' '||k==='Enter'){if(G.st==='caca'&&!G.conf){e.preventDefault();e.stopPropagation();if(!e.repeat)G.solta=1}else if(G.st==='tampa'&&!G.conf){e.preventDefault();e.stopPropagation();G.emp=1}}},true);
+document.addEventListener('keyup',function(e){if(!PEC)return;delete PEC.tec[e.key];if(e.key===' '||e.key==='Enter')PEC.emp=0},true);
+/* ---------- regras ---------- */
+function pecPassa(dt){var G=PEC,B=G.B,a=G.k==='a',d,v;G.t+=dt;G.sT+=dt;if(G.tr>0)G.tr-=dt*30;
+ G.fx=G.fx.filter(function(p){p.a-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g||0)*dt;return p.a>0});
+ if(G.conf)return;
+ if(G.st==='conta'&&G.sT>.9){G.st='caca';G.sT=0;G.esp=.12;/* já sai andando: não adianta deixar o copo pronto em cima */beep(990,.1,'triangle',.06)}
+ if(G.st==='conta'||G.st==='caca'){v=130*dt;if(G.tec.ArrowLeft)G.ax-=v;if(G.tec.ArrowRight)G.ax+=v;if(G.tec.ArrowUp)G.ay-=v;if(G.tec.ArrowDown)G.ay+=v;G.ax=clamp(G.ax,30,G.W-34);G.ay=clamp(G.ay,62,G.H-16);if(G.dedo)pecMira();else if(G.px!==undefined&&!G.solta&&!Object.keys(G.tec).length){if(G.pp!==G.px+','+G.py){G.pp=G.px+','+G.py;pecMira()}}
+  var dx=G.ax-G.cx,dy=G.ay-G.cy;d=Math.hypot(dx,dy);v=480*dt;if(d<=v){G.cx=G.ax;G.cy=G.ay}else{G.cx+=dx/d*v;G.cy+=dy/d*v}}
+ if(G.st==='caca'){G.calma-=dt;pecBarra();if(G.solta&&Math.hypot(G.ax-G.cx,G.ay-G.cy)<2){G.solta=0;G.st='cai';G.sT=0;beep(420,.05,'sine',.03)}else if(G.calma<=0){pecPica('Você demorou demais e '+B.el+' perdeu a paciência.');return}}
+ if(G.st==='conta')return;
+ if(G.st==='caca'||G.st==='cai')pecAnda(dt);
+ if(G.st==='cai'){G.z=34*(1-Math.min(1,G.sT/.2));if(G.sT>=.2){G.z=0;pecBateu()}return}
+ if(G.st==='tampa'){pecDentro(dt);return}
+ if(G.st==='leva'){G.z=Math.min(70,Math.max(0,G.sT-.25)*130);if(G.sT>1){G.st='fim';pecUi();SFX.up();if(typeof confetti==='function'&&!FXCALMO)confetti()}return}
+ if(G.st==='pica'){var hx=G.cx+30,hy=G.cy-26,u=G.sT;if(u<.3){v=dt/.3;G.x+=(hx-G.x)*Math.min(1,v*2.4);G.y+=(hy+12-G.y)*Math.min(1,v*2.4);G.fl=hx>G.x}else if(!G.dor){G.dor=1;G.tr=6;SFX.bad();beep(180,.18,'sawtooth',.04);for(var i=0;i<12;i++){var an=i*.52;G.fx.push({x:hx-4,y:hy,vx:Math.cos(an)*70,vy:Math.sin(an)*55,c:i%2?'#fff6b0':'#e2452f',a:.35,w:2})}}if(u>1.15){G.st='fim';pecUi()}}}
+/* solto no chão */
+function pecAnda(dt){var G=PEC,a=G.k==='a',sx=G.x-G.cx,sy=G.y-G.cy,ds=Math.hypot(sx,sy*1.4),v,d,dx,dy;if(G.st==='caca')G.sombra=ds<36?(G.sombra||0)+dt:Math.max(0,(G.sombra||0)-dt*2);
+ function vai(x,y){G.alvo=[clamp(x,30,G.W-30),clamp(y,66,G.H-16)]}
+ if(G.alvo){dx=G.alvo[0]-G.x;dy=G.alvo[1]-G.y;d=Math.hypot(dx,dy);v=(a?185:G.corre?86:36)*G.vel*dt;if(Math.abs(dx)>1)G.fl=dx>0;if(d<=v){G.x=G.alvo[0];G.y=G.alvo[1];G.alvo=null;G.corre=0;if(a){G.esp=(.5+Math.random()*.55)/G.vel}else if(Math.random()<.55){G.arma=.85+Math.random()*.6;beep(300,.05,'sawtooth',.02)}else G.esp=.12+Math.random()*.25}else{G.x+=dx/d*v;G.y+=dy/d*v}
+  G.mexe=1;if(a&&Math.floor(G.t*18)!==G.pt){G.pt=Math.floor(G.t*18);if(G.pt%2)beep(1900+Math.random()*500,.012,'square',.006)}
+  /* o escorpião percebe a sombra e arma o rabo no meio do caminho */
+  if(!a&&G.sombra>.6&&G.st==='caca'){G.sombra=-.5;G.alvo=null;G.arma=.8+Math.random()*.5;beep(300,.05,'sawtooth',.02)}return}
+ G.mexe=0;if(G.arma>0){G.arma-=dt;if(G.arma<=0){G.arma=0;G.esp=.05}return}
+ G.esp-=dt;if(a&&G.sombra>.38&&G.esp>.12&&G.st==='caca'){G.esp=.1;G.sombra=-.35}
+ G.pula=a&&G.esp<.11;if(G.esp>0)return;G.pula=0;var w=a?46+Math.random()*64:30+Math.random()*50,an=Math.random()*6.283;if(ds<50)an=Math.atan2(sy,sx)+(Math.random()-.5)*1.8;
+ dx=G.x+Math.cos(an)*w;dy=G.y+Math.sin(an)*w*.62;/* na parede, vira para o meio */if(dx<30||dx>G.W-30)dx=G.x-Math.cos(an)*w;if(dy<66||dy>G.H-16)dy=G.y-Math.sin(an)*w*.62;G.corre=!a&&Math.random()<.22;vai(dx,dy)}
+function pecBateu(){var G=PEC,B=G.B,a=G.k==='a',dx=(G.x-G.cx)/B.rx,dy=(G.y-4-G.cy)/B.ry,i;G.tr=3;beep(1760,.05,'triangle',.06);setTimeout(function(){beep(2637,.09,'triangle',.035)},35);for(i=0;i<9;i++){var an=i*.7;G.fx.push({x:G.cx+Math.cos(an)*32,y:G.cy+Math.sin(an)*14,vx:Math.cos(an)*36,vy:Math.sin(an)*12-12,g:60,c:i%2?'#c9c4c0':'#f4efe8',a:.35,w:2})}
+ if(!a&&G.arma>0){pecPica('O rabo estava armado e acertou a sua mão.');return}
+ if(dx*dx+dy*dy>1){pecPica(dx*dx+dy*dy<4?'O copo passou raspando.':'O copo caiu longe, e '+B.el+' correu para a sua mão.');return}
+ G.st='tampa';G.sT=0;G.u=clamp((G.x-G.cx)/18,-.2,1);G.ut=.8;G.ue=.5;G.p=0;G.pe=0;G.alvo=null;G.emp=0;G.dedo=null;G.calma=Math.min(G.cal0,G.calma+7);SFX.harvest();pecUi()}
+/* preso no copo: anda de um lado para o outro; o cartão entra pela esquerda */
+function pecDentro(dt){var G=PEC,a=G.k==='a',B=G.B,d=G.ut-G.u,v=(a?3.1:1.5)*G.vel*dt;G.calma-=dt;pecBarra();if(G.calma<=0){pecPica('Você demorou demais e '+B.el+' virou o copo.');return}
+ if(Math.abs(d)>.03){G.mexe=1;G.fl=d>0;G.u+=Math.sign(d)*Math.min(v,Math.abs(d))}else{G.mexe=0;G.ue-=dt;if(G.ue<.3&&!G.vira){/* avisa: olha para onde vai */G.vira=1;var ir=G.u<-.2||Math.random()<.42;G.un=ir?.15+Math.random()*.85:-.55-Math.random()*.45;G.fl=G.un>G.u;if(!ir)beep(a?1500:360,.03,'square',.012)}if(G.ue<=0){G.ut=G.un;G.vira=0;G.ue=(a?.5+Math.random()*.7:.6+Math.random()*.8)/G.vel}}
+ G.per=G.u<-.34;if(G.emp&&!G.conf){G.p=Math.min(1,G.p+dt*.36);if(Math.floor(G.t*10)!==G.pt){G.pt=Math.floor(G.t*10);beep(190+Math.random()*40,.02,'sawtooth',.01)}
+  if(G.per){G.pe+=dt;G.tr=Math.max(G.tr||0,2);if(G.pe>.26){pecPica('O cartão encostou n'+B.el+', e '+B.el+' escapou por baixo.');return}}else G.pe=0;if(G.p>=1)pecPegou()}else G.pe=0}
+/* o prêmio e a picada são gravados na hora, antes da cena: fechar o jogo não muda nada */
+function pecPegou(){var G=PEC,B=G.B,q=pecS();G.pegou=true;G.st='leva';G.sT=0;G.emp=0;q[G.k]++;G.pg=B.c;G.novo=diaReg(G.k==='a'?'pec_aranha':'pec_escorpiao');S.coins+=B.c;gain(B.xp,0);save();hud();SFX.coin();for(var i=0;i<14;i++){var an=i*.45;G.fx.push({x:G.cx+Math.cos(an)*30,y:G.cy-20+Math.sin(an)*22,vx:Math.cos(an)*40,vy:Math.sin(an)*30-20,c:i%2?'#f9c719':'#ffffff',a:.7,w:2})}var b=$('fzPec').querySelector('[data-e]');if(b)b.disabled=true}
+function pecPica(pq){var G=PEC;if(!G||G.pegou!==undefined)return;G.pegou=false;G.pq=pq;G.st='pica';G.sT=0;G.emp=0;G.arma=0;G.solta=0;if(G.u!==undefined){G.x=G.cx+G.u*16;G.y=G.cy+4;G.u=undefined}G.z=0;ppiPica(G.k);var p=$('fzPec').querySelector('.fz-elp');p.innerHTML='<p class="t"><b>Ai!</b></p>'}
+/* ---------- desenho ---------- */
+function pecLoop(){var G=PEC;if(!G)return;requestAnimationFrame(pecLoop);var n=performance.now(),dt=(n-G.ult)/1000;if(dt<1/70)return;G.ult=n;dt=Math.min(.05,dt);try{pecTam();pecPassa(dt);if(PEC===G)pecDes()}catch(e){console.warn('Fazendinha: erro recuperado jogo do copo',e&&e.stack||e);PEC=null;$('fzPec').classList.remove('on')}}
+function pecFundo(){var G=PEC;if(G.fundo)return G.fundo;var W=G.W,H=G.H,s=G.sd,cs=G.cs;return G.fundo=mk(W,H,function(x){var i,j,a,b,r,R=function(c,a,b,w,h){x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)},P=function(i,k){return gpoH(i,k,s)};
+ var T=cs==='praia'?['#c89858','#dcb474','#ecca8c','#f6dca4','#fdeec0']:cs==='cidade'?['#6a6270','#8a8490','#a29ca4','#b8b2b6','#ccc8c8']:cs==='floresta'?['#17503a','#22693b','#34833b','#469442','#55a33a']:['#2f7a36','#55a33a','#6cb437','#7ec433','#94d23e'];
+ if(cs==='cidade'){R(T[0],0,0,W,H);for(j=-1;j<H/13;j++)for(i=-1;i<W/21+1;i++){a=i*21+(j%2?10:0)+Math.floor(P(i,j)*2);b=j*13;r=1+Math.floor(P(i+40,j)*3);R(T[r],a+1,b,18,11);R(T[r],a,b+1,20,9);R(T[r+1],a+2,b+1,15,1);R(T[r+1],a+1,b+2,1,6);R(T[Math.max(0,r-1)],a+2,b+9,16,1);if(P(i,j+60)<.3)R(T[r-1]||T[0],a+5+P(i,j+9)*8,b+4,2,1)}for(i=0;i<16;i++){a=Math.floor(P(i,3)*W/21)*21-1;b=Math.floor(P(i,4)*H/13)*13-2;R('#4d8a3c',a,b,3,2);R('#7ec433',a+1,b-1,1,2)}}
+ else{for(b=0;b<H;b+=2)for(a=0;a<W;a+=2){r=gpoN(a,b*1.7,34,s)*.75+gpoN(a,b*1.6,11,s+3)*.25;var e=Math.min(a,W-a,b*1.3,(H-b)*1.3);r=2.5+(r-.5)*3.4-Math.max(0,1-e/22)*1.6;R(T[Math.max(0,Math.min(4,Math.round(r)))],a,b,2,2)}
+  if(cs==='praia'){for(i=0;i<26;i++){a=P(i,1)*W;b=P(i,2)*H;R(T[1],a,b,7+P(i,5)*8,1);R(T[4],a+1,b+1,6,1)}for(i=0;i<5;i++){a=10+P(i,6)*(W-24);b=12+P(i,7)*(H-24);R('#8a5a4a',a,b,7,5);R('#ffe2cc',a+1,b+1,5,3);R('#f0a890',a+2,b+1,1,3);R('#f0a890',a+4,b+1,1,3)}}
+  else{for(i=0;i<W*H/170;i++){a=P(i,1)*W;b=P(i,2)*H;j=P(i,3)<.5?4:1;R(T[j],a,b,1,3);R(T[j],a+2,b+1,1,2);if(P(i,4)<.4)R(T[j],a-1,b+1,1,1)}
+   for(i=0;i<9;i++){a=6+P(i,8)*(W-14);b=8+P(i,9)*(H-18);if(cs==='fora'){r=i%3?'#ffffff':'#f9a8c4';R(T[1],a+1,b+3,1,2);R(r,a,b,3,3);R(r,a-1,b+1,5,1);R('#f9c719',a+1,b+1,1,1)}else{r=i%2?'#b06a28':'#8a4a28';R('#3a2a24',a,b,8,5);R(r,a+1,b+1,6,3);R('#d08a4c',a+2,b+2,4,1)}}}
+  for(i=0;i<6;i++){a=8+P(i,11)*(W-24);b=12+P(i,12)*(H-26);R('rgba(20,30,30,.3)',a-1,b+5,11,2);R('#4a4450',a,b,9,6);R('#8a8490',a+1,b,7,5);R('#b8b2b6',a+2,b+1,4,2)}
+  /* capim alto nas beiras, como quem olha o chão de perto */
+  if(cs!=='praia')for(i=0;i<W;i+=3){for(j=0;j<2;j++){r=6+Math.floor(P(i,20+j)*13);b=j?H:P(i,24)*5;for(a=0;a<r;a++)R(T[j?(a>r-4?3:a>r*.5?1:0):0],i+Math.round((P(i,22+j)-.5)*a*.5),j?H-a-1:a,2,1)}}}
+ if(G.no){x.globalCompositeOperation='multiply';R('#7f7cc0',0,0,W,H);x.globalCompositeOperation='source-over'}})}
+function pecSpr(x,k,X0,Y0,fl,esc){var q=PECQ[k];if(!q)return;X0=Math.round(X0);Y0=Math.round(Y0);if(fl){x.save();x.translate(X0,0);x.scale(-1,1);x.drawImage(q,-24,Y0-30);x.restore()}else x.drawImage(q,X0-24,Y0-30)}
+function pecOval(x,c,cx,cy,rx,ry){x.fillStyle=c;for(var j=-ry;j<=ry;j++){var w=Math.round(rx*Math.sqrt(Math.max(0,1-j*j/(ry*ry+.01))));x.fillRect(Math.round(cx)-w,Math.round(cy)+j,w*2,1)}}
+/* mão com a pele e a manga do personagem */
+function pecMao(){var G=PEC;if(G.mao)return G.mao;var av=S.av||avDefault(),k=AVSK[av.skin]||AVSK.Clara,hx=function(c){c=String(c).replace('#','');return[0,2,4].map(function(i){return parseInt(c.slice(i,i+2),16)})},p=hx(k[0]),s=hx(k[1]),l=p.map(function(v){return Math.min(255,v+22)}),c=String(av.ro&&(av.ro.o||av.ro.c)||'').split('|')[1]||av.cm,m=(RPC[c]||RPC.Azul||['#1f3c78','#2f57a8','#4a7ed8','#7eaaf0']).map(hx),T={'255,220,184':p,'232,172,128':s,'255,240,220':l,'184,120,80':s.map(function(v){return Math.round(v*.75)}),'74,126,216':m[2],'47,87,168':m[1],'126,170,240':m[3]};
+ var im=mk(44,26,function(x){x.drawImage(PECQ.mao,0,0);var d=x.getImageData(0,0,44,26),a=d.data;for(var i=0;i<a.length;i+=4){var t=T[a[i]+','+a[i+1]+','+a[i+2]];if(t&&a[i+3]){a[i]=t[0];a[i+1]=t[1];a[i+2]=t[2]}}x.putImageData(d,0,0)});
+ return G.mao=mk(300,26,function(x){x.drawImage(im,0,0);for(var i=44;i<300;i++)x.drawImage(im,38,0,1,26,i,0,1,26)})}
+function pecDes(){var G=PEC,x=G.c.getContext('2d'),W=G.W,H=G.H,a=G.k==='a',t=G.t,sx=0,sy=0,st=G.st,cx=Math.round(G.cx),cy=Math.round(G.cy),z=Math.round(G.z),q;x.imageSmoothingEnabled=false;
+ if(G.tr>0&&!FXCALMO){sx=Math.round((Math.random()-.5)*Math.min(4,G.tr));sy=Math.round((Math.random()-.5)*Math.min(4,G.tr))}x.setTransform(1,0,0,1,0,0);x.drawImage(pecFundo(),0,0);x.setTransform(1,0,0,1,sx,sy);
+ var copo=st==='conta'||st==='caca'||st==='cai'||st==='tampa'||st==='leva',pi=st==='tampa'||st==='leva',mx=0,my=0;
+ if(st==='fim'){pecFinal(x);return}
+ if(st==='pica'){mx=G.dor?Math.round(Math.min(1,(G.sT-.3)/.3)*26):0;my=mx>>1;copo=true}
+ /* sombra do copo no chão: é ela que mostra onde ele cai */
+ if(copo&&z>0&&st!=='leva'){pecOval(x,'rgba(14,20,40,.'+(z>20?'26':'36')+')',cx,cy,32,14);if(st==='caca'||st==='conta'){x.fillStyle='rgba(255,255,255,.75)';for(var i=0;i<20;i++){var an=i*.314+(FXCALMO?0:Math.floor(t*8)*.04);x.fillRect(Math.round(cx+Math.cos(an)*32),Math.round(cy+Math.sin(an)*14),2,1)}}}
+ if(pi){var px=Math.round(cx-33-76+G.p*72),pz=st==='leva'?z:0;if(pz)pecOval(x,'rgba(14,20,40,.25)',cx,cy+4,34,13);x.drawImage(PECQ.papel,px,cy-16-pz);x.save();x.translate(px+10,0);x.scale(-1,1);x.drawImage(pecMao(),0,cy-10-pz);x.restore()}
+ if(copo&&z<20||st==='leva')x.drawImage(PECQ.tras,cx-38+mx,cy-48-z+my);
+ /* bicho */
+ var X0=G.x,Y0=G.y,f,pz2=st==='leva'?z:0;if(pi){X0=cx+G.u*(a?15:9);Y0=cy+5-pz2}
+ f=G.mexe?1+Math.floor(t*(a?16:G.corre?13:8))%4:0;if(st==='ini')f=a?5+Math.floor(t*3)%2:5+Math.floor(t*3)%2;else if(st==='pica')f=G.dor?(a?5+Math.floor(t*8)%2:7):1+Math.floor(t*18)%4;else if(G.arma>0)f=5+Math.floor(t*6)%2;else if(G.pula)f=7;else if(st==='leva')f=a?7:0;else if(st==='tampa'&&G.per)f=a?5:G.mexe?f:5;
+ if(st!=='leva')pecOval(x,'rgba(16,24,28,.3)',X0,Y0-1,a?17:16,4);if(a&&pi&&!G.mexe)f=7;
+ pecSpr(x,G.k+f,X0,Y0,G.fl);
+ if(copo){x.drawImage(PECQ.copo,cx-38+mx,cy-48-z+my);x.drawImage(pecMao(),cx+12+mx,cy-46-z+my)}
+ if(st==='tampa'&&G.per){/* perigo: ele está do lado por onde o cartão entra */x.fillStyle=Math.floor(t*6)%2||FXCALMO?'#e2452f':'#ffb39a';for(i=0;i<14;i++){an=2.2+i*.14;x.fillRect(Math.round(cx+Math.cos(an)*33)-1,Math.round(cy+Math.sin(an)*15)-1,3,3)}x.drawImage(prdAviso(),cx-52,cy-34)}
+ if(!a&&G.arma>0&&st==='caca')x.drawImage(prdAviso(),Math.round(G.x)-3,Math.round(G.y)-48);
+ if(st==='tampa'){/* quanto falta do cartão */var bw=60,bx=Math.round(clamp(cx-30,4,W-64)),by=Math.min(H-8,cy+22);x.fillStyle='#2e1a10';x.fillRect(bx-1,by-1,bw+2,6);x.fillStyle='#fff6dc';x.fillRect(bx,by,bw,4);x.fillStyle='#4f8f2b';x.fillRect(bx,by,Math.round(bw*G.p),4);x.fillStyle='#8fc85a';x.fillRect(bx,by,Math.round(bw*G.p),1)}
+ pecFx(x)}
+function pecFx(x){PEC.fx.forEach(function(p){x.fillStyle=p.c;x.fillRect(Math.round(p.x),Math.round(p.y),p.w,p.w)})}
+/* fim: o rosto do personagem conta como foi */
+function pecFinal(x){var G=PEC,W=G.W,H=G.H,a=G.k==='a',t=G.t,cx=Math.round(W*.72),cy=H-34;x.fillStyle=G.pegou?'rgba(255,246,200,.28)':'rgba(40,16,48,.38)';x.fillRect(0,0,W,H);
+ if(G.pegou){x.drawImage(PECQ.papel,cx-40,cy-16);x.drawImage(PECQ.tras,cx-38,cy-48);pecSpr(x,a?'a7':'e'+(Math.floor(t*2)%4===1?1:0),cx,cy+5,true);x.drawImage(PECQ.copo,cx-38,cy-48)}
+ else{pecOval(x,'rgba(16,24,28,.35)',cx,cy+4,17,4);pecSpr(x,G.k+(5+Math.floor(t*4)%2),cx,cy+5,false)}
+ var r=null;try{if(RSA)r=rsArte(S.av||avDefault(),S.skin||'',G.pegou?2:G.sT<2.6?7:5)}catch(e){}if(r){var e=FXCALMO?1:Math.min(1,Math.floor(((G.fe=G.fe||t,t)-G.fe)*15)/4);x.drawImage(r,Math.round(6-(1-e)*40),H-r.height)}pecFx(x)}
+guiaMais({id:'peconha',cap:'faz',ic:'x_pec_escorpiao',n:'Pegar aranha e escorpião',r:'O jogo do copo e do cartão',p:['De vez em quando um bichinho <b>bem pequeno</b> anda pelo chão da fazenda, da floresta, da vila ou da praia. Pisou nele, ou tocou nele, começa o <b>jogo do copo</b>.','Cubra com o copo na hora certa: a <b>aranha</b> corre e para; o <b>escorpião</b> arma o rabo, e aí não dá. Depois empurre o <b>cartão</b> por baixo, parando quando o bicho vier para a esquerda.','Errou, leva uma picada. A da aranha deixa você <b>mais lento por 3 minutos</b>. A do escorpião faz mina, pesca, árvores e trenó <b>gastarem o dobro por 4 minutos</b>. Tônico de energia ou consulta na Clínica curam na hora.','Na vida real, nunca mexa com eles: chame um adulto. Se alguém for picado, procure o posto de saúde.'],lv:3,ir:['Ver o Diário',function(){openPanel('campo')}],fez:function(){return!!(S.pec&&(S.pec.a||S.pec.e))}});
+NOVS.unshift(['peconha','x_pec_aranha','Aranha e escorpião','Olhe onde pisa! Aranhas e escorpiões bem pequenos andam pelo chão. Pisou em um, pegue com o copo e o cartão. Se errar, leva uma picada e fica mais lento ou gasta mais energia por uns minutos.','No chão da fazenda, floresta, vila e praia']);NOVV='2027-01-02peconha';GUNOV.peconha='peconha';
+/* fim aranha e escorpião */
 requestAnimationFrame(loop);
 })();

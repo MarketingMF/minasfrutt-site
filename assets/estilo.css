@@ -3101,3 +3101,4 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 @media(min-width:700px) and (min-height:700px){#fzRoot .fz-eblc canvas{width:384px;height:216px}}
 @media(max-height:480px){#fzRoot .fz-eblc,#fzRoot .fz-eblv{position:static}}
 #fzRoot #fzMontB img{max-width:none;max-height:none;width:32px;height:32px;margin:-8px}
+/*peconha*/#fzRoot .fz-pec .fz-elp{min-height:150px}#fzRoot .fz-pec .fz-elp p.n{margin-top:6px;color:#6b4220}.fz-pec .fz-elv{text-align:center;background:#2e1a10;box-shadow:0 0 0 3px #2e1a10}#fzRoot .fz-pec .fz-btn{touch-action:none;-webkit-user-select:none;user-select:none}#fzRoot .fz-avisos .fz-ppi{align-items:center;gap:4px;cursor:pointer;order:-1}/*fim-peconha*/
