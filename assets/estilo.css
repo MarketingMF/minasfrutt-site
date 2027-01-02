@@ -3060,3 +3060,11 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 /* @fim resposta-janelas */
 /* @conversa-firme */
 #fzRoot{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* presentes do dia na conversa */
+#fzRoot .fz-prhj{display:flex;flex-wrap:wrap;flex:none;align-items:center;min-height:0;height:auto;gap:2px 12px;margin:6px 0 2px;padding:4px 8px;font:16px/1.2 FzPixel,monospace;color:#6b3f1a;background:#f6e3b4;box-shadow:0 0 0 2px #c69a5e}
+#fzRoot .fz-prhj b{font-size:16px;line-height:1.2;font-weight:400;color:#3d1a05}
+#fzRoot .fz-dlg2:not(.ready) .fz-prhj{display:none}
+@media(min-height:501px) and (max-width:620px){#fzRoot .fz-dlg2.ready .fz-dlgt:has(.fz-prhj){max-height:calc(100vh - 234px)}}
+@media(min-height:501px) and (max-height:700px) and (max-width:620px){#fzRoot .fz-dlg2.ready .fz-dlgt:has(.fz-prhj){max-height:calc(100vh - 252px)}}
+@media(max-height:500px){#fzRoot .fz-dlg:has(.fz-dlg2.pv){padding-top:26px!important}}
+/* @fim presentes do dia */

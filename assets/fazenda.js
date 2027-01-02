@@ -26768,6 +26768,21 @@ var _rsPf=renderPerfil;renderPerfil=function(){var r=_rsPf.apply(this,arguments)
 NOVS.unshift(['rosto','','Seu rosto nas conversas','Seu personagem ganhou um retrato, com expressões, igual aos moradores. Monte do seu jeito: são 104 cabelos, pele, olhos, nariz, boca e barba, e dá para juntar sardas, cicatrizes, piercings, maquiagem, pinturas e lentes coloridas. As roupas aparecem nele, e a loja tem mais de 400 peças novas, com brincos, colares e óculos. No ateliê você monta a sua camisa, a sua saia e o seu vestido: gola, manga, estampa e desenho.','Loja, aba Visual, Editar visual']);NOVV='2027-01-01rosto';
 setTimeout(rsPega,5000);
 /* @fim rosto-jogador */
+/* ================= PRESENTES DO DIA NA CONVERSA =================
+   Presente não tem limite de quantidade; a amizade é que tem teto por dia (NPCT). O aviso conta os presentes de hoje e quanto ainda soma.
+   S.npc[k].qp = [dia, quantos presentes ganhou hoje]. */
+function prhQ(k){var q=npcSt(k).qp;return Array.isArray(q)&&q[0]===today()?Math.max(0,Math.floor(+q[1])||0):npcSt(k).pres===today()?1:0}
+function prhTx(k){var s=npcSt(k),m=rmcTem(k)?rmcMagoa(k):0,n=prhQ(k),f=NPCT-npcHojeP(k);
+ if(m)return[vNome(k)+' não quer presente agora',m>1?'Primeiro, façam as pazes':'Espere a mágoa passar'];
+ return['Presentes hoje: '+n+' (sem limite)',npcHearts(k)>=10?'Amizade completa':f<=0?'Amizade hoje: cheia, '+NPCT+' de '+NPCT:npcPede(k)&&npcMax(s)<=(s.pt||0)?'Amizade: falta o pedido especial':rmcTem(k)&&rmcTeto(k)<=(s.pt||0)?'Amizade: falta o capítulo':'Amizade hoje: '+(NPCT-f)+' de '+NPCT+' pontos',f<=0&&npcHearts(k)<10]}
+/* na ficha (so=1) a segunda linha só entra quando o dia encheu: o resto já está escrito nela */
+function prhHTML(k,so){var t=prhTx(k);return'<p class="fz-prhj"><b>'+esc(t[0])+'</b>'+(!so||t[2]?'<span>'+esc(t[1])+'</span>':'')+'</p>'}
+var _ndPrh=npcDar;npcDar=function(k,it){var s=!VISIT&&S&&ITEMS[it]?npcSt(k):null,a=s&&(S.inv[it]||0),n=s&&prhQ(k),q=s&&s.qp;if(a>0&&!(rmcTem(k)&&rmcMagoa(k)))s.qp=[today(),n+1];var r=_ndPrh.apply(this,arguments);if(s&&(S.inv[it]||0)>=a)s.qp=q;return r};
+/* conversa: vila, lojas e os outros mapas */
+var _dlPrh=dlg;dlg=function(k){var r=_dlPrh.apply(this,arguments),o=$('fzDlg'),b=o&&o.querySelector('.fz-dlgb');if(b&&!VISIT&&S&&npcTodos().indexOf(k)>=0&&[].some.call(b.children,function(e){return/^\s*Amizade/.test(e.textContent)}))b.insertAdjacentHTML('beforebegin',prhHTML(k));return r};
+/* ficha: é a própria conversa da Dona Cida e do Seu Zé na fazenda */
+var _nfPrh=npcFicha;npcFicha=function(k,q){var r=_nfPrh.apply(this,arguments),o=$('fzNpc'),c=o&&o.querySelector('.fz-npch'),P,i;if(!c||VISIT)return r;P=o.querySelectorAll('p.small');for(i=0;i<P.length;i++)if(/Hoje: \d+ de \d+ pontos|Amizade completa/.test(P[i].textContent)){P[i].insertAdjacentHTML('afterend',prhHTML(k,1));break}return r};
+/* fim dos presentes do dia */
 /* ================= RESPOSTA NAS JANELAS: comprar, vender e tocar em botão sempre mostram o que aconteceu =================
    Aviso causado por um toque dentro de janela aparece por cima dela; o saldo conta até o valor novo e diz quanto entrou ou saiu;
    o cartão tocado ganha borda dourada. Só tela e som: nada aqui muda moeda, prêmio ou save. Prefixo rpj. */
