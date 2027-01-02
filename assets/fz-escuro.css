@@ -212,5 +212,13 @@
 #fzRoot .fz-auth .fz-aok input{border-image:none!important;background:#fffaf0!important}
 #fzRoot .fz-fmlq button{border-image:url(/assets/img/fz/esc/fr_bar.png?v=1) 4 fill/8px round;--mio:#fffaf0 border-box;background:var(--mio)!important;--mir:0px;border-radius:var(--mir)!important}
 #fzRoot .fz-fm3t button{border-image:url(/assets/img/fz/esc/fr_bar.png?v=1) 4 fill/8px round;--mio:#fffaf0 border-box;background:var(--mio)!important;--mir:0px;border-radius:var(--mir)!important}
+#fzRoot .fz-hisb.pv{border-image:none!important;background:none!important}
+#fzRoot .fz-hisb.pv .fz-cenabt .fz-btn.pv-op{border-image:none!important;background:none!important}
+#fzRoot .fz-dlg2.pv .fz-dlgt{border-image:none!important;background:none!important}
+#fzRoot .fz-dlg2.pv .fz-dlgp{border-image:none!important;background:none!important}
+#fzRoot .fz-dlg2.pv .fz-dlgn{border-image:none!important;background:none!important}
+#fzRoot .fz-dlg2.pv .fz-dlgi{border-image:none!important;background:none!important}
+#fzRoot .fz-rsv .rs-bon{border-image:var(--ui-bt) 4 fill/8px round;--mio:var(--ui-bt-c);background:var(--mio)!important;--mir:var(--ui-bt-r,0);border-radius:var(--mir)!important}
+#fzRoot .fz-rpv .rs-qd{border-image:var(--ui-bt) 4 fill/6px round;--mio:var(--ui-bt-c);background:var(--mio)!important;--mir:var(--ui-bt-r,0);border-radius:var(--mir)!important}
 #fzPanel[data-dg=mural]{--dg-p:#f0dcb4}
 #fzRoot .fz-hud .fz-panel .fz-l1{background:#f6e8c4!important}
