@@ -8344,7 +8344,11 @@ function pDeita(){var E=PET;E.st='indo';E.sT=0;E.barr=0;E.ergue=0;beep(420,.08,'
 function pLevanta(){var E=PET;E.st='volta';E.sT=0;beep(300,.07,'triangle',.05)}
 /* ---------- brinquedos ---------- */
 function pModo(m){var E=PET;if(E.st==='longe'||E.st==='truque')return;if(E.st==='deit')pLevanta();E.modo=m;E.pt=null;E.vx=null;E.dedo=null;if(m==='petisco')pPegaPetisco();if(m==='varinha'){E.vx={x:E.W/2+16,y:26,px:0,py:0,an:0}}pUI()}
-function pJoga(d,x,y){var E=PET;if(E.st!=='senta')return;var hz=pHz()+14,tx=Math.max(12,Math.min(E.W-12,d.an>12?x+(x-d.x0)*.6:x));E.st='longe';E.sT=0;E.lon={x0:E.W/2,x1:tx,y1:hz};beep(520,.08,'triangle',.05);beep(760,.08,'sine',.03);pVoz('dog')}
+/* onde a bolinha pode cair: do pé da parede (ou um pouco à frente da cerca) até perto do pet */
+function pPiso(){var g=pBase();return[Math.min(g-4,SCENE==='casa'?g-14:pHz()+32),g-4]}
+function pJoga(d,x,y){var E=PET;if(E.st!=='senta')return;var P=pPiso(),m=d.an>12?.6:0,c=E.W/2,tx=Math.max(24,Math.min(E.W-24,x+(x-d.x0)*m)),ty=Math.max(P[0],Math.min(P[1],y+(y-d.y0)*m));
+ /* toque em cima do pet: a bolinha vai um pouco para o lado, para ele ter o que buscar */
+ if(Math.hypot(tx-c,pBase()-ty)<25)tx=tx<c?c-25:c+25;E.st='longe';E.sT=0;E.lon={x0:c,x1:tx,y1:ty};beep(520,.08,'triangle',.05);beep(760,.08,'sine',.03);pVoz('dog')}
 function pVara(x,y){var E=PET,V=E.vx;if(!V)return;V.an+=Math.min(9,Math.hypot(x-V.x,y-V.y));V.x=x;V.y=y;if(E.st!=='senta'||E.pega>0)return;var o=E.org,dx=x-(o[0]+QCX),dy=y-(o[1]+QHY+18);
  if(V.an>70&&Math.abs(dx)<34&&dy>-34&&dy<58){V.an=0;E.pega=.95;E.pegaL=dx<0?-1:1;E.salto=dy<4?1:.35;beep(640,.05,'square',.03);setTimeout(function(){if(PET!==E)return;SFX.harvest();pCoracoes(2,E.W/2,E.org[1]+8);pGanha(E.p,'j')&&pSolta('am',E.W/2,18,0,-8,1);pUI(true)},260)}}
 var PPRE=60;
@@ -8406,7 +8410,7 @@ function pBola(x,X,Y,r){var M=r>4?['.kkkk.','kbbwbk','kbwbak','kwbbak','kbbaak',
 var PMAO=['..kk....','.kaak...','.kaakkk.','.kaababk','kkaaaabk','kaaaaabk','.kaaabk.','..kkkk..'];
 function pMao(x,X,Y,b){pSpr(x,X-4,Y-2+(b?2:0),PMAO,{k:PCTO,a:'#ffdcb8',b:'#e8ac80'})}
 function pPet(x,X,Y){if(PET.d.t==='dog')pSpr(x,X-7,Y-5,['.k...k.','kakkkak','kaaaaak','kbkkkbk','.k...k.'],{k:PCTO,a:'#fae9c6',b:'#d8b47a'});else pSpr(x,X-7,Y-5,['.kkk..k','kaaakbk','kwaabbk','kaaakbk','.kkk..k'],{k:PCTO,w:PCTO,a:'#f8b070',b:'#e07840'})}
-/* a bolinha vai longe e o cachorro busca: ele aparece pequeno, com a mesma cara, lá perto da cerca */
+/* a bolinha vai longe e o cachorro busca: ele aparece pequeno, com a mesma cara, no chão onde ela caiu */
 function pLonge(x,gy){var E=PET,L=E.lon,s=E.sT,k=pcChave(E.p)||(PETV[E.p.t][E.p.v]||PETV[E.p.t][0]),ida=.35,q,X,Y,z;pmFaz(k);function peq(st,X,Y,z,fl){var im=A[k+st];if(!im)return;x.save();x.translate(pPar(X),pPar(Y));if(fl)x.scale(-1,1);x.drawImage(im,-16*z,-27*z,32*z,32*z);x.restore()}
  if(s<.55){q=s/.55;pBola(x,L.x0+18+(L.x1-L.x0-18)*q,gy-4+(L.y1-gy+4)*q-Math.sin(q*Math.PI)*34,s<.3?5:3)}else if(s<1.55)pBola(x,L.x1,L.y1-Math.round(Math.abs(Math.sin((s-.55)*9))*Math.max(0,5-(s-.55)*9)),3);
  if(s<1.5){q=Math.max(0,(s-ida)/1.15);X=L.x0+(L.x1-L.x0)*q;Y=gy+(L.y1+2-gy)*Math.sqrt(q);z=2;pSombra(x,X,Math.round(Y)-2,6*z);peq('w'+Math.floor(s*11)%4,X,Y,z,L.x1>L.x0)}
@@ -26860,5 +26864,41 @@ var _pfTxf=pvFundo;pvFundo=function(el){el._txa=arguments;if(TXFO&&!el._txo){el.
 var _pmTxf=pvMonta;pvMonta=function(C){var r=_pmTxf.apply(this,arguments);if(TXFO&&C.el&&!C.el._txc){C.el._txc=C;TXFO.observe(C.el)}return r};
 function dlgTx(el,t,i){var a=el._ta;if(!a||a.parentNode!==el){el.textContent='';a=el._ta=document.createElement('span');el._tb=document.createElement('span');el._tb.style.visibility='hidden';el.appendChild(a);el.appendChild(el._tb)}a.textContent=t.slice(0,i);el._tb.textContent=t.slice(i)}
 /* @fim som-da-cena */
+/* ================= PETS RESPEITAM A CASA =================
+   Dentro de casa o cachorro e o gato andavam em linha reta e passavam por parede e móvel. Agora acham o caminho pelas portas e dão a volta nos móveis.
+   Vale para a casa do jogador, a dos vizinhos e as outras casas da cena 'casa'. Nada muda no save. */
+var PCSR=new WeakMap(),PCSV=new WeakSet();
+function pcsPar(x,y){x=Math.floor(x/TS);y=Math.floor(y/TS);return x<0||y<0||x>=MW||y>=MH||WALK0[y].charAt(x)==='#'}
+function pcsRuim(x,y){return blocked(Math.floor(x/TS),Math.floor(y/TS))}
+/* o corpo tem largura: 5 pontos para cada lado do pé */
+function pcsCorpo(x,y){return pcsRuim(x-5,y)||pcsRuim(x+5,y)}
+function pcsReto(ax,ay,bx,by,f){var n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/3));for(var i=0;i<=n;i++)if(f(ax+(bx-ax)*i/n,ay+(by-ay)*i/n))return false;return true}
+/* chão livre mais perto sem atravessar parede (passa por cima de móvel, para quem está deitado na caminha) */
+function pcsPerto(x,y){var a=[Math.max(0,Math.min(MW-1,Math.floor(x/TS))),Math.max(0,Math.min(MH-1,Math.floor(y/TS)))],Q=[a],V={},i,q,p0=pcsPar(x,y);V[a]=1;
+ for(i=0;i<Q.length&&i<1500;i++){q=Q[i];if(!blocked(q[0],q[1]))return q;[[0,1],[-1,0],[1,0],[0,-1]].forEach(function(d){var n=[q[0]+d[0],q[1]+d[1]];if(V[n]||n[0]<0||n[1]<0||n[0]>=MW||n[1]>=MH||!p0&&WALK0[n[1]].charAt(n[0])==='#')return;V[n]=1;Q.push(n)})}return null}
+/* um passo na direção de (x,y): 1 andou, 0 chegou o mais perto que dá, -1 não tem caminho */
+function pcsVai(o,x,y,v){if(pcsReto(o.x,o.y,x,y,pcsCorpo)){PCSR.delete(o);if(Math.hypot(x-o.x,y-o.y)<1)return 0;cgPasso(o,x,y,v);return 1}
+ var a=pcsPerto(o.x,o.y),b=pcsPerto(x,y),R=PCSR.get(o),t=now(),k;if(!a||!b)return-1;k=b.join();
+ if(!R||R.k!==k||R.o!==OCC||R.t>t){var P=findPath(a[0],a[1],b[0],b[1]);R={k:k,o:OCC,t:t,P:P&&[a].concat(P).map(function(q){return[q[0]*TS+8,q[1]*TS+8]})};PCSR.set(o,R)}
+ if(!R.P)return-1;while(R.P.length>1&&pcsReto(o.x,o.y,R.P[1][0],R.P[1][1],pcsCorpo))R.P.shift();
+ if(cgAnda(o,R.P,v))return 1;if(Math.hypot(b[0]*TS+8-o.x,b[1]*TS+8-o.y)>3)PCSR.delete(o);return 0}
+/* ao lado do jogador, no mesmo cômodo; sem espaço, no chão livre mais perto dele */
+function pcsLado(i){var s=i%2?-12:12,m=1+Math.floor(i/2),y=F.y+4,L=[[s*m,0],[-s*m,0],[s,0],[-s,0],[s,-12],[-s,-12],[0,12]],j,x,z;for(j=0;j<L.length;j++){x=F.x+L[j][0];z=y+L[j][1];if(!pcsCorpo(x,z)&&pcsReto(F.x,F.y-2,x,z,pcsPar))return[x,z]}
+ var q=pcsPerto(F.x,F.y-2);return q&&[q[0]*TS+8,q[1]*TS+8]}
+ipetStep=function(dt){IPETS.forEach(function(o,i){if(!PCSV.has(o)){PCSV.add(o);if(pcsCorpo(o.x,o.y)){var n=pcsPerto(F.x,F.y-2);if(n){o.x=n[0]*TS+8;o.y=n[1]*TS+8}}}
+ if(petActStep(o,dt,false))return;var q=pcsLado(i);o.mv=false;if(!q)return;var d=Math.hypot(q[0]-o.x,q[1]-o.y);if(d>6&&pcsVai(o,q[0],q[1],(d>110?100:d>40?70:30)*dt)<1)o.mv=false})};
+/* caminha, casinha e pote: vai pelo caminho até ao lado e só o último passo é em cima do móvel */
+var _paPcs=petActStep;petActStep=function(o,dt){var a=o._act,t,r;if(SCENE!=='casa'||!a||a.t0||!PL()[a.i]||!petAlvoDe(a))return pcsFim(o,_paPcs.apply(this,arguments));
+ if(a.wp&&a.wp.length)return pcsFim(o,_paPcs.apply(this,arguments));
+ if(!a.pt){t=pcsPerto(a.tx,a.ty);r=t?pcsVai(o,t[0]*TS+8,t[1]*TS+8,(Math.hypot(a.tx-o.x,a.ty-o.y)>50?60:30)*dt):-1;if(r<0){o._act=null;o._nx=now()+15000;return false}if(r){a.ini=now();return true}a.pt=1}
+ return pcsFim(o,_paPcs.apply(this,arguments))};
+/* depois de comer ele passa para a água do outro lado: só se houver chão livre até lá */
+function pcsFim(o,r){var a=o._act;if(SCENE==='casa'&&a&&a.tp==='pote'&&a.f&&a.wp&&!a.vt){a.vt=1;if(a.wp.some(function(q){return pcsRuim(q[0],q[1])})||pcsRuim(a.tx,a.ty)){o._act=null;o._nx=now()+rnd(10,25)*1000;return false}}
+ /* casinha encostada na parede de baixo: sai dela por cima do piso */
+ if(SCENE==='casa'&&!o._act&&pcsPar(o.x,o.y)&&!pcsPar(o.x,o.y-5))o.y=Math.floor(o.y/TS)*TS-1;return r}
+/* pote encostado na parede ou em móvel: come pelo lado que está livre */
+var _pvPcs=petAlvoDe;petAlvoDe=function(a){var r=_pvPcs.apply(this,arguments);if(!r||SCENE!=='casa'||a.tp!=='pote'||a.f||!pcsRuim(a.tx,a.ty))return r;var x=2*a.wx-a.tx;if(!pcsRuim(x,a.ty)){a.tx=x;a.fr=false;return r}
+ var p=PL()[a.i],y=(p.y+1)*TS+4+(p.oy|0);if(pcsRuim(a.wx,y))return false;a.tx=a.wx;a.ty=y;return r};
+/* @fim pets-respeitam-a-casa */
 requestAnimationFrame(loop);
 })();
