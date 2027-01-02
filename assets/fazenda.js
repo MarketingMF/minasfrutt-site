@@ -20944,16 +20944,33 @@ NOVS.unshift(['pescagelo','x_i_glacial','Pesca no gelo com minigame','Nos furos 
 NOVS.unshift(['vilalivre','x_mg_r_bussola','Praça e ruas da vila livres','Os bancos, vasos e postes que ficavam no meio do caminho saíram ou foram para a beira. Agora dá para cruzar a praça direto.','Na vila → botão da bússola']);NOVV='2026-12-27vilalivre';
 /* fim da vila livre */
 /* ================= CANTIGA VIVA: a colheita em sequência vira música de verdade =================
-   Quatro cantigas próprias (CTGM, mesma escrita da roda de viola). A banda entra aos poucos: viola, violão, pandeiro, sanfona e zabumba.
+   Quatro músicas próprias (CTGM, mesma escrita da roda de viola): frevo, galope, dobrado e samba. A banda cresce em sete passos: viola, sanfona, batucada, metais, bateria, orquestra e coro.
    A sequência só conta o tempo livre: cena de perto, planta gigante, caixote na mão, janela aberta e fila de trabalho seguram o relógio (ctgSegura).
    Moedas iguais às de antes (jcMoedas). Nada novo no save. */
 var CTGM=[
-{id:'balaio',n:'Cantiga do balaio',un:8,s:.17,t:62,b:'cururu',o:[0,1],m:["5/2 5/1 6/1 5/2 3/2|4/2 4/1 5/1 4/2 2/2|3/2 3/1 4/1 5/2 1'/2|7/2 6/1 7/1 5/4|5/2 5/1 6/1 5/2 3/2|4/2 4/1 5/1 6/2 4/2|3/2 5/1 4/1 3/2 2/2|1/4* 0/4","1'/3 1'/1 7/2 6/2|6/3 5/1 5/4|6/2 6/1 5/1 4/2 6/2|5/3 4/1 3/4|1'/3 1'/1 7/2 6/2|6/3 5/1 3/4|4/2 3/1 4/1 2/2 7,/2|1/2* 5,/2 1/4*"],a:["C G C G C F G C","F C F C F C G C"]},
-{id:'roca',n:'Baião da roça',un:8,s:.155,t:62,b:'baiao',o:[0,1],m:["1/2 1/1 3/1 5/2 5/2|6/3 5/1 3/4|7b/2 7b/1 6/1 5/2 4/2|5/4 0/2 5/2|1/2 1/1 3/1 5/2 5/2|6/3 1'/1 6/4|5/2 4/1 3/1 2/2 4/2|1/4* 0/4","1'/2 1'/1 7b/1 1'/2 5/2|6/2 6/1 5/1 4/4|6/2 5/1 4/1 5/2 3/2|2/3 3/1 2/4|1'/2 1'/1 7b/1 1'/2 5/2|6/2 6/1 5/1 4/2 6/2|5/1 5/1 3/1 3/1 2/2 7,/2|1/2* 1/2* 1/4*"],a:["C Am C7 C C F G C","C7 F C G C7 F G C"]},
-{id:'lavoura',n:'Ciranda da lavoura',un:6,s:.165,t:60,b:'valsa',o:[0,1],m:["5/2 3/2 5/2|6/4 5/2|4/2 2/2 4/2|5/4 3/2|3/2 4/2 5/2|6/2 7/2 1'/2|7/2 6/2 7/2|1'/4 0/2","1'/4 5/2|6/4 5/2|4/2 5/2 6/2|5/4 0/2|6/4 4/2|5/4 3/2|2/2 4/2 2/2|1/4* 0/2"],a:["C F G C C F G C","C F F C F C G C"]},
-{id:'milho',n:'Catira do milho',un:8,s:.15,t:60,b:'pagode',o:[0,1],m:["3/1 3/1 5/1 3/1 6/2 5/2|4/1 4/1 6/1 4/1 5/4|2/1 2/1 4/1 2/1 5/2 4/2|3/2 5/2 3/4|3/1 3/1 5/1 3/1 1'/2 7/2|6/1 5/1 4/1 6/1 5/2 4/2|3/1 2/1 3/1 4/1 2/2 7,/2|1/2* 1/2* 1/4*","5/2* 5/1* 5/1* 6/2 5/2|4/2* 4/1* 4/1* 5/2 4/2|3/2* 3/1* 3/1* 4/2 3/2|2/2 5,/2 2/4|5/2* 5/1* 5/1* 6/2 7/2|1'/2 7/1 6/1 5/2 4/2|3/1 4/1 3/1 2/1 4/2 2/2|1/2* 1/2* 1/4*"],a:["C F G C C F G C","C G7 C G C F G C"]}];
+{id:'frevo',n:'Frevo do milharal',un:8,s:.118,t:57,e:1,b:'baiao',o:[0,0,1,1],m:["5/1 1'/1 2'/1 3'/1 0/1 2'/1 1'/2|4'/1 3'/1 0/1 1'/1 6/1 1'/1 4/2|5/1 7#/1 2'/1 4'/1 0/1 3'/1 2'/2|1'/1 5/1 3/1 5/1 1'/2 0/2|3'/1 3'/1 0/1 2'/1 3'/1 2'/1 1'/1 5/1|4'/1 4'/1 0/1 3'/1 4'/1 3'/1 1'/1 6/1|5/1 4#/1 5/1 6/1 7#/1 2'/1 4'/1 2'/1|1'/2* 5/1 5/1 1'/4*","5/3 3'/1 0/1 2'/1 3'/2|4'/3 2'/1 0/1 1'/1 2'/2|4'/1 3'/1 2'/1 1'/1 7/2 2'/2|3'/2 7/1 5/1 3/2 0/2|4/1 6/1 1'/1 4'/1 0/1 3'/1 4'/2|3/1 5/1 1'/1 3'/1 0/1 2'/1 3'/2|2'/1 4'/1 3'/1 2'/1 1'/1 7#/1 6/1 7#/1|1'/2* 5/1* 5/1* 1'/4*"],a:["Cm Fm G7 Cm Cm Fm G7 Cm","Eb Bb7 Bb7 Eb Fm Cm G7 Cm"],
+ bx:'0...4...',hx:'..2...2.',mx:'..x..x..',P:{bb:['9...6...',3,.8,0],cx:['53645364',5,.55,.2],pand:['6.3.6.35',3,.75,-.4],tf:['6.66.66.',3,1.1,.5],ta:['....7...',3,1,.5],ha:['..5...5.',5,1,.35],q1:['6..6..6.',7,.8,-.5]}},
+{id:'galope',n:'Galope da colheita',un:8,s:.122,t:55,b:'baiao',o:[0,0,1,1],m:["1'/1 1'/1 1'/1 5/1 3/1 5/1 1'/2|7b/1 7b/1 7b/1 5/1 3/1 5/1 7b/2|6/1 1'/1 4'/1 1'/1 6/1 1'/1 4'/2|3'/1 2'/1 1'/1 6/1 5/4|1'/1 1'/1 1'/1 5/1 3/1 5/1 1'/2|7b/1 1'/1 2'/1 3'/1 4'/1 3'/1 2'/1 7b/1|2'/1 7/1 5/1 7/1 2'/1 4'/1 3'/1 2'/1|1'/2* 1'/1 1'/1 1'/4*","6/2 4'/1 4'/1 0/1 3'/1 4'/2|5/2 3'/1 3'/1 0/1 2'/1 3'/2|2'/1 3'/1 4'/1 2'/1 7/1 2'/1 5/2|3'/1 2'/1 1'/1 5/1 3'/4|4'/1 4'/1 5'/1 4'/1 3'/1 1'/1 6/2|3'/1 3'/1 4'/1 3'/1 2'/1 1'/1 5/2|5/1 6/1 7/1 1'/1 2'/1 3'/1 4'/1 2'/1|1'/1* 1'/1* 0/1 5/1 1'/4*"],a:["C C7 F C C C7 G7 C","F C G7 C F C G7 C"],
+ bx:'0..04...',hx:'..2...2.',mx:'..x...xx',P:{bb:['9..96...',3,.85,0],tf:['6.666.66',3,1.1,.5],ta:['..7...7.',3,1,.5],pand:['..5...5.',3,.9,-.4],cx:['..7...73',5,.6,.2],hh:['5.5.5.5.',5,1,.35],a1:['7..7....',7,.9,-.5],a2:['.....77.',7,.9,-.5]}},
+{id:'dobrado',n:'Dobrado da fartura',un:8,s:.128,t:57,b:'baiao',o:[0,0,1,1],m:["5/1 5/1 1'/2 1'/1 2'/1 3'/2|5'/3 4'/1 3'/2 1'/2|4'/1 3'/1 2'/2 2'/1 3'/1 4'/2|3'/3 2'/1 1'/2 5/2|6/1 6/1 1'/2 1'/1 2'/1 3'/2|4'/3 3'/1 2'/2 6/2|5/1 6/1 7/1 1'/1 2'/1 3'/1 4'/1 2'/1|1'/2* 5/2* 1'/4*","6/4 1'/2 4'/2|4'/3 3'/1 2'/2 1'/2|5/4 1'/2 3'/2|3'/3 2'/1 1'/2 5/2|2'/2 2'/1 3'/1 4'/2 2'/2|7/1 1'/1 2'/1 3'/1 4'/2 5'/2|3'/2 2'/2 1'/2 5/2|1'/2* 1'/1* 1'/1* 1'/4*"],a:["C C G7 C Am Dm G7 C","F F C C G7 G7 C C"],
+ bx:'0...4...',hx:'..2...2.',mx:'..x.x.x.',P:{bb:['9...8...',3,.9,0],pand:['..6...6.',3,.8,-.4],tf:['6...6...',3,1,.5],cx:['7.677.77',5,.65,.2],ha:['..6...6.',5,1,.35],pr:['....3...',7,.5,.3]}},
+{id:'samba',n:'Samba da horta',un:8,s:.134,t:57,b:'baiao',o:[0,0,1,1],m:["5/1 1'/2 3'/1 0/1 3'/1 2'/1 1'/1|3'/1 5/2 1#'/1 0/1 3'/1 2'/1 1#'/1|2'/1 4'/2 2'/1 0/1 1'/1 6/2|7/1 2'/2 4'/1 0/1 3'/1 2'/2|3'/1 5'/2 3'/1 0/1 2'/1 7/2|1#'/1 3'/2 5/1 6/1 1#'/1 3'/2|4'/1 3'/1 2'/1 7/1 0/1 5/1 6/1 7/1|1'/1* 0/1 1'/1* 0/1 1'/4*","1'/1 6/1 0/1 1'/2 4'/1 3'/2|2'/1 7/1 0/1 2'/2 5'/1 4'/2|3'/1 7/1 0/1 3'/2 2'/1 7/2|1'/1 6/1 0/1 1'/2 3'/1 6/2|4'/1 4'/1 0/1 2'/1 6/1 2'/1 4'/2|5'/1 4'/1 0/1 2'/1 7/1 2'/1 4'/2|3'/1 2'/1 1'/1 5/1 6/1 7/1 1'/2|1'/1* 1'/1* 0/1 1'/1* 0/1 5/1 1'/2*"],a:["C A7 Dm G7 Em A7 G7 C","F G7 Em Am Dm G7 C C"],
+ bx:'0..44..0',hx:'2.22.2.2',mx:'x..x..x.',P:{bb:['3...9...',3,.9,0],pand:['63466346',3,.7,-.4],hh:['5355535.',3,.9,.35],cp:['6.66.6.6',5,.45,.3],cx:['64456445',5,.5,.2],a1:['7.7.....',5,.8,-.5],a2:['....77.7',5,.8,-.5],q1:['7...7.7.',7,.9,-.55],q2:['..7.....',7,.9,-.55]}}];
 /* quem toca, na ordem de entrada: [plantas em sequência, desenho, aviso] */
-var CTGB=[[3,'x_rv_c','Começou a cantiga!'],[6,'x_rv_v','Entrou o violão!'],[10,'x_rit3','Entrou o pandeiro!'],[15,'x_rit0','Entrou a sanfona!'],[20,'x_rit1','Roda completa!']];
+var CTGB=[[3,'x_rv_c','Começou a cantiga!'],[6,'x_rit0','Entrou a sanfona!'],[10,'x_rit1','Entrou a batucada!'],[15,'x_ctg0','Entraram os metais!'],[20,'x_rit8','Banda completa!'],[30,'x_ctg1','Entrou a orquestra!'],[45,'x_ctg2','Festa de gala!']];
+(function(){var im=new Image();im.onload=function(){for(var i=0;i<3;i++)(function(i){var k='x_ctg'+i;A[k]=SP[k]=mk(24,24,function(x){x.drawImage(im,-24*i,0)});delete ICON[k]})(i)};im.src=asrc('/assets/img/fz/ui/ctg_ic.png?v=1')})();
+/* ---------- banda.mp3: folha de sons dos metais, cordas, coro, sinos e bateria (banda.py do pacote); BDA diz onde cada um começa ---------- */
+var BDA={"n":{"mt":{"d":0.8,"n":{"53":0.26,"58":1.12,"63":1.98,"68":2.84,"73":3.7,"78":4.56,"83":5.42}},"tr":{"d":0.8,"n":{"60":6.28,"65":7.14,"70":8.0,"75":8.86,"80":9.72,"85":10.58}},"tu":{"d":0.6,"n":{"34":11.44,"39":12.1,"44":12.76,"49":13.42,"54":14.08}},"fl":{"d":0.6,"n":{"74":14.74,"80":15.4,"86":16.06,"92":16.72,"98":17.38}},"vl":{"d":1.5,"n":{"55":18.04,"61":19.6,"67":21.16,"73":22.72,"79":24.28,"85":25.84,"91":27.4}},"co":{"d":1.5,"n":{"55":28.96,"61":30.52,"67":32.08,"73":33.64,"79":35.2}},"gl":{"d":0.9,"n":{"74":36.76,"81":37.72,"88":38.68,"95":39.64}},"si":{"d":1.8,"n":{"60":40.6,"66":42.46,"72":44.32,"78":46.18}},"ti":{"d":0.9,"n":{"38":48.04,"45":49.0}},"oh":{"d":0.9,"n":{"55":49.96,"62":50.92}}},"p":{"bb":[51.88,0.3],"cx":[52.24,0.2],"cp":[52.5,0.22],"hh":[52.78,0.09],"ha":[52.93,0.35],"pr":[53.34,1.7],"t1":[55.1,0.35],"t2":[55.51,0.4],"t3":[55.97,0.45],"ta":[56.48,0.5],"tf":[57.04,0.12],"a1":[57.22,0.2],"a2":[57.48,0.22],"q1":[57.76,0.2],"q2":[58.02,0.35],"ap":[58.4299,0.55],"tb":[59.0399,0.1],"palmas":[59.1999,3.2]}};
+var BDS={b:null,w:0,at:0,f:0};
+function bdPega(){if(BDS.b||BDS.w||Date.now()<BDS.f)return;BDS.w=1;fetch('/assets/som/banda.mp3?v=1').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(musDec).then(function(b){var d=b.getChannelData(0),i=0,n=Math.floor(b.sampleRate*.4);while(i<n&&Math.abs(d[i])<.25)i++;BDS.at=i<n?i/b.sampleRate-.1:0;BDS.b=b;BDS.w=0}).catch(function(){BDS.w=0;BDS.f=Date.now()+2e4})}
+/* enquanto a folha não chega, a viola e a sanfona cobrem os sopros e o pandeiro cobre a bateria */
+var BDF={mt:'s',tr:'s',fl:'c',gl:'c',tu:'v'},BDP={bb:'pe',cx:'pand',cp:'pand',hh:'maraca'};
+function bdSom(e,t){if(e.k?RVA[e.k]:RVA.p[e.p]){rvSom(e,t);return}
+ if(!BDS.b){var f=e.k?BDF[e.k]:BDP[e.p];if(f)rvSom(e.k?{k:f,n:e.n>86?e.n-12:e.n,v:e.v*.6,d:e.d||0}:{p:f,v:e.v*.6},t);return}
+ if(!S.sound||!AC||AC.state!=='running')return;try{t=Math.max(t||0,AC.currentTime);var g=AC.createGain(),s=AC.createBufferSource(),o,d,q=1,m=null,I;s.buffer=BDS.b;
+  if(e.p){o=BDA.p[e.p];d=o[1];o=o[0]}else{I=BDA.n[e.k];for(var j in I.n)if(m===null||Math.abs(j-e.n)<Math.abs(m-e.n))m=+j;q=Math.pow(2,(e.n-m)/12);s.playbackRate.value=q;o=I.n[m];d=I.d}
+  var r=d/q,w=e.d&&e.d<r?e.d:0;g.gain.setValueAtTime(e.v,t);if(w){g.gain.setValueAtTime(e.v,t+w*.8);g.gain.linearRampToValueAtTime(0,t+w+.03);d=Math.min(d,(w+.04)*q)}
+  s.connect(g);g.connect(somSai());s.start(t,o+BDS.at,d);var it={s:s,g:g};RVS.l.push(it);s.onended=function(){var i=RVS.l.indexOf(it);if(i>=0)RVS.l.splice(i,1);try{g.disconnect()}catch(_){}}}catch(_){}}
 var CTG=null,CTGVO=.5,CTGT=8000,CTGLIM=9e4,CTGK=0,CTGO=null,CTGOU=0,CTGN=[],CTGV=null,CTGIM={};
 function ctgNivel(n){var l=0;CTGB.forEach(function(b){if(n>=b[0])l++});return l}
 /* dica, conversa ou tutorial aberto embaixo da tela */
@@ -20969,41 +20986,88 @@ function ctgBus(){if(!CTG.bus||CTG.bus.context!==AC){CTG.bus=AC.createGain();CTG
 function ctgPor(b,fn){var o=CTGO;CTGO=b;try{fn()}finally{CTGO=o}}
 function ctgMusica(){if(MUS.on&&MUS.m&&AC)MUS.m.gain.setTargetAtTime(0,AC.currentTime,.25)}
 var _mcCtg=musClima;musClima=function(){var r=_mcCtg.apply(this,arguments);if(CTGV)ctgMusica();return r};
-function ctgPartitura(c){var m=CTGM[c.i],q={};for(var k in m)q[k]=m[k];q.t=m.t+c.tom;c.P=rvPart(q,1);c.u=m.s;c.un=m.un;c.e=c.f=0}
-/* a música sobe um tom a cada volta; depois de três voltas, entra outra cantiga */
+/* ---------- arranjo: cada compasso ganha baixo, contratempo, resposta dos metais, corridas das cordas, coro, sinos e bateria.
+   l: banda que precisa estar na roda; m: só com a colheita andando; s: continua durante cena de perto; w: lado ---------- */
+function ctgArranjo(m,N,u,tom){var V=[],BR=m.un*u,nb=m.o.length*8,E=m.e?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],T=(m.t+tom)%12;
+ function z(t,l,k,n,v,d,w,o){V.push({t:t,l:l,k:k,n:n,v:v,d:d||0,w:w||0,m:o===1?1:0,s:o===2?1:0})}
+ function b(t,l,p,v,w,s){V.push({t:t,l:l,p:p,v:v,w:w||0,s:s?1:0})}
+ /* nota da escala; a nota do acorde manda na vizinha (sétima menor, sensível) */
+ function esc(n,C){var g=((n-T)%12+12)%12,tem=function(x){return C.indexOf((x+T)%12)>=0};if(tem(g))return true;if(m.e?g===10&&tem(11):g===11&&tem(10)||g===0&&tem(1))return false;return E.indexOf(g)>=0}
+ /* a melodia: viola, sanfona em terças, trompete, flautim com trinado, cordas por cima */
+ N.forEach(function(e,i){var j=Math.floor(e.t/BR+1e-6),B=m.o[j>>3],q=j>>3,d=e.d*.92,n,x;z(e.t,1,'c',e.n,.8,.8,-.15,1);
+  if(e.r)ctgVozes(e.C,55,70).forEach(function(n,k){z(e.t+k*.012,1,'c',n,.24,.4,-.15,1)});
+  for(n=e.n-3;n>e.n-10;n--)if(e.C.indexOf((n%12+12)%12)>=0){z(e.t,2,'s',n,.3,d,.25,1);if(q%2)z(e.t,4,'tr',n,.3,d,-.3,1);break}
+  z(e.t,2,'s',e.n,.46,d,.25,1);if(B||q===1)z(e.t,4,'tr',e.n,.62,d,.1,1);
+  x=e.n+24;while(x>98)x-=12;if(e.d>2.5*u)for(n=0;n<Math.round(e.d/u*2)-1;n++)z(e.t+n*u/2,5,'fl',x+(n%2?esc(x+2,e.C)?2:1:0),.34,u*.45,-.35,1);else z(e.t,5,'fl',x,.42,d,-.35,1);
+  if(B)z(e.t,6,'vl',e.n+12>91?e.n:e.n+12,.42,d,.35,1);z(e.t,7,'gl',e.n+24>100?e.n+12:e.n+24,.3,.4,.4,1);
+  /* metais respondem no buraco da melodia */
+  var f=i+1<N.length?N[i+1].t:nb*BR;if(f-e.t>=3.9*u){var W=ctgVozes(e.C,60,82),k=Math.max(0,W.length-4);[0,1,2].forEach(function(y){z(e.t+(1+y)*u,4,'mt',W[k+y],.62,u*(y===2?1:.8),.3);z(e.t+(1+y)*u,4,'mt',W[k+y]-12,.5,u*(y===2?1:.8),-.3)})}});
+ for(var j=0;j<nb;j++){var t0=j*BR,C=ctgAcorde({P:{N:N}},t0+.02),r=C[0],g=36+((r-36)%12+12)%12,q=j%8,i,k,c,n;if(g<40)g+=12;var qn=g+7>52?g-5:g+7,W=ctgVozes(C,55,66),H=ctgVozes(C,62,76).slice(-3),Q=ctgVozes(C,67,86);
+  for(i=0;i<8;i++){var t=t0+i*u;c=m.bx.charAt(i);if(c!=='.'){n=c==='0'?g:qn;z(t,1,'v',n,.5,.6,0,2);z(t,4,'tu',n>50?n-12:n,.62,u*1.7,0,2)}
+   if(m.hx.charAt(i)!=='.')W.forEach(function(n,k){z(t+k*.01,1,'v',n,.17,.25,.3,2)});
+   if(m.mx.charAt(i)==='x'&&q!==7)H.forEach(function(n,k){z(t,5,'mt',n,.2,u*.55,k%2?.35:-.35)});
+   z(t,1,'c',Q[[0,1,2,1,3,2,1,2][i]%Q.length],.1,.3,-.35,2);
+   for(k in m.P){var o=m.P[k];c=o[0].charAt(i);if(c&&c!=='.'&&!(q===7&&i>3&&(k==='cx'||k==='cp')))b(t,o[1],k,+c/9*o[2],o[3],k==='bb'||k==='pand')}}
+  /* virada no fim de cada parte e prato na entrada da seguinte */
+  if(q===7)for(i=0;i<8;i++){b(t0+(4+i/2)*u,5,i<4?'cp':i<6?'t1':i<7?'t2':'t3',.45+i*.06,-.3+i*.08);b(t0+(4+i/2)*u,3,'pand',.3+i*.05,-.4)}
+  if(q===0){b(t0,5,'pr',.75,.3);z(t0,7,'ti',g,.8);z(t0,7,'si',60+((r-60)%12+12)%12,.5,0,-.3)}
+  if(q===4){z(t0,7,'si',60+((qn-60)%12+12)%12,.38,0,-.3);b(t0,7,'pr',.45,.3)}
+  /* cordas seguram o acorde e correm na escala no fim da frase; harpa de viola por baixo */
+  H.slice(0,2).forEach(function(n,k){z(t0,6,'vl',n,.3,BR*.97,k?.5:-.5)});
+  if(j%4===3){n=66;while(n%12!==r)n++;for(i=0;i<8;i++){z(t0+(4+i/2)*u,6,'vl',n,.3+i*.03,u*.5,.4);n++;while(!esc(n,C))n++}}
+  /* coro */
+  ctgVozes(C,58,76).slice(-3).forEach(function(n,k){z(t0,7,'co',n,.42,BR*.97,k-1?(k?.5:-.5):0)});
+  if(q===6)'x.xx.x.x'.split('').forEach(function(y,i){if(y==='x')b(t0+i*u,7,'ap',.5,-.2)})}
+ return V.sort(function(a,b){return a.t-b.t})}
+function ctgPartitura(c){var m=CTGM[c.i],q={};for(var k in m)q[k]=m[k];q.t=m.t+c.tom;q.s=m.s*(1-.02*c.tom);c.P=rvPart(q,1);c.u=q.s;c.un=m.un;c.P.V=ctgArranjo(m,c.P.N,c.u,c.tom);c.e=0}
+/* a música sobe um tom e acelera um pouco a cada volta; depois de três voltas, entra outra cantiga */
 function ctgVolta(c){c.t0+=c.P.fim;c.tom+=2;if(c.tom>4){c.tom=0;c.i=(c.i+1)%CTGM.length}ctgPartitura(c)}
 function ctgAcorde(c,p){var N=c.P.N,r=N[0].C;for(var i=0;i<N.length&&N[i].t<=p+.01;i++)r=N[i].C;return r}
 function ctgVozes(C,a,b){var r=[];for(var n=a;n<=b;n++)if(C.indexOf(n%12)>=0)r.push(n);return r}
 /* toca o que falta até 0,2 s à frente; evento atrasado não toca, para nunca embolar */
-function ctgBand(c,sus,mel){var t=AC.currentTime,b=ctgBus(),l=c.l;if(c.t0===null){c.t0=t+.06;c.e=c.f=c.z=0}
- if(t-c.t0>c.P.fim*2){c.t0=t+.06;c.z=0;ctgPartitura(c)}
- b.gain.setTargetAtTime(volFat('m')*CTGVO*(sus?.55:mel?1:.7),t,.12);
- ctgPor(b,function(){for(var g=0;g<2;g++){var e,V=c.P.V,N=c.P.N,x;
-  while(c.e<V.length&&c.t0+V[c.e].t<t+.2){e=V[c.e++];x=c.t0+e.t;if(x<t-.03)continue;var q=e.k==='s'?4:e.p==='pand'||e.p==='palma'?3:e.p?5:e.v>=.4?1:2;if(l<q||sus&&q!==1&&q!==3)continue;rvSom({k:e.k,n:e.n,p:e.p,v:e.v*(q===4?1.15:q===2?1.25:.9),d:e.d},x)}
-  /* zabumba e triângulo da roda completa */
-  while(c.z*c.u<c.P.fim&&c.t0+c.z*c.u<t+.2){x=c.t0+c.z*c.u;e=c.z%c.un;c.z++;if(l<5||sus||x<t-.03)continue;if(e===0||e===(c.un===8?3:4))ritBat('zg',0,e?.4:.55,x);ritBat(c.un===8&&e%4===2||c.un===6&&e===2?'ta':'tf',0,.45,x)}
-  while(c.f<N.length&&c.t0+N[c.f].t<t+.2){e=N[c.f++];x=c.t0+e.t;if(sus||!mel||x<t-.03)continue;if(e.r)ctgVozes(e.C,55,70).forEach(function(n,i){rvSom({k:'c',n:n,v:.26},x+i*.012)});rvSom({k:'c',n:e.n,v:.8},x);
-   if(l>=4){for(var n=e.n-3;n>e.n-10;n--)if(e.C.indexOf(n%12)>=0){rvSom({k:'c',n:n,v:.42},x);break}}}
-  if(c.t0+c.P.fim<t+.2){ctgVolta(c);c.z=0}else break}})}
-/* a nota da planta: sobe e desce pelo acorde do momento, encostada no compasso */
-function ctgNota(c,ouro){if(!S.sound||!AC||AC.state!=='running')return;var t=AC.currentTime;
- if(!ctgBanda()){var N=c.P.N,e=N[(CMB.n-1)%N.length];rvSom({k:'c',n:e.n,v:.5});if(e.r)rvSom({k:'c',n:e.n-12,v:.3});return}
- if(c.t0===null){rvSom({k:'c',n:c.P.N[0].C[0]%12+60+(CMB.n%2?-5:-1),v:.6});return}
- var p=t-c.t0,h=c.u/2,x=c.t0+Math.ceil(Math.max(0,p)/h)*h,V=ctgVozes(ctgAcorde(c,p),67,86),L=V.length*2-2,i=CMB.n%L;if(i>=V.length)i=L-i;rvSom({k:'c',n:V[i],v:.36},x);
- if(ouro){var W=ctgVozes(ctgAcorde(c,p),60,88);W.forEach(function(n,j){rvSom({k:'c',n:n,v:.24+j*.025},x+j*h)});W.slice(-3).forEach(function(n){rvSom({k:'c',n:n,v:.3},x+W.length*h)});for(i=0;i<6;i++)rvSom({p:'pand',v:.16+i*.05},x+i*h)}}
+function ctgBand(c,sus,mel){var t=AC.currentTime,b=ctgBus(),l=c.l,e,x;if(c.t0===null){c.t0=t+.06;c.e=0;ctgCalaFim()}
+ if(t-c.t0>c.P.fim*2){c.t0=t+.06;ctgPartitura(c)}
+ b.gain.setTargetAtTime(volFat('m')*CTGVO*(.8+l*.05)*(sus?.55:mel?1:.75),t,.12);
+ for(var g=0;g<2;g++){var V=c.P.V;while(c.e<V.length&&c.t0+V[c.e].t<t+.2){e=V[c.e++];x=c.t0+e.t;if(x<t-.03||l<e.l||sus&&!e.s||e.m&&!mel)continue;ctgToca(b,e,x)}if(c.t0+c.P.fim<t+.2)ctgVolta(c);else break}}
+/* cada naipe no seu lado do palco, tudo por um compressor, para a banda cheia não estourar */
+function ctgPalco(b){if(b._in)return;var k=AC.createDynamicsCompressor(),f=AC.createBiquadFilter(),g=AC.createGain();k.threshold.value=-9;k.knee.value=6;k.ratio.value=6;k.attack.value=.004;k.release.value=.16;f.type='highshelf';f.frequency.value=3000;f.gain.value=4;g.gain.value=.62;g.connect(f);f.connect(k);k.connect(b);b._in=g;b._p={}}
+function ctgToca(b,e,x){ctgPalco(b);var w=Math.max(-.8,Math.min(.8,Math.round((e.w||0)*8)/5)),n=b._p[w];if(!n){if(w&&AC.createStereoPanner){n=AC.createStereoPanner();n.pan.value=w}else n=AC.createGain();n.connect(b._in);b._p[w]=n}ctgPor(n,function(){bdSom(e,x)})}
+/* chegou gente nova na roda: rufo até o próximo compasso e pancada na cabeça dele */
+function ctgVirada(c,gala){if(!ctgBanda()||c.t0===null)return;var t=AC.currentTime,b=ctgBus(),B=c.un*c.u,p=Math.max(0,t-c.t0),k=Math.ceil((p+.3)/B)*B,x=c.t0+k,C=ctgAcorde(c,k%c.P.fim),l=c.l,i,n=Math.min(8,Math.floor((x-t)/(c.u/2)));if(c.vx&&Math.abs(c.vx-x)<.05&&!gala)return;c.vx=x;
+ for(i=n;i>0;i--)ctgToca(b,{p:l>=4?(i%3?'cx':'t1'):'pand',v:.35+(n-i)*.06,w:.2},x-i*c.u/2);
+ var W=ctgVozes(C,60,l>=4?88:80);W.forEach(function(q,j){ctgToca(b,{k:l>=6?'vl':l>=4?'tr':'c',n:q,v:.34,d:l>=4?.1:0,w:-.3},x-(W.length-j)*c.u/2)});
+ if(l>=3){ctgToca(b,{p:'pr',v:.8,w:.3},x);ctgToca(b,{p:'bb',v:.9},x)}if(l>=4)ctgToca(b,{k:'oh',n:55+((C[0]-55)%12+12)%12,v:.75},x);if(l>=7||gala){ctgToca(b,{k:'si',n:60+C[0]%12,v:.8,w:-.3},x);for(i=0;i<5;i++)ctgToca(b,{p:'ap',v:.5,w:.2},x+i*c.u*(i===4?1.25:1))}}
+/* a nota da planta: viola com sininho, sobe e desce pelo acorde do momento, encostada no compasso; a cada cinco, um floreio */
+function ctgNota(c,ouro){if(!S.sound||!AC||AC.state!=='running')return;var t=AC.currentTime,n=CMB.n,i;
+ if(!ctgBanda()){var N=c.P.N,e=N[(n-1)%N.length];rvSom({k:'c',n:e.n,v:.5});bdSom({k:'gl',n:e.n+12,v:.35});if(c.l>=2)bdSom({k:c.l>=4?'tr':'s',n:e.n,v:.34,d:.22});if(e.r)rvSom({k:'c',n:e.n-12,v:.3});return}
+ if(c.t0===null){i=c.P.N[0].C[0]%12+60+(n%2?-5:-1);rvSom({k:'c',n:i,v:.6});bdSom({k:'gl',n:i+24,v:.4});return}
+ var p=t-c.t0,h=c.u,x=c.t0+Math.ceil(Math.max(0,p)/h)*h,V=ctgVozes(ctgAcorde(c,p),67,86),L=V.length*2-2;i=n%L;if(i>=V.length)i=L-i;rvSom({k:'c',n:V[i],v:.34},x);bdSom({k:'gl',n:V[i]+12,v:.42},x);
+ if(n%5===0){var F=ctgVozes(ctgAcorde(c,p),79,98);F.forEach(function(q,j){bdSom({k:'gl',n:q,v:.26+j*.03},x+(j+1)*h/2)});bdSom({p:'ta',v:.7},x)}
+ if(ouro){var W=ctgVozes(ctgAcorde(c,p),60,98);W.forEach(function(q,j){rvSom({k:'c',n:Math.min(q,88),v:.2+j*.015},x+j*h/2);if(q>73)bdSom({k:'gl',n:q,v:.34},x+j*h/2)});W=W.slice(-4);x+=12*h/2;bdSom({p:'pr',v:.6},x);['tr','tr','mt','mt'].forEach(function(k,j){bdSom({k:k,n:W[j]-12,v:.3,d:.7},x)})}}
 /* ---------- começo, toque e fim ---------- */
 function ctgComeca(){CTGK=(CTGK+1)%CTGM.length;CTG={i:CTGK,tom:0,t0:null,l:0,z:0,left:CTGT,hold:0,hit:0,u0:performance.now(),p0:performance.now(),rec:S.cmbBest||0,msg:'',mt:0,bus:null};ctgPartitura(CTG)}
-comboHit=function(wx,wy){if(!CTG){CMB.n=0;ctgComeca()}rvPega();var c=CTG,t=performance.now(),b,l;CMB.n++;CMB.t=Date.now();c.left=CTGT;c.hold=0;c.hit=t;l=ctgNivel(CMB.n);ctgNota(c,CTGOU);
- if(l>c.l){c.l=l;c.msg=CTGB[l-1][2];c.mt=t;c.pop=t;if(l===1){c.p0=t;if(ctgBanda()){ctgMusica();ctgTick()}}}
- for(var i=0;i<(CTGOU?6:c.l>=4?2:1);i++)CTGN.push({x:wx+(i?(i%2?1:-1)*(3+i*3):0),y:wy-10,t:t+i*70,k:(CMB.n+i)%2,o:CTGOU,f:i*1.7});if(CTGN.length>18)CTGN.splice(0,CTGN.length-18);
+comboHit=function(wx,wy){if(!CTG){CMB.n=0;ctgComeca()}rvPega();bdPega();var c=CTG,t=performance.now(),b,l;CMB.n++;CMB.t=Date.now();c.left=CTGT;c.hold=0;c.hit=t;l=ctgNivel(CMB.n);ctgNota(c,CTGOU);
+ if(l>c.l){c.l=l;c.msg=l===1?CTGM[c.i].n+'!':CTGB[l-1][2];c.mt=t;c.pop=t;if(l>1)ctgVirada(c);if(l===7&&!FXCALMO)confetti();if(l===1){c.p0=t;if(ctgBanda()){ctgMusica();ctgTick()}}}
+ if(CMB.n>=100&&CMB.n%50===0){ctgVirada(c,1);c.msg=CMB.n+' plantas!';c.mt=t;if(!FXCALMO)confetti()}
+ for(var i=0;i<(CTGOU?6:c.l>=6?3:c.l>=4?2:1);i++)CTGN.push({x:wx+(i?(i%2?1:-1)*(3+i*3):0),y:wy-10,t:t+i*70,k:(CMB.n+i)%2,o:CTGOU,f:i*1.7});if(CTGN.length>18)CTGN.splice(0,CTGN.length-18);
  if(CMB.n>(S.cmbBest||0))S.cmbBest=CMB.n;if(b=jcMoedas(CMB.n)){S.coins+=b;setTimeout(function(){SFX.coin()},120);float(wx,wy-26,null,'+'+b+' da cantiga')}ctgPlaca()};
-/* fim: dominante e tônica com a viola rasgada, palmas se a roda encheu */
-function ctgFim(quieto){var c=CTG,n=CMB.n;if(!c)return;CTG=null;CMB.n=0;CTGV=null;
- if(!quieto&&n>=3&&S&&ctgBanda()&&c.t0!==null){var b=AC.createGain(),t=AC.currentTime+.22,T=c.P.N[0].C?(CTGM[c.i].t+c.tom)%12:0,h=Math.max(.3,c.u*2);b.gain.value=volFat('m')*CTGVO;b.connect(somFim('m'));
-  ctgPor(b,function(){function A(C,x,v){ctgVozes(C,52,79).forEach(function(q,i){rvSom({k:i%2?'c':'v',n:q,v:v},x+i*.014)})}A([(T+7)%12,(T+11)%12,(T+2)%12,(T+5)%12],t,.3);A([T,(T+4)%12,(T+7)%12],t+h,.4);if(c.l>=3){rvSom({p:'pand',v:.5},t);rvSom({p:'pand',v:.6},t+h)}if(c.l>=5)for(var i=0;i<14;i++)rvSom({p:'palma',v:.2+Math.random()*.2},t+h+.25+i*.09+Math.random()*.05)});
-  setTimeout(function(){try{b.disconnect()}catch(e){}},5e3)}
+/* final de gala: rufo, dominante em três pancadas e o acorde da casa. Com a banda crescendo, entram prato, sinos, coro e aplauso */
+var CTGFB=null;
+function ctgCalaFim(){var b=CTGFB;CTGFB=null;if(b)try{b.gain.setTargetAtTime(0,AC.currentTime,.08)}catch(e){}}
+function ctgFinal(c){var b=AC.createGain(),t=AC.currentTime+.2,l=c.l,M=CTGM[c.i],T=(M.t+c.tom)%12,h=c.u,i,D=[(T+7)%12,(T+11)%12,(T+2)%12,(T+5)%12],I=[T,(T+(M.e?3:4))%12,(T+7)%12];ctgCalaFim();CTGFB=b;b.gain.value=volFat('m')*CTGVO*(.8+l*.05);b.connect(somFim('m'));
+ function q(e,x){ctgToca(b,e,x)}
+ function A(C,x,v,d){ctgVozes(C,52,79).forEach(function(n,i){q({k:i%2?'c':'v',n:n,v:v,w:i%2?-.2:.2},x+i*.012)});var g=40+((C[0]-40)%12+12)%12,H=ctgVozes(C,62,82).slice(0,4);q({k:l>=4?'tu':'v',n:g>50?g-12:g,v:.8,d:d},x);
+  if(l>=2)H.slice(0,3).forEach(function(n){q({k:'s',n:n,v:.3,d:d,w:.3},x)});if(l>=4)H.forEach(function(n,i){q({k:i>1?'tr':'mt',n:n,v:.42,d:d,w:i%2?.3:-.3},x)});if(l>=6)H.forEach(function(n,i){q({k:'vl',n:n+12>91?n:n+12,v:.34,d:d,w:i%2?.5:-.5},x)});if(l>=7)H.slice(0,3).forEach(function(n,i){q({k:'co',n:n>78?n-12:n,v:.5,d:d,w:i-1?.4:-.4},x)});
+  if(l>=3){q({p:'bb',v:.9},x);q({p:'pand',v:.6,w:-.3},x)}if(l>=5)q({p:'cp',v:.5,w:.2},x)}
+ var R=l>=3?6*h:0;if(R)for(i=0;i<12;i++)q({p:l>=5?'cx':'pand',v:.2+i*.045,w:.2},t+i*h/2);if(l>=7)for(i=0;i<12;i++)q({k:'ti',n:40+T%5,v:.2+i*.05,d:.2},t+i*h/2);t+=R;
+ A(D,t,.3,h*1.6);if(l>=3){A(D,t+2*h,.3,h*.8);A(D,t+3*h,.34,h*.8)}var F=t+(l>=3?5:3)*h,g=ctgVozes(I,72,98);A(I,F,.42,1.4);
+ if(l>=3)g.forEach(function(n,i){q({k:'gl',n:n,v:.4,w:.3},F+i*h/2)});if(l>=4)q({k:'oh',n:55+((T-55)%12+12)%12,v:.7},F);if(l>=5){q({p:'pr',v:1,w:.3},F);A(I,F+9*h,.44,.28);q({p:'pr',v:.9,w:-.3},F+9*h);q({p:'palmas',v:l>=6?1:.7},F+10*h)}else if(l>=3)for(i=0;i<10;i++)q({p:'palma',v:.2+Math.random()*.2,w:i%2?.3:-.3},F+4*h+i*.09);
+ if(l>=7){q({k:'si',n:60+T%12,v:.9},F);q({k:'ti',n:40+T%5,v:.9},F+9*h)}
+ setTimeout(function(){try{b.disconnect()}catch(e){}if(CTGFB===b)CTGFB=null},8e3);return l>=5?4200:l>=3?2600:1600}
+function ctgFim(quieto){var c=CTG,n=CMB.n,w=0;if(!c)return;CTG=null;CMB.n=0;CTGV=null;if(quieto)ctgCalaFim();
+ if(!quieto&&n>=3&&S&&ctgBanda()&&c.t0!==null)w=ctgFinal(c);
  if(c.bus){var o=c.bus;try{o.gain.setTargetAtTime(0,AC.currentTime+.18,.04)}catch(e){}setTimeout(function(){try{o.disconnect()}catch(e){}},1500)}
- if(MUS.on&&AC)setTimeout(function(){if(!CTGV&&MUS.on&&AC)try{musClima()}catch(e){}},quieto?0:1600);
+ if(MUS.on&&AC)setTimeout(function(){if(!CTGV&&MUS.on&&AC)try{musClima()}catch(e){}},w);
  if(!quieto&&n>=3){CTGFM={n:n,t:performance.now(),r:n>c.rec&&n>=10,l:c.l};ctgPlaca()}else{CTGFM=null;ctgPlaca()}}
 var CTGFM=null,CTGL=-1e9;
 function ctgTick(){var c=CTG,t=performance.now();if(!c){if(CTGFM)ctgPlaca();return}if(!S||!AUTH||VISIT||SCENE!=='fora'||RV||RIT||RLX||VIAG){ctgFim(1);return}
@@ -21011,7 +21075,7 @@ function ctgTick(){var c=CTG,t=performance.now();if(!c){if(CTGFM)ctgPlaca();retu
  if(c.l&&ctgBanda()&&!document.hidden){CTGV=c;ctgBand(c,ctgSuspense(),t-c.hit<1500||h&&!ctgSuspense()&&t-c.hit<4000)}else if(CTGV){CTGV=null;musClima()}ctgPlaca()}
 setInterval(function(){try{ctgTick()}catch(e){console.warn('Fazendinha: cantiga',e&&e.stack||e);CTG=null;CTGV=null}},60);
 /* quantos tempos já passaram, seguindo a música quando ela toca */
-function ctgTempo(){var c=CTG;if(!c||!c.l)return 0;return(c.t0!==null&&ctgBanda()?Math.max(0,AC.currentTime-c.t0):(performance.now()-c.p0)/1000)/(c.u*2)}
+function ctgTempo(){var c=CTG;if(!c||!c.l)return 0;return(c.t0!==null&&ctgBanda()?Math.max(0,AC.currentTime-c.t0):(performance.now()-c.p0)/1000)/(c.u*4)}
 /* dourada e gigante contam como planta e ganham floreio; a fila que a cena dourada apagava volta */
 var _hvCtg=harvest;harvest=function(k,c){var o=CTGOU;CTGOU=c&&c.au&&!c.gi?1:0;try{return _hvCtg.apply(this,arguments)}finally{CTGOU=o}};
 var _gsCtg=gigStep;gigStep=function(){var g=GPULL,r=_gsCtg.apply(this,arguments);if(g&&!GPULL&&S.gcarry&&!S.crops[g.k]&&SCENE==='fora'&&!VISIT){CTGOU=1;try{comboHit(g.x,g.y)}finally{CTGOU=0}}return r};
@@ -21031,10 +21095,9 @@ function ctgPlaca(){var c=CTG,f=CTGFM,t=performance.now(),on=c?CMB.n>=3:!!f&&t-f
  var l=c?c.l:f.l,tx=c?(t-c.mt<1300?c.msg:'Cantiga '+CMB.n):(f.r?'Recorde! '+f.n:'Cantiga de '+f.n);txw(CTGE.firstChild,tx);
  var g=CTGE.lastChild.getContext('2d'),u=ctgTempo(),i;function R(a,x,y,w,h){g.fillStyle=a;g.fillRect(x,y,w,h)}g.imageSmoothingEnabled=false;g.clearRect(0,0,128,31);
  R('#2e1a10',1,0,126,31);R('#2e1a10',0,1,128,29);R('#a8743a',1,1,126,29);R('#d99e58',1,1,126,1);R('#744a24',1,29,126,1);R('#4a2d17',2,2,124,27);R('#5f3b1e',2,2,124,1);
- for(i=0;i<5;i++){var a=l>i,im=ctgIc(CTGB[i][1],a?1:0),y=0;if(!im)continue;if(a&&c&&!FXCALMO){if(i===l-1&&t-c.pop<400)y=-1;else if(u%1<.4&&(Math.floor(u)+i)%2)y=-1}g.drawImage(im,2+i*25,2+y)}
+ for(i=0;i<5;i++){var z=Math.max(0,l-5)+i,a=l>z,im=ctgIc(CTGB[z][1],a?1:0),y=0;if(!im)continue;if(a&&c&&!FXCALMO){if(z===l-1&&t-c.pop<400)y=-1;else if(u%1<.4&&(Math.floor(u)+i)%2)y=-1}g.drawImage(im,2+i*25,2+y)}
  if(c){var w=Math.max(0,Math.ceil(122*c.left/CTGT));R('#2e1a10',3,26,122,3);R(c.seg&&ctgSuspense()?'#6fc3ec':w<34?'#e0683a':'#f9c719',3,26,w,2)}else R('#8fd14f',3,26,122,2)}
-(function(){var e=guiaMais.L.filter(function(q){return q.id==='capricho'})[0];if(e)e.p[3]='Plantas seguidas tocam uma <b>cantiga</b>: a cada tanto entra um instrumento, até a roda completa com 20 plantas, e a cada 5 ela paga moedas. A barrinha mostra o tempo até a próxima planta. Ela espera quando você colhe uma dourada, arranca uma gigante ou guarda um caixote.'})();
-NOVS.unshift(['cantiga','x_rv_c','Cantiga da colheita com banda','Colha plantas seguidas: a viola puxa a música e entram violão, pandeiro, sanfona e zabumba. A sequência agora espera a dourada e a gigante.','Na horta, arraste o dedo pela fileira']);NOVV='2026-12-27cantiga';
+(function(){var e=guiaMais.L.filter(function(q){return q.id==='capricho'})[0];if(e)e.p[3]='Plantas seguidas tocam uma <b>cantiga</b>: entram sanfona, batucada e metais, a banda completa com 20 plantas, a orquestra com 30 e a festa de gala com 45. A cada 5 ela paga moedas. A barrinha mostra o tempo até a próxima planta. Ela espera quando você colhe uma dourada, arranca uma gigante ou guarda um caixote.'})();
 /* fim da cantiga viva */
 /* ================= VOLTA CURTA: o toque nunca manda o boneco dar a volta no mapa =================
    Tocar em mato, árvore, telhado ou água escolhia o chão livre "de baixo", mesmo do outro lado do rio, e o boneco ia até a ponte e voltava.
@@ -26888,5 +26951,6 @@ var _pvPcs=petAlvoDe;petAlvoDe=function(a){var r=_pvPcs.apply(this,arguments);if
  var p=PL()[a.i],y=(p.y+1)*TS+4+(p.oy|0);if(pcsRuim(a.wx,y))return false;a.tx=a.wx;a.ty=y;return r};
 /* @fim pets-respeitam-a-casa */
 NOVS.unshift(['semcestas','x_mlj','A loja no lugar das cestas','As cestas da barraca e do quadro saíram. Agora a colheita vende na sua loja, e os clientes que você atende contam nas etapas da fazenda.','Feira da fazenda']);NOVV='2027-01-02loja';GUNOV.semcestas='mlj';
+NOVS.unshift(['cantiga2','x_ctg0','Colheita com banda e orquestra','Quatro músicas novas e animadas para a colheita: frevo, galope, dobrado e samba. Colha sem parar: entram sanfona, batucada, metais, orquestra e coro, e a música acaba com um grande final.','Na horta, arraste o dedo pela fileira']);GUNOV.cantiga2='capricho';NOVV='2027-01-02cantiga';
 requestAnimationFrame(loop);
 })();
