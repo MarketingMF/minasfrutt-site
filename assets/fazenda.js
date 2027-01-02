@@ -1037,7 +1037,7 @@ function catOf(k){return CATK[k]}
 var ROT={dc177:'vf_dc177',dc180:'vf_dc180',dc181:'vf_dc181'};
 function foot(p){var c=CATK[p.k]||{};if(p.r&&ROT[p.k])return{w:1,h:c.fw||1,flat:false};return{w:c.fw||1,h:c.fh||1,flat:!!c.flat}}
 var OCC={};function rebuildOcc(){OCC={};var L=PL();L.forEach(function(p,i){var f=foot(p);for(var j=0;j<f.h;j++)for(var x=0;x<f.w;x++)OCC[(p.x+x)+','+(p.y-j)]={i:i,flat:f.flat}})}
-function blocked(x,y){if(x<0||y<0||x>=MW||y>=MH)return true;if(WALK0[y].charAt(x)==='#')return true;var k=x+','+y;if(SCENE==='fora'&&(PENB[k]||NATB[k]||HOUSEB[k]||SCENB[k]))return true;var o=OCC[k];return!!(o&&!o.flat)}
+function blocked(x,y){if(x<0||y<0||x>=MW||y>=MH)return true;if(WALK0[y].charAt(x)==='#')return true;var k=x+','+y;if(SCENE==='fora'&&(PENB[k]||NATB[k]||HOUSEB[k]||SCENB[k]))return true;/* enfeite da fazenda só barra na fazenda e na casa, não na vila nem nos passeios */var o=!XSC[SCENE]&&OCC[k];return!!(o&&!o.flat)}
 function slotNear(x,y){var st=VISIT?VISIT.S:S,all=[];(st.trees||[]).forEach(function(tr){if(TREE_SLOTS[tr.s])all.push(TREE_SLOTS[tr.s])});(st.mach||[]).forEach(function(m){var p=m!==mqMove()&&mqPos(m);if(p)all.push(p)});for(var i=0;i<all.length;i++){var s=all[i];if(Math.abs(s[0]-x)<=1&&y-s[1]>=-2&&y-s[1]<=0)return true}return false}
 function canPlace(k,x,y,ignore){if(k==='__casa')return canHouse(x,y);var c=CATK[k];if(!c)return false;var w=c.fw||1,h=c.fh||1;
  if(SCENE==='casa'){for(var j2=0;j2<h;j2++)for(var i2=0;i2<w;i2++){var ix=x+i2,iy=y-j2;if(ix<0||iy<0||ix>=MW||iy>=MH||IN.walk[iy].charAt(ix)==='#')return false;if(IN.exit&&ix===IN.exit[0]&&iy===IN.exit[1])return false;var o2=OCC[ix+','+iy];if(o2&&o2.i!==ignore)return false}return true}
@@ -3100,7 +3100,7 @@ var _tapV=tap;tap=function(cx,cy){if(VIAG)return;return _tapV.apply(this,argumen
 /* estação de trem na vila */
 var TREMC=CID&&CID.trem;
 var _cmTrem=cidMonta;cidMonta=function(){_cmTrem.apply(this,arguments);if(!TREMC)return;var T=TREMC;for(var x=0;x<CID.W;x++){XB[x+','+T.ry]=1;XB[x+','+(T.ry+1)]=1}for(x=T.trx;x<T.trx+T.trw;x++)for(var y=T.ry-3;y<T.ry;y++)XB[x+','+y]=1;for(x=T.shx;x<T.shx+T.shw;x++)for(y=T.py0-3;y<=T.py1;y++)XB[x+','+y]=1};
-var _ctTrem=cidTap;cidTap=function(w){if(TREMC){var T=TREMC,tx=Math.floor(w.x/TS),ty=Math.floor(w.y/TS);if(ty>=T.py0-3&&ty<=T.ry+1&&((tx>=T.trx&&tx<T.trx+T.trw)||(tx>=T.shx&&tx<T.shx+T.shw))){var px=Math.max(3,Math.min(T.shx-1,tx));enqueue(px,T.py0,tremDlg,8,8);return true}}return _ctTrem.apply(this,arguments)};
+var _ctTrem=cidTap;cidTap=function(w){if(TREMC){var T=TREMC,tx=Math.floor(w.x/TS),ty=Math.floor(w.y/TS);if(ty>=T.py0-3&&ty<=T.ry+1&&((tx>=T.trx&&tx<T.trx+T.trw)||(tx>=T.shx&&tx<T.shx+T.shw))){var px=Math.max(3,Math.min(T.shx-1,tx));px=ccvTrem(px);enqueue(px[0],px[1],ccvTremFala,8,8);return true}}return _ctTrem.apply(this,arguments)};
 
 /* ================= FLORESTA ================= */
 var FLO=window.FZ_M&&FZ_M.floresta,FLCD=48*3600*1000;XSC.floresta=1;
@@ -10326,7 +10326,7 @@ var _inCol=insStep;insStep=function(){var r=_inCol.apply(this,arguments);if(SCEN
 /* ---------- vila: telhado passa na frente de quem anda atrás, e só o que é parede ou telhado de verdade segura ---------- */
 var COLV={"p":[[0,0,187,90,233,22,176],[188,0,106,74,242,342,512],[295,0,81,40,188,216,320],[377,0,46,39,695,361,496],[0,91,122,38,613,90,176],[123,91,78,35,433,397,528],[202,91,76,34,626,174,320],[279,91,74,33,50,207,320],[354,91,90,33,562,399,512],[445,91,14,30,554,82,176],[460,91,30,29,1080,83,176],[0,130,48,29,1080,227,320],[49,130,48,29,1224,435,528],[98,130,4,27,138,53,176],[103,130,40,25,1083,407,528],[144,130,38,24,29,376,496],[183,130,56,24,92,376,496],[240,130,56,24,172,360,496],[297,130,36,23,942,73,176],[334,130,54,23,942,217,320],[389,130,100,23,1230,217,320],[0,160,54,23,798,425,528],[55,160,58,22,517,266,320],[114,160,118,19,792,77,176],[233,160,118,19,1224,77,176],[352,160,118,19,792,221,320],[0,184,118,19,936,429,528]],"l":[[23,1,2,3,4,5,6,7,8,9,10,14,15,16,20,21,43,45,46],[12,3,4,5,6,7,33,34,35,39,43],[13,3,4,11,12,13,14,15,16,33,35,49,50,51,52,53,54,55,56,58,59,60,61,62,76,77,78,79,80,81,82,83],[14,3,4,14,15,16,33,34,35,49,52,53,54,55,56,58,62,67,68,70,71,72,73,74,76],[24,4,5,9,15,16,20,21,27,28,29,30,31,32,33,34,35,36,37,38,39,40,43,46],[3,9,10,11,12,26],[4,9,10,11,12,26,49,51,52,53,55,56,58,59,60,61,76,77,78,80,81,83],[22,10,11,12,13,14,15,16,17,19,20,21,43,44,45,46],[10,11,12,13,17,21,25,26,35,43,49,50,51,52,53,54,55,56,58,59,60,61,62,67,71,72,73,74,76,77,78,79,80,81,82,83],[1,13,14,15,16,17,18,19,20,21,22,23,24,25,26],[15,14,15,16,67],[21,15,16,17,18,19,20,21],[25,15,21,27,28,31,32,33,34,35,40,67,68,70,71,73,74],[9,25,26,56,58,62,67,83],[2,26],[5,26,35,37,38,39,40,41,42,43,44,45,49,52,53,55,56,58,67,68,71,72,73,76,80,81,83],[6,26,35,37,42,43,44,45,67],[7,26,35,43,44,45],[8,26],[26,27,28,32,33,34,35,40,49,51,52,53,58,60,61,62,63,65,67],[16,32,33,34,35,36],[32,32,33,49,50,51,52,53,58,59,60,61,62,63,64,65,67,68,69,70,71,72,73,74,76,80,81,82,83],[17,36],[11,39,40,41,42,43],[30,43,46],[27,46,49,53,58,61,62,63,64,65,76,77,79,80,81,82,83],[28,46,76],[29,46],[19,49,50,51,52,53,54,55,56,58,59,60,61,62,67,71,72,73,74,76,77,78,79,80,81,82,83],[31,49,53,65,76],[18,56,58,62,67,76,80,81,82,83]]},COLVI=new Image();
 /* desenho novo do chão da vila: não usar o que o aparelho guardou */
-var _asCol=asrc;asrc=function(p){return _asCol(typeof p==='string'&&p.indexOf('/cena/obras/vila_')>0?p.replace('.png?v=1','.png?v=5'):p)};
+var _asCol=asrc;asrc=function(p){return _asCol(typeof p==='string'&&p.indexOf('/cena/obras/vila_')>0?p.replace('.png?v=1','.png?v=6'):p)};
 /* casa2, casa3 e casa4 um quadro para a esquerda (a capela tapava a casa4) e três árvores que a estação e o parquinho cortavam */
 (CID.luzes||[]).forEach(function(l){if(l[2]===15&&l[0]<240&&l[1]>=440&&l[1]<495)l[0]-=16});/* janelas acesas das casas que andaram */CID.bld.forEach(function(b){var d={casa2:3,casa3:6,casa4:11}[b.id];if(d){b.r[0]--;b.px[0]-=16;b.porta=[d,31]}/* a porta de verdade, no meio do degrau */d={casa7:52,casa8:61,casa10:79,casa11:52,casa12:61,casa15:52,casa16:61}[b.id];if(d)b.porta=[d,b.porta[1]]});
 CID.arv=CID.arv.filter(function(a){var k=a[0]+','+a[1];return k!=='33,35'&&k!=='42,35'&&k!=='0,35'});CID.arv.push([34,33],[0,33]);
@@ -21098,7 +21098,7 @@ NOVS.unshift(['cantiga','x_rv_c','Cantiga da colheita com banda','Colha plantas 
    Agora, quando esse chão fica muito longe andando, vale o chão perto do toque que está do lado do boneco.
    CCT liga a escolha dentro de um toque do jogador (nearFree também serve a bichos e moradores). Prefixo cct. Nada no save. */
 var CCT=0,CCTF=8;
-function cctIni(fn){var so=(!F.t||F.t.w)&&F.q.every(function(q){return q.w});return fn&&!so&&QEND&&(F.q.length||F.t)?QEND:[Math.floor(F.x/TS),Math.floor((F.y-4)/TS)]}
+function cctIni(fn){var so=(!F.t||F.t.w)&&F.q.every(function(q){return q.w});return fn&&!so&&QEND&&(F.q.length||F.t)&&!(CCT&&SCENE==='cidade')?QEND:[Math.floor(F.x/TS),Math.floor((F.y-4)/TS)]}
 /* passos andando a partir de (sx, sy), até o limite; 5 = reto, 7 = na diagonal */
 function cctCampo(sx,sy,lim){var W_=MW,N=W_*MH,D=new Int32Array(N).fill(1e9),bl=new Uint8Array(N),B=[[sy*W_+sx]],L=Math.min(lim*5,N*7),V=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];D[sy*W_+sx]=0;
  function b(x,y){var i=y*W_+x;return(bl[i]||(bl[i]=blocked(x,y)?2:1))===2}
@@ -26826,5 +26826,20 @@ var _hnRpj=hudNow;hudNow=function(){var era=RPJ.v,mesmo=RPJ.s===S&&!VISIT,r=_hnR
 /* fechou a janela: nada fica solto na tela */
 var _cpRpj=closePanel;closePanel=function(){rpjPilFora();if(RPJ.q)RPJ.q.classList.remove('on');var t=$('fzToast');if(t.classList.contains('rpj'))t.classList.remove('rpj');return _cpRpj.apply(this,arguments)};
 /* @fim resposta-janelas */
+/* ================= CAMINHO NA VILA: direto ao lugar tocado =================
+   1) Enfeite da fazenda não barra mais o caminho fora dela (conserto em blocked, lá em cima).
+   2) Na vila não há serviço para pôr em fila: o último toque vale, sem passar antes no lugar tocado por engano.
+   3) Estação: quem está atrás do abrigo fala dali mesmo, sem contornar o trem. Prefixo ccv. Nada no save.
+   4) A árvore que fechava o beco entre as casas 17 e 18 saiu (o chão novo é caminho-cavalo/fontes/beco.py). */
+(function(){function tira(L,f){for(var i=L.length-1;i>=0;i--)if(f(L[i]))L.splice(i,1)}
+ tira(BAIRROARV,function(a){return a[0]===75&&a[1]===31});tira(PSV,function(p){return p[4]===1204&&p[5]===465||p[4]===1200&&p[5]===452})})();
+var _enCcv=enqueue;enqueue=function(tx,ty,fn){if(fn&&CCT&&SCENE==='cidade'&&(F.q.length||F.t)){F.q=[];QEND=null;if(F.t)F.t={x:Math.floor(F.x/TS)*TS+8,y:Math.floor((F.y-4)/TS)*TS+10,w:1}}return _enCcv.apply(this,arguments)};
+function ccvTrem(px){var T=TREMC,sx=Math.floor(F.x/TS),sy=Math.floor((F.y-4)/TS),m=[px,T.py0];if(blocked(sx,sy))return m;
+ var c=cctCusto([sx,sy],findPath(sx,sy,px,T.py0)),D=cctCampo(sx,sy,Math.min(c,200)),mv=c-CCTF,x1=T.shx+T.shw;
+ for(var y=T.py0-4;y<=T.py1+1;y++)for(var x=T.shx;x<=x1;x++){var g=D[y*MW+x]/5;if(g<=mv&&!blocked(x,y)){mv=g;m=[x,y]}}
+ return m}
+function ccvTremFala(){var T=TREMC,x=Math.floor(F.x/TS),y=Math.floor((F.y-4)/TS);if(y>T.py1)F.dir='up';else if(y<T.py0-3)F.dir='down';else if(x>=T.shx+T.shw){F.dir='side';F.flip=true}tremDlg()}
+NOVS.unshift(['caminhovila','x_mg_r_bussola','Direto ao lugar','Na vila, o personagem e o cavalo vão pelo caminho mais curto até onde você tocou. Mudou de ideia no meio? Toque em outro lugar e ele muda na hora.','Na vila, a pé, de bicicleta ou a cavalo']);NOVV='2027-01-02caminhovila';
+/* @fim caminho-cavalo */
 requestAnimationFrame(loop);
 })();
