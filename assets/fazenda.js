@@ -2480,7 +2480,7 @@ function cidStep(dt){var h=gHr();XS.t+=dt;XS.npc.forEach(function(n){var a=cidRo
   var dx=gx_-n.x,dy=gy_-n.y,d=Math.hypot(dx,dy)+((n.path&&n.path.length)?10:0);n.mv=d>1.5;n.dentro=!n.mv&&/^casa/.test(n.alvo)&&(h>=21||h<6);if(n.mv){var sp=(n.sp||24)*dt;if(Math.abs(dx)>1.5){n.x+=Math.sign(dx)*Math.min(Math.abs(dx),sp);n.fl=dx<0;n.dir='e'}else{n.y+=Math.sign(dy)*Math.min(Math.abs(dy),sp);n.dir=dy<0?'n':'w'}}})}
 function cidDraw(objs,t,at){var fo=CID.fonte,fim=pracaFonte(t),fdy=fim?2:0;if(!fim)fim=xa('fonte'+(Math.floor(t/180)%4));if(fim)objs.push({b:(fo[1]+3)*TS,f:function(){at(fim,(fo[0]+1.5)*TS,(fo[1]+3)*TS+fdy)}});
  CID.bld.forEach(function(b){if(!b.n)return;var aberta=cidAberta(b.id);objs.push({b:b.id==='templo'?9e4:-1e4,f:function(){var x=(b.porta[0]+.5)*TS+({ferraria:-54,museu:-80}[b.id]||0),y=b.px[1]+b.px[3]+2;xNome(b.n+(aberta===undefined?'':aberta?' · aberto':' · fechado'),x,y+8)}})});
- XS.npc.forEach(function(n){if(n.dentro){n._r=null;return}objs.push({b:n.y,f:function(){var fr=Math.floor(t/120)%6,im=n.mv?xaf('p_'+n.k+'_'+(n.dir==='n'?'n':n.dir==='e'?'e':'w'),fr):xaf('p_'+n.k+'_i',Math.floor(t/260)%4);n._r=at(im,n.x,n.y+6,n.dir==='e'&&n.fl);if(Math.abs(n.x-F.x)<88&&Math.abs(n.y-F.y)<64)xNome(CNPC[n.k].n,n.x,n._r.y+2)}})})}
+ XS.npc.forEach(function(n){if(n.dentro){n._r=null;return}objs.push({b:n.y,f:function(){if(cvaDes(n,t,at))return;var fr=Math.floor(t/120)%6,im=n.mv?xaf('p_'+n.k+'_'+(n.dir==='n'?'n':n.dir==='e'?'e':'w'),fr):xaf('p_'+n.k+'_i',Math.floor(t/260)%4);n._r=at(im,n.x,n.y+6,n.dir==='e'&&n.fl);if(Math.abs(n.x-F.x)<88&&Math.abs(n.y-F.y)<64)xNome(CNPC[n.k].n,n.x,n._r.y+2)}})})}
 function cidTap(w){var tx=Math.floor(w.x/TS),ty=Math.floor(w.y/TS);
  var bn=null,bd=1e9;for(var i=0;i<XS.npc.length;i++){var n=XS.npc[i];if(!n._r||n.dentro)continue;var dd=Math.hypot(w.x-n.x,w.y-(n.y-8));if((xHit(n._r,w,8)||dd<18)&&dd<bd){bd=dd;bn=n}}
  if(bn){(function(n){if(Math.hypot(F.x-n.x,F.y-n.y)<40){F.q=[];F.t=null;QEND=null;F.dir=n.x<F.x?'side':'side';F.flip=n.x<F.x;cidConversa(n)}else enqueue(Math.floor(n.x/TS),Math.floor(n.y/TS)+1,function(){cidConversa(n)},8,10)})(bn);return true}
@@ -24694,7 +24694,7 @@ function cvfIr(k){if(!S||VISIT)return;CVF=null;closePanel();popClose();closeDlg(
   var g=nearFree(Math.floor(q.x/TS)+(F.x<q.x?-1:1),Math.floor((q.y-4)/TS));F.q=[];F.t=null;QEND=null;FOLLOW=true;enqueue(g[0],g[1],function(){F.dir='side';F.flip=q.x<F.x;if(q.on)npcAbrir(q)},8,10);return}
  var al=cidRotina(k,gHr()),mp=CVM[al]?al:'cidade';
  if(SCENE!==mp){if(SCENE!=='fora'&&SCENE!=='casa'&&SCENE!=='cidade'&&!CVM[SCENE]){toast(nm+' está '+cvfLug(al)+'. Saia daqui e toque em Falar de novo.',3200);return}
-  var D=TDEST[mp],tr=mp==='praia'||mp==='serra',txt=mp==='cidade'?'está na vila, '+cvfLug(al)+'.':'está '+cvfLug(al)+'.';
+  var D=TDEST[mp],tr=mp==='praia'||mp==='serra',txt=mp==='cidade'?'está na vila, '+npcOnde(k).replace(/ da vila$/,'')+'.':'está '+npcOnde(k)+'.';
   dlg('elder','Raimundo · Viação Minas Frutt',k==='elder'?'Quer falar comigo? Suba, que a gente conversa na vila!':nm+' '+txt+' Levo você até lá?',[['Ir de '+(tr?'trem':'ônibus')+' · '+D[1]+' moedas',function(){viagem(tr?'trem':'onibus',mp,D[1]);if(VIAG)CVF=k}],['Agora não',null]]);return}
  if(MOR&&mp!=='cidade')mExit();
  if(mp!=='cidade'){var m=(XS.cvm||[]).filter(function(n){return n.k===k})[0];if(!m){toast(nm+' está chegando. Espere um instante.');return}float(F.x,F.y-30,null,'Falar com '+nm);cvfFala(m);return}
@@ -24771,23 +24771,23 @@ function cvmTapa(m,x,y){var A=m==='serra'?SER.pin:m==='floresta'?FLO.arv:[];retu
 /* quadro livre, que dá para alcançar a pé, mais perto do lugar da pessoa */
 function cvmLivre(m,x,y,eu){var p=cvmPt(m);if(blocked(p[0],p[1]))p=nearFree(p[0],p[1]);var o={};(XS.cvm||[]).forEach(function(q){if(q===eu)return;var i=Math.floor(q.hx/TS),j=Math.floor((q.hy-4)/TS);for(var a=-1;a<2;a++)for(var b=-1;b<2;b++)o[(i+a)+','+(j+b)]=1});for(var b_=y-6;b_<y+7;b_++)for(var a_=x-6;a_<x+7;a_++)if(cvmTapa(m,a_,b_))o[a_+','+b_]=1;return colPerto(colAlc(p[0],p[1]),x,y,o)}
 function cvmVai(n,x,y){var a=cvmT(n),p=findPath(a[0],a[1],x,y);if(!p)return false;n.path=p.slice();n.mv=p.length>0;return true}
-function cvmNovo(m,k,anda){var q=CVM[m][k]||[20,10],n={k:k,alvo:m,fl:false,mv:false,w:8+Math.random()*14,path:[]};
+function cvmNovo(m,k,anda){var q=cvaLugar(k,m)||CVM[m][k]||[20,10],n={k:k,alvo:m,fl:false,mv:false,w:8+Math.random()*14,path:[]};
  if(k==='sonia'){n.x=n.hx=532;n.y=n.hy=612;n.fixo=1;XS.cvm.push(n);return}
- var t=cvmLivre(m,q[0],q[1],n);if(!t)return;n.hx=t[0]*TS+8;n.hy=t[1]*TS+12;n.x=n.hx;n.y=n.hy;
+ var t=cvaLugar(k,m)||cvmLivre(m,q[0],q[1],n);if(!t)return;n.hx=t[0]*TS+8;n.hy=t[1]*TS+12;n.x=n.hx;n.y=n.hy;
  if(anda){var p=cvmPt(m);if(blocked(p[0],p[1]))p=nearFree(p[0],p[1]);n.x=p[0]*TS+8;n.y=p[1]*TS+12;if(!cvmVai(n,t[0],t[1])){n.x=n.hx;n.y=n.hy}}XS.cvm.push(n)}
 function cvmStep(dt){var m=SCENE,h=gHr(),t=cvfT(),novo=!XS.cvm;if(novo)XS.cvm=[];
  if(novo||(XS._cvt=(XS._cvt||0)-dt)<=0){XS._cvt=1;var tem={};XS.cvm.forEach(function(n){tem[n.k]=n});
   Object.keys(CNPC).forEach(function(k){var q=cidRotina(k,h)===m,n=tem[k];if(q&&!n)cvmNovo(m,k,!novo);else if(n&&q)n.sai=0;else if(n&&!n.sai&&!(n._esp>t)){n.sai=1;var p=cvmPt(m);if(blocked(p[0],p[1]))p=nearFree(p[0],p[1]);if(n.fixo||!cvmVai(n,p[0],p[1]))n.path=[]}})}
  if(CVFN&&cvfDlgOn())CVFN._esp=t+2500;
  XS.cvm=XS.cvm.filter(function(n){if(n.fixo)return!n.sai;if(n._esp>t){n.mv=false;n.fl=F.x<n.x;return true}
-  if(!n.path.length){n.mv=false;if(n.sai)return false;n.w-=dt;
+  if(!n.path.length){n.mv=false;if(n.sai)return false;if(cvaPasso(n,dt))return true;n.w-=dt;
    /* passeia um pouco em volta do lugar dele, e fica quieto com o jogador por perto */
    if(n.w<=0){n.w=9+Math.random()*14;if(Math.hypot(F.x-n.x,F.y-n.y)>72){var i=Math.floor(n.hx/TS)+Math.floor(Math.random()*5)-2,j=Math.floor((n.hy-4)/TS)+Math.floor(Math.random()*3)-1;if(!blocked(i,j)&&!cvmTapa(m,i,j)&&!XS.cvm.some(function(q){return q!==n&&Math.hypot(q.x-i*TS-8,q.y-j*TS-12)<22})){cvmVai(n,i,j);if(n.path.length>6)n.path=[];n.mv=n.path.length>0}}}return true}
   var g=n.path[0],gx=g[0]*TS+8,gy=g[1]*TS+12,dx=gx-n.x,dy=gy-n.y,s=(n.sai||Math.abs(n.hx-n.x)+Math.abs(n.hy-n.y)>60?34:22)*dt;n.mv=true;
   if(Math.abs(dx)>.6){n.x+=Math.sign(dx)*Math.min(Math.abs(dx),s);n.fl=dx<0;n.dir='e'}else if(Math.abs(dy)>.6){n.y+=Math.sign(dy)*Math.min(Math.abs(dy),s);n.dir=dy<0?'n':'w'}else{n.path.shift();if(!n.path.length)n.mv=false}return true})}
 function cvmDraw(objs,t,at){XS.cvm.forEach(function(n){if(n.fixo){n._r=XS.nvs;if(n._r&&cvfBalao(n)&&!(CVFN===n&&cvfDlgOn()))objs.push({b:n.y+.3,f:function(){emoteDraw(cvfAss('sonia'),n.x,n.y-cvfAlt(n))}});return}
  if(!azVe(n.x,n.y-10,40)){n._r=null;return}
- objs.push({b:n.y,f:function(){var fr=Math.floor(t/120)%6,im=n.mv?xaf('p_'+n.k+'_'+(n.dir||'w'),fr):xaf('p_'+n.k+'_i',Math.floor(t/260)%4);if(!im)return;n._r=at(im,Math.round(n.x),Math.round(n.y)+6,n.mv&&n.dir==='e'&&n.fl);if(Math.abs(n.x-F.x)<88&&Math.abs(n.y-F.y)<64)xNome(CNPC[n.k].n,n.x,n._r.y+2)}});
+ objs.push({b:n.y,f:function(){if(cvaDes(n,t,at))return;var fr=Math.floor(t/120)%6,im=n.mv?xaf('p_'+n.k+'_'+(n.dir||'w'),fr):xaf('p_'+n.k+'_i',Math.floor(t/260)%4);if(!im)return;n._r=at(im,Math.round(n.x),Math.round(n.y)+6,n.mv&&n.dir==='e'&&n.fl);if(Math.abs(n.x-F.x)<88&&Math.abs(n.y-F.y)<64)xNome(CNPC[n.k].n,n.x,n._r.y+2)}});
  if(!RLX&&cvfBalao(n)&&!(CVFN===n&&cvfDlgOn()))objs.push({b:n.y+.3,f:function(){emoteDraw(cvfAss(n.k),n.x,n.y-cvfAlt(n))}})})}
 var CVMT=0,_xoCvm=xExtraObjs;xExtraObjs=function(objs,t,at){var r=_xoCvm.apply(this,arguments);if(CVM[SCENE]&&XS&&!MOR&&!VISIT&&XS._col){var n=cvfT(),dt=Math.min(.1,(n-CVMT)/1000);CVMT=n;try{cvmStep(dt);cvmDraw(objs,t,at)}catch(e){if(!XS._cve){XS._cve=1;console.error(e)}}}return r};
 /* peixaria: quem estava comprando sai pela porta */
@@ -27435,5 +27435,209 @@ function pecFinal(x){var G=PEC,W=G.W,H=G.H,a=G.k==='a',t=G.t,cx=Math.round(W*.72
 guiaMais({id:'peconha',cap:'faz',ic:'x_pec_escorpiao',n:'Pegar aranha e escorpião',r:'O jogo do copo e do cartão',p:['De vez em quando um bichinho <b>bem pequeno</b> anda pelo chão da fazenda, da floresta, da vila ou da praia. Pisou nele, ou tocou nele, começa o <b>jogo do copo</b>.','Cubra com o copo na hora certa: a <b>aranha</b> corre e para; o <b>escorpião</b> arma o rabo, e aí não dá. Depois empurre o <b>cartão</b> por baixo, parando quando o bicho vier para a esquerda.','Errou, leva uma picada. A da aranha deixa você <b>mais lento por 3 minutos</b>. A do escorpião faz mina, pesca, árvores e trenó <b>gastarem o dobro por 4 minutos</b>. Tônico de energia ou consulta na Clínica curam na hora.','Na vida real, nunca mexa com eles: chame um adulto. Se alguém for picado, procure o posto de saúde.'],lv:3,ir:['Ver o Diário',function(){openPanel('campo')}],fez:function(){return!!(S.pec&&(S.pec.a||S.pec.e))}});
 NOVS.unshift(['peconha','x_pec_aranha','Aranha e escorpião','Olhe onde pisa! Aranhas e escorpiões bem pequenos andam pelo chão. Pisou em um, pegue com o copo e o cartão. Se errar, leva uma picada e fica mais lento ou gasta mais energia por uns minutos.','No chão da fazenda, floresta, vila e praia']);NOVV='2027-01-02peconha';GUNOV.peconha='peconha';
 /* fim aranha e escorpião */
+/* ================= MORADORES VIVOS: cada um faz alguma coisa, de dia e de noite =================
+   Nas horas livres (e a noite inteira) cada morador troca de atividade a cada duas horas, conforme o que ele gosta, e a agenda muda todo dia.
+   CVAL: lugares. id|mapa|zona|tipo|texto|quando (n noite, d dia)|pontos x,y,gesto,lado,mais ; com mais de um ponto ele anda de um para o outro.
+   A agenda é sorteada pela data (igual para todos os jogadores), sem nada no save. À noite ninguém fica em casa: todos podem conversar. Prefixo cva. */
+var CVAL=[
+'horta1|cidade|horta|planta|plantando na horta da vila||66,38,enxada,1;66,40,semeia,1;68,39,enxada,-1;68,37,semeia,-1',
+'horta2|cidade|horta|rega|regando a horta da vila||68,37,rega,1;68,40,rega,1;70,38,rega,-1;70,40,rega,1',
+'horta3|cidade|horta|colhe|colhendo na horta da vila||70,37,colhe,1;72,39,colhe,-1;70,39,colhe,1;72,40,colhe,-1',
+'vasos1|cidade|baixo|rega|regando os vasos da rua de baixo||@4',
+'vasos2|cidade|meio|rega|regando os canteiros da rua do meio||@1',
+'vasos3|cidade|cima|rega|regando os vasos da rua de cima||@2',
+'lenha1|cidade|capela|lenha|rachando lenha perto da capela||24,36,machado,1,tora',
+'varal1|cidade|baixo|varal|estendendo roupa na rua de baixo||63,33,estende,1',
+'bici1|cidade|meio|conserta|consertando uma bicicleta na frente do estábulo||38,21,chave,1,bici',
+'cavalo1|cidade|meio|cavalo|escovando o cavalo do estábulo||30,21,escova,1,cavalo',
+'pinta1|cidade|parque|pinta|pintando um quadro no gramado||7,37,pinta,1,tela',
+'pinta2|cidade|leste|pinta|pintando um quadro no gramado da cooperativa||76,41,pinta,1,tela',
+'banco0|cidade|praca|le|lendo no banco da praça||b0,le',
+'banco2|cidade|abc|cafe|tomando café no banco da Cozinha||b2,bebe',
+'banco3|cidade|capela|viola|tocando viola no banco perto da capela||b3,viola',
+'banco4|cidade|baixo|escreve|escrevendo no caderno, no banco da rua de baixo||b4,escreve',
+'banco5|cidade|horta|cafe|tomando café no banco perto da horta||b5,bebe',
+'banco6|cidade|leste|le|lendo no banco do gramado||b6,le',
+'estrela1|cidade|leste|luneta|olhando as estrelas no gramado|n|83,38,luneta,1',
+'papo1a|cidade|capela|prosa|batendo papo no caminho da capela||22,26,fala,1',
+'papo1b|cidade|capela|prosa|batendo papo no caminho da capela||24,26,fala,-1',
+'papo2a|cidade|meio|prosa|batendo papo na rua do meio||44,21,fala,1',
+'papo2b|cidade|meio|prosa|batendo papo na rua do meio||46,21,fala,-1',
+'papo3a|cidade|cima|prosa|batendo papo na rua de cima||78,11,fala,1',
+'papo3b|cidade|cima|prosa|batendo papo na rua de cima||80,11,fala,-1',
+'volta1|cidade|cima|passeia|passeando pela rua de cima||12,11;31,11;47,11,cheira,1;66,11;83,11',
+'volta2|cidade|meio|passeia|passeando pela rua do meio||12,21;40,21;62,21,cheira,1;82,21',
+'volta3|cidade|baixo|passeia|passeando pela rua de baixo||48,33;65,33,cheira,-1;83,33;83,24',
+'volta4|cidade|capela|passeia|passeando entre a praça e a capela||24,22;24,32;15,33,cheira,1;24,37',
+'corre1|cidade|meio|corre|correndo pelas ruas da vila||47,20;47,11;65,11;65,20',
+'bola1|cidade|parque|bola|jogando bola no parquinho||6,33,bola,1',
+'corda1|cidade|parque|corda|se alongando no gramado do parquinho||12,37,corda,1',
+'varre1|cidade|horti|varre|varrendo a calçada do Hortifruti||4,12,varre,1;9,12,varre,1',
+'varre2|cidade|minas|varre|varrendo a calçada do Atacado||27,11,varre,1;32,11,varre,1',
+'foto1|cidade|baixo|foto|fotografando as flores da vila||55,38,foto,1;57,40,foto,-1',
+'mural1|cidade|praca|escreve|anotando os recados do mural da praça||28,15,escreve,-1',
+'canta1|cidade|praca|canta|cantando perto da fonte da praça||20,17,canta,1',
+'lampiao1|cidade|capela|lampiao|cuidando das luzes da capela|n|19,34,lampiao,1',
+'pesca1|praia|mar|pesca|pescando na beira do mar||4,16,pesca,1,s',
+'pesca2|praia|mar|pesca|pescando na beira do mar||15,16,pesca,-1,s',
+'pesca3|praia|pier|pesca|pescando no píer da praia||31,19,pesca,-1,o',
+'pesca4|praia|pier|pesca|pescando no píer da praia||31,22,pesca,-1,o',
+'concha1|praia|areia|concha|catando conchas na areia||8,15,concha,1;19,16,concha,-1;26,15,concha,1;21,13,concha,1',
+'volta5|praia|areia|passeia|caminhando na beira do mar||2,15;22,16;37,15',
+'castelo1|praia|areia|bola|fazendo castelo de areia||23,15,castelo,1',
+'viola5|praia|luau|viola|tocando viola na praia||35,8,viola,1',
+'danca5|praia|luau|danca|dançando na praia||33,8,danca,1',
+'bola5|praia|areia|bola|jogando bola na praia||17,11,bola,1',
+'grelha5|praia|areia|grelha|assando peixe na grelha da praia||4,10,mexe,-1',
+'estrela5|praia|areia|luneta|olhando as estrelas na praia|n|38,15,luneta,-1',
+'le5|praia|areia|le|lendo na sombra da praia||11,11,le,1',
+'furo1|serra|lago|pesca|pescando no lago congelado||8,33,pesca,-1,g120,536',
+'furo2|serra|lago|pesca|pescando no lago congelado||14,35,pesca,-1,g216,568',
+'fogo1|serra|fogo|fogo|assando marshmallow na fogueira da neve||27,38,espeto,1',
+'fogo2|serra|fogo|fogo|assando marshmallow na fogueira da neve||31,38,espeto,-1',
+'boneco1|serra|neve|neve|fazendo um boneco de neve||36,33,bolaneve,1,boneco',
+'varre5|serra|neve|varre|tirando a neve da porta da cabana||31,33,varre,1',
+'lenha5|serra|neve|lenha|rachando lenha na neve||20,38,machado,1,tora',
+'cafe5|serra|fogo|cafe|tomando chocolate quente na neve||32,37,bebe,1',
+'volta6|serra|neve|passeia|passeando na neve||23,22;22,34;33,38;24,45',
+'pinta5|serra|neve|pinta|pintando a paisagem da neve||22,45,pinta,1,tela',
+'rio1|floresta|rio|pesca|pescando na ponte da floresta||21,15,pesca,-1,o',
+'rio2|floresta|rio|pesca|pescando na ponte do sul da floresta||28,31,pesca,1,l',
+'rio3|floresta|rio|pesca|pescando no rio da floresta||48,32,pesca,-1,o',
+'erva1|floresta|mata|colhe|colhendo ervas na floresta||5,21,colhe,1;4,8,colhe,1;9,6,colhe,-1;7,12,colhe,1',
+'muda1|floresta|mata|planta|plantando mudas na floresta||40,22,enxada,1;42,22,semeia,1;44,23,enxada,-1',
+'lenha6|floresta|mata|lenha|rachando lenha na floresta||30,37,machado,1,tora',
+'foto6|floresta|mata|foto|fotografando os bichos da floresta||20,24,foto,1;27,24,foto,-1',
+'viola6|floresta|mata|viola|tocando viola na clareira||47,37,viola,1',
+'volta7|floresta|mata|passeia|caminhando pela trilha da floresta||28,39;40,38;15,37,cheira,1;28,35',
+'folha6|floresta|mata|cheira|estudando as plantas da floresta||34,22,folha,1;36,22,escreve,1',
+'estrela6|floresta|mata|luneta|olhando as estrelas na clareira|n|50,24,luneta,1'],
+/* o que cada um gosta de fazer */
+CVAG={herculano:'le prosa cafe pesca planta',luciano:'pesca prosa le viola passeia',rita:'rega colhe prosa varal planta',leila:'rega planta cheira pinta colhe',gustavo:'corre pesca cafe bola prosa',ana:'colhe varal cafe concha canta',olivia:'bola neve concha pinta corre',luis:'pesca colhe prosa grelha',waiton:'pesca fogo viola passeia',izador:'planta pesca cafe fogo',iago:'lenha varre corre pesca',jhonathan:'bola danca corre grelha',kleyson:'grelha pesca colhe lenha',daniel:'cavalo lenha pesca planta',amarildo:'pesca le planta fogo',karla:'le concha prosa danca escreve',thiago:'foto luneta escreve viola pesca',henrique:'grelha colhe pesca planta',isabela:'corda le cheira cafe rega',elder:'pesca prosa viola cafe passeia',gabriel:'lenha conserta pesca fogo',ingrid:'conserta cavalo corre planta',jordania:'colhe planta luneta cheira rega',damiao:'viola prosa pesca passeia',lourenco:'pesca viola fogo lampiao',brenda:'canta danca concha varal foto',sonia:'pinta le foto luneta escreve'},
+/* quantos cabem de cada vez */
+CVAZ={praca:3,capela:6},CVAM={praia:7,serra:6,floresta:6},
+CVAS={},CVAT=null,CVAMX=['cidade','praia','serra','floresta'];
+/* frente de um vaso ou canteiro de flor: quadro livre ao lado dele */
+CVAL.forEach(function(l){var q=l.split('|'),a={id:'v_'+q[0],m:q[1],z:q[2],t:q[3],x:q[4],c:q[5],p:[]};
+ if(q[6].charAt(0)==='@'){var n=+q[6].slice(1),f=n===4?[530,99999,0]:n===1?[380,530,470]:[0,300,800];VCANT.filter(function(c){return c[2]>=f[0]&&c[2]<f[1]&&c[1]>=f[2]}).slice(0,5).forEach(function(c){var w=VCS[c[0]][1];a.p.push([Math.floor((c[1]-15)/16),Math.floor((c[2]-3)/16),'rega',1,'',Math.ceil((c[1]+w-1)/16)])})}
+ else q[6].split(';').forEach(function(s){var p=s.split(',');if(p[0].charAt(0)==='b')a.p.push([0,0,p[1],1,'banco',+p[0].slice(1)]);else a.p.push([+p[0],+p[1],p[2]||'',+p[3]||1,p[4]||'',+p[5]||0])});
+ CVAS[a.id]=a;if(a.m==='cidade')CVP[a.id]=[[a.p[0][0],a.p[0][1]],a.x]});
+function cvaBanco(p){return p[4]==='banco'?VBANCO[p[5]]:null}
+/* quadro onde o ponto fica, já livre */
+function cvaQd(p){var b=cvaBanco(p);if(b)return vbancoChao(b);if(p[2]==='rega'&&p[5])for(var i=0;i<4;i++){var x=i%2?p[5]:p[0],y=p[1]-(i>>1);if(!blocked(x,y))return[x,y,i%2?-1:1]}
+ if(!cvaRuim(p[0],p[1]))return[p[0],p[1]];for(var r=1;r<5;r++)for(var b_=-r;b_<=r;b_++)for(var a_=-r;a_<=r;a_++)if(Math.max(Math.abs(a_),Math.abs(b_))===r&&!cvaRuim(p[0]+a_,p[1]+b_))return[p[0]+a_,p[1]+b_];return nearFree(p[0],p[1])}
+function cvaRuim(x,y){return blocked(x,y)||!!CVM[SCENE]&&cvmTapa(SCENE,x,y)}
+/* ---------- agenda do dia ---------- */
+function cvaBase(k,h){var r=CNPC[k].r,a=r[0][1];r.forEach(function(e){if(h>=e[0])a=e[1]});return a}
+function cvaLivre(k,h){var a=cvaBase(k,h);if(k==='elder')return h>=20||h<6;if(k==='damiao'&&a==='largo'&&h>=8&&h<18)return false;return!!(CVM[a]||CVP[a]&&!CVP[a][2])}
+function cvaMonta(){var M={cidade:1,praia:cvmAberto('praia'),serra:cvmAberto('serra'),floresta:cvmAberto('floresta')},cv=today()+[+!!M.praia,+!!M.serra,+!!M.floresta].join('');if(CVAT&&CVAT.cv===cv)return CVAT;
+ var K=Object.keys(CNPC),T={cv:cv,k:{}},oc=[],ult={},L=Object.keys(CVAS).map(function(i){return CVAS[i]}).filter(function(a){return M[a.m]}),h,dia=today();K.forEach(function(k){T.k[k]=[];ult[k]={}});for(h=0;h<24;h++)oc.push({});
+ function sor(s){return(hshS(dia+s)%1000)/1000}
+ function fim(k,h){var e=h+1;while(e<24&&e%2&&cvaLivre(k,e))e++;return e}
+ function cabe(k,a,h,e){for(;h<e;h++){var o=oc[h];if(o[a.id]||a.c==='n'&&h>=6&&h<19||a.c==='d'&&(h<6||h>=18)||(o['z_'+a.z]||0)>=(CVAZ[a.z]||9)||(o['m_'+a.m]||0)>=(CVAM[a.m]||99))return false}return true}
+ function poe(k,a,h,e){ult[k].a=a;ult[k][a.t]=(ult[k][a.t]||0)+1;for(;h<e;h++){var o=oc[h];T.k[k][h]=a;o[a.id]=1;o['z_'+a.z]=(o['z_'+a.z]||0)+1;o['m_'+a.m]=(o['m_'+a.m]||0)+1}}
+ function nota(k,a,h){var g=CVAG[k]||'',b=cvaBase(k,h),u=ult[k];return((' '+g+' ').indexOf(' '+a.t+' ')>=0?3:0)+(CVM[b]&&b===a.m?1.2:0)+(u.a&&u.a.m===a.m?.6:0)-(u[a.t]||0)*2.6+sor(k+a.id+h)*2.4+(a.m==='cidade'?0:.5)}
+ for(h=0;h<24;h++){var N=K.filter(function(k){return!T.k[k][h]&&cvaLivre(k,h)}).sort(function(a,b){return sor(a+h)-sor(b+h)});
+  /* prosa é de dois: entra a dupla inteira ou ninguém */
+  L.forEach(function(a){if(a.t!=='prosa'||!/a$/.test(a.id)||oc[h][a.id]||N.length<6||sor(a.id+h)>.6)return;var b=CVAS[a.id.replace(/a$/,'b')],P=N.filter(function(k){return k!=='sonia'||!CVM[a.m]}).sort(function(x,y){return nota(y,a,h)-nota(x,a,h)}).slice(0,2);if(P.length<2||fim(P[0],h)!==fim(P[1],h))return;var e=fim(P[0],h);if(!cabe(P[0],a,h,e)||!cabe(P[1],b,h,e))return;poe(P[0],a,h,e);poe(P[1],b,h,e);N=N.filter(function(k){return P.indexOf(k)<0})});
+  N.forEach(function(k){var e=fim(k,h),b=null,bn=-1e9;L.forEach(function(a){if(a.t==='prosa'||k==='sonia'&&a.m==='serra'||k==='elder'&&a.m!=='cidade'||!cabe(k,a,h,e))return;var n=nota(k,a,h);if(n>bn){bn=n;b=a}});if(b)poe(k,b,h,e)})}
+ return CVAT=T}
+var CVAH=0,CVAU=0;
+/* o que a pessoa está fazendo agora. Cada um troca alguns minutos antes ou depois dos outros */
+function cvaDe(k,h){if(!CNPC[k]||ROMR&&ROMR.k===k||!S)return null;var n=performance.now();if(!CVAT||n-CVAU>3000||CVAH!==S){CVAU=n;CVAH=S;cvaMonta()}var t=CVAT.k[k];if(!t)return null;var i=Math.floor(h)%24,o=h-i<(hshS(k)%18)/60&&i>0&&t[i]&&t[i-1]?t[i-1]:t[i];return o||null}
+var _crCva=cidRotina;cidRotina=function(k,h){var a=cvaDe(k,h);return a?a.m==='cidade'?a.id:a.m:_crCva.apply(this,arguments)};
+var _cpCva=cidPonto;cidPonto=function(n,a){var s=CVAS[a];if(!s||MOR)return _cpCva.apply(this,arguments);var q=cvaQd(s.p[0]);return[q[0],q[1]]};
+function cvaLugar(k,m){var a=cvaDe(k,gHr());if(!a||a.m!==m)return null;var q=cvaQd(a.p[0]);return blocked(q[0],q[1])?null:q}
+/* ---------- textos ---------- */
+var _noCva=npcOnde;npcOnde=function(k){var a=!DADOS.npc[k]&&cvaDe(k,gHr());return a?a.x:_noCva.apply(this,arguments)};
+var _atCva=cvfAte;cvfAte=function(k){var h=gHr(),a=!DADOS.npc[k]&&cvaDe(k,h);if(!a)return _atCva.apply(this,arguments);var t=CVAT.k[k],i=Math.floor(h)%24,n=0;while(n<24&&t[i]===a){i=(i+1)%24;n++;if(!i)break}return n?' até as '+(i||24)+'h':''};
+var _diCva=cvfDia;cvfDia=function(k){if(DADOS.npc[k]||!CNPC[k]||ROMR&&ROMR.k===k)return _diCva.apply(this,arguments);cvaDe(k,0);var t=CVAT.k[k],L=[],u='';for(var h=6;h<30;h++){var a=t[h%24],x=a?a.x:_noHora(k,h%24);if(x!==u){L.push('às '+h%24+'h, '+x);u=x}}return L.join('; ')+'. Amanhã a rotina muda.'};
+function _noHora(k,h){var a=cvaBase(k,h);if(CVM[a]&&!cvmAberto(a))a=CVMF[a];return cvfLug(a)}
+/* ---------- gestos: as mesmas grades de letras dos solteiros, agora para todos ---------- */
+function cvaVara(x0,y0,x1,y1,c){var R=[],n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0)),i,x,y,mx=Math.min(x0,x1),my=Math.min(y0,y1);for(i=Math.abs(y1-y0);i>=0;i--)R.push([]);for(i=0;i<=n;i++){x=Math.round(x0+(x1-x0)*i/n)-mx;y=Math.round(y0+(y1-y0)*i/n)-my;R[y][x]=i>n*.55?c[1]:c[0];if(!R[y][x+1])R[y][x+1]='a'}return['o',mx,my,R.map(function(r){var s='';for(var j=0;j<r.length;j++)s+=r[j]||' ';return s})]}
+var CVQ={herculano:['#576688','#fdd69b','#f69b6c',20,19,14,1],luciano:['#576688','#e38f5c','#bb5138',20,19,13,1],rita:['#4ca32b','#fbbb92','#e6965b',19,20,15],leila:['#f7bc93','#f9e6cf','#f7bc93',19,19,15],gustavo:['#ffffff','#ffd59a','#f49d68',20,19,13,1],ana:['#015ba4','#f9e6cf','#f7bc93',20,19,14],olivia:['#892c89','#e1905c','#b3683e',18,21,17],waiton:['#576688','#fed69a','#f69b6c',20,19,14,1],izador:['#ffffff','#f9e6cf','#fcba92',20,19,13,1],kleyson:['#286ecf','#fec68b','#f1795a',20,18,14,1],amarildo:['#576688','#fdd69b','#f59c6c',20,19,14,1],henrique:['#286ecf','#f9e6cf','#fbbb92',20,18,14,1],elder:['#b09387','#fbd79c','#f49d68',20,18,13,1]},
+CVG={
+/* pesca: [parado, mergulho da boia, puxão] */
+pesca:[[2.4,'fora',0,[cvaVara(5,-1,17,-12,'PO'),['o',6,-1,['aRa','aQa']]]],[.3,'fora',0,[cvaVara(5,-1,17,-10,'PO'),['o',6,-1,['aRa','aQa']]]],[1.6,'fora',0,[cvaVara(5,-1,17,-12,'PO'),['o',6,-1,['aRa','aQa']]]],[1.1,'meio','segura',[cvaVara(6,-4,10,-17,'PO'),['o',6,-4,['aRa','aQa']]]]],
+enxada:[[.45,'alto',0,[cvaVara(3,-5,8,-14,'PO'),['o',7,-16,['aaaaaa','aRRWWa','aQaaaa','aa']]]],[.1,'meio',0,[cvaVara(4,-3,13,-7,'PO'),['o',12,-9,['aaaa','aWWa','aRRa','aQRa','aaaa']]]],[.5,'desce',0,[cvaVara(5,2,12,6,'PO'),['o',12,4,['aaa','aRa','aWa','aWa']],['o',9,8,['C CC  C']]]]],
+semeia:[[.35,'desce','segura',[['o',7,4,['Y']],['c',-7,-1,['aaaaa','aMFMa','aMMMa','aaaaa']]]],[.35,'fora','segura',[['o',7,2,['Y','','  Y']],['c',-7,-1,['aaaaa','aMFMa','aMMMa','aaaaa']]]],[.35,'desce','segura',[['o',7,4,['Y','  Y','Y']],['o',6,8,['C C C']],['c',-7,-1,['aaaaa','aMFMa','aMMMa','aaaaa']]]]],
+rega:[[.3,'fora',0,[['o',4,0,['   aaa','  aBBBa  aa',' aBXXBBaaRa',' aBXBBBBRa',' aBBBBBaa','  aaaaa']],['o',14,3,['Z',' Z','','Z',' Z']]]],[.3,'fora',0,[['o',4,0,['   aaa','  aBBBa  aa',' aBXXBBaaRa',' aBXBBBBRa',' aBBBBBaa','  aaaaa']],['o',14,3,[' Z','Z','Z','  Z','Z']]]]],
+colhe:[[.6,'desce',0,[['o',6,4,[' G',' aEEa','aEFEEa','aEEEDa',' aaaa']],['c',-17,1,[' L E','aGLELEa','aaaaaaa','aOPOPOa','aPOPOPa',' aaaaa']]]],[.5,'segura','segura',[['c',-3,-2,[' aGGa','aEEEEa','aEFEEa','aEEEDa',' aaaa']],['c',-17,2,['aGLELEa','aaaaaaa','aOPOPOa','aPOPOPa',' aaaaa']]]]],
+machado:[[.5,'alto',0,[cvaVara(3,-5,6,-14,'PO'),['o',4,-17,['aaaaaa','aRRRWa','aQRRWa','aaPaaa']]]],[.08,'meio',0,[cvaVara(4,-3,12,-6,'PO'),['o',11,-8,['aaaa','aRRa','aRWa','aaaa']]]],[.45,'desce',0,[cvaVara(5,1,13,0,'PO'),['o',11,-1,['aaaaa','aQRRa','aRRWa',' aWa',' aa']],['o',9,-4,['O     O','  Y  O']]]]],
+viola:[[.3,'peito','peito',[['c',-9,-2,['   aaaa','  aOOOOa aaaaaaaa',' aOOAAOOaPPPPPPQRa',' aOLAAOOOPPPPPPQRa',' aDOOOOOaaaaaaaaa','  aDDDDa','   aaaa']],['c',9,-15,[' aaa','aWWa','aWaa','aWa','WWa','aaa']]]],[.3,'segura','peito',[['c',-9,-2,['   aaaa','  aOOOOa aaaaaaaa',' aOOAAOOaPPPPPPQRa',' aOLAAOOOPPPPPPQRa',' aDOOOOOaaaaaaaaa','  aDDDDa','   aaaa']],['c',10,-17,[' aaa','aWWa','aWaa','aWa','WWa','aaa']]]]],
+luneta:[[2.2,'boca',0,[['b',1,-9,['       aaaa','     aaTYYa','   aaRRaYYa',' aaQRRQaaa','aKQRQaa','aKKaa','aaa']]]],[.6,'boca',0,[['b',1,-10,['       aaaa','     aaTYYa','   aaRRaYYa',' aaQRRQaaa','aKQRQaa','aKKaa','aaa']]]]],
+foto:[[1.7,'boca','boca',[['b',-4,-5,['  aaa','aaaKaaaa','aKKKKKTa','aKaZZaKa','aKaZWaKa','aKKaaKKa','aaaaaaaa']]]],[.12,'boca','boca',[['b',-4,-5,['  aaa','aaaKaaaa','aKKKKKWa','aKaWWaKa','aKaWWaKa','aKKaaKKa','aaaaaaaa']],['b',-1,-12,['   W','W  W  W',' W   W','','W     W']]]],[.5,'segura','segura',[['c',-4,-3,['  aaa','aaaKaaaa','aKKKKKTa','aKaZZaKa','aKaZWaKa','aKKaaKKa','aaaaaaaa']]]]],
+bola:[[.13,'desce',0,[['o',7,4,[' aaa','aEWEa','aWEWa','aEWEa',' aaa']]]],[.13,'fora',0,[['o',8,-3,[' aaa','aEWEa','aWEWa','aEWEa',' aaa']]]],[.15,'meio',0,[['o',8,-9,[' aaa','aWEWa','aEWEa','aWEWa',' aaa']]]],[.22,'sobe',0,[['o',8,-12,[' aaa','aWEWa','aEWEa','aWEWa',' aaa']]]],[.15,'meio',0,[['o',8,-9,[' aaa','aWEWa','aEWEa','aWEWa',' aaa']]]],[.13,'fora',0,[['o',8,-3,[' aaa','aEWEa','aWEWa','aEWEa',' aaa']]]]],
+castelo:[[.45,'desce',0,[cvaVara(6,2,8,5,'PO'),['o',7,5,['aaaa','aBBa','aBXa',' aa']],['o',5,9,['M M  M']]]],[.45,'fora',0,[cvaVara(6,0,9,2,'PO'),['o',9,0,['aMMa','aBBa','aBXa',' aa']],['o',10,4,['M',' M']]]]],
+concha:[[.7,'desce',0,[['o',6,5,['aaaaa','aFEFa','aEFEa',' aaa']]]],[1.1,'segura','segura',[['c',-3,-3,[' aaaa','aFEFEa','aEFEFa','aFEFEa',' aaaa']]]]],
+estende:[[.7,'alto','alto',[['c',-8,-16,['aaaaaaaaaaaaaaaa','aWWWWBBWWWWBBWWa','aWWWWBBWWWWBBWWa','aXWWWBBWWWWBBWXa','aXXWWBBWWWWBBXXa',' aaaaaaaaaaaaaa']]]],[.7,'meio','meio',[['c',-8,-13,['aaaaaaaaaaaaaaaa','aWWWWBBWWWWBBWWa','aWWWWBBWWWWBBWWa','aXXWWBBWWWWBBXXa',' aaaaaaaaaaaaaa']]]]],
+espeto:[[.8,'fora',0,[cvaVara(5,-1,14,2,'PO'),['o',13,0,['aaaa','aWWa','aFWa','aaaa']]]],[.8,'fora',0,[cvaVara(5,-1,14,1,'PO'),['o',13,-1,['aaaa','aWFa','aMWa','aaaa']]]]],
+fala:[[.9,'fora',0,[]],[.5,'meio',0,[]],[.9,0,0,[]],[.7,'segura','segura',[]],[1.1,0,0,[]]],
+danca:[[.35,'alto','fora',[]],[.35,'sobe','sobe',[]],[.35,'fora','alto',[]],[.35,'sobe','sobe',[]]],
+bolaneve:[[.6,'desce','desce',[['c',-4,2,['  aaaa',' aWWWWa','aWWWWWWa','aXWWWWXa',' aXXXXa','  aaaa']]]],[.6,'segura','segura',[['c',-4,-3,['  aaaa',' aWWWWa','aWWWWWWa','aXWWWWXa',' aXXXXa','  aaaa']]]]],
+pinta:[[.4,'meio',0,[cvaVara(6,-5,10,-7,'PO'),['o',10,-8,['EE','aE']],['c',-9,-1,[' aaaaa','aPPPPPa','aEPYPBa','aPGPPPa',' aaaaa']]]],[.4,'fora',0,[cvaVara(6,-2,10,-3,'PO'),['o',10,-4,['GG','aG']],['c',-9,-1,[' aaaaa','aPPPPPa','aEPYPBa','aPGPPPa',' aaaaa']]]]]
+},CVAPR={
+tora:['  aaaaaaaaa',' aCPCPCCPCCa','aOLOaPCCPCPCa','aLDLaCPCPCCPa','aOLOaCCPCPCCa',' aaaaaaaaaaa'],
+tela:['    aa','  aaaaaaaaaa','  aZZZZZZYYa','  aZWWZZZYYa','  aZZZZVVZZa','  aGGGVVVVGa','  aGGEGGGGGa','  aGGGGGYGGa','  aaaaaaaaaa','  aPa aa aPa',' aPa  aPa aPa',' aPa  aPa aPa','aPa   aPa  aPa','aa    aaa   aa'],
+boneco:['    aaaa','   aKKKKa','  aaKKKKaa','   aaaaaa','  aWAWWAWa','  aWWLLWWa','  aXWWWWXa',' aaEEEEEEaa','aWWWWEEWWWWa','aWWWWAWWWWWa','aXWWWWWWWWXa','aXWWWAWWWWXa',' aXXXWWXXXa','  aaaaaaaa']},CVAI={};
+Object.keys(RMGG).forEach(function(g){if(!CVG[g])CVG[g]=RMGG[g]});Object.keys(RMGQ).forEach(function(k){if(!CVQ[k])CVQ[k]=RMGQ[k]});
+function cvaCor(c,q){return c==='a'?RMGC.A:c==='s'?q[0]:c==='h'?q[1]:c==='u'?q[2]:RMGC[c]}
+function cvaPeca(k){if(CVAI['p_'+k])return CVAI['p_'+k];var R=CVAPR[k],w=0;if(!R)return null;R.forEach(function(r){w=Math.max(w,r.length)});return CVAI['p_'+k]=mk(w,R.length,function(x){R.forEach(function(r,y){for(var i=0;i<r.length;i++){var c=r.charAt(i);if(c!==' '){x.fillStyle=cvaCor(c,[]);x.fillRect(i,y,1,1)}}})})}
+/* boneco parado com os braços e a ferramenta do gesto */
+function cvaImg(k,g,f,lado){var id=k+g+f+lado;if(CVAI[id])return CVAI[id];var b=xaf('p_'+k+'_i',0),q=CVQ[k],F=CVG[g]&&CVG[g][f];if(!b||!q||!F)return null;
+ var c=mk(80,56,function(x){var e=q[3],h=q[4],px=function(X,Y,cor){if(lado<0)X=31-X;if(X<-24||X>55||Y<-24||Y>31)return;if(cor){x.fillStyle=cor;x.fillRect(24+X,24+Y,1,1)}else x.clearRect(24+X,24+Y,1,1)},
+  poe=function(X,Y,R,m){R.forEach(function(r,j){for(var i=0;i<r.length;i++){var ch=r.charAt(i);if(ch!==' ')px(m?31-(X+i):X+i,Y+j,ch==='_'?null:cvaCor(ch,q))}})};
+  x.drawImage(b,24,24);
+  [F[1],F[2]].forEach(function(p,m){if(!p)return;var X,y;if(q[6]){for(y=h-3;y<h+4;y++){for(X=e+1;X<e+6;X++)px(m?31-X:X,y,null);if(y<h+3)px(m?31-e:e,y,RMGC.A)}return}for(y=h;y<h+4;y++){for(X=e+1;X<e+4;X++)px(m?31-X:X,y,null);if(y<h+3)px(m?31-e:e,y,RMGC.A)}});
+  [F[2],F[1]].forEach(function(p,m){if(!p||p==='peito'||p==='segura')return;var B=RMGB[p];poe(e+1+B[0],h-2+B[1],B[2],m===0)});
+  F[3].forEach(function(p){if(p[0]==='o')poe(e+1+p[1],h-2+p[2],p[3]);else if(p[0]==='c')poe(16+p[1],h+p[2],p[3]);else poe(16+p[1],q[5]+p[2],p[3])});
+  [F[2],F[1]].forEach(function(p,m){if(p!=='peito'&&p!=='segura')return;var B=RMGB[p];poe(e+1+B[0],h+B[1],B[2],m===0)})});
+ c._b=24+vBase(b);return CVAI[id]=c}
+function cvaQuadro(n,g,t){var F=CVG[g],T=0,i,s=0;if(FXCALMO)return 0;if(F._t==null)F._t=F.reduce(function(a,q){return a+q[0]},0);T=(t/1000+(hshS(n.k)%97)/13)%F._t;for(i=0;i<F.length;i++){s+=F[i][0];if(T<s)return i}return 0}
+/* ---------- andar entre os pontos ---------- */
+function cvaLevanta(n){if(!n._seat)return;n._seat=null;n.x=n._ch[0];n.y=n._ch[1];n.tx=n.x;n.ty=n.y}
+function cvaVai(n,p){var q=cvaQd(p),L=q[2]||p[3]||1,a=[Math.floor(n.x/TS),Math.floor((n.y-4)/TS)];n._g='';n._l=L;if(a[0]===q[0]&&a[1]===q[1]&&Math.abs(n.x-q[0]*TS-8)<2)return true;
+ if(SCENE==='cidade'){var c=findPath(a[0],a[1],q[0],q[1]);if(!c)return false;n.tx=q[0]*TS+8;n.ty=q[1]*TS+12;n.path=c.slice(0,-1);n.mv=true;return true}
+ n.hx=q[0]*TS+8;n.hy=q[1]*TS+12;return cvmVai(n,q[0],q[1])}
+function cvaPasso(n,dt){var a=cvaDe(n.k,gHr());if(!a||a.m!==SCENE||n.fixo){if(n._a){cvaLevanta(n);n._a=null;n._g='';if(n._sp){n.sp=n._sp;n._sp=0}}return false}
+ if(n._a!==a){cvaLevanta(n);n._a=a;n._i=0;n._w=-1;if(!n._sp)n._sp=n.sp||24;n.sp=a.t==='corre'?52:n._sp;cvaVai(n,a.p[0]);return true}
+ var p=a.p[n._i],b=cvaBanco(p);
+ if(n._w<0){/* chegou */n._w=a.p.length>1?p[2]?9+Math.random()*7:a.t==='corre'?.01:1.5+Math.random()*2.5:1e9;n._g=p[2];n._t0=performance.now();if(b&&!n._seat){n._ch=[n.x,n.y];n._seat=b;n.x=n.tx=b[0]-6;n.y=n.ty=b[1]+2}return true}
+ if(b&&n._seat&&Math.abs(n.x-b[0]+6)>1){n._seat=null;n._w=-1;cvaVai(n,p);return true}
+ if(a.p.length>1&&(n._w-=dt)<=0){var i=(n._i+1)%a.p.length,v=a.p.length>2||i?i:0;n._i=v;n._w=-1;if(!cvaVai(n,a.p[v])){n._w=3}}return true}
+var _csCva=cidStep;cidStep=function(dt){var r,t=cvfT();if(!MOR&&XS&&XS.npc)XS.npc.forEach(function(n){/* trocou de lugar: levanta do banco antes de andar */if(n._seat&&cidRotina(n.k,gHr())!==n.alvo)cvaLevanta(n)});r=_csCva.apply(this,arguments);if(!MOR&&SCENE==='cidade'&&XS&&XS.npc)XS.npc.forEach(function(n){if(!n.dentro&&!n.mv&&!n._porta&&!(n._esp>t))cvaPasso(n,dt)});return r};
+/* o jogador senta do outro lado do banco */
+var _vpCva=vbancoPos;vbancoPos=function(b){var p=_vpCva.apply(this,arguments);if(SCENE==='cidade'&&XS&&XS.npc&&XS.npc.some(function(n){return n._seat===b}))p.x+=8;return p};
+/* ---------- desenho ---------- */
+function cvaChuva(){return(SCENE==='cidade'||SCENE==='praia')&&gcChove()}
+function cvaUmb(n){var K=Object.keys(GCC),f=gcFolha('fui',{m:'lisa',a:K[hshS(n.k)%K.length]});if(!f){if(!CVAI._av){CVAI._av=1;avLoad(function(){})}return}var b=n.mv&&!FXCALMO?Math.floor(performance.now()/240)%2:0;X.drawImage(f,3,1,19,19,Math.round(n.x)-9,Math.round(n.y)-34+b,19,19)}
+/* com guarda-chuva, o balão de fala sobe para não tapar */
+var _alCva=cvfAlt;cvfAlt=function(n){return _alCva.apply(this,arguments)+(n._gc?10:0)};
+/* para onde vai a linha: s água embaixo, o esquerda, l direita, g furo no gelo */
+function cvaBoia(n,p){var c=p[4].charAt(0),x=Math.round(n.x),y=Math.round(n.y);return c==='s'?[x+n._l*19,y+15]:c==='o'?[x-25,y+1]:c==='l'?[x+25,y+1]:[+p[4].slice(1),p[5]]}
+function cvaPesca(n,p,q,t){var k=CVQ[n.k],L=n._l,tx=Math.round(n.x)-16+(L>0?k[3]+1:30-k[3]),ty=Math.round(n.y)-26+k[4]-2,d=q===3?[10,-17]:[17,q===1?-10:-12],b=cvaBoia(n,p),i,N=14;tx+=L*d[0];ty+=d[1];if(q===3){/* peixe na linha */b=[tx+L*2,ty+15]}
+ var on=q===1?2:FXCALMO?0:Math.round(Math.sin(t/420+n.x));X.fillStyle='#e8eef4';for(i=1;i<N;i++){var u=i/N;X.fillRect(Math.round(tx+(b[0]-tx)*u),Math.round(ty+(b[1]-ty)*u+(q===3?0:Math.sin(u*3.14)*3)),1,1)}
+ if(q===3){var pk=['tilapia','lambari','tucunare','dourado','traira'],im=null;for(i=0;i<5&&!im;i++){var it=ITEMS[pk[(hshS(n.k)+Math.floor(t/5400)+i)%5]];im=it&&(SP[it.ic]||A[it.ic])}if(im&&im.width)X.drawImage(im,b[0]-8,b[1]-1,16,16);return}
+ fxPx('#1b1411',b[0]-2,b[1]-2+on,4,5);fxPx('#c8323c',b[0]-1,b[1]-1+on,2,2);fxPx('#eef3f8',b[0]-1,b[1]+1+on,2,1);
+ if(q===1||!FXCALMO&&t%2600<900){var r=q===1?6:3+Math.floor(t%2600/300);X.fillStyle='rgba(235,246,255,.7)';X.fillRect(b[0]-r,b[1]+3,2,1);X.fillRect(b[0]+r-2,b[1]+3,2,1);X.fillRect(b[0]-r+2,b[1]+4,r*2-4,1)}}
+/* peça ao lado de quem trabalha */
+function cvaObj(n,p,t){var x=Math.round(n.x),y=Math.round(n.y)+2,L=n._l,im;if(p[4]==='bici'||p[4]==='cavalo'){im=p[4]==='bici'?xa('bic8'):xa('cav_e'+0);if(im)X.drawImage(im,x+L*19-16,y+4-vBase(im));return}im=cvaPeca(p[4]);if(im)X.drawImage(im,x+L*17-Math.round(im.width/2),y-im.height)}
+/* devolve true quando já desenhou a pessoa */
+function cvaDes(n,t,at){n._gc=0;var ch=cvaChuva(),g=!n.mv&&n._a&&n._g,p=g&&n._a.p[n._i];if(MOR||VISIT||!n._a&&!ch)return false;if(!g&&!ch&&!n._seat)return false;
+ var para=n._esp>cvfT(),im,x=Math.round(n.x),y=Math.round(n.y),q=0;
+ if(ch&&!/^(pesca|enxada|semeia|colhe)$/.test(g||''))g='';if(para)g='';
+ if(g){q=cvaQuadro(n,g,performance.now());im=cvaImg(n.k,g,q,n._l||1)}
+ if(!im)im=n.mv?xaf('p_'+n.k+'_'+(n.dir||'w'),Math.floor(t/120)%6):xaf('p_'+n.k+'_i',Math.floor(t/260)%4);if(!im)return false;
+ if(p&&p[4]&&CVAPR[p[4]]||p&&/bici|cavalo/.test(p[4]))cvaObj(n,p,t);
+ if(n._seat){im=encPose(im,'vban');at(im,x,y+im.height-im._b+3)}else at(im,x,y+6,n.mv&&n.dir==='e'&&n.fl);
+ if(ch&&!g&&!n._seat){cvaUmb(n);n._gc=1}if(g==='pesca')cvaPesca(n,p,q,performance.now());
+ n._r={x:x-16,y:y-26,w:32,h:32};if(Math.abs(n.x-F.x)<88&&Math.abs(n.y-F.y)<64)xNome(CNPC[n.k].n,n.x,n._r.y+2);return true}
+/* ---------- horta da vila: doze canteiros que crescem ao longo dos dias ---------- */
+var CVAH_=[67,69,71],CVAHK=['tomate','milho','cenoura','repolho','abobora','morango'],CVAHT=null;
+function cvaTerra(){return CVAHT||(CVAHT=mk(16,16,function(x){x.fillStyle='#3b2412';x.fillRect(0,1,16,14);x.fillRect(1,0,14,16);x.fillStyle='#6b3f22';x.fillRect(1,1,14,14);for(var i=0;i<4;i++){x.fillStyle='#8a5a33';x.fillRect(2,2+i*3+(i>1?1:0),12,1);x.fillStyle='#55301a';x.fillRect(2,3+i*3+(i>1?1:0),12,1)}x.fillStyle='#a8764a';[[3,2],[9,5],[12,9],[5,12]].forEach(function(p){x.fillRect(p[0],p[1],2,1)})}))}
+function cvaHorta(objs){var D=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),h=gHr();CVAH_.forEach(function(x,i){for(var j=0;j<4;j++)(function(y,j){if(!azVe(x*TS+8,y*TS,40))return;var s=(D+i*2+j*3+(h>=12?.5:0))%6,c=CVAHK[(i*4+j+Math.floor((D+i*2+j*3)/6))%CVAHK.length],im=A['c_'+c+Math.min(5,Math.floor(s))];objs.push({b:-9e3,f:function(){X.drawImage(cvaTerra(),x*TS,y*TS)}});if(im)objs.push({b:(y+1)*TS-3,f:function(){X.drawImage(im,x*TS+8-Math.round(im.width/2),(y+1)*TS-2-im.height)}})})(37+j,j)})}
+var _cdCva=cidDraw;cidDraw=function(objs){var r=_cdCva.apply(this,arguments);if(!MOR&&!VISIT&&XS&&XS.npc)cvaHorta(objs);return r};
+NOVS.unshift(['vivos','x_p_rita_i0','Os moradores vivem a vida','Eles pescam, plantam na horta da vila, tocam viola, correm, leem e batem papo. A rotina muda a cada duas horas e todo dia, também à noite. Dá para conversar com todos.','Menu → Moradores → Ver']);NOVV='2027-01-02vivos';GUNOV.vivos='moradores';
+/* fim dos moradores vivos */
 requestAnimationFrame(loop);
 })();
