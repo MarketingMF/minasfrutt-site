@@ -3058,3 +3058,5 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 @media(hover:none),(pointer:fine){#fzRoot :is(.fz-mb,.fz-sd,.fz-x,.fz-lt,.fz-tab,.fz-sw,.fz-morebtn,.fz-espchip,.fz-montb,.fz-cxchip,.fz-clchip,.fz-gob,.fz-mst,.fz-mini-ctl button):active:not(:disabled){translate:0 2px}}
 @media(prefers-reduced-motion:reduce){#fzRoot .rpj-q.on{animation:none}#fzRoot .rpj-pi{transform:none}}
 /* @fim resposta-janelas */
+/* @conversa-firme */
+#fzRoot{-webkit-text-size-adjust:100%;text-size-adjust:100%}

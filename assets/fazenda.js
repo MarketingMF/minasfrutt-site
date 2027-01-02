@@ -3981,7 +3981,7 @@ function dlg(k,nome,txt,btns){var o=$('fzDlg');if(!o){o=document.createElement('
  var pt=xa('pt_'+k+'0'),src=pt?pt.toDataURL():'',ptq=PTK[k];if(!src&&!ptq){var sp=xaf('p_'+k+'_i',0)||(NPCV[k]&&A[NPCV[k].pre+'fi_s0']);if(sp)src=retratoDe(sp)}var ex=exprDe(txt);
  DLGF=btns.map(function(b){return b[1]});
  var nm=String(nome),sub='',ix=nm.indexOf(' · ');if(ix>0){sub=nm.slice(ix+3);nm=nm.slice(0,ix)}nome=nm;o.innerHTML='<div class="fz-dlg2"><div class="fz-dlgt">'+(sub?'<span class="fz-dlgsub">'+esc(sub)+'</span>':'')+'<p class="fz-dlgtx"></p><div class="fz-dlgb">'+btns.map(function(b,i){return'<button class="fz-dlbt" data-i="'+i+'"><i class="fz-tri"></i>'+moeT(esc(b[0]))+'</button>'}).join('')+'</div><span class="fz-dlgnx fz-tri b"></span></div><div class="fz-dlgp"><div class="fz-dlgi">'+(ptq?rmHTML(k,ex,'fz-dlgpt'):src?'<img src="'+src+'" alt="">':'')+'</div><div class="fz-dlgn">'+esc(nome)+'</div></div></div>';o.classList.add('on');
- var el=o.querySelector('.fz-dlgtx'),full=String(txt),i=0;if(DLGT)clearInterval(DLGT);DLGT=setInterval(function(){i=Math.min(full.length,i+2);el.textContent=full.slice(0,i);if(i%6===0&&full.charAt(i-1)!==' ')beep(560+Math.random()*120,.018,'square',.012);if(i>=full.length)dlgFim()},28);o._full=full}
+ var el=o.querySelector('.fz-dlgtx'),full=String(txt),i=0;if(DLGT)clearInterval(DLGT);DLGT=setInterval(function(){i=Math.min(full.length,i+2);dlgTx(el,full,i);if(i%6===0&&full.charAt(i-1)!==' ')beep(560+Math.random()*120,.018,'square',.012);if(i>=full.length)dlgFim()},28);o._full=full}
 function dlgFim(){if(DLGT){clearInterval(DLGT);DLGT=null}var o=$('fzDlg');if(!o)return;var el=o.querySelector('.fz-dlgtx'),d2=o.querySelector('.fz-dlg2');if(el&&o._full!=null)el.textContent=o._full;if(d2)d2.classList.add('ready')}
 var _cdEmo=closeDlg;closeDlg=function(){if(DLGT){clearInterval(DLGT);DLGT=null}return _cdEmo.apply(this,arguments)};
 /* relógio: disco do dia, data e hora */
@@ -26841,5 +26841,31 @@ function ccvTrem(px){var T=TREMC,sx=Math.floor(F.x/TS),sy=Math.floor((F.y-4)/TS)
 function ccvTremFala(){var T=TREMC,x=Math.floor(F.x/TS),y=Math.floor((F.y-4)/TS);if(y>T.py1)F.dir='up';else if(y<T.py0-3)F.dir='down';else if(x>=T.shx+T.shw){F.dir='side';F.flip=true}tremDlg()}
 NOVS.unshift(['caminhovila','x_mg_r_bussola','Direto ao lugar','Na vila, o personagem e o cavalo vão pelo caminho mais curto até onde você tocou. Mudou de ideia no meio? Toque em outro lugar e ele muda na hora.','Na vila, a pé, de bicicleta ou a cavalo']);NOVV='2027-01-02caminhovila';
 /* @fim caminho-cavalo */
+/* @som-da-cena */
+/* ================= SOM DA CENA (02/01/2027): na conversa e na cena com morador, o lugar onde o boneco está fica mudo =================
+   O mundo continua rodando por baixo da cena. Ficam a música, as falas, os efeitos da cena e a chuva, quando chove na própria cena. */
+var SCNQ=0,SCNG=null,SCNL=0;
+function scnOn(){return!!(typeof CENA!=='undefined'&&CENA||typeof PROSA!=='undefined'&&PROSA)}
+function scnMudo(){if(!SCNG||SCNG.context!==AC){SCNG=AC.createGain();SCNG.gain.value=0}return SCNG}
+/* mar, rio, pássaros, grilos, vento, fogueira */
+var _nqScn=natQuer;natQuer=function(){if(!scnOn())return _nqScn.apply(this,arguments);return CENA&&CENA.chuva?{chuva:.6}:{}};
+var _ntScn=natTick;natTick=function(){var r=_ntScn.apply(this,arguments),on=scnOn(),k;if(!AC||!on&&!SCNL)return r;var t=AC.currentTime;
+ if(on)for(k in NTS.n)if(!NTS.q||!NTS.q[k])NTS.n[k].g.gain.setTargetAtTime(0,t,.12);
+ for(k in SOMP)SOMP[k].gain.value=on?0:somV(k);SCNL=on;return r};
+/* chuva, vento e trovão tocados sem gravação, e o trovão do céu do jogo */
+var _mrScn=musRain;musRain=function(on){return _mrScn.call(this,on&&!scnOn())};
+var _mvScn=musVento;musVento=function(){if(!scnOn())return _mvScn.apply(this,arguments)};
+var _tvScn=natTrovao;natTrovao=function(){if(!scnOn())return _tvScn.apply(this,arguments)};
+/* bichos, aves, veículos e o que o mapa toca sozinho */
+var _gdScn=grdP;grdP=function(){SCNQ++;try{return _gdScn.apply(this,arguments)}finally{SCNQ--}};
+var _ssScn=somSai;somSai=function(){return AC&&(SCNQ||SOMQ)&&scnOn()?scnMudo():_ssScn.apply(this,arguments)};
+/* ================= TEXTO FIRME NA CONVERSA (02/01/2027) =================
+   O fundo de madeira era medido uma vez só: se a caixa mudava de tamanho depois (celular virado, letra aumentada pelo Safari), o texto ficava para fora. Agora ele acompanha.
+   Na caixa comum, a frase inteira já ocupa o lugar dela e só vai aparecendo: a palavra não começa numa linha e pula para a outra. */
+var TXFO=window.ResizeObserver?new ResizeObserver(function(L){L.forEach(function(q){var e=q.target;if(!e.isConnected){TXFO.unobserve(e);return}if(e._txc){pvRefaz(e._txc);return}if(e._pvf&&e._txa)try{_pfTxf.apply(null,e._txa)}catch(x){}})}):null;
+var _pfTxf=pvFundo;pvFundo=function(el){el._txa=arguments;if(TXFO&&!el._txo){el._txo=1;TXFO.observe(el)}return _pfTxf.apply(this,arguments)};
+var _pmTxf=pvMonta;pvMonta=function(C){var r=_pmTxf.apply(this,arguments);if(TXFO&&C.el&&!C.el._txc){C.el._txc=C;TXFO.observe(C.el)}return r};
+function dlgTx(el,t,i){var a=el._ta;if(!a||a.parentNode!==el){el.textContent='';a=el._ta=document.createElement('span');el._tb=document.createElement('span');el._tb.style.visibility='hidden';el.appendChild(a);el.appendChild(el._tb)}a.textContent=t.slice(0,i);el._tb.textContent=t.slice(i)}
+/* @fim som-da-cena */
 requestAnimationFrame(loop);
 })();
