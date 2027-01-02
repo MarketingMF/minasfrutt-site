@@ -3068,3 +3068,6 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 @media(min-height:501px) and (max-height:700px) and (max-width:620px){#fzRoot .fz-dlg2.ready .fz-dlgt:has(.fz-prhj){max-height:calc(100vh - 252px)}}
 @media(max-height:500px){#fzRoot .fz-dlg:has(.fz-dlg2.pv){padding-top:26px!important}}
 /* @fim presentes do dia */
+/* @ini abas-deitado */
+@media(max-height:480px) and (max-width:720px){#fzRoot #fzRoupa .fz-rpt{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* @fim abas-deitado */
