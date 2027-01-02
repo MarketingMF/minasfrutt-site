@@ -26768,5 +26768,63 @@ var _rsPf=renderPerfil;renderPerfil=function(){var r=_rsPf.apply(this,arguments)
 NOVS.unshift(['rosto','','Seu rosto nas conversas','Seu personagem ganhou um retrato, com expressões, igual aos moradores. Monte do seu jeito: são 104 cabelos, pele, olhos, nariz, boca e barba, e dá para juntar sardas, cicatrizes, piercings, maquiagem, pinturas e lentes coloridas. As roupas aparecem nele, e a loja tem mais de 400 peças novas, com brincos, colares e óculos. No ateliê você monta a sua camisa, a sua saia e o seu vestido: gola, manga, estampa e desenho.','Loja, aba Visual, Editar visual']);NOVV='2027-01-01rosto';
 setTimeout(rsPega,5000);
 /* @fim rosto-jogador */
+/* ================= RESPOSTA NAS JANELAS: comprar, vender e tocar em botão sempre mostram o que aconteceu =================
+   Aviso causado por um toque dentro de janela aparece por cima dela; o saldo conta até o valor novo e diz quanto entrou ou saiu;
+   o cartão tocado ganha borda dourada. Só tela e som: nada aqui muda moeda, prêmio ou save. Prefixo rpj. */
+var RPJ={t:0,el:null,x:0,y:0,d:null,v:null,s:null,mo:0,an:{},som:0,fim:0};
+function rpjJan(){var L=root.querySelectorAll('.fz-ov.on'),o=null;L.forEach(function(e){if(e.offsetParent!==null||getComputedStyle(e).display!=='none')o=e});return o}
+function rpjToque(){if(performance.now()-RPJ.t>=900||!RPJ.ja)return false;if(!RPJ.ja.classList.contains('on')||!RPJ.ja.isConnected){var j=rpjJan();if(!j)return false;RPJ.ja=j}return true}
+root.addEventListener('click',function(e){var j=e.target.closest&&e.target.closest('.fz-ov.on'),b=j&&e.target.closest('button');if(!b)return;
+ var r=b.getBoundingClientRect();RPJ.t=performance.now();RPJ.ja=j;RPJ.um=0;RPJ.ag=1;setTimeout(function(){RPJ.ag=0},0);RPJ.x=r.left+r.width/2;RPJ.y=r.top+r.height/2;RPJ.d=j.id==='fzPanel'&&b.dataset.a?{p:panel,q:JSON.stringify(b.dataset)}:null;
+ /* trocar de aba mostra os cartões subindo; comprar e vender não podem apagar a loja inteira e acender de novo */
+ if(j.id==='fzPanel')rpjEntra(/^(tab|catf)$/.test(b.dataset.a||''))},true);
+/* Safari só marca o botão apertado quando a página escuta o toque */
+root.addEventListener('touchstart',function(){},{passive:true});
+function rpjEntra(on){var P=$('fzPanel');clearTimeout(RPJ.te);if(!on){P.classList.remove('dg-entra');return}if(!FXCALMO)P.classList.add('dg-entra');RPJ.te=setTimeout(function(){P.classList.remove('dg-entra')},420)}
+var _opRpj=openPanel;openPanel=function(){var era=panel,on=$('fzPanel').classList.contains('on'),r=_opRpj.apply(this,arguments);if(panel&&panel===RPJ.up&&RPJ.ag&&RPJ.ja&&RPJ.ja.id!=='fzMn'){rpjEntra(false);return r}/* "quanto vender" é só um passo do Armazém: a volta dele não conta como janela nova */if(panel!=='venda')RPJ.up=panel;if(panel&&(!on||panel!==era)){clearTimeout(RPJ.te);RPJ.te=setTimeout(function(){rpjEntra(false)},620)}return r};
+/* ----- aviso por cima da janela ----- */
+function rpjPoe(el){var c=RPJ.ja&&RPJ.ja.querySelector('.fz-card'),R=root.getBoundingClientRect(),k=c&&c.getBoundingClientRect();if(!k||!k.width)return false;
+ var pc=rpjSaldoVe(),dir=RPJ.ja.id==='fzPanel'?(pc?Math.max(56,k.right-pc.left+6):rpjPil()?RPJ.pl+14:16):56,w=Math.max(150,Math.min(420,k.width-16-dir));
+ el.style.setProperty('--rx',Math.round(k.left-R.left+10)+'px');el.style.setProperty('--ry',Math.round(Math.max(6,k.top-R.top+10))+'px');el.style.setProperty('--rw',Math.round(w)+'px');el.classList.add('rpj');return true}
+var _toRpj=toast;toast=function(t,ms){if(!t||!RPJ.ag||!rpjToque())return _toRpj.apply(this,arguments);if(SCENE!=='fora'&&AVISO_FAZ.test(t))return;if(TCUR&&TCUR.t===t&&$('fzToast').classList.contains('rpj'))return;
+ /* segundo aviso do mesmo toque espera a vez dele; aviso de relógio (fora do toque) segue a fila de sempre */
+ if(RPJ.um){if(!TQ.some(function(q){return q.t===t}))TQ.unshift({t:t,ms:ms||2600,rp:1});return}RPJ.um=1;
+ /* o aviso que estava atrás da janela volta para a fila */
+ var c=TCUR;if(c&&c.t!==t&&!$('fzToast').classList.contains('rpj')&&!TQ.some(function(q){return q.t===c.t})&&TQ.length<4)TQ.unshift({t:c.t,ms:2600});
+ for(var i=TQ.length;i--;)if(TQ[i].t===t)TQ.splice(i,1);
+ toastJa(t,Math.max(ms||0,2200));RPJ.fim=Date.now()+Math.max(ms||0,2200);rpjPoe($('fzToast'))};
+var _tjRpj=toastJa;toastJa=function(){$('fzToast').classList.remove('rpj');return _tjRpj.apply(this,arguments)};
+var _tnRpj=toastNext;toastNext=function(){var q=TQ[0];$('fzToast').classList.remove('rpj');_tnRpj.apply(this,arguments);if(q&&q.rp&&RPJ.ja&&RPJ.ja.classList.contains('on'))rpjPoe($('fzToast'))};
+/* ----- saldo ----- */
+function rpjSaldoVe(){var e=$('fzPCoins'),p=e&&e.closest('.fz-pc'),c=p&&p.closest('.fz-card');if(!p||panel===null||!p.offsetWidth)return null;var a=p.getBoundingClientRect(),b=c.getBoundingClientRect();return a.bottom>b.top+14&&a.top<b.bottom-10&&a.top>=b.top-4?a:null}
+function rpjPil(){return!!RPJ.pi&&RPJ.pi.classList.contains('on')}
+/* cabeçalho rolado para fora da vista: o saldo desce num cartãozinho no mesmo canto */
+function rpjPilula(){var p=RPJ.pi,c=$('fzPanel').querySelector('.fz-card'),k=c.getBoundingClientRect(),R=root.getBoundingClientRect();if(!p){p=RPJ.pi=document.createElement('div');p.className='fz-pc rpj-pi';p.setAttribute('aria-hidden','true');p.innerHTML='<i></i><span></span>';root.appendChild(p)}
+ p.style.right=Math.round(R.right-k.right+12)+'px';p.style.top=Math.round(Math.max(6,k.top-R.top+10))+'px';p.classList.add('on');clearTimeout(RPJ.tp);RPJ.tp=setTimeout(rpjPilFora,2300);return p}
+function rpjPilFora(){if(RPJ.pi)RPJ.pi.classList.remove('on')}
+/* quanto entrou ou saiu, embaixo do saldo */
+function rpjQuanto(a,d){var R=root.getBoundingClientRect(),q=RPJ.q;if(!q){q=RPJ.q=document.createElement('div');q.setAttribute('aria-hidden','true');root.appendChild(q)}
+ q.textContent=(d>0?'+':'-')+fmtMoeda(Math.abs(d));q.className='rpj-q '+(d>0?'mais':'menos');q.style.right=Math.round(R.right-a.right+4)+'px';q.style.top=Math.round(a.bottom-R.top+3)+'px';void q.offsetWidth;q.classList.add('on');clearTimeout(RPJ.tq);RPJ.tq=setTimeout(function(){q.classList.remove('on')},1400)}
+/* o número anda em 6 passos (0,4 s), no ritmo das ações */
+function rpjConta(id,el,de,ate){clearInterval(RPJ.an[id]);if(!el)return;if(FXCALMO||MST.inf){if(!MST.inf)el.textContent=fmtMoeda(ate);return}var i=0;
+ var f=function(){i++;var v=i>=6?ate:Math.round(de+(ate-de)*i/6);el.textContent=fmtMoeda(v);if(i>=6)clearInterval(RPJ.an[id])};el.textContent=fmtMoeda(de);RPJ.an[id]=setInterval(f,1000/FXP.acao)}
+/* moedas saindo do botão e indo para o saldo */
+function rpjMoedas(a,n){if(FXCALMO||document.hidden)return;var R=root.getBoundingClientRect(),x0=RPJ.x-R.left-11,y0=RPJ.y-R.top-10,x1=a.left-R.left+4,y1=a.top-R.top+6,L=[],t0=performance.now();root.querySelectorAll('.rpj-m').forEach(function(e){e.remove()});
+ for(var i=0;i<n;i++){var e=document.createElement('i');e.className='rpj-m';e.style.visibility='hidden';root.appendChild(e);L.push({e:e,t:i*66,l:(i%2?1:-1)*(12+i*7),h:24+i%3*12})}
+ var tm_=setInterval(function(){var t=performance.now()-t0,viv=0;L.forEach(function(m){var p=(t-m.t)/460;if(p>=1){if(m.e)m.e.remove();m.e=null;return}viv=1;if(p<0)return;p=Math.round(p*7)/7;var q=p*p*(3-2*p),s=Math.sin(Math.PI*p);m.e.style.visibility='visible';m.e.style.transform='translate('+2*Math.round((x0+(x1-x0)*q+m.l*s)/2)+'px,'+2*Math.round((y0+(y1-y0)*q-m.h*s)/2)+'px)'});if(!viv)clearInterval(tm_)},1000/FXP.acao)}
+/* cartão do que foi tocado */
+function rpjMarca(){var d=RPJ.d;if(!d||d.p!==panel)return;var b=[].filter.call($('fzBody').querySelectorAll('[data-a]'),function(x){return JSON.stringify(x.dataset)===d.q})[0],c=b&&(b.closest('.fz-card2,li')||b);if(!c)return;c.classList.add('rpj-ok');setTimeout(function(){c.classList.remove('rpj-ok')},1200)}
+/* venda boa fecha com três notas; venda pequena só tem o tlim de sempre */
+function rpjSom(d,era){if(performance.now()-RPJ.som>400||d<300||d<era*.08)return;RPJ.som=0;[1047,1319,1568].forEach(function(f,i){setTimeout(function(){beep(f,.16,'triangle',.05);beep(f/2,.16,'sine',.03)},120+i*80)})}
+var _coRpj=SFX.coin;SFX.coin=function(){RPJ.som=performance.now();return _coRpj.apply(this,arguments)};
+var _hnRpj=hudNow;hudNow=function(){var era=RPJ.v,mesmo=RPJ.s===S&&!VISIT,r=_hnRpj.apply(this,arguments),v=S.coins,d=v-era;RPJ.v=v;RPJ.s=S;
+ if(era===null||!mesmo||!d||MST.inf||!isFinite(d))return r;
+ rpjConta('h',$('fzCoins'),era,v);if(d>0)rpjSom(d,era);
+ if(!panel||!rpjToque())return r;
+ var a=rpjSaldoVe(),el=$('fzPCoins');if(!a){var p=rpjPilula();el=p.querySelector('span');el.textContent=fmtMoeda(Math.abs(era)>Math.abs(v)?era:v);a=p.getBoundingClientRect();RPJ.pl=Math.round(a.width);if($('fzToast').classList.contains('rpj'))rpjPoe($('fzToast'))}
+ rpjConta('p',el,era,v);rpjQuanto(a,d);if(d>0)rpjMoedas(a,Math.min(6,2+Math.floor(Math.log10(d+1))));rpjMarca();return r};
+/* fechou a janela: nada fica solto na tela */
+var _cpRpj=closePanel;closePanel=function(){rpjPilFora();if(RPJ.q)RPJ.q.classList.remove('on');var t=$('fzToast');if(t.classList.contains('rpj'))t.classList.remove('rpj');return _cpRpj.apply(this,arguments)};
+/* @fim resposta-janelas */
 requestAnimationFrame(loop);
 })();
