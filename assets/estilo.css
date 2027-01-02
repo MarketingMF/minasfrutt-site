@@ -3071,3 +3071,33 @@ html.fz-imm.fz-app,html.fz-imm.fz-app body{height:100vh}
 /* @ini abas-deitado */
 @media(max-height:480px) and (max-width:720px){#fzRoot #fzRoupa .fz-rpt{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* @fim abas-deitado */
+/* estábulo */
+.fz-mji.fz-ebli img{width:272px;height:auto;max-width:100%}
+#fzRoot .fz-eblu li>img{width:56px;height:64px;object-fit:contain;image-rendering:pixelated;flex:none}
+#fzRoot .fz-eblu li>span:first-of-type{flex:1;min-width:0}
+#fzRoot .fz-eblb{display:flex;flex-direction:column;gap:4px;flex:none}
+#fzRoot .fz-eblh{display:flex;gap:2px;margin:4px 0 0}
+#fzRoot .fz-eblh i{width:14px;height:12px;background:#4a2e14;opacity:.28;clip-path:polygon(0 17%,14% 17%,14% 0,43% 0,43% 17%,57% 17%,57% 0,86% 0,86% 17%,100% 17%,100% 50%,86% 50%,86% 67%,72% 67%,72% 84%,58% 84%,58% 100%,42% 100%,42% 84%,28% 84%,28% 67%,14% 67%,14% 50%,0 50%)}
+#fzRoot .fz-eblh i.on{background:#e0344c;opacity:1}
+#fzRoot #fzPanel em.fz-ebla{font-style:normal;color:#2f6a15;font-size:16px}
+#fzRoot #fzPanel .fz-hc b.fz-ebln{display:inline;font-size:inherit}
+#fzRoot .fz-eblv{display:flex;justify-content:center;background:#7ab447;border:3px solid #6b4220;margin:6px 0 10px;padding:6px 0;position:sticky;top:0;z-index:2}
+#fzRoot .fz-eblv img{width:136px;height:148px;image-rendering:pixelated}
+#fzRoot .fz-eblc{display:flex;justify-content:center;background:#542a12;border:3px solid #6b4220;position:sticky;top:0;z-index:2;margin:0 0 6px}
+#fzRoot .fz-eblc canvas{width:256px;height:144px;image-rendering:pixelated;display:block;cursor:pointer}
+#fzRoot .fz-eblt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px}
+#fzRoot .fz-eblt .fz-eblh{margin:0;flex:none}
+#fzRoot .fz-eblg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+#fzRoot .fz-eblg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 6px;min-width:0;background:#fff8e6;border:3px solid #b98a52;color:#4a2e14;font:inherit;font-size:16px;line-height:1.05;cursor:pointer}
+#fzRoot .fz-eblg button.on{border-color:#4f8f2b;background:#eef6d4}
+#fzRoot .fz-eblg button:disabled{opacity:.55;cursor:default}
+#fzRoot .fz-eblg img{width:84px;height:96px;margin-top:-14px;image-rendering:pixelated}
+#fzRoot .fz-eblg.c img{width:32px;height:32px;margin:0}
+#fzRoot .fz-eblg b{font-weight:400;overflow-wrap:anywhere;text-align:center}
+#fzRoot .fz-eblg small{font-size:16px;color:#5e2c0b;text-align:center}
+#fzRoot .fz-eblp{display:flex;gap:6px;position:sticky;bottom:0;z-index:2;margin:6px 0}
+#fzRoot .fz-eblp .fz-btn{flex:1;margin:0;min-width:0}
+@media(min-width:700px){#fzRoot .fz-eblg{grid-template-columns:repeat(4,minmax(0,1fr))}#fzRoot .fz-eblv img{width:272px;height:296px}#fzRoot .fz-eblv{position:static}}
+@media(min-width:700px) and (min-height:700px){#fzRoot .fz-eblc canvas{width:384px;height:216px}}
+@media(max-height:480px){#fzRoot .fz-eblc,#fzRoot .fz-eblv{position:static}}
+#fzRoot #fzMontB img{max-width:none;max-height:none;width:32px;height:32px;margin:-8px}
